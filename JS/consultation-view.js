@@ -64,11 +64,11 @@
   }
   function openingPanel(visits) {
     return visits.filter(v=>v.opening?.anchors?.length).map((v,index)=>{
-      const {method,anchors,verdict}=v.opening;
+      const {method,anchors,verdict,scope}=v.opening;
       const title=visits.length>1 ? (v.source||method)+'・本題起斷' : '本題起斷';
       const summary=verdict?title:title+'・'+anchors[0].label;
       return '<details class="jc-opening"'+(verdict || index===0?' open':'')+'><summary>'+esc(summary)+'</summary>'+
-        (verdict?'<p class="jc-verdict">'+esc(verdict)+'</p>':'')+'<dl>'+
+        (verdict?'<p class="jc-verdict">'+esc(verdict)+'</p>':'')+(scope?'<p class="jc-guide"><strong>這一法怎麼判：</strong>'+esc(scope)+'</p>':'')+'<dl>'+
         anchors.map(p=>'<dt>'+esc(p.label)+'</dt><dd>'+esc(p.detail)+'</dd>').join('')+'</dl></details>';
     }).join('');
   }
@@ -181,9 +181,12 @@
     const question = esc(packet.question), intake = packet.projection.intake || {};
     const context = [[intake.facts,'你補充的實際情況'],[intake.priority,'你最想釐清的事']]
       .filter(([value]) => value).map(([value,label]) => '<dt>'+label+'</dt><dd>'+esc(value)+'</dd>').join('');
+    const limits=packet.projection.questionLimits||[];
+    const limitPanel=limits.length?'<details class="jc-opening jc-limits" open><summary>這題能判到哪裡</summary><ul>'+
+      limits.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></details>':'';
     return '<section class="jy-consult" data-visit="' + r.id + '" data-theme="' + esc(r.steps[r.index].visit.theme) + '" aria-label="本次互動解讀">' +
       '<header><div><h2>' + esc(paired?'一起讀這幾份盤':first.title) + '</h2>' + (question ? '<p class="jc-question">' + question + '</p>':'') + '</div></header>' + (context ? '<details class="jc-context"><summary>你帶來的情況</summary><dl>'+context+'</dl></details>' : '') +
-      openingPanel(visits)+'<div class="jc-reading" aria-live="polite" aria-atomic="true"' + (r.steps.length>1?' tabindex="0" role="group" aria-label="讀這一處，可用左右方向鍵切換" aria-keyshortcuts="ArrowLeft ArrowRight Home End"':'') + '>' + panel(r) + '</div>' +
+      openingPanel(visits)+limitPanel+'<div class="jc-reading" aria-live="polite" aria-atomic="true"' + (r.steps.length>1?' tabindex="0" role="group" aria-label="讀這一處，可用左右方向鍵切換" aria-keyshortcuts="ArrowLeft ArrowRight Home End"':'') + '>' + panel(r) + '</div>' +
       (r.steps.length>1?'<div class="jc-pager" role="group" aria-label="逐處讀這份盤"><button type="button" data-consult-move="-1"'+(r.index===0?' disabled':'')+'>‹ 上一處</button><span>'+ (r.index+1)+' / '+r.steps.length+'</span><button type="button" data-consult-move="1"'+(r.index===r.steps.length-1?' disabled':'')+'>下一處 ›</button></div>':'')+
       '<div class="jc-stations" role="group" aria-label="' + esc(first.action) + '">' +
       r.steps.map((s,i) => '<button type="button" data-consult-point="' + i + '" aria-pressed="' + (i===r.index) + '">' +

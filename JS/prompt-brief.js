@@ -232,7 +232,7 @@
   function asksForPractical(question, priority) {
     const q=[question, priority].filter(Boolean).join('。');
     if (/(?:不要|不必|不用|只要|只從|只想).{0,6}(?:建議|做法|命理|卦象|盤象|看盤)/.test(q)) return false;
-    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆)|怎辦|(?:可以|該|我能|要)(?:先)?做什麼|下一步|具體做法|行動建議|實際建議/.test(q);
+    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆)|怎辦|(?:可以|該|我能|要)(?:先)?做什麼|下一步|具體做法|行動建議|實際建議|一件[^。！？\n]{0,22}(?:就能做|可以做|能先做|值得先做)/.test(q);
   }
 
   function openingPoints(visit, entry, question) {
@@ -283,7 +283,7 @@
  * a substring of the old export and never a multi-message protocol. */
 (function(root){
   'use strict';
-  const VERSION='20261123native131',LIMIT=12000,BYTES=28000;
+  const VERSION='20261203native132',LIMIT=12000,BYTES=28000;
   if(root.JYSinglePaste?.version===VERSION)return;
   const A=x=>Array.isArray(x)?x:[],P=(x,keys)=>Object.fromEntries(keys.filter(k=>x&&x[k]!==undefined).map(k=>[k,x[k]]));
   const keys=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu','Uranus','Neptune','Pluto','NorthNode','SouthNode'];
@@ -320,37 +320,17 @@
     oracle:'依本次廟本解籤，先選最切原題的一句，說明其中的處境、轉折或成立條件，再與本題事項的附記及籤解核對。若全詩偏吉而所問事項要等，說明眼前要等的是什麼。典故只有題名時，只可點出題名，回到籤句解意；籤上時間字保留其原有尺度。'
   };;
   const rules=[
-    '用台灣繁體中文，像一位細心聽他說話的命理師，當面回覆這個人。第一句用自然、不叫名字的稱呼接住他的問題，性別輩分未明就用中性稱呼。用手機好讀的短段落，不用標題、粗體、條列或引號強調。不必自稱有多年資歷。讓關心落在他明說的取捨：說清一個判斷對他意味著什麼，不替他命名情緒。',
-    '第一段直接斷原題。稱呼後點出本盤最切題的一處，按末段「本題起斷」的取法說清作用與所問結果。遇到行為得失、免禍或單方傾向，先辨它能否回答成事、得財或交往。能定方向就直斷，沒有成象就明講，不能一律回有機會。每個主要判斷串起原題的一個細節、可點名的盤面落點，以及這個落點在此情境為何支持該方向。同源只算一次。兩處證據有分歧，辨明是不同人、不同階段還是真的相抵。好壞照實，講方向、程度、成立條件和何時改判，不用線索數換算機率。',
-    '只用本次原題與下列實算資料，不補造盤面沒有的資料。本人補充照原意取用。分清本人觀察、願望、轉述、待確認事項及象徵推測。已知事實優先，現實相反就修正解讀。原題沒交代的過去、個性、第三人的心思都留待核對；不要引用帳號記憶或舊對話。沒有關鍵資料就說清缺什麼，接著回答其餘有依據的部分。醫療、法律、財務決定配合實況與專業意見。'
+    '用台灣繁體中文像在跟本人談話。第一段直接斷原題，不重複問題，不先講常識；一題有幾個結果就分開答。只想問盤就不加一般生活建議。段落自然，篇幅隨實際證據，不湊字數。',
+    '先看【本題起斷】和本法取法。每個結論用一條完整的路徑說明：本次確有的卦爻、牌位、星宮或原句 → 依本法發生什麼作用 → 為何支持或牽制原題結果。選會改變答案的作用，不逐項報表。明辨「支持成事」「只見有利條件」與「未能成判」；只缺一部分就明說那一部分，照答其餘。',
+    '本人自述、引擎實算、傳統解讀三者分開。古籍只有本包載有原文才作逐字引用。未提供的背景、第三人心意與事件日期不補造。把握以條件表達，不以數量換機率，不當作已驗證的預測。醫療、法律、財務決定以實際資料和專業意見為準。'
   ];
   const baziEvidence='先依日主、月令及透藏看格局。格局順逆、扶抑與調候分別說明，有衝突就交代條件。計數只描述分布，同一關係不重複計票。神煞和五行缺項不能單獨判吉凶。問句預設、古訣子數與象徵都不能當成已發生的事。';
   const ziweiEvidence = '只讀本包已列盤面。原題的期待不能用作證據。比較與題目直接相關的星宮組合及不同運限的牽動，同一四化的重述只算一次；把握用定性語句，不換算機率。缺少某一層就說明缺口並繼續回答其餘部分。';
-  const footer='[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。';
-  const closingReminder='【下筆前最後確認】依序交付對他說的話（含對照）、我怎麼看出來的、手鍊段及最後三行。@@STYLECHECK@@。理由要找得到本盤落點；現況只引用本人說過的事；未有時點不指定日期。首段寫明本盤落點及其象義。只推薦一款能交代五行取法的手鍊。';
-  /* 2026-11-12 root92：品類順序依題目文字打散。原本固定順序加上一串舉例，四份真實回答有三份都推海藍寶。 */
-  /* 2026-11-16 deep112：使用者要求手鍊必須真的從命盤推出來。改成五行配色（傳統取象）：程式依方法告訴 AI 從盤上取哪一個五行，再從該五行的材質裡選，並要它講出盤面依據。 */
   const BRACELET_CATS=["木（綠）—綠幽靈", "火（紫、粉、紅）—紫水晶、粉晶、草莓晶、摩根石", "土（黃、褐）—黃水晶、虎眼石、茶晶、煙晶", "金（白、金、鐵）—白水晶、鈦晶、月光石、天鐵", "水（黑、藍、海）—黑曜石、黑碧璽、海藍寶、青金石、藍紋瑪瑙、拉長石、龍宮舍利"];
   const THEME_BASIS='這個方法沒有五行可取，依這次最需要照顧的那件事的性質取：要穩、要守取土，要決斷、要護身取金，要沉靜、要放下取水，要重新開始、要生長取木，要熱度、要表達取火',SEVEN='太陽、火星屬火，月亮、水星屬水，木星屬木，金星屬金，土星屬土，羅睺與計都隨它們的定位星';
   const BRACELET_BASIS={bazi:'取你依本盤旺衰、格局與調候定出的喜用神五行，並在第二部分寫出喜用是怎麼定的；喜用不只一個時，取其中正好是所問之事那個十神的五行（問感情，男取財、女取官殺；問錢取財；問工作取官殺；問學業取印；問表現與作品取食傷），都不是時取格局最先要的那一個',compat:'取你依提問者本人命局定出的喜用神五行',ziwei:'取所問宮位主星的五行（紫微、天府、天梁屬土，天機、貪狼屬木，太陽、廉貞屬火，武曲、七殺屬金，天同、太陰、巨門、天相、破軍屬水；空宮用借來的對宮主星）',vedic:'取所問宮位宮主星的五行（'+SEVEN+'）',astro:'取所問宮位宮主星的五行（'+SEVEN+'）',liuren:'取能生日干的五行',liuyao:'取能生用神的五行',meihua:'取能生體卦的五行',tarot:'取整組牌裡最少或沒有出現的元素（權杖火、聖杯水、錢幣土、寶劍風，風配金）；一樣多時取結果位那張牌的元素',ootk:'取代表牌的元素所缺的助力：看最後一輪結局牌的元素（權杖火、聖杯水、錢幣土、寶劍風，風配金）',mathers:'取整組牌裡最少或沒有出現的元素（權杖火、聖杯水、錢幣土、寶劍風，風配金）',name:'資料裡有生辰喜用時取喜用五行；沒有時，'+THEME_BASIS};
   const shuffledCats=q=>{let h=2166136261;const t=String(q||'');for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}const a=BRACELET_CATS.slice();for(let i=a.length-1;i>0;i--){h=(Math.imul(h,1664525)+1013904223)>>>0;const j=h%(i+1);const x=a[i];a[i]=a[j];a[j]=x;}return a.join('；');};
   const CLOSING_NOTICE='以上屬傳統象徵解讀，供參考，不保證事件；醫療、法律、財務決定要配合實際資料與專業意見。';
-  /* 2026-11-12 vary101：使用者指出回覆「太固定、不像真人講話有變化」。根因是提示詞把每一段的內容、順序、甚至收尾那句話都寫死，模型每次都照同一副骨架填；
-     再叫它「要有變化」沒有用。改由程式替每一次解讀抽一組不同的寫法（開場、把握的說法、順序、做法的寫法、收尾、篇幅、手鍊段的切入），
-     都是安排而不是句子。同一題同一盤會得到同一組，不同的題或盤就不同。 */
-  const STYLE={
-    open:['叫他之後不鋪陳，直接進正文。','稱呼後直接用一句話回答原題，連回他寫明的處境；他只問方向時，不替他補背景。','叫他之後先用一兩句講盤上（籤、牌、卦或命盤）最醒目的那個畫面再進正文；不猜他的心情。'],
-    address:['稱呼用平輩朋友之間的叫法。','稱呼用自然的「朋友」，接著答原題。','稱呼用親近、把他當自己人的叫法。','稱呼用客氣但不生分的叫法。'],
-    conf:['用平常說話的字眼講清楚哪一點最有把握。','不報數字，用程度的說法讓他知道把握有多大。','說清這次能斷到哪裡、哪一層缺少成象。'],
-    /* 2026-11-16 free119：使用者指出每一份解讀都是同一套流程。原因是骨架寫死（複述問題→答案與成數→對照→原因→走向→做法），抽籤只換了細節。改成抽整篇的走法，五種骨架差別很大。 */
-    order:['從最能定方向的落點說起，再解釋另一處如何支持或牽制。','先把斷語與它的象義說在一起，再說此象能管到哪裡。','首段斷所問結果，依本法確有的時位講先後。','按原題各子題的順序說判斷，各自連回實際落點。','先說主判，再釐清可能讓人讀錯的另一處。'],
-    advice:['原題也問做法時，最後接回盤象說一件事。','原題也問做法時，說明哪個象支持進、哪個象支持守。'],
-    close:['最後回到他問題裡的那個字眼收住。','最後用盤上那個畫面收住。','最後用一句只對這個人、這一題才成立的肯定收住。','最後回到本盤對原題能斷到的程度。'],
-    len:['這一部分寫四百到六百字。','這一部分寫六百到八百字。','這一部分寫八百到一千字。'],
-    bracelet:['手鍊段照舊排在「我怎麼看出來的」之後，開頭接回本盤剛才的判斷。','手鍊段照舊排在「我怎麼看出來的」之後，開頭接回盤上的那個畫面。','手鍊段照舊排在「我怎麼看出來的」之後，開頭接回他最放不下的那件事。']
-  };
-  const CONF_CHECK=['已說明最有把握的一點','講把握的地方沒有出現成數、百分比或任何數字','把握是用成立與不成立的條件講的'],LEN_CHECK=['第一部分數過字數，在四百到六百字之間、分成好幾段','第一部分數過字數，在六百到八百字之間、分成好幾段','第一部分數過字數，在八百到一千字之間、分成好幾段'];
-  let lastStyleCheck='';
 /* 2026-11-16 deep112：使用者指出真人算命師會先說中個性、選擇或過去的事，讓人覺得準，而我們的回覆只有保守的建議。
      根因：前面為了防 AI 亂編，把所有關於本人的話都要求成推測口氣，結果沒有任何一句可以讓人拿自己的經歷去對。
      傳統論命本來就先「驗盤」：先講盤上寫明的性情與已經過去的運期，對得上再往下論。這裡把這一步加回來，但只准講盤上指得出的、只講領域與性質、不編具體事件。 */
@@ -363,16 +343,6 @@
     }).filter(Boolean);
     return label+(positions.length?'就'+positions.join('；另看')+'，說明各自能回答原題的哪一部分。':'只取本次能定位的資料。')+'遇到身世、行為或別人的心意，只採本人寫明的情況。';
   }
-  const styleFor=(d,steps,sparse)=>{
-    let h=2166136261;
-    for(const ch of [d.method,d.question,d.styleSalt].join('|'))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
-    const pick=list=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return list[(h>>>8)%list.length];};
-    const conf=pick(STYLE.conf),length=pick(STYLE.len);
-    const full=/全盤|整張命盤|(?:全面|完整)(?:分析|解讀)|逐宮|逐年|逐爻/.test(d.question);
-    lastStyleCheck=sparse?'證據只有一兩處就各說清楚，無須湊字數':CONF_CHECK[STYLE.conf.indexOf(conf)]+(full?'，'+LEN_CHECK[STYLE.len.indexOf(length)]:'，每個主要判斷可由本盤核對');
-    const extent=sparse?'不為篇幅反覆重講。':full?length:'每段解透一個會改變答案的盤面作用，說完即可。';
-    return '【本次寫法】'+[pick(STYLE.address),pick(STYLE.open),conf,pick(STYLE.order),steps?pick(STYLE.advice):'原題只問走向就專心斷走向。',pick(STYLE.close),extent,'直接寫給他。'].join('');
-  };
   const ASK_BRACELET=/手鍊|手串|手珠|水晶|礦石|天鐵|舍利|佩戴|配戴|戴什麼/;
   function wearingIntent(q){
     if(!ASK_BRACELET.test(q))return '';
@@ -380,7 +350,33 @@
     return /這樣如何|這樣好嗎|戴法|這組|這款|戴.{0,15}適合嗎/.test(q)?'current':'';
   }
   const WHOLE_BASIS={bazi:BRACELET_BASIS.bazi,compat:BRACELET_BASIS.compat,ziwei:'取命宮主星的五行（紫微、天府、天梁屬土，天機、貪狼屬木，太陽、廉貞屬火，武曲、七殺屬金，天同、太陰、巨門、天相、破軍屬水；空宮用借來的對宮主星）',vedic:'取上升主星的五行（'+SEVEN+'）',astro:'取上升主星的五行（'+SEVEN+'）'};
-  const commercialFor=(q,m)=>(wearingIntent(q)==='choose'?'原題問的就是適合他的手鍊，所以這一題的答案就是選材：第一部分一開始就講出選哪一款、盤上憑什麼定這個五行，前面「手鍊留到第三部分才講」那一句這一題不適用；第三部分只用兩三句收尾，不換成別款。\n':wearingIntent(q)==='current'?'原題問現有戴法。先照實際戴的組合論本盤能辨的五行，不編左右手及手指的作用。\n':'')+'這是第三部分，寫在「我怎麼看出來的」之後。用二到四句，推薦本人佩戴的一款手鍊，不另起標題：先說出這次解讀裡最需要照顧的一件事（必須是前面已經講過的一個結論），再照下面的選材依據從盤上定出一個五行，從那個五行的材質裡選一款，用一句話講出是盤上哪一項讓你定這個五行，講明它只是提醒自己的信物，並接回你剛才斷出的進退。選材依據：'+(((wearingIntent(q)||(m==='ziwei'&&/^完整命盤$/.test(String(q).trim())))&&WHOLE_BASIS[m])||BRACELET_BASIS[m]||THEME_BASIS)+'。五行配材質（五行配色是傳統取象，不是療效；排列沒有先後之分）：'+shuffledCats(q)+'。只挑一款；五行照選材依據直接取，不另外加減判斷，換一個人來照同一張盤也要取到同一個五行，同一個五行裡有幾款時挑最貼近那件要照顧的事的。不說礦物有療效、能改運、能挽回感情或帶來收益，不編庫存、價格、產地、成分與認證，不把凶象說重來促購。他手頭緊或不想買時，告訴他用身邊現有的東西也能當同樣的提醒。最後自然邀他到靜月之光挑喜歡的設計；盤面無效或程序停止時不做命理選材。\n'+closingReminder.replace('@@STYLECHECK@@',lastStyleCheck)+'\n第四部分：手鍊段之後，另起一行原樣輸出這句提醒：\n'+CLOSING_NOTICE+'\n全文最後兩行原樣輸出：\n'+footer;
+  function requestedAdornment(q,m,unknownHouse){
+    const intent=wearingIntent(q);
+    if(!intent)return '';
+    if(unknownHouse)return '原題問佩戴；時辰未定，不按宮主或上升選材。';
+    if(intent==='current')return '原題問現有戴法；只用已知材質談傳統色彩取象，不編左右手作用，不另推商品。';
+    return '原題明問選材。只在盤面資料足夠時按這個條件說明一種象徵性選項：'+(WHOLE_BASIS[m]||BRACELET_BASIS[m]||THEME_BASIS)+'。可選材質：'+shuffledCats(q)+'。不承諾療效、改運或事件結果，不附賣場。';
+  }
+  // These flags constrain a specific precision, never erase the rest of the reading.
+  function questionLimits(question,tasks){
+    const q=String(question||'');
+    const money=/獎金|新臺幣|新台幣|金額|現金|薪資|薪水|營收|收入|利潤|存款|賠償|匯款|支出|財務|彩金|發票|中獎/;
+    const precise=/(?:多少|幾(?:元|萬|千)|金額區間|數字|落在|區間|達到|突破)|[0-9０-９]+\s*(?:萬|千|元)/;
+    const limits=[];
+    if(money.test(q)&&(precise.test(q)||A(tasks).some(t=>t.goal==='amount'))){
+      limits.push('金額：沒有可核對的實際數據及算法，就不報金額、區間、倍數或命中率。仍用本法說有無承接、支持和阻力；門檻只當原題條件，不當結果。');
+    }
+    if(money.test(q)&&/去年|上年度|前一年度|前一年|上一年|年增|年減|比上[次期]/.test(q)){
+      limits.push('比較：沒有前後兩期同一指標的可比依據，就說增／持平／減未定；不能把本卦、變卦擅自當成兩個年度。若只有本期可讀，另外解釋本期盤象。');
+    }
+    if(/(?:他|她|對方).{0,20}(?:心意|想法|喜歡|愛上|想我|想跟|會不會.{0,8}(?:主動|追求))|暗戀|心裡有我/.test(q)){
+      limits.push('他人心意：可以依所取的角色與位置談互動、成事及阻力；不可把盤象寫成對方已表態、已有某種心情或已同意。');
+    }
+    if(/哪一天|幾月幾日|幾號|確切日期|精準時間|準確時間/.test(q)){
+      limits.push('日期：只有本盤實列、與本題相應的時窗可提作候選；交運、入相或日合不等於事件必在那天發生。');
+    }
+    return limits;
+  }
   function compactObject(v){
     if(Array.isArray(v))return v.map(compactObject);
     if(!v||typeof v!=='object')return v;
@@ -1262,6 +1258,8 @@
       // Source text can contain Latin names, units and punctuation. Preserve it verbatim.
       blocks.push({label:'原句子題核對（每一題都要各自答）',value:lines.join('\n'),priority:0,method:'shared'});
     }
+    const limits=safe?[]:questionLimits(data.question,tasks);
+    if(limits.length)add('本題可判與不可判',limits.join('\n'));
     const situation=root.JYReadingWorkflow?.situation?.(data.question,caseNotes)||data.requestCoverage?.[0]?.coverage?.situation;
     if(data.sourceCoverage?.requestedRecords>1)add('合讀方式','先依每份標記辨別資料屬於誰、來自哪一種方法。只有資料明示是雙人關係盤時才作雙向推論。同一出生資料的衍生結果不可重複計票；結果有歧異時交代各自適用的條件。');
     if(A(data.failures).length)add('未納入的紀錄',data.failures.map(f=>P(f,['sourceEntryIndex','label','method','status','reason','errorCode'])));
@@ -1306,12 +1304,12 @@
         const usable=picked.some(p=>p.visual.kind!=='limit'), restricted=visit.points[0]?.visual.kind==='limit';
         const anchors=picked.slice(0,data.sourceCoverage?.requestedRecords>1?1:3).map(p=>({label:zhText(p.label),detail:zhText(p.gloss?p.detail+'。'+p.gloss:p.detail)}));
         const yi=e.method==='yijing'&&usable?selectedYiEvidence(e,data.question):null;
-        visit.opening={method:procedure.name,anchors,verdict:yi?.verdict||''};
+        visit.opening={method:procedure.name,anchors,verdict:yi?.verdict||'',scope:usable?native.conclusionScope[e.method]:'程序未成立或資料未定，只能讀已確認的部分。'};
         const cues=anchors.map(p=>p.label+'｜'+p.detail);
         if(!usable)cues.push('程序未成立或資料未定，只說清這次能讀到哪一步。');
         else {
           if(restricted)cues.push('先指出缺少哪一層，只依可定位的部分說明。');
-          cues.push(native.conclusionScope[e.method]);
+          cues.push(visit.opening.scope);
           if(yi){
             cues.push(...yi.lines);
             if(yi.verdict)cues.push('依所取原文可下的斷語｜'+yi.verdict);
@@ -1337,16 +1335,14 @@
     };
     const depth=data.method==='astro'&&!natalWestern?'':methodDepth[data.method];
     const unknownHouse=entries.some(e=>(e.method==='vedic'||e.method==='astro')&&(e.chart?.input?.unknownTime||e.chart?.sensitivity?.unknownTime));
-    const safetyClose='先提供安全支持，暫停手鍊、導購與賣場收尾。';
+    const safetyClose='先確認眼前安全，協助找到身邊可陪伴的人與當地緊急支援。不先解盤，不把占卜當安全評估。';
     const end=[
       !safe&&depth?'【本法解讀重點】'+(data.method==='bazi'?baziEvidence:data.method==='ziwei'?ziweiEvidence:'')+depth:'',
-      !safe&&'【這則回覆的樣子】第一部分像當面回訊息。先回答所問，在同一段把主判與本法實際落點的關係說透。再依本盤說哪一處支持或牽制，只有一處就解透一處。年度就談年，有相應時位才談月份。問比較就用同一取法逐項判。',
-      !safe&&'第二部分用一句自然的話帶出「我怎麼看出來的」，每行用生活語言講一件事，括號標出讀者能在本包找到的宮位、牌位、卦爻、詩句或算式。行數依切題依據多寡，有一條就解釋透一條。反證要說明哪一點會讓主要判斷改變；資料沒有相反線索就省略。同一判斷只說一次，重點讓他聽得懂。依本次寫法安排第一部分，再接第二部分及適用的收尾。',
-      !safe&&'【把判斷落回這個人】用他明說的問題限定所取的象。未提供的職業、行為、焦慮與對方的想法都留白。兩人互動的常理不能替代成局之象。物件選材也只回扣已成立的判斷。',
-      !safe&&steps&&situation?.checks?.length&&'原題也問做法，斷盤之後才可補一件切題的事：'+situation.checks[0].question,
-      !safe&&styleFor(data,steps,visits.length===1&&visits[0].points.length<=2), !safe&&verifyFor(visits),
-      !safe&&statedConditions(data.question,data.knownFacts),
-      safe?(root.JYReadingWorkflow?.prepareDeliveryText?.(safetyClose,{question:data.question,notes:caseNotes,methods:entries.map(e=>e.method)})||safetyClose):unknownHouse?'時辰未定，省略依宮主選材。文末保留提醒。\n'+CLOSING_NOTICE+'\n'+footer:'【成稿收尾】\n'+commercialFor(data.question,data.sourceCoverage?.requestedRecords>1&&!entries.some(e=>e.method==='compat')?'combined':data.method)
+      !safe&&'【作答順序】先給每個原題子題的主判，再挑能改變判斷的盤面作用解釋。只在本盤真有反證時交代它如何改判；反證不是虛構另一個故事。若某子題沒有切題資料，用一句話明說缺哪一環，不把整題推回現實常識。',
+      !safe&&steps?'【原題也問行動】命理解讀之後，只給一件與盤面主判有關、本人能自行開始的事；保留原題的時限、費用或其他限制，說明做完可觀察什麼。不要把這一步寫成必然改運。'+(situation?.checks?.length?'如與此題相符，優先核對：'+situation.checks[0].question:''):'',
+      !safe&&verifyFor(visits), !safe&&statedConditions(data.question,data.knownFacts),
+      !safe&&requestedAdornment(data.question,data.sourceCoverage?.requestedRecords>1&&!entries.some(e=>e.method==='compat')?'combined':data.method,unknownHouse),
+      safe?(root.JYReadingWorkflow?.prepareDeliveryText?.(safetyClose,{question:data.question,notes:caseNotes,methods:entries.map(e=>e.method)})||safetyClose):'【收束】不推薦未主動詢問的商品、不加導購連結。用一句話區分盤象與現實結果；'+CLOSING_NOTICE
     ].filter(Boolean).join('\n\n');
     const render=bs=>header.join('\n\n')+'\n\n'+bs.map(b=>'【'+b.label+'】\n'+b.value).join('\n\n')+'\n【資料結束】\n\n'+end;
     const fit=t=>chars(t)<=LIMIT&&bytes(t)<=BYTES;
@@ -1363,7 +1359,7 @@
     const kept=blocks.filter(b=>selected.has(b)),pending=blocks.filter(b=>!selected.has(b));
     let result=build();
     if(!fit(result)){const error=new Error('單次貼上範圍說明超過長度預算；未複製不完整資料。');error.code='SINGLE_PROMPT_SCOPE_OVER_BUDGET';throw error;}
-    const plan={version:VERSION,mode:'single-message',limits:{characters:LIMIT,utf8Bytes:BYTES},characters:chars(result),utf8Bytes:bytes(result),coreBlocks:core.map(b=>b.label),includedBlocks:kept.map(b=>b.label),notExpanded:pending.map(b=>b.label),completeCore:true,originalQuestionPreserved:true,sourceChartMutated:false,consultation:visits,intake:{facts:data.knownFacts||'',priority:data.priority||''},usesReferences:false,requiresAttachment:false,guaranteedExternalPlatformLimit:false};
+    const plan={version:VERSION,mode:'single-message',limits:{characters:LIMIT,utf8Bytes:BYTES},characters:chars(result),utf8Bytes:bytes(result),coreBlocks:core.map(b=>b.label),includedBlocks:kept.map(b=>b.label),notExpanded:pending.map(b=>b.label),completeCore:true,originalQuestionPreserved:true,sourceChartMutated:false,consultation:visits,questionLimits:limits,intake:{facts:data.knownFacts||'',priority:data.priority||''},usesReferences:false,requiresAttachment:false,guaranteedExternalPlatformLimit:false};
     // Keep the same rendered data sections available to the reader, including dates
     // or source text the external model may skip. Unexpanded sections have no entry.
     plan.referenceSections=kept.filter(b=>b.method!=='shared'&&!/本法正統取法|規則來源|行業取象表/.test(b.label))

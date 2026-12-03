@@ -319,4 +319,41 @@ group('只有明問現實做法才附行動，問物件戴法不強換成購物�
   assert.equal(asks('目前如何？','想知道下一步'),true);
   assert.ok(visit('tarot',f.tarot,'左手戴白水晶、右手黑曜石，這樣如何？').body.includes('原題問現有戴法'));
 });
+group('十五法的純解盤沒有商品或賣場，仍提供本法起斷與可查原盤',()=>{
+  for(const [method,chart] of Object.entries(f.charts)){
+    const {body,v}=visit(method,chart,'我在這份工作還有發展嗎？');
+    assert.ok(v.opening.scope,method);
+    assert.match(body,/第一段直接斷原題/);
+    assert.match(body,/本次確有的卦爻、牌位、星宮或原句/);
+    assert.doesNotMatch(body,/【本題正統外的行動】|shopee\.tw|推薦本人佩戴|品類參考|蝦皮賣場|【原題也問行動】/,method);
+    assert.doesNotMatch(api.rereadByMethod(body),/shopee\.tw|蝦皮賣場/,method);
+  }
+});
+
+group('年終：換卦會換財爻，金額與去年比較各自保留，初讀重讀一致',()=>{
+  const q='過年前會領多少新台幣的年終獎金？與上一年度相比是增加、持平還是減少？只依卦象，不要一般職場建議。';
+  for(const [values,evidence] of [[[8,7,7,7,7,7],/伏藏妻財寅木/],[[9,7,7,7,7,6],/明現妻財子水/]]){
+    const chart=c.JYLiuyaoCore.calculate({values,question:q,calendar:{day:'甲子',monthBranch:'辰'}});
+    const {body}=visit('liuyao',chart,q),p=api.get(body).projection;
+    assert.match(focusBlocks(body)[0].value,evidence);
+    assert.ok(body.includes(JSON.stringify(q)));
+    assert.equal(p.questionLimits.length,2);
+    assert.match(p.questionLimits[0],/沒有可核對的實際數據及算法/);
+    assert.match(p.questionLimits[1],/不能把本卦、變卦擅自當成兩個年度/);
+    for(const line of p.questionLimits)assert.ok(body.includes(line)&&api.rereadByMethod(body).includes(line));
+    assert.doesNotMatch(body,/【原題也問行動】|shopee\.tw/);
+  }
+});
+
+group('只在題目有問時附小步驟，保留原題的費用、時間與選材條件',()=>{
+  const q='負債讓我不知道該先處理哪邊。請按牌面找出一件我這星期就能做、也不用再花錢的事，說明為什麼先做。';
+  const {body}=visit('tarot',f.tarot,q);
+  assert.match(body,/【原題也問行動】/);
+  assert.match(body,/保留原題的時限、費用/);
+  assert.ok(body.includes(q));
+  assert.doesNotMatch(body,/shopee\.tw/);
+  const choice=visit('bazi',f.b,'我適合戴哪種水晶手鍊？').body;
+  assert.match(choice,/原題明問選材/);
+  assert.doesNotMatch(choice,/shopee\.tw/);
+});
 console.log('Consultation regression groups:',checked);

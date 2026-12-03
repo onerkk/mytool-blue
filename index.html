@@ -415,7 +415,7 @@
 <noscript>
   <div style="text-align:center;padding:40px;font-family:sans-serif">
     <h2>靜月之光 — 免費AI塔羅・開鑰之法・雷諾曼線上解牌</h2>
-    <p>免費線上AI塔羅占卜：塔羅快讀提供不同牌陣與讀牌設定；開鑰之法使用金色黎明 Book T 程序。抽牌後可複製本次提示詞，帶到你使用的 AI 繼續解讀。AI依問題與牌陣結構給出有邊界的指引，並另行提供不影響占卜裁決的礦物選品建議。</p>
+    <p>免費線上AI塔羅占卜：塔羅快讀提供不同牌陣與讀牌設定；開鑰之法使用金色黎明 Book T 程序。抽牌後可複製本次提示詞，帶到你使用的 AI 繼續解讀。先看本次盤面依據，再用 AI 解讀問題。純解盤不附商品推薦；盤面推論不等於事件已驗證。</p>
     <p>本工具需要啟用 JavaScript 才能使用。請開啟瀏覽器的 JavaScript 功能後重新載入頁面。</p>
   </div>
 </noscript>
@@ -689,7 +689,7 @@
     <button class="btn btn-outline" onclick="goStep(2)"><i class="fas fa-forward"></i> 跳過</button>
     <button class="btn btn-primary" onclick="goStep(2)"><i class="fas fa-arrow-right"></i> 下一步：塔羅牌</button>
   </div>
-  <p class="text-xs text-muted mt-xs" style="text-align:center"><i class="fas fa-info-circle"></i> 多起卦 → 多得「風險提醒＋避雷方向」，跳過僅影響交叉驗證深度</p>
+  <p class="text-xs text-muted mt-xs" style="text-align:center"><i class="fas fa-info-circle"></i> 可跳過。多一份盤只多一個傳統讀法，不表示結果更準。</p>
 </section>
 
 <!-- ========== STEP 2: TAROT ========== -->
@@ -757,7 +757,7 @@
   <div class="card" id="tarot-to-full" style="display:none!important;border:1.5px solid rgba(212,175,55,.25)!important;text-align:center;margin-top:var(--sp-lg);box-shadow:0 0 18px rgba(212,175,55,.04)!important">
     <div style="font-size:1.5rem;margin-bottom:var(--sp-sm)">🌙</div>
     <h3 class="serif text-gold" style="font-size:1.1rem;margin-bottom:var(--sp-xs)">想知道命盤怎麼看這件事？</h3>
-    <p class="text-dim text-sm" style="margin-bottom:var(--sp-md);line-height:1.7">輸入生辰，解鎖八字・紫微・梅花・星盤・吠陀・姓名學<br>七套系統交叉驗證，看得更透更準</p>
+    <p class="text-dim text-sm" style="margin-bottom:var(--sp-md);line-height:1.7">輸入生辰，解鎖八字・紫微・梅花・星盤・吠陀・姓名學<br>多種傳統方法對照：看一致處、差異與限制，不等於預測驗證</p>
 
     <!-- 完整表單 -->
     <div id="tarot-full-form" style="text-align:left">
@@ -1055,7 +1055,7 @@
         <h4 class="text-gold mb-md serif">深度分析</h4>
         <div id="d-jyotish-deep" class="text-sm"></div>
         <div class="divider"></div>
-        <h4 class="text-gold mb-md serif">🔗 三系統交叉驗證</h4>
+        <h4 class="text-gold mb-md serif">🔗 三種傳統取法對照</h4>
         <div id="d-jyotish-crossval" class="text-sm"></div>
         <div class="divider"></div>
         <details style="margin-bottom:.8rem"><summary style="cursor:pointer;color:var(--c-gold);font-size:.9rem;font-weight:600;padding:.4rem 0">🪐 即時行運</summary><div id="d-jyotish-transit" class="text-sm" style="padding-top:.5rem"></div></details>
@@ -1441,8 +1441,8 @@
      導致 detectSpreadType 永遠失效、所有牌陣都跑 10 張凱爾特十字 -->
 <script src="JS/recorded-audio.js?v=20261024h5618ccb860" defer></script>
 <script src="JS/reading-workflow.js?v=20261123h0231f10a77" defer></script>
-<script src="JS/prompt-brief.js?v=20261123h6f51dc9174" defer></script>
-<script src="JS/prompt-packet.js?v=20261123h8be8112098" defer></script>
+<script src="JS/prompt-brief.js?v=20261203hfefbf8f21b" defer></script>
+<script src="JS/prompt-packet.js?v=20261203hefae701f53" defer></script>
 <!-- v29(2026/10/21)：共用提示詞交接導引——攔 JYPromptPacket.copy 單一出口，複製成功後給「打開AI→貼上送出→追問」三步底部卡；十五種工具一次到位，不逐一改各房間。 -->
 <script src="JS/reading-handoff.js?v=20261121h640f2edc2a" defer></script>
 <!-- walk30：全螢幕房間開啟時，背景首頁設為 inert，避免鍵盤／讀屏操作到看不見的首頁。 -->
@@ -1542,7 +1542,7 @@
 <script src="JS/tarot-stage.js?v=20261112hbb2e8ba012" defer></script>
 <script src="JS/pillar-stage.js?v=20261112hb1b06e3800" defer></script>
 <script src="JS/wheel-stage.js?v=20261112hc4d8f0a06c" defer></script>
-<script src="JS/consultation-view.js?v=20261123h9988b7c7ed" defer></script>
+<script src="JS/consultation-view.js?v=20261203h02d4f3705b" defer></script>
 <script src="JS/known-facts.js?v=20261122h088f092b30" defer></script>
 <script src="JS/render_upgrade.js?v=20261024h26d8be775b" defer></script>
 <!-- ★ v70 複製模式引擎：必須最後載入。不進混淆。 -->
@@ -1732,7 +1732,7 @@
     <div class="jy-footer-colophon">
       <p>© 2025–2026 靜月之光</p>
       <p>命理分析僅供參考，不構成醫療、法律或財務建議。</p>
-      <p id="jy-build" data-build="jy-main-879e50b6d7" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build 879e50b6d7</p>
+      <p id="jy-build" data-build="jy-main-668ba61ef7" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build 668ba61ef7</p>
     </div>
   </div>
 </footer>

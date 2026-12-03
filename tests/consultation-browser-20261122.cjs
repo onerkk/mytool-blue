@@ -16,6 +16,7 @@ const types = {'.html':'text/html','.js':'application/javascript','.mjs':'applic
 const rooms = {tarot:'#step-tarot',ootk:'#step-tarot',bazi:'#bazi-screen',ziwei:'#zw-result',compat:'#bzs-screen',personality:'#bzs-screen',meihua:'#meihua-screen',oracle:'#oracle-screen',vedic:'#vedic-page',western:'#western-page',liuyao:'#liuyao-screen',yijing:'#yijing-screen',name:'#nm-room',liuren:'#lr-room',lenormand:'#lenormand-screen'};
 const confirmed = {tarot:'#tarot-ai-wrap .jy-ex-card',ootk:'.ootk-record',bazi:'.bzx-pillars',ziwei:'.zw-ai',compat:'#pair-ziwei-result',personality:'.bzs-type',meihua:'.mhx-ai-card',oracle:'.or-result',vedic:'#vd-result-title',western:'.wx-result-title',liuyao:'.gw-result',yijing:'.gw-result',name:'.nm-result-title',liuren:'.lr-workspace',lenormand:'.ln-spread-board'};
 const q = '未來三個月這份工作的合作條件如何，哪些變化需要留意？';
+const bonusQuestion='過年前會領多少新台幣的年終獎金？與上一年度相比是增加、持平還是減少？';
 const relationshipQuestion='我和她會走到交往嗎？';
 const relationshipCasts={huan:[8,7,8,8,9,9],xian:[8,8,7,7,7,8]};
 const datedQuestion='我想約合作方試做小量包裝。十月八日至十五日，盤上哪兩個候選日值得聯絡？請各配對原來的觸發條件。';
@@ -98,8 +99,8 @@ async function go(page,kind,variant){
   } else if(kind==='liuyao'||kind==='yijing'){
     const room=page.locator(rooms[kind]);
     await room.locator('[data-mode="manual"]').click();
-    const values=relationshipCasts[variant]||[6,7,8,9,7,8];
-    await room.locator('textarea').first().fill(relationshipCasts[variant]?relationshipQuestion:q);
+    const values=variant==='bonus'?[8,7,7,7,7,7]:relationshipCasts[variant]||[6,7,8,9,7,8];
+    await room.locator('textarea').first().fill(variant==='bonus'?bonusQuestion:relationshipCasts[variant]?relationshipQuestion:q);
     for(let i=0;i<6;i++)await room.locator('select[data-manual="'+i+'"]').selectOption(String(values[i]));
     await room.locator('[data-action="start"]').click();
   } else if(kind==='bazi'){
@@ -279,7 +280,15 @@ async function run(browser,kind){
     const home=page.locator('.at-tools button[data-tool]');await home.first().waitFor();row.portals=await home.count();assert.equal(row.portals,14);
     await visible(page,'.at-tools button[data-tool="'+(tool==='personality'?'compat':tool)+'"]').click();row.entered=true;
     await go(page,tool,variant);row.result=true;
-    let currentQuestion=relationshipCasts[variant]?relationshipQuestion:variant==='dates'?datedQuestion:variant==='compare'?nameQuestion:q;
+    if(variant==='bonus'){
+      const consult=page.locator('.jy-consult:visible').first();
+      const limits=consult.locator('details.jc-limits');
+      await limits.waitFor({state:'visible'});
+      assert.equal(await limits.locator('li:visible').count(),2);
+      assert.match(await limits.innerText(),/沒有可核對的實際數據及算法.*不能把本卦、變卦擅自當成兩個年度/s);
+      assert.match(await consult.locator('details.jc-opening').first().innerText(),/伏藏妻財寅木/);
+    }
+    let currentQuestion=variant==='bonus'?bonusQuestion:relationshipCasts[variant]?relationshipQuestion:variant==='dates'?datedQuestion:variant==='compare'?nameQuestion:q;
     if(variant==='edit'){
       const region=page.locator('.jy-consult:visible').first();
       await region.locator('.jc-observe summary').click();
