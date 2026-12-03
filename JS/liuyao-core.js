@@ -157,15 +157,38 @@
     list.forEach(function(re){if(re.test(q))out.push({label:label,weight:weight,match:(q.match(re)||[''])[0]});});
   }
   function scoreEvidence(items){return items.reduce(function(sum,x){return sum+x.weight;},0);}
+// BEGIN SHARED FINANCIAL QUESTION
+function financialSubject(question) {
+  var q = String(question || '').replace(/\s+/g, '');
+  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
+  if (noun) return noun[0];
+  // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
+  return bonus ? (bonus[1] || bonus[0]) : '';
+}
+function isFinancialQuestion(question) {
+  return Boolean(financialSubject(question));
+}
+function isFinancialAmountQuestion(question) {
+  var clauses = String(question || '').replace(/\s+/g, '').split(/[？?；;。！!]/);
+  return clauses.some(function (clause) {
+    if (!isFinancialQuestion(clause)) return false;
+    if (/(?:機率|概率|成功率|比率|人數|人数)(?:有|是|為|为)?多少/.test(clause)) return false;
+    return /多少(?![人個个位次張张組组項项枚份件天日月年歲岁家種种本台臺倍成％%點点筆笔單单顆颗條条間间封通則则]|小[時时]|分[鐘钟])|[幾几](?:元|[萬万]|千|百|[塊块])|(?:金[額额])(?:[區区][間间]|[為为]何|是|落在|大概)|[確确]切金[額额]|[價价]位/.test(clause);
+  });
+}
+// END SHARED FINANCIAL QUESTION
   function resolveQuestionIntent(question){
     var q=normalizeQuestion(question),frames=[];
     function add(id,domain,relative,role,evidence){if(evidence.length)frames.push({id:id,domain:domain,relative:relative,role:role,score:scoreEvidence(evidence),evidence:evidence});}
-    var amount=/多少(?:錢|元|塊|萬|獎金|彩金)?|幾(?:元|塊|萬|千|百)|金額|營業額|營收(?:多少|幾)?|收入(?:多少|幾)?|獲利(?:多少|幾)?/;
-    var draw=/(?:統一)?發票.{0,8}(?:開獎|對獎|中獎|中多少)|(?:開獎|對獎).{0,8}(?:發票|彩券|彩票|樂透)|中獎|獎金|彩金|頭獎|特獎|特別獎|大樂透|威力彩|今彩|樂透|彩券|彩票|刮刮樂|抽獎/;
-    var money=/(?:年終|年終獎金|三節獎金|績效獎金|加薪|調薪|津貼|補助|退稅|錢|金錢|現金|營業額|營收|收入|獲利|利潤|毛利|淨利|貨款|回款|收款|款項|薪資|薪水|工資|報酬|佣金|分紅|賠償金|租金|財運|求財|資金|回本|收益|賺錢|賺到|拿到.*錢|收到.*錢|討債|還錢|欠款|投資|股票|基金|股利|股息)/;
+    var draw=/(?:統一)?發票.{0,8}(?:開獎|對獎|中獎|中多少)|(?:開獎|對獎).{0,8}(?:發票|彩券|彩票|樂透)|中獎|彩金|頭獎|特獎|特別獎|大樂透|威力彩|今彩|樂透|彩券|彩票|刮刮樂|抽獎/;
+    var money=/(?:三節獎金|績效獎金|加薪|調薪|津貼|補助|退稅|錢|金錢|現金|營業額|營收|收入|獲利|利潤|毛利|淨利|貨款|回款|收款|款項|薪資|薪水|工資|報酬|佣金|分紅|賠償金|租金|財運|求財|資金|回本|收益|賺錢|賺到|拿到.*錢|收到.*錢|討債|還錢|欠款|投資|股票|基金|股利|股息)/;
     var wealth=[];evidenceHit([draw],q,140,'中獎／獎金事件',wealth);evidenceHit([money],q,120,'實際金錢得失',wealth);
-    if(amount.test(q)&&(draw.test(q)||money.test(q)))wealth.push({label:'詢問金額',weight:50,match:(q.match(amount)||[''])[0]});
-    if(/(?:中|得|拿|收|領|賺|獲).{0,6}(?:多少|錢|金|款|獎|收入|利潤)/.test(q))wealth.push({label:'取得金錢結果',weight:90,match:(q.match(/(?:中|得|拿|收|領|賺|獲).{0,6}(?:多少|錢|金|款|獎|收入|利潤)/)||[''])[0]});
+    var subject=financialSubject(q);
+    var amount=isFinancialAmountQuestion(q)||(money.test(q)||draw.test(q))&&/多少(?:錢|元|萬|塊)|幾(?:元|萬|千|塊)|金額/.test(q);
+    if(subject&&!money.test(q))wealth.push({label:'實際金錢得失',weight:120,match:subject});
+    if(amount)wealth.push({label:'詢問金額',weight:50,match:(q.match(/多少|[幾几].|金[額额]|[價价]位/)||[subject])[0]});
+    if((subject||draw.test(q)||money.test(q))&&/(?:中|得|拿|收|領|賺|獲).{0,6}(?:多少|錢|金|款|獎|收入|利潤)/.test(q))wealth.push({label:'取得金錢結果',weight:90,match:(q.match(/(?:中|得|拿|收|領|賺|獲).{0,6}(?:多少|錢|金|款|獎|收入|利潤)/)||[''])[0]});
     add('financial-gain','wealth','妻財','事情用神',wealth);
 
     var career=[],careerOutcome=/(?:上班|值班|輪班|交接|代班|調班|出勤|求職|找工作|錄取|面試|升遷|升職|職位|主管|考公職|轉職|換工作|失業|裁員|辭職|聘用|offer|官司|訴訟|工作.{0,8}(?:找到|保住|穩定|去留|發展)|事業.{0,8}(?:發展|升遷|去留)|副業.{0,8}(?:發展|去留|做下去|擴大))/i;
@@ -201,12 +224,12 @@
     var high=frames.filter(function(f){return f.score>=90;});
     if(high.length){
       var hasWealth=high.some(function(f){return f.domain==='wealth';});
-      if(hasWealth&&amount.test(q))high=high.filter(function(f){return f.domain==='wealth'||(f.score>=120&&f.domain!=='career');});
+      if(hasWealth&&amount)high=high.filter(function(f){return f.domain==='wealth'||(f.score>=120&&f.domain!=='career');});
       frames=high;
     }else frames=[];
     if(health.length){var kin=frames.filter(function(f){return f.domain==='kin';});if(kin.length)frames=frames.filter(function(f){return f.id!=='self-health';});}
     var seen={},resolved=[];frames.sort(function(a,b){return b.score-a.score;}).forEach(function(f){var key=f.relative+'|'+f.role;if(!seen[key]){seen[key]=1;resolved.push(f);}});
-    return {question:q,status:resolved.length?'resolved':'unresolved',frames:resolved,facets:{amount:amount.test(q),timing:/何時|什麼時候|多久|哪天|哪月|哪年|期限|月底|本月|今天|明天|今年|明年/.test(q),intimacy:intimacyFacet}};
+    return {question:q,status:resolved.length?'resolved':'unresolved',frames:resolved,facets:{amount:amount,timing:/何時|什麼時候|多久|哪天|哪月|哪年|期限|月底|本月|今天|明天|今年|明年/.test(q),intimacy:intimacyFacet}};
   }
   function structuredTarget(relative,role,priority,intent){
     return {selector:relative==='世'||relative==='應'?'role':relative==='世應'?'roles':'relative',value:relative,relative:relative,role:role,priority:priority||'primary',intent:intent||null};

@@ -1,11 +1,32 @@
 /* 六壬大全卷三分類占。Consume liuren-core's actual annual() participant schema. */
 (function(root){'use strict';
-  const VERSION='20261016case28',SOURCE='https://zh.wikisource.org/zh-hant/六壬大全/3';
+  const VERSION='20261203native135',SOURCE='https://zh.wikisource.org/zh-hant/六壬大全/3';
   const A=x=>Array.isArray(x)?x:[],clone=x=>x==null?null:JSON.parse(JSON.stringify(x));
   const B=Array.from('子丑寅卯辰巳午未申酉戌亥');
+// BEGIN SHARED FINANCIAL QUESTION
+function financialSubject(question) {
+  var q = String(question || '').replace(/\s+/g, '');
+  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
+  if (noun) return noun[0];
+  // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
+  return bonus ? (bonus[1] || bonus[0]) : '';
+}
+function isFinancialQuestion(question) {
+  return Boolean(financialSubject(question));
+}
+function isFinancialAmountQuestion(question) {
+  var clauses = String(question || '').replace(/\s+/g, '').split(/[？?；;。！!]/);
+  return clauses.some(function (clause) {
+    if (!isFinancialQuestion(clause)) return false;
+    if (/(?:機率|概率|成功率|比率|人數|人数)(?:有|是|為|为)?多少/.test(clause)) return false;
+    return /多少(?![人個个位次張张組组項项枚份件天日月年歲岁家種种本台臺倍成％%點点筆笔單单顆颗條条間间封通則则]|小[時时]|分[鐘钟])|[幾几](?:元|[萬万]|千|百|[塊块])|(?:金[額额])(?:[區区][間间]|[為为]何|是|落在|大概)|[確确]切金[額额]|[價价]位/.test(clause);
+  });
+}
+// END SHARED FINANCIAL QUESTION
   function topic(q){
     const out=[];q=String(q||'');
-    if(/財|錢|钱|收入|利潤|利润|買賣|买卖|交易|求財|求财/.test(q))out.push('wealth');
+    if(/財|錢|钱|收入|利潤|利润|買賣|买卖|交易|求財|求财/.test(q)||isFinancialQuestion(q))out.push('wealth');
     if(/行人|回來|回来|歸來|归来|失聯|失联|人在何方|何時回|何时回/.test(q))out.push('traveler');
     if(/病|疾病|康復|康复|住院|症狀|症状/.test(q))out.push('illness');
     if(/空亡|虛假|虚假|落空|能不能成|是否成/.test(q))out.push('void-general');
@@ -33,6 +54,8 @@
       const places=A(r.plate).filter(x=>x.kinship==='妻財');
       checks.push({id:'wealth-placements',topic:'wealth',status:places.length?'calculated':'not-found',evidence:clone(places),
         readingScope:'妻財實際落點、旬空與生克條件；見財不保證得財。'});
+      const dragon=A(r.plate).filter(x=>x.general==='青龍');
+      checks.push({id:'wealth-green-dragon',topic:'wealth',status:dragon.length?'calculated':'not-found',evidence:clone(dragon),readingScope:'青龍為求財輔類神，保留實際六親與旺衰空亡，不把它直接當財星或金額。'});
       // The cited rule concerns BOTH heaven and earth being void, not merely first.empty.
       const empty=A(r.xun?.empty),both=places.filter(x=>empty.includes(x.earth)&&empty.includes(x.sky||x.branch));
       checks.push({id:'wealth-void',topic:'wealth',status:both.length?'matched':'not-matched',evidence:clone(both),

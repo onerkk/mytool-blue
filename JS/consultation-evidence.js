@@ -90,7 +90,7 @@
       [/升遷|主管|考試|錄取|功名/, '功名'], [/生意|開店|攤位|營業/, '經商'], [/收入|款項|財運|錢/, '求財'],
       [/結婚|婚姻/, '婚姻'], [/搬家|移居/, '移居'], [/找人|尋人/, '尋人'], [/家人|家事/, '家事']
     ];
-    const name = categories.find(([rx]) => rx.test(q))?.[1];
+    const name = categories.find(([rx, name]) => rx.test(q) || (name === '求財' && root.JYReadingWorkflow?.isFinancialQuestion?.(q)))?.[1];
     const cat = list(d.categories).find(p => name && p.name === name && p.present);
     const tags = { supportive: '有利', caution: '留意阻力', conditional: '有成立條件', delay: '待時', late: '偏晚', early: '偏早', negative: '不利', neutral: '平', waiting: '需等待' };
     const qualified = cat && [...list(cat.textFeatureTags).map(t => tags[t]).filter(Boolean), ...list(cat.traditionalTimingTokens)].join('、');

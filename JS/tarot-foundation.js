@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), function () {
   'use strict';
 
-  var VERSION = '104.3.0';
+  var VERSION = '104.3.1';
   var SCHEMA = 'jy.tarot.foundation/6';
 
   function text(v) { return v == null ? '' : String(v).trim(); }
@@ -618,6 +618,7 @@
     var q=normalize(question).replace(/\s/g,'');
     if(!q)return false;
 
+    if(isFinancialAmountQuestion(q))return true;
     // Explicit monetary / scalar wording. Keep count and probability as separate dimensions.
     if(/(?:多少錢|多少金額|具體(?:金額|數字|數值)|確切(?:金額|數字|數值)|價位)/.test(q))return true;
     if(/(?:薪水|薪資|收入|營收|營業額|獲利|利潤|成本|價格|售價|金額|獎金|彩金|中獎金額)(?:是多少|有多少|能有多少|會有多少|多少)/.test(q))return true;
@@ -799,18 +800,18 @@ function analyzeReadingQuestion(value) {
   var ONTOLOGY={
     privateState:['暗戀','喜歡','愛','在乎','欣賞','心動','好感','討厭','害怕','擔心','懷疑','信任','想法','心裡','內心','真心','感受','態度','意圖','打算','願意','不願意','同意','不同意','有意思','需要','偏好','渴望','想要'],
     overtAction:['告白','表白','追求','聯絡','回覆','邀約','邀請','約會','遇到','遇見','碰到','碰上','遇上','做愛','愛愛','性交','性行為','上床','發生關係','交往','分手','復合','結婚','承諾','同意','接受','拒絕','嘗試','參與','參加','取消','調整','改變','開始','繼續','買','賣','租','換','使用','採用','選擇','選品','挑選','上架','刊登','試賣','定價','推廣','曝光','出貨','靠近','示好','說出口','坦白','確認關係','錄取','升遷','付款','入帳','到貨','成交','簽約','離職','轉職','搬家','出發','回來'],
-    money:['錢','金額','獎金','收入','營業額','營收','業績','價格','薪資','薪水','款項','現金','中獎','抽獎','發票','彩券','樂透','威力彩','大樂透','刮刮樂','退款','回饋'],
+    money:['錢','金額','獎金','年終獎金','年终奖','退休金','退休俸','資遣費','分紅','紅利','存款','儲蓄','月薪','底薪','工資','薪酬','津貼','報酬','股利','股息','貸款','收入','營業額','營收','業績','價格','薪資','薪水','款項','現金','中獎','抽獎','發票','彩券','樂透','威力彩','大樂透','刮刮樂','退款','回饋'],
     countUnits:['張','次','件','份','人','筆','單','顆','條','位','個','組','家','間','封','通','則'],
     timeUnits:['秒','分鐘','分','小時','時','天','日','週','星期','月','個月','年'],
     moneyUnits:['元','塊','千元','萬元','萬','千','百萬','億'],
-    moneyMeasureNouns:['錢','金額','獎金','收入','營業額','營收','業績','價格','薪資','薪水','款項','現金','退款','回饋'],
+    moneyMeasureNouns:['錢','金額','獎金','年終獎金','年终奖','退休金','退休俸','資遣費','分紅','紅利','存款','儲蓄','月薪','底薪','工資','薪酬','津貼','報酬','股利','股息','貸款','收入','營業額','營收','業績','價格','薪資','薪水','款項','現金','退款','回饋'],
     ageUnits:['歲','年次'],
     probabilityUnits:['%','％','成'],
     profile:['外貌','長相','身高','體型','職業','哪裡人','個性','性格','特徵','類型','年輕','同齡','成熟','年長','年紀','年齡','相處模式'],
     domains:{
       relationship:['感情','愛情','戀愛','婚姻','桃花','曖昧','復合','分手','告白','表白','坦白心意','暗戀','喜歡','好感','欣賞','心動','有意思','愛','交往','約會','約我','追求','示好','伴侶','女友','男友','老婆','老公','現任','正緣','對象','配偶','性伴侶','肉體桃花'],
       work:['工作','事業','職場','公司','主管','同事','升遷','職位','作業員','錄取','轉職','離職','職涯','正職','本業','副業','上班','下班','值班','輪班','交接','代班','出勤','排班','調班','請假'],
-      finance:['財運','求財','破財','損失','賠錢','財務','經濟','錢','收入','薪水','薪資','營業額','營收','業績','淨賺','淨利','毛利','利潤','獲利','成本','現金流','負債','還款','獎金','中獎','發票','付款','入帳'],
+      finance:['財運','求財','年終獎金','年终奖','退休金','退休俸','資遣費','分紅','紅利','存款','儲蓄','月薪','底薪','工資','薪酬','津貼','報酬','股利','股息','貸款','破財','損失','賠錢','財務','經濟','錢','收入','薪水','薪資','營業額','營收','業績','淨賺','淨利','毛利','利潤','獲利','成本','現金流','負債','還款','獎金','中獎','發票','付款','入帳'],
       health:['健康','身體','疾病','症狀','懷孕','醫療','醫生','住院','體檢','健檢','健康檢查','員工健康檢查','員工健檢'],
       family:['家庭','家人','父母','爸爸','媽媽','孩子','子女'],
       study:['學業','考試','學習','學校','成績','升學'],
@@ -961,6 +962,7 @@ function analyzeReadingQuestion(value) {
     return PERSONISH.test(t)||/^(?:這|那|該|此|另一|某|本|目前|現在)/.test(t)||/[A-Za-z0-9甲乙丙丁一二三四五六七八九十]$/.test(t)||/(?:公司|廠商|供應商|客戶|主管|同事|朋友|方案|選項|工作|職位|房子|房屋|店家|平台|產品|服務|合約|計畫|計畫案|專案)$/.test(t);
   }
   function domainIds(s){var ids=[];Object.keys(ONTOLOGY.domains).forEach(function(id){if(hasAny(s,ONTOLOGY.domains[id]))ids.push(id);});
+    if(isFinancialQuestion(s)&&ids.indexOf('finance')<0)ids.push('finance');
     var lexical=lexicalInterpretation(s);
     if(lexical&&lexical.surface==='公司體檢'){
       ids=ids.filter(function(id){return id!=='health'&&id!=='commerce';});
@@ -1089,7 +1091,7 @@ function analyzeReadingQuestion(value) {
       else if(hasAny(unit,ONTOLOGY.probabilityUnits)||/機率|概率|成功率|勝率/.test(s))dims.push('probability');
       // Unit semantics outrank surrounding topic. 多少張發票 is a count even in a money context.
       else if(hasAny(unit,ONTOLOGY.countUnits))dims.push('count');
-      else if(hasAny(unit,ONTOLOGY.moneyUnits)||hasAny(unit,ONTOLOGY.moneyMeasureNouns)||hasAny(s,ONTOLOGY.money))dims.push('amount');
+      else if(hasAny(unit,ONTOLOGY.moneyUnits)||hasAny(unit,ONTOLOGY.moneyMeasureNouns)||isFinancialAmountQuestion(s)||hasAny(s,ONTOLOGY.money))dims.push('amount');
       // Unknown measure words are quantities, not automatically discrete counts.
       else if(unit)dims.push('quantity');
       else dims.push(hasAny(s,ONTOLOGY.money)?'amount':'quantity');
@@ -1680,6 +1682,27 @@ function analyzeReadingQuestion(value) {
 // BEGIN SHARED QUESTION PROFILE
 /* 題目輪廓：全站唯一的題意判斷。焦點層、牌義分類、跨方法推薦都讀這裡，不再各自寫正規式。
    由 scripts/build-question-profile.cjs 原樣嵌入各使用檔；tests/question-profile-sync-20261023.cjs 核對各嵌入版本逐字一致。 */
+// BEGIN SHARED FINANCIAL QUESTION
+function financialSubject(question) {
+  var q = String(question || '').replace(/\s+/g, '');
+  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
+  if (noun) return noun[0];
+  // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
+  return bonus ? (bonus[1] || bonus[0]) : '';
+}
+function isFinancialQuestion(question) {
+  return Boolean(financialSubject(question));
+}
+function isFinancialAmountQuestion(question) {
+  var clauses = String(question || '').replace(/\s+/g, '').split(/[？?；;。！!]/);
+  return clauses.some(function (clause) {
+    if (!isFinancialQuestion(clause)) return false;
+    if (/(?:機率|概率|成功率|比率|人數|人数)(?:有|是|為|为)?多少/.test(clause)) return false;
+    return /多少(?![人個个位次張张組组項项枚份件天日月年歲岁家種种本台臺倍成％%點点筆笔單单顆颗條条間间封通則则]|小[時时]|分[鐘钟])|[幾几](?:元|[萬万]|千|百|[塊块])|(?:金[額额])(?:[區区][間间]|[為为]何|是|落在|大概)|[確确]切金[額额]|[價价]位/.test(clause);
+  });
+}
+// END SHARED FINANCIAL QUESTION
 function jyQuestionProfile(question){
   var q=String(question||'');
   // 結構詞族：人物詞（代名詞、女／男＋孩生人性友方、稱謂、親屬）與情感動詞；組合出現就算感情題、出現人物詞就算有第三人。
@@ -1690,11 +1713,11 @@ function jyQuestionProfile(question){
     ['love_legacy',/感情|戀|恋|喜歡|喜欢|復合|复合|曖昧|暧昧|婚|對象|对象|伴侶|伴侣|桃花|交往|分手|前任|老公|老婆|男友|女友|正緣|正缘|在一起|告白|約會|约会|心意|真心|愛我|爱我|想我|聯絡我|联络我|回我|他對我|她對我|他跟我|她跟我|肉體|肉体|上床|親密|亲密/],
     ['business',/合夥|進(?:一批|一些|些)?貨|批貨|囤貨|副業|副业|賣場|卖场|網拍|网拍|生意|經營|经营|創業|创业|開店|开店|接案|工作室|品牌|客人|客戶|客户|訂單|订单|營收|营收|營業額|营业额|進貨|进货|庫存|库存|蝦皮|虾皮|電商|电商|攤|店/],
     ['career',/公務員|公職|國考|轉行|裁員|資遣|研究所|升學|考(?:上|試|研|證照|公職|大學)|工作|事業|事业|職|职|轉職|转职|離職|离职|升遷|升迁|老闆|老板|主管|公司|部門|部门|上班|跳槽|績效|绩效|發展|发展|面試|面试|考試|考试|學業|学业|讀書|读书|同事|錄取|录取/],
-    ['wealth',/年終|年终|獎金|奖金|紅利|分紅|加薪|調薪|津貼|補助|退稅|領多少|拿多少|開銷|超支|樂透|彩券|財|财|錢(?!包)|钱(?!包)|收入|薪|投資|投资|股|債|债|貸|贷|存款|買房|买房|買.{0,5}房子|賣.{0,5}房子|房貸|房價|買車|借|發票|发票|中獎|中奖/],
+    ['wealth',/獎金|奖金|紅利|分紅|加薪|調薪|津貼|補助|退稅|領多少|拿多少|開銷|超支|樂透|彩券|財|财|錢(?!包)|钱(?!包)|收入|薪|投資|投资|股|債|债|貸|贷|存款|買房|买房|買.{0,5}房子|賣.{0,5}房子|房貸|房價|買車|借|發票|发票|中獎|中奖/],
     ['health',/傷|住院|出院|開刀|復健|失眠|睡不著|頭痛|不舒服|疼|痛|健康|病|身體|身体|手術|手术|醫|医|檢查|检查|睡眠|焦慮|焦虑|憂鬱|忧郁|抑郁|好轉|好转|康復|康复|懷孕|怀孕|睡不好|睡不飽|備孕|懷上|生產|胎|生(?:兒子|女兒|小孩|孩子|男|女)|月經|過敏|減肥|體重/],
     ['move',/搬|出國|出国|移民|留學|留学|旅行|換地方|换地方|遷移|迁移/]
   ];
-  var domain='general';for(var i=0;i<DOMAIN_RULES.length;i++){if(DOMAIN_RULES[i][1].test(q)){domain=DOMAIN_RULES[i][0]==='love_legacy'?'love':DOMAIN_RULES[i][0];break;}}
+  var domain='general';for(var i=0;i<DOMAIN_RULES.length;i++){if(DOMAIN_RULES[i][1].test(q)||(DOMAIN_RULES[i][0]==='wealth'&&isFinancialQuestion(q))){domain=DOMAIN_RULES[i][0]==='love_legacy'?'love':DOMAIN_RULES[i][0];break;}}
   var asks={
     timing:/何時|什麼時候|什么时候|哪一天|哪一年|哪年|幾月|几月|哪個月|多久|時機|时机|幾時|什麼時間|要等多久/.test(q),
     amount:/多少錢|多少元|幾塊|幾萬|幾千|多少|幾個|幾次|幾張|幾人|機率|百分之|幾成|中多少|賺多少|賠多少/.test(q),
@@ -2349,5 +2372,5 @@ function recommendReadingSystem(question, options) {
     var ref=function(i){return {index:i,ordinal:i+1,id:cards[i].id,name:cards[i].n||cards[i].name,isUp:cards[i].isUp};};
     return {profile:'MATHERS_1888_PACKET_REVERSED_TOP_FIRST',source:'https://sacred-texts.com/tarot/mathers/mtar04.htm',stackBottomToTop:bottomToTop.map(ref),circle:circle.map(ref),significatorPair:{significator:{id:significator.id,name:significator.n||significator.name},card:ref(65)},pairs:pairs.map(function(p){return p.map(ref);}),unpaired:ref(64),cardCount:66,policy:'依66、1；65、2…34、33逐張覆在堆頂，再由頂牌發成圓；因此首33末66符合原文明示。末讀S與66，再按原文明列最末序號配對33與1、34與2…，最後原序65單張。這是明示起訖與實物堆頂約束的重建政策；不暗改三時區排印異字、不重抽或翻轉牌。'};
   }
-  return {VERSION:VERSION,SCHEMA:SCHEMA,OBSERVABLES:OBSERVABLES,METHODS:METHODS,METHOD_PROTOCOLS:METHOD_PROTOCOLS,mathersThirdCircle:mathersThirdCircle,normalizeQuestion:normalize,questionFocus:questionFocus,spreadDirectives:spreadDirectives,parseChineseNumber:parseChineseNumber,detectExactValueRequest:detectExactValueRequest,compileQuestion:compileQuestion,routeQuestion:routeQuestion,instantiateMethod:instantiateMethod,analyzeReadingQuestion:analyzeReadingQuestion,recommendSystem:recommendReadingSystem,getMethod:method,getMethodProtocol:function(id){return clone(METHOD_PROTOCOLS[id]||null);},getDignityLines:dignityLines,getDependencyGroups:dependencyGroups,getCompatibilityEdges:compatibilityEdges,validateMethodRegistry:validateMethodRegistry};
+  return {VERSION:VERSION,SCHEMA:SCHEMA,OBSERVABLES:OBSERVABLES,METHODS:METHODS,METHOD_PROTOCOLS:METHOD_PROTOCOLS,mathersThirdCircle:mathersThirdCircle,normalizeQuestion:normalize,questionFocus:questionFocus,spreadDirectives:spreadDirectives,parseChineseNumber:parseChineseNumber,detectExactValueRequest:detectExactValueRequest,isFinancialQuestion:isFinancialQuestion,isFinancialAmountQuestion:isFinancialAmountQuestion,compileQuestion:compileQuestion,routeQuestion:routeQuestion,instantiateMethod:instantiateMethod,analyzeReadingQuestion:analyzeReadingQuestion,recommendSystem:recommendReadingSystem,getMethod:method,getMethodProtocol:function(id){return clone(METHOD_PROTOCOLS[id]||null);},getDignityLines:dignityLines,getDependencyGroups:dependencyGroups,getCompatibilityEdges:compatibilityEdges,validateMethodRegistry:validateMethodRegistry};
 });

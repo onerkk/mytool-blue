@@ -4,7 +4,7 @@
  */
 (function(root){
  'use strict';
- const VERSION='20261016case28',DAY=86400000,G=Array.from('甲乙丙丁戊己庚辛壬癸'),B=Array.from('子丑寅卯辰巳午未申酉戌亥'),E=['木','火','土','金','水'],BE=[4,2,0,0,2,1,1,2,3,3,2,4],GE=[0,0,1,1,2,2,3,3,4,4],HE=[1,0,11,10,9,8,7,6,5,4,3,2],MUB=[7,10,4,1,4];
+ const VERSION='20261203native135',DAY=86400000,G=Array.from('甲乙丙丁戊己庚辛壬癸'),B=Array.from('子丑寅卯辰巳午未申酉戌亥'),E=['木','火','土','金','水'],BE=[4,2,0,0,2,1,1,2,3,3,2,4],GE=[0,0,1,1,2,2,3,3,4,4],HE=[1,0,11,10,9,8,7,6,5,4,3,2],MUB=[7,10,4,1,4];
  const mod=(n,m=12)=>(n%m+m)%m,pad=n=>String(n).padStart(2,'0'),iso=n=>new Date(n).toISOString(),seasonState=(a,m)=>a===m?'旺':mod(m+1,5)===a?'相':mod(a+1,5)===m?'休':mod(a+2,5)===m?'囚':'死';
  const SOURCES={earth18:'https://zh.wikisource.org/wiki/選擇紀要/上編',liuren:'https://zh.wikisource.org/zh-hant/六壬大全_(四庫全書本)/全覽',astronomy:'https://github.com/cosinekitty/astronomy'};
  function finiteCoordinate(value,bound,label){if(value==null||value==='')return null;const n=Number(value);if(!Number.isFinite(n)||Math.abs(n)>bound)throw Error(label+'無效');return n;}
@@ -34,10 +34,31 @@
    const monthIndex=B.indexOf(monthBranch),seasonIndex=monthIndex>=0?Math.floor(mod(monthIndex-2)/3):null,base=prev?.element??(seasonIndex==null?null:[0,1,3,4][seasonIndex]),wholeMonthElement=monthIndex<0?null:BE[monthIndex],active=profile==='whole-month'?wholeMonthElement:earth18?2:base;
    return {profile,status:active==null?'insufficient-calendar':'calculated',activeElement:active==null?null:E[active],activeElementIndex:active,wholeMonthElement:wholeMonthElement==null?null:E[wholeMonthElement],earth18Active:earth18,earth18Interval:next?{start:iso(earthStart),endExclusive:iso(next.instant),nextFourStart:next.name,durationDays:18}:null,precedingFourStart:prev?{name:prev.name,instant:iso(prev.instant)}:null,states:active==null?{}:Object.fromEntries(E.map((e,i)=>[e,seasonState(i,active)])),source:profile==='earth18'?SOURCES.earth18:SOURCES.liuren,sourceAudit:'六壬大全物類明列辰戌丑未各寄旺18日，並有全季土旺用語；18日具名界採神樞經四立前18日，整月版並列不混用。'};
  }
+// BEGIN SHARED FINANCIAL QUESTION
+function financialSubject(question) {
+  var q = String(question || '').replace(/\s+/g, '');
+  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
+  if (noun) return noun[0];
+  // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
+  return bonus ? (bonus[1] || bonus[0]) : '';
+}
+function isFinancialQuestion(question) {
+  return Boolean(financialSubject(question));
+}
+function isFinancialAmountQuestion(question) {
+  var clauses = String(question || '').replace(/\s+/g, '').split(/[？?；;。！!]/);
+  return clauses.some(function (clause) {
+    if (!isFinancialQuestion(clause)) return false;
+    if (/(?:機率|概率|成功率|比率|人數|人数)(?:有|是|為|为)?多少/.test(clause)) return false;
+    return /多少(?![人個个位次張张組组項项枚份件天日月年歲岁家種种本台臺倍成％%點点筆笔單单顆颗條条間间封通則则]|小[時时]|分[鐘钟])|[幾几](?:元|[萬万]|千|百|[塊块])|(?:金[額额])(?:[區区][間间]|[為为]何|是|落在|大概)|[確确]切金[額额]|[價价]位/.test(clause);
+  });
+}
+// END SHARED FINANCIAL QUESTION
  function targetSelection(r,input){
    const permitted=['妻財','官鬼','父母','子孫','兄弟','干支'],manual=input.targetKinship&&input.targetKinship!=='auto'?input.targetKinship:null;if(manual&&!permitted.includes(manual))throw Error('六壬取用方向無效');
    const q=String(r.question||''),hits=[];
-   for(const [kind,pattern,role]of [['妻財',/財|钱|錢|收入|獲利|利润|利潤|交易|投資|付款|費用|貨物/,'資源／財務'],['官鬼',/工作|職位|职位|職缺|职缺|升遷|升迁|升職|升职|官司|诉讼|訴訟|考公|任職|任职|面試|面试|錄取|录取|錄用|录用|求職|求职|應徵|应征|找工作|換工作|换工作|轉職|转职|跳槽/,'職務／約束'],['父母',/文書|文件|合同|契約|证件|證件|房屋|買房|买房|考試|考试|學習|学习|父母|老師|老师|放榜|上榜|榜單|榜单|通知書|通知书|證照|执照|執照/,'文書／庇護'],['子孫',/子女|孩子|兒子|儿子|女兒|女儿|學生|学生|寵物|宠物/,'子女／受養者'],['兄弟',/兄弟|姊妹|姐妹|同事|同伴|朋友|夥伴|伙伴/,'同輩']])if(pattern.test(q))hits.push({kinship:kind,role});
+   for(const [kind,pattern,role]of [['妻財',/財|钱|錢|收入|獲利|利润|利潤|交易|投資|付款|費用|貨物/,'資源／財務'],['官鬼',/工作|職位|职位|職缺|职缺|升遷|升迁|升職|升职|官司|诉讼|訴訟|考公|任職|任职|面試|面试|錄取|录取|錄用|录用|求職|求职|應徵|应征|找工作|換工作|换工作|轉職|转职|跳槽/,'職務／約束'],['父母',/文書|文件|合同|契約|证件|證件|房屋|買房|买房|考試|考试|學習|学习|父母|老師|老师|放榜|上榜|榜單|榜单|通知書|通知书|證照|执照|執照/,'文書／庇護'],['子孫',/子女|孩子|兒子|儿子|女兒|女儿|學生|学生|寵物|宠物/,'子女／受養者'],['兄弟',/兄弟|姊妹|姐妹|同事|同伴|朋友|夥伴|伙伴/,'同輩']])if(pattern.test(q)||(kind==='妻財'&&isFinancialQuestion(q)))hits.push({kinship:kind,role});
    /* 2026-11-12：「暗戀我嗎」「喜歡我嗎」「會愛上我嗎」原本認不出是感情題，取用落空（未決題目類別、候選應期 0）。補上常見說法；說明文字改繁體。 */if(/伴侶|伴侣|婚姻|夫妻|感情|交往|復合|复合|關係|关系|暗戀|暗恋|喜歡|喜欢|愛上|爱上|愛我|爱我|曖昧|暧昧|追求|追我|桃花|戀愛|恋爱|男友|女友|男朋友|女朋友|對象|对象|老公|老婆|先生|太太|結婚|结婚|告白|心儀|心仪|正緣|正缘|姻緣|姻缘/.test(q))hits.push({kinship:'干支',role:'雙方；不憑問句猜性別或配偶身份'});
    const work=root.JYReadingWorkflow?.situation?.(q,input.notes)?.workDecision??(/上班|值班|輪班|交接|代班|出勤|調班/.test(q));
    if(work){hits.push({kinship:'官鬼',role:'出勤職責／外在約束'},{kinship:'干支',role:'本人與事情環境分讀'});}

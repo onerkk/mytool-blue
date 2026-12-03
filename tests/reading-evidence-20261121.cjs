@@ -133,7 +133,7 @@ c.JYKnownFacts = { get: () => { reads++; return '我已到班，今天有同事�
 const notesBody = packet.buildMany([{method:'tarot', chart:fixtures.tarot}, {method:'yijing', chart:fixtures.yi}], '今天上班怎麼辦？');
 assert.equal(reads, 1);
 assert.match(block(notesBody, '原題補充'), /我已到班/);
-assert.match(notesBody, /原題也問做法，斷盤之後/);
+assert.match(block(notesBody, '原題也問行動'), /命理解讀之後，只給一件與盤面主判有關、本人能自行開始的事/);
 assert.match(block(notesBody, '合讀方式'), /同一出生資料的衍生結果不可重複計票/);
 const override = packet.build('tarot', fixtures.tarot, '我該怎麼做？', { knownFacts: '我已收到書面通知。' });
 assert.equal(reads, 1);
