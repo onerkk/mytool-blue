@@ -319,13 +319,20 @@ group('只有明問現實做法才附行動，問物件戴法不強換成購物�
   assert.equal(asks('目前如何？','想知道下一步'),true);
   assert.ok(visit('tarot',f.tarot,'左手戴白水晶、右手黑曜石，這樣如何？').body.includes('原題問現有戴法'));
 });
-group('十五法的純解盤沒有商品或賣場，仍提供本法起斷與可查原盤',()=>{
+group('十五法先解盤，最後一次蝦皮入口；選品須回扣正文，重讀不推銷',()=>{
   for(const [method,chart] of Object.entries(f.charts)){
     const {body,v}=visit(method,chart,'我在這份工作還有發展嗎？');
     assert.ok(v.opening.scope,method);
     assert.match(body,/第一段直接斷原題/);
     assert.match(body,/本次確有的卦爻、牌位、星宮或原句/);
-    assert.doesNotMatch(body,/【本題正統外的行動】|shopee\.tw|推薦本人佩戴|品類參考|蝦皮賣場|【原題也問行動】/,method);
+    assert.doesNotMatch(body.slice(0,body.indexOf('【頁尾・靜月選品】')),/shopee\.tw|【原題也問行動】/,method);
+    assert.match(body,/像坐在對面解惑的命理師/);
+    assert.equal((body.match(/shopee\.tw/g)||[]).length,1,method);
+    assert.equal(api.get(body).projection.shopFooter,true);
+    const footer=body.split('【頁尾・靜月選品】')[1];
+    assert.match(footer,/先完整解惑/);
+    assert.match(footer,v.opening.usable?/回扣正文已經說過的同一個盤面落點/:/略過品項/);
+    assert.match(footer,/不得宣稱療效、擋災、辟邪、招財、改運/);
     assert.doesNotMatch(api.rereadByMethod(body),/shopee\.tw|蝦皮賣場/,method);
   }
 });
@@ -341,7 +348,8 @@ group('年終：換卦會換財爻，金額與去年比較各自保留，初讀�
     assert.match(p.questionLimits[0],/沒有可核對的實際數據及算法/);
     assert.match(p.questionLimits[1],/不能把本卦、變卦擅自當成兩個年度/);
     for(const line of p.questionLimits)assert.ok(body.includes(line)&&api.rereadByMethod(body).includes(line));
-    assert.doesNotMatch(body,/【原題也問行動】|shopee\.tw/);
+    assert.doesNotMatch(body,/【原題也問行動】/);
+    assert.match(body,/沿用本題用神、世爻、月日/);
   }
 });
 
@@ -351,9 +359,22 @@ group('只在題目有問時附小步驟，保留原題的費用、時間與選�
   assert.match(body,/【原題也問行動】/);
   assert.match(body,/保留原題的時限、費用/);
   assert.ok(body.includes(q));
-  assert.doesNotMatch(body,/shopee\.tw/);
+  assert.match(body,/優先用已持有的飾品或身邊現成物件/);
+  assert.doesNotMatch(body,/白水晶|茶晶|龍宮舍利/);
+  assert.match(body,/不要求購買，賣場只當日後自願瀏覽/);
   const choice=visit('bazi',f.b,'我適合戴哪種水晶手鍊？').body;
   assert.match(choice,/原題明問選材/);
-  assert.doesNotMatch(choice,/shopee\.tw/);
+  assert.match(choice,/天鐵.*龍宮舍利/);
+  assert.match(choice,/龍宮舍利只在本人有此信仰偏好或題目明問時選/);
+});
+group('急難與明示拒絕導購不顯示賣場；沒有有效盤不硬挑商品',()=>{
+  for(const question of ['能不能調職？請勿推薦商品。','我想自殺，想知道這個卦怎麼說。']){
+    const {body}=visit('tarot',f.tarot,question);
+    assert.doesNotMatch(body,/【頁尾・靜月選品】|shopee\.tw/);
+    assert.equal(api.get(body).projection.shopFooter,false);
+  }
+  const halted=visit('ootk',f.ootk,'這件合作能成嗎？');
+  assert.match(halted.body,/沒有可用來選材的盤面落點，略過品項/);
+  assert.doesNotMatch(halted.body,/白水晶|天鐵|龍宮舍利/);
 });
 console.log('Consultation regression groups:',checked);

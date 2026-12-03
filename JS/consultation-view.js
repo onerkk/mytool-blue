@@ -184,6 +184,7 @@
     const limits=packet.projection.questionLimits||[];
     const limitPanel=limits.length?'<details class="jc-opening jc-limits" open><summary>這題能判到哪裡</summary><ul>'+
       limits.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></details>':'';
+    const shop=packet.projection.shopFooter===true?'<aside class="jc-shop" aria-label="解讀後的選品入口"><p>想把這次提醒留在身邊？水晶、天鐵與龍宮舍利可作為象徵信物，購買並非解讀的一部分。</p><a data-consult-shop href="https://shopee.tw/a50h95648d?tab=shop" target="_blank" rel="noopener noreferrer">逛靜月之光水晶能量館｜蝦皮 ↗</a></aside>':'';
     return '<section class="jy-consult" data-visit="' + r.id + '" data-theme="' + esc(r.steps[r.index].visit.theme) + '" aria-label="本次互動解讀">' +
       '<header><div><h2>' + esc(paired?'一起讀這幾份盤':first.title) + '</h2>' + (question ? '<p class="jc-question">' + question + '</p>':'') + '</div></header>' + (context ? '<details class="jc-context"><summary>你帶來的情況</summary><dl>'+context+'</dl></details>' : '') +
       openingPanel(visits)+limitPanel+'<div class="jc-reading" aria-live="polite" aria-atomic="true"' + (r.steps.length>1?' tabindex="0" role="group" aria-label="讀這一處，可用左右方向鍵切換" aria-keyshortcuts="ArrowLeft ArrowRight Home End"':'') + '>' + panel(r) + '</div>' +
@@ -194,7 +195,7 @@
       '<details class="jc-observe"' + (active.choice || active.note ? ' open':'') + '><summary>拿這一處和自己的情況對照</summary><fieldset><legend>這一處跟你的經驗合得上嗎？</legend>' +
       '<div class="jc-responses">' + verdicts.map((v,i) => '<button type="button" data-consult-choice="'+i+'" aria-pressed="'+(active.choice===v)+'">'+v+'</button>').join('') + '</div>' +
       '<label>你想讓解讀知道的細節（選填）<textarea data-consult-note rows="2" maxlength="240">' + esc(active.note || '') + '</textarea></label></fieldset>' +
-      '<button type="button" data-consult-copy>複製這個落點的追問</button><span class="jc-message" role="status"></span></details>'+sourcePanel(r)+(root.JYReadingWorkflow?.checkChartText?checkPanel(r):'')+'</section>';
+      '<button type="button" data-consult-copy>複製這個落點的追問</button><span class="jc-message" role="status"></span></details>'+sourcePanel(r)+(root.JYReadingWorkflow?.checkChartText?checkPanel(r):'')+shop+'</section>';
   }
   function current(target) {
     const el = target?.closest?.('.jy-consult'), r = el && views.get(el.dataset.visit);

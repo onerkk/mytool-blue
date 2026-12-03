@@ -67,3 +67,6 @@
 .jy-consult .jc-opening{margin:.4rem 1rem .8rem;padding:.5rem .7rem;border-inline-start:2px solid var(--jc-edge);line-height:1.65;overflow-wrap:anywhere}
 .jc-opening summary{cursor:pointer;color:var(--jc-light);font-weight:600}
 .jc-opening dl,.jc-opening .jc-verdict{margin:.45rem 0}.jc-opening dt{font-weight:600}.jc-opening dd{margin:0 0 .35rem}
+
+.jy-consult .jc-shop{margin:1rem;padding:.85rem;border-top:1px solid var(--jc-edge);line-height:1.65;font-size:.92rem}
+.jc-shop p{margin:0 0 .45rem;color:#ceced1}.jc-shop a{display:inline-flex;align-items:center;min-height:44px;color:var(--jc-light);font-weight:650;text-decoration:underline;text-underline-offset:.2em}.jc-shop a:focus-visible{outline:2px solid var(--jc-light);outline-offset:4px}

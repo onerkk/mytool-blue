@@ -287,6 +287,13 @@ async function run(browser,kind){
       assert.equal(await limits.locator('li:visible').count(),2);
       assert.match(await limits.innerText(),/沒有可核對的實際數據及算法.*不能把本卦、變卦擅自當成兩個年度/s);
       assert.match(await consult.locator('details.jc-opening').first().innerText(),/伏藏妻財寅木/);
+      const shop=consult.locator('[data-consult-shop]');
+      assert.ok(await shop.isVisible());
+      assert.equal(await shop.getAttribute('href'),'https://shopee.tw/a50h95648d?tab=shop');
+      assert.match(await shop.getAttribute('rel'),/noreferrer/);
+      const result=await consult.evaluate(el=>el.lastElementChild?.classList.contains('jc-shop'));
+      assert.equal(result,true,'the store entry stays at the footer, after the reading');
+
     }
     let currentQuestion=variant==='bonus'?bonusQuestion:relationshipCasts[variant]?relationshipQuestion:variant==='dates'?datedQuestion:variant==='compare'?nameQuestion:q;
     if(variant==='edit'){
