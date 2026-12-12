@@ -63,11 +63,20 @@
     });
   }
 
-  function lenormand(c, a) {
+  function lenormand(c, a, question) {
     const d = a.methodData, rows = list(d.records);
     const data = c.lenormandData || c, spread = data.spreadType || data.spread;
     const paths = list(d.paths);
-    const route = spread === 'nine' ? [...paths.filter(p => p.includes(5) && (p[0] === 4 || p[0] === 2)), ...paths] : paths;
+    const route = paths.slice();
+    if (spread === 'nine') {
+      const topic = data.customFocus?.id || (/請假|上班|工作|職場|職位|出勤/.test(question) ? 35 :
+        /感情|戀愛|愛我/.test(question) ? 24 : /收入|金錢|財運/.test(question) ? 34 :
+        /訊息|回信|文件/.test(question) ? 27 : null);
+      // Keep the central cross, then prefer an actual line through the topic.
+      const rank = p => p.includes(5) && (p[0]===4 || p[0]===2) ? 2 :
+        topic && p.length===3 && p.some(i => rows[i-1]?.id===topic) ? 1 : 0;
+      route.sort((a,b)=>rank(b)-rank(a));
+    }
     return distinct(route).slice(0, 6).map(p => {
       const set = p.map(i => rows[i - 1]);
       const words = set.map(r => {
@@ -262,7 +271,7 @@
     let points;
     if (method === 'tarot') points = cards(chart, analysis);
     else if (method === 'ootk') points = opening(chart, analysis);
-    else if (method === 'lenormand') points = lenormand(chart, analysis);
+    else if (method === 'lenormand') points = lenormand(chart, analysis, question);
     else if (method === 'oracle') points = oracle(chart, analysis, question);
     else if (method === 'name') points = names(chart);
     else if (method === 'compat') points = pairs(chart, analysis);

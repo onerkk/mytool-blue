@@ -26,7 +26,7 @@ function analyzeReadingQuestion(value) {
   }
   function matchAllWords(s, words){return words.filter(function(w){return s.indexOf(w)>=0;});}
   function hasAny(s, words){return words.some(function(w){return s.indexOf(w)>=0;});}
-  function scope(s){return unique((String(s||'').match(/(?:20\d{2}年(?:\d{1,2}月(?:\d{1,2}日)?)?|今年|明年|後年|未來一年|未來十二個月|未來12個月|本月|這個月|下個月|本週|這週|下週|今天|今日|明天|後天|年底前|月底前|週內|月內|年內|近期|最近|(?:未來|接下來)?[一二三四五六七八九十兩\d]+(?:個月|週|天|年)(?:內|後)?)/g)||[])).join('、');}
+  function scope(s){return unique((String(s||'').match(/(?:20\d{2}年(?:\d{1,2}月(?:\d{1,2}日)?)?|今年|明年|後年|未來一年|未來十二個月|未來12個月|本月|這個月|下個月|本週|這週|下週|今晚|明晚|今早|今天|今日|明天|後天|年底前|月底前|週內|月內|年內|近期|最近|(?:未來|接下來)?[一二三四五六七八九十兩\d]+(?:個月|週|天|年)(?:內|後)?)/g)||[])).join('、');}
 
   // A small ontology is deliberately lexical only at the atomic level. Whole user sentences are never hard-coded.
   var ONTOLOGY={
@@ -856,7 +856,7 @@ function analyzeReadingQuestion(value) {
   if(decision.kind==='multiple'&&!options.length)notes.push('比較題已辨識為多方案決策，但原文沒有提供可綁定的完整方案；保留缺失槽位，不自行造出選項。');
   if(decision.kind==='incomplete')notes.push('比較題只辨識到部分方案；不自行補造缺少的選項。');
   var mode=options.length>2?'multi_option':options.length===2?'binary':groups.length>1?'multi_question':'single';
-  var firstOptionAt=options.length?q.indexOf(options[0]):-1,choiceScope=firstOptionAt>=0?scope(q.slice(0,firstOptionAt)):'';
+  var firstOptionAt=options.length?q.indexOf(options[0]):-1,choiceScope=decision.scope|| (firstOptionAt>=0?scope(q.slice(0,firstOptionAt)):'');
   var branches=options.length?options.map(function(s,i){return {id:'OPTION_'+(i+1),question:s,entity:s,scope:scope(s)||choiceScope,scopeInherited:!scope(s)&&!!choiceScope};}):groups;
 
   var allDims=unique(frames.reduce(function(acc,f){return acc.concat(f.dimensions);},[]));
@@ -905,7 +905,7 @@ function analyzeReadingQuestion(value) {
   };
 
   return {
-    version:'4.4.0',originalQuestion:raw,normalizedQuestion:q,mode:mode,decisionKind:decision.kind,options:options,
+    version:'4.4.0',originalQuestion:raw,normalizedQuestion:q,mode:mode,decisionKind:decision.kind,implicitChoice:!!decision.implicit,decisionScope:decision.scope||'',options:options,
     actors:namedActors,branches:branches,clauses:frames,dependencies:dependencies,discourseLinks:links,ready:ready,notes:notes,contract:contract,
     scope:globalScope,monthly:monthly,daily:daily,semantic:semantic
   };
@@ -959,8 +959,8 @@ function jyQuestionProfile(question){
     intimacy:/肉體|肉体|上床|發生關係|发生关系|性關係|性关系|做愛|做爱/.test(q),
     longTerm:/適合我|適不適合|一直|長期|長遠|一輩子|這輩子|人生|命中|天生|體質|個性|性格|本性|該走哪條路|方向|整體運勢|今年|明年|後年|運勢|流年|大運|命盤|哪一年|哪年|幾歲|未來幾年|幾年內|20\d\d/.test(q),
     overall:/整體|各方面|全面|人生|運勢|回顧|展望|一整年|每個月|全年/.test(q),
-    event:/會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到(?!.{0,5}(?:方向|意義|目標|動力|工作|對象|人生|自己|答案|出路|機會|方法|信心))|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
-    shortTime:/今天|明天|這週|這幾天|這個月|下個月|幾天|幾週|週內|月內|最近|近期|這陣子/.test(q),
+    event:/准假|批假|批准|核准|請假|調班|出勤|代班|會怎樣|會如何|會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
+    shortTime:/今晚|今早|明晚|明早|今日|後天|今天|明天|這週|這幾天|這個月|下個月|幾天|幾週|週內|月內|最近|近期|這陣子/.test(q),
     interact:/我們|彼此|相處|溝通|關係|吵架|冷戰|和好|感情|婚姻|伴侶|男友|女友|老公|老婆|前任/.test(q),
     choice:/還是|或是|或者|哪個比較|哪一個|選哪|二選一/.test(q),
     decision:/該不該|要不要|應不應該|該繼續|該堅持|該放棄|該停|該換|值不值得|是否值得|值得嗎|划算嗎/.test(q),
@@ -1017,6 +1017,10 @@ function recommendReadingSystem(question, options) {
   if(f.interact&&!f.longTerm){add('tarot',3,'兩人互動與拉扯');add('liuyao',1,'');}
   if(f.interact&&f.longTerm){add('compat',5,'兩個人長期合不合，合盤看雙方命盤互動');add('bazi',2,'');add('ziwei',2,'');}
   if(f.twoPeople){add('compat',6,'兩個人合不合，直接看合盤');}
+  if(f.choice&&(plan.decisionScope||plan.implicitChoice)){
+    add('lenormand',current==='tarot'?10:15,'具體行動的取捨，可用雙路陣對照兩邊的發展');
+    add('tarot',12,'分開看兩個選項的處境與走向');
+  }
   if(f.choice){add('tarot',5,'兩條路比較，塔羅雙路陣各走一條');add('lenormand',3,'雙路比較陣');add('meihua',1,'');}
   if(f.decision){add('tarot',3,'該不該做要看成因、代價與介入點');add('meihua',3,'做下去划不划算，體用生剋一眼看');add('yijing',3,'進退分寸看卦爻辭');add('liuyao',2,'');if(f.longTerm||f.business){add('bazi',3,'要不要長期堅持一件事，可對照自身特質與運勢週期');}}
   if(f.why){add('tarot',3,'成因與阻礙有專門牌位');add('yijing',2,'處境看卦辭');add('bazi',2,'為什麼一直這樣，看本命格局');add('ziwei',2,'');}

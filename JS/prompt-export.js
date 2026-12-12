@@ -51,8 +51,8 @@ function jyQuestionProfile(question){
     intimacy:/肉體|肉体|上床|發生關係|发生关系|性關係|性关系|做愛|做爱/.test(q),
     longTerm:/適合我|適不適合|一直|長期|長遠|一輩子|這輩子|人生|命中|天生|體質|個性|性格|本性|該走哪條路|方向|整體運勢|今年|明年|後年|運勢|流年|大運|命盤|哪一年|哪年|幾歲|未來幾年|幾年內|20\d\d/.test(q),
     overall:/整體|各方面|全面|人生|運勢|回顧|展望|一整年|每個月|全年/.test(q),
-    event:/會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
-    shortTime:/今天|明天|這週|這幾天|這個月|下個月|幾天|幾週|週內|月內|最近|近期|這陣子/.test(q),
+    event:/准假|批假|批准|核准|請假|調班|出勤|代班|會怎樣|會如何|會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
+    shortTime:/今晚|今早|明晚|明早|今日|後天|今天|明天|這週|這幾天|這個月|下個月|幾天|幾週|週內|月內|最近|近期|這陣子/.test(q),
     interact:/我們|彼此|相處|溝通|關係|吵架|冷戰|和好|感情|婚姻|伴侶|男友|女友|老公|老婆|前任/.test(q),
     choice:/還是|或是|或者|哪個比較|哪一個|選哪|二選一/.test(q),
     decision:/該不該|要不要|應不應該|該繼續|該堅持|該放棄|該停|該換|值不值得|是否值得|值得嗎|划算嗎/.test(q),
@@ -1519,6 +1519,21 @@ function isFinancialAmountQuestion(question) {
       }
       counts.set(line,count);
     }
+    const q=String(packet?.question||'');
+    const intake=[q,packet?.projection?.intake?.facts,packet?.readingData?.notes].filter(Boolean).join(' ');
+    const sentences=lines.filter(l=>!/^>|^```/.test(l)).flatMap(l=>l.split(/[。！？\n]/)).filter(t=>!/無法(?:斷|說|判|推|確認|確定)|不代表|不能|不等於|未必|不足以|沒有證據|不一定|若是|假如|如果/.test(t));
+    function warn(code,message,pattern){
+      const line=sentences.find(s=>pattern.test(s));
+      if(line)issues.push({code,message,excerpt:line.slice(0,120)});
+    }
+    if(packet?.method==='lenormand'){
+      if(!/指定|代表我的|是我的主管/.test(intake))
+        warn('UNBOUND_PERSON','人物牌沒有明確身分時，請保留角色，不替她或他指定職稱。',/(?:淑女|紳士)(?:牌)?(?:一定|明顯|肯定)?就是(?:你[的那位]*)?(?:主管|同事|老闆)/);
+      if(packet.projection?.referenceSections?.some(s=>s.label.includes('九宮格')))
+        warn('INVENTED_BRANCHES','九宮格的左右欄有時間含義，請按原陣判斷，不可事後分派兩個選項。',/(?:左欄|左列|左邊).{0,8}(?:方案A|A路|請假|上班).{0,14}右(?:欄|列|邊)/i);
+    }
+    if(/請假|休假/.test(q)&&!/放心不下|不安心|無法放鬆|休息不好/.test(intake))
+      warn('UNSTATED_REST','請分開看提出請假與休息感受。沒有相應依據時，勿斷言在家也休息不好。',/(?:在家|請了假|請假成功|請到假).{0,10}(?:一定|仍會|還是會|也會|肯定|也).{0,4}(?:不安心|無法放鬆|放心不下|休息不好|睡不著)/);
     const personal=personalStateIssue(packet,answer);
     if(personal)issues.push(personal);
     return issues;
@@ -1597,7 +1612,7 @@ function isFinancialAmountQuestion(question) {
     function issue(code,severity,message,excerpt){if(!issues.some(function(i){return i.code===code;}))issues.push({code:code,severity:severity,message:message,excerpt:excerpt||''});}
     if(!answer){issue('EMPTY_ANSWER','error','請貼上實際答案。');return {version:VERSION,status:'needs_revision',issues:issues,semanticVerification:'not_performed'};}
     var factVerification=reviewFacts(options,issue);
-    writingIssues(answer).forEach(function(hit){issue(hit.code,'revision',hit.message,hit.excerpt);});
+    writingIssues(answer,root.JYPromptPacket?.get?.(options.sourcePrompt)||{question:options.question,method:options.method}).forEach(function(hit){issue(hit.code,'revision',hit.message,hit.excerpt);});
     var nativeFacts=readVerificationFacts(options).facts?.charts||[];
     var readableFacts=nativeFacts.some(function(c){return Object.keys(c.pillars||{}).length>=3||Object.keys(c.planets||{}).length>0||(c.cards||[]).length>0||(c.palaces||[]).length>0||(c.transmissions||[]).length>0||!!c.original||!!c.body||(c.names||[]).length>0||(c.completed||[]).length>0||(c.axes||[]).length>0||!!c.poem;});
     var blanketRefusal=/(?:命理|本法|本方法|這份資料|這個問題|本題|整題|全部).{0,18}(?:不能解讀|無法解讀|無法回答|不能回答|無法作答|沒有辦法判讀)|(?:不能|無法).{0,8}(?:對這個問題|對本題).{0,8}(?:解讀|回答|判讀)/.test(answer);

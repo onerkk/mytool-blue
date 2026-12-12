@@ -950,6 +950,21 @@ function isFinancialAmountQuestion(question) {
       }
       counts.set(line,count);
     }
+    const q=String(packet?.question||'');
+    const intake=[q,packet?.projection?.intake?.facts,packet?.readingData?.notes].filter(Boolean).join(' ');
+    const sentences=lines.filter(l=>!/^>|^```/.test(l)).flatMap(l=>l.split(/[。！？\n]/)).filter(t=>!/無法(?:斷|說|判|推|確認|確定)|不代表|不能|不等於|未必|不足以|沒有證據|不一定|若是|假如|如果/.test(t));
+    function warn(code,message,pattern){
+      const line=sentences.find(s=>pattern.test(s));
+      if(line)issues.push({code,message,excerpt:line.slice(0,120)});
+    }
+    if(packet?.method==='lenormand'){
+      if(!/指定|代表我的|是我的主管/.test(intake))
+        warn('UNBOUND_PERSON','人物牌沒有明確身分時，請保留角色，不替她或他指定職稱。',/(?:淑女|紳士)(?:牌)?(?:一定|明顯|肯定)?就是(?:你[的那位]*)?(?:主管|同事|老闆)/);
+      if(packet.projection?.referenceSections?.some(s=>s.label.includes('九宮格')))
+        warn('INVENTED_BRANCHES','九宮格的左右欄有時間含義，請按原陣判斷，不可事後分派兩個選項。',/(?:左欄|左列|左邊).{0,8}(?:方案A|A路|請假|上班).{0,14}右(?:欄|列|邊)/i);
+    }
+    if(/請假|休假/.test(q)&&!/放心不下|不安心|無法放鬆|休息不好/.test(intake))
+      warn('UNSTATED_REST','請分開看提出請假與休息感受。沒有相應依據時，勿斷言在家也休息不好。',/(?:在家|請了假|請假成功|請到假).{0,10}(?:一定|仍會|還是會|也會|肯定|也).{0,4}(?:不安心|無法放鬆|放心不下|休息不好|睡不著)/);
     const personal=personalStateIssue(packet,answer);
     if(personal)issues.push(personal);
     return issues;
@@ -1028,7 +1043,7 @@ function isFinancialAmountQuestion(question) {
     function issue(code,severity,message,excerpt){if(!issues.some(function(i){return i.code===code;}))issues.push({code:code,severity:severity,message:message,excerpt:excerpt||''});}
     if(!answer){issue('EMPTY_ANSWER','error','請貼上實際答案。');return {version:VERSION,status:'needs_revision',issues:issues,semanticVerification:'not_performed'};}
     var factVerification=reviewFacts(options,issue);
-    writingIssues(answer).forEach(function(hit){issue(hit.code,'revision',hit.message,hit.excerpt);});
+    writingIssues(answer,root.JYPromptPacket?.get?.(options.sourcePrompt)||{question:options.question,method:options.method}).forEach(function(hit){issue(hit.code,'revision',hit.message,hit.excerpt);});
     var nativeFacts=readVerificationFacts(options).facts?.charts||[];
     var readableFacts=nativeFacts.some(function(c){return Object.keys(c.pillars||{}).length>=3||Object.keys(c.planets||{}).length>0||(c.cards||[]).length>0||(c.palaces||[]).length>0||(c.transmissions||[]).length>0||!!c.original||!!c.body||(c.names||[]).length>0||(c.completed||[]).length>0||(c.axes||[]).length>0||!!c.poem;});
     var blanketRefusal=/(?:命理|本法|本方法|這份資料|這個問題|本題|整題|全部).{0,18}(?:不能解讀|無法解讀|無法回答|不能回答|無法作答|沒有辦法判讀)|(?:不能|無法).{0,8}(?:對這個問題|對本題).{0,8}(?:解讀|回答|判讀)/.test(answer);
@@ -1499,6 +1514,22 @@ function classifyDecisionQuestion(question) {
     picks = picks.filter(function(x,i,a){return a.indexOf(x)===i;});
     if (picks.length >= 3) return result('multiple', null, null, '原文列出' + picks.length + '個對象再問選誰；每個對象各成一路。', picks);
   }
+  // A bounded action is different from asking whether an outcome will occur.
+  var timed = raw.match(/^(?:請問|我想知道|想問)?\s*(?:我們|我)?(今天晚上|明天晚上|今天早上|明天早上|今晚|明晚|今早|明早|今天|今日|明天|後天|現在|這次|這週|本週|下週|這個月|下個月)[，,\s]*(?:我們|我)?(?:到底)?(.+?)[？?。！!]*$/);
+  // Leave requests are concrete even if the person supplied no date.
+  if (!timed) timed=raw.match(/^(?:請問|我想知道|想問)?(?:我們|我)?()((?:適不適合|是否適合|適合|該|是否該)?(?:請假|休假|調班)[^？?。！!]*?)[？?。！!]*$/);
+  if (timed) timed[2]=timed[2].replace(/嗎?[，,]\s*(?=還是|或是|或者)/,'');
+  if (timed && !/[，,。；;？?！!、]|會不會|能不能|准假|核准|批准|影響|後果|成功|如果|的話|是否能|會被|有機會|容易|會怎|會有/.test(timed[2])) {
+    var body = timed[2], ask = body.match(/^(?:適不適合|是否適合|適合|是否應該|是否該|應不應該|該不該|要不要|應該|該)(.+?)(?:嗎|呢)?$/) || body.match(/^(.+?)(?:好嗎|好不好|適合嗎)$/);
+    var act = /^(?:請(?:半天|一天|事|特休|年)?假|休假|休息|調班|換班|面試|(?:照常)?(?:去)?上班|出勤|加班|提離職|離職|辭職|轉職|換工作|搬家|簽約|報名|購買|買下|買|賣掉|告白|表白|(?:主動)?聯絡|傳訊息|赴約|出門|出發|接受邀約|接案)(?!會|能|可以|是否|有沒有|的)/;
+    var pair = (ask ? ask[1] : body).split(/還是|或者|或是/);
+    if (pair.length===2 && act.test(pair[0]) && act.test(pair[1]) && !/會|能否/.test(body))
+      return Object.assign(result('binary',clean(pair[0]),clean(pair[1]),'同一時段比較兩項行動。'),{scope:timed[1]});
+    if (ask && !matches.length && act.test(ask[1]) && !/會|能否|怎麼|如何|哪|有利|值得|較好|風險|結果|嗎|呢/.test(ask[1])) {
+      var proposed=ask[1], alternative=/^請.*假/.test(proposed)?'不請假，維持原安排':'暫不採取「'+proposed+'」，維持目前安排';
+      return Object.assign(result('binary',proposed,alternative,'第二路僅是暫不行動，請在抽牌前核對。'),{scope:timed[1],implicit:true});
+    }
+  }
   var takeOrWait = !matches.length && q.match(/^(?:請問|我想知道|想問)?(?:我|我們)?(?:到底)?(?:該不該|要不要|應不應該)\s*(.+?)(?:[，,]|$)/);
   if (takeOrWait) {
     var action = clean(takeOrWait[1], false);
@@ -1581,7 +1612,7 @@ function analyzeReadingQuestion(value) {
   }
   function matchAllWords(s, words){return words.filter(function(w){return s.indexOf(w)>=0;});}
   function hasAny(s, words){return words.some(function(w){return s.indexOf(w)>=0;});}
-  function scope(s){return unique((String(s||'').match(/(?:20\d{2}年(?:\d{1,2}月(?:\d{1,2}日)?)?|今年|明年|後年|未來一年|未來十二個月|未來12個月|本月|這個月|下個月|本週|這週|下週|今天|今日|明天|後天|年底前|月底前|週內|月內|年內|近期|最近|(?:未來|接下來)?[一二三四五六七八九十兩\d]+(?:個月|週|天|年)(?:內|後)?)/g)||[])).join('、');}
+  function scope(s){return unique((String(s||'').match(/(?:20\d{2}年(?:\d{1,2}月(?:\d{1,2}日)?)?|今年|明年|後年|未來一年|未來十二個月|未來12個月|本月|這個月|下個月|本週|這週|下週|今晚|明晚|今早|今天|今日|明天|後天|年底前|月底前|週內|月內|年內|近期|最近|(?:未來|接下來)?[一二三四五六七八九十兩\d]+(?:個月|週|天|年)(?:內|後)?)/g)||[])).join('、');}
 
   // A small ontology is deliberately lexical only at the atomic level. Whole user sentences are never hard-coded.
   var ONTOLOGY={
@@ -2411,7 +2442,7 @@ function analyzeReadingQuestion(value) {
   if(decision.kind==='multiple'&&!options.length)notes.push('比較題已辨識為多方案決策，但原文沒有提供可綁定的完整方案；保留缺失槽位，不自行造出選項。');
   if(decision.kind==='incomplete')notes.push('比較題只辨識到部分方案；不自行補造缺少的選項。');
   var mode=options.length>2?'multi_option':options.length===2?'binary':groups.length>1?'multi_question':'single';
-  var firstOptionAt=options.length?q.indexOf(options[0]):-1,choiceScope=firstOptionAt>=0?scope(q.slice(0,firstOptionAt)):'';
+  var firstOptionAt=options.length?q.indexOf(options[0]):-1,choiceScope=decision.scope|| (firstOptionAt>=0?scope(q.slice(0,firstOptionAt)):'');
   var branches=options.length?options.map(function(s,i){return {id:'OPTION_'+(i+1),question:s,entity:s,scope:scope(s)||choiceScope,scopeInherited:!scope(s)&&!!choiceScope};}):groups;
 
   var allDims=unique(frames.reduce(function(acc,f){return acc.concat(f.dimensions);},[]));
@@ -2460,7 +2491,7 @@ function analyzeReadingQuestion(value) {
   };
 
   return {
-    version:'4.4.0',originalQuestion:raw,normalizedQuestion:q,mode:mode,decisionKind:decision.kind,options:options,
+    version:'4.4.0',originalQuestion:raw,normalizedQuestion:q,mode:mode,decisionKind:decision.kind,implicitChoice:!!decision.implicit,decisionScope:decision.scope||'',options:options,
     actors:namedActors,branches:branches,clauses:frames,dependencies:dependencies,discourseLinks:links,ready:ready,notes:notes,contract:contract,
     scope:globalScope,monthly:monthly,daily:daily,semantic:semantic
   };
@@ -2514,8 +2545,8 @@ function jyQuestionProfile(question){
     intimacy:/肉體|肉体|上床|發生關係|发生关系|性關係|性关系|做愛|做爱/.test(q),
     longTerm:/適合我|適不適合|一直|長期|長遠|一輩子|這輩子|人生|命中|天生|體質|個性|性格|本性|該走哪條路|方向|整體運勢|今年|明年|後年|運勢|流年|大運|命盤|哪一年|哪年|幾歲|未來幾年|幾年內|20\d\d/.test(q),
     overall:/整體|各方面|全面|人生|運勢|回顧|展望|一整年|每個月|全年/.test(q),
-    event:/會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到(?!.{0,5}(?:方向|意義|目標|動力|工作|對象|人生|自己|答案|出路|機會|方法|信心))|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
-    shortTime:/今天|明天|這週|這幾天|這個月|下個月|幾天|幾週|週內|月內|最近|近期|這陣子/.test(q),
+    event:/准假|批假|批准|核准|請假|調班|出勤|代班|會怎樣|會如何|會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
+    shortTime:/今晚|今早|明晚|明早|今日|後天|今天|明天|這週|這幾天|這個月|下個月|幾天|幾週|週內|月內|最近|近期|這陣子/.test(q),
     interact:/我們|彼此|相處|溝通|關係|吵架|冷戰|和好|感情|婚姻|伴侶|男友|女友|老公|老婆|前任/.test(q),
     choice:/還是|或是|或者|哪個比較|哪一個|選哪|二選一/.test(q),
     decision:/該不該|要不要|應不應該|該繼續|該堅持|該放棄|該停|該換|值不值得|是否值得|值得嗎|划算嗎/.test(q),
@@ -2572,6 +2603,10 @@ function recommendReadingSystem(question, options) {
   if(f.interact&&!f.longTerm){add('tarot',3,'兩人互動與拉扯');add('liuyao',1,'');}
   if(f.interact&&f.longTerm){add('compat',5,'兩個人長期合不合，合盤看雙方命盤互動');add('bazi',2,'');add('ziwei',2,'');}
   if(f.twoPeople){add('compat',6,'兩個人合不合，直接看合盤');}
+  if(f.choice&&(plan.decisionScope||plan.implicitChoice)){
+    add('lenormand',current==='tarot'?10:15,'具體行動的取捨，可用雙路陣對照兩邊的發展');
+    add('tarot',12,'分開看兩個選項的處境與走向');
+  }
   if(f.choice){add('tarot',5,'兩條路比較，塔羅雙路陣各走一條');add('lenormand',3,'雙路比較陣');add('meihua',1,'');}
   if(f.decision){add('tarot',3,'該不該做要看成因、代價與介入點');add('meihua',3,'做下去划不划算，體用生剋一眼看');add('yijing',3,'進退分寸看卦爻辭');add('liuyao',2,'');if(f.longTerm||f.business){add('bazi',3,'要不要長期堅持一件事，可對照自身特質與運勢週期');}}
   if(f.why){add('tarot',3,'成因與阻礙有專門牌位');add('yijing',2,'處境看卦辭');add('bazi',2,'為什麼一直這樣，看本命格局');add('ziwei',2,'');}
@@ -3502,11 +3537,11 @@ function _lnUpdateSpreadPreview() {
   if(!input||!host)return;
   var q=input.value.trim();
   if(!q){host.textContent='寫下問題後，這裡會顯示建議牌陣與原因。';return;}
-  if(_lnSpread!=='auto'){try{var manual=_lnBuildSpreadDef(_lnSpread,q);host.textContent='手動選擇：'+manual.name+'（'+manual.count+'張）。依實際牌位解讀。';if(manual.branches)host.textContent+='\n'+manual.branches.map(function(b,i){return (i+1)+'. '+b.question;}).join('\n');}catch(e){host.textContent=e.message;}return;}
+  if(_lnSpread!=='auto'){try{var manual=_lnBuildSpreadDef(_lnSpread,q);host.textContent='手動選擇：'+manual.name+'（'+manual.count+'張）。依實際牌位解讀。';if(manual.questionPlan.options.length===2)host.textContent+=_lnSpread==='choice'?'\nA：'+manual.questionPlan.options[0]+'\nB：'+manual.questionPlan.options[1]:'\n此陣只看整體情勢。若要分開比較兩個選項，抽牌前請改選雙路陣。';if(manual.branches)host.textContent+='\n'+manual.branches.map(function(b,i){return (i+1)+'. '+b.question;}).join('\n');}catch(e){host.textContent=e.message;}return;}
   var pick=_lnDetectSpread(q);
   host.textContent=pick.id?'建議：'+SPREADS[pick.id].name+'（'+SPREADS[pick.id].count+'張）・'+pick.why:pick.why;
   if(pick.id){var pd=_lnBuildSpreadDef(pick.id,q);host.textContent='建議：'+pd.name+'（'+pd.count+'張）・'+pick.why;if(pd.branches)host.textContent+='\n'+pd.branches.map(function(b,i){return (i+1)+'. '+b.question+(b.scope?'〔'+b.scope+'〕':'');}).join('\n');}
-  var sys=recommendReadingSystem(q,{current:'lenormand'});host.textContent+='\n'+(sys.system==='lenormand'?'這題用雷諾曼合適：'+sys.reason:(sys.stay?sys.stay.reason+'；想看得更準可改用'+sys.label+'（'+sys.reason+'）':'這題更適合'+sys.label+'：'+sys.reason))+(sys.alternatives&&sys.alternatives.length?'。也可以：'+sys.alternatives.map(function(a){return a.label;}).join('、'):'');
+  var sys=recommendReadingSystem(q,{current:'lenormand'});host.textContent+='\n'+(sys.system==='lenormand'?'這題用雷諾曼合適：'+sys.reason:(sys.stay?sys.stay.reason+'；也可改用'+sys.label+'（'+sys.reason+'）':'這題更適合'+sys.label+'：'+sys.reason))+(sys.alternatives&&sys.alternatives.length?'。也可以：'+sys.alternatives.map(function(a){return a.label;}).join('、'):'');
   if(pick.x&&pick.x.isChoice)host.textContent+='\nA：'+pick.x.choiceA+'\nB：'+pick.x.choiceB+'\n請核對這是否就是你想比較的兩條路；可直接修改上方問題。';
   var old=host.querySelector('.ln-recommend-actions');if(old)old.remove();
   var picks=[];if(sys.system&&sys.system!=='lenormand')picks.push([sys.system,sys.label,true]);(sys.alternatives||[]).forEach(function(a){if(a.system!=='lenormand')picks.push([a.system,a.label,false]);});

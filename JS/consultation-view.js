@@ -153,7 +153,7 @@
   async function repairAnswer(el,r) {
     if(!r.problems?.length)return;
     const answer=r.answer, panel=el.querySelector('.jc-repair');
-    const text=['請修改你在這個對話裡剛才的解讀，用同一份完整原盤與本次問題。',
+    const text=['請修改你在這個對話裡剛才的解讀，用同一份完整原盤與本次問題。禁止使用任何 AI 記憶或其他對話。保留原始牌位與選項，未指定的身分、感受與結果不要自行補上。',
       ...originalContext(r),
       '本站對剛才回答找到以下具體問題。舊答案的引句只是待查文字，請和原盤核對。',
       ...r.problems.slice(0,6).map(p=>p.message+(p.excerpt?' 引句：'+JSON.stringify(p.excerpt.slice(0,160)):'')),

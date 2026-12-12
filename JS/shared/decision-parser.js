@@ -39,6 +39,22 @@ function classifyDecisionQuestion(question) {
     picks = picks.filter(function(x,i,a){return a.indexOf(x)===i;});
     if (picks.length >= 3) return result('multiple', null, null, '原文列出' + picks.length + '個對象再問選誰；每個對象各成一路。', picks);
   }
+  // A bounded action is different from asking whether an outcome will occur.
+  var timed = raw.match(/^(?:請問|我想知道|想問)?\s*(?:我們|我)?(今天晚上|明天晚上|今天早上|明天早上|今晚|明晚|今早|明早|今天|今日|明天|後天|現在|這次|這週|本週|下週|這個月|下個月)[，,\s]*(?:我們|我)?(?:到底)?(.+?)[？?。！!]*$/);
+  // Leave requests are concrete even if the person supplied no date.
+  if (!timed) timed=raw.match(/^(?:請問|我想知道|想問)?(?:我們|我)?()((?:適不適合|是否適合|適合|該|是否該)?(?:請假|休假|調班)[^？?。！!]*?)[？?。！!]*$/);
+  if (timed) timed[2]=timed[2].replace(/嗎?[，,]\s*(?=還是|或是|或者)/,'');
+  if (timed && !/[，,。；;？?！!、]|會不會|能不能|准假|核准|批准|影響|後果|成功|如果|的話|是否能|會被|有機會|容易|會怎|會有/.test(timed[2])) {
+    var body = timed[2], ask = body.match(/^(?:適不適合|是否適合|適合|是否應該|是否該|應不應該|該不該|要不要|應該|該)(.+?)(?:嗎|呢)?$/) || body.match(/^(.+?)(?:好嗎|好不好|適合嗎)$/);
+    var act = /^(?:請(?:半天|一天|事|特休|年)?假|休假|休息|調班|換班|面試|(?:照常)?(?:去)?上班|出勤|加班|提離職|離職|辭職|轉職|換工作|搬家|簽約|報名|購買|買下|買|賣掉|告白|表白|(?:主動)?聯絡|傳訊息|赴約|出門|出發|接受邀約|接案)(?!會|能|可以|是否|有沒有|的)/;
+    var pair = (ask ? ask[1] : body).split(/還是|或者|或是/);
+    if (pair.length===2 && act.test(pair[0]) && act.test(pair[1]) && !/會|能否/.test(body))
+      return Object.assign(result('binary',clean(pair[0]),clean(pair[1]),'同一時段比較兩項行動。'),{scope:timed[1]});
+    if (ask && !matches.length && act.test(ask[1]) && !/會|能否|怎麼|如何|哪|有利|值得|較好|風險|結果|嗎|呢/.test(ask[1])) {
+      var proposed=ask[1], alternative=/^請.*假/.test(proposed)?'不請假，維持原安排':'暫不採取「'+proposed+'」，維持目前安排';
+      return Object.assign(result('binary',proposed,alternative,'第二路僅是暫不行動，請在抽牌前核對。'),{scope:timed[1],implicit:true});
+    }
+  }
   var takeOrWait = !matches.length && q.match(/^(?:請問|我想知道|想問)?(?:我|我們)?(?:到底)?(?:該不該|要不要|應不應該)\s*(.+?)(?:[，,]|$)/);
   if (takeOrWait) {
     var action = clean(takeOrWait[1], false);

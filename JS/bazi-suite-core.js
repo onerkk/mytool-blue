@@ -974,6 +974,21 @@ function isFinancialAmountQuestion(question) {
       }
       counts.set(line,count);
     }
+    const q=String(packet?.question||'');
+    const intake=[q,packet?.projection?.intake?.facts,packet?.readingData?.notes].filter(Boolean).join(' ');
+    const sentences=lines.filter(l=>!/^>|^```/.test(l)).flatMap(l=>l.split(/[。！？\n]/)).filter(t=>!/無法(?:斷|說|判|推|確認|確定)|不代表|不能|不等於|未必|不足以|沒有證據|不一定|若是|假如|如果/.test(t));
+    function warn(code,message,pattern){
+      const line=sentences.find(s=>pattern.test(s));
+      if(line)issues.push({code,message,excerpt:line.slice(0,120)});
+    }
+    if(packet?.method==='lenormand'){
+      if(!/指定|代表我的|是我的主管/.test(intake))
+        warn('UNBOUND_PERSON','人物牌沒有明確身分時，請保留角色，不替她或他指定職稱。',/(?:淑女|紳士)(?:牌)?(?:一定|明顯|肯定)?就是(?:你[的那位]*)?(?:主管|同事|老闆)/);
+      if(packet.projection?.referenceSections?.some(s=>s.label.includes('九宮格')))
+        warn('INVENTED_BRANCHES','九宮格的左右欄有時間含義，請按原陣判斷，不可事後分派兩個選項。',/(?:左欄|左列|左邊).{0,8}(?:方案A|A路|請假|上班).{0,14}右(?:欄|列|邊)/i);
+    }
+    if(/請假|休假/.test(q)&&!/放心不下|不安心|無法放鬆|休息不好/.test(intake))
+      warn('UNSTATED_REST','請分開看提出請假與休息感受。沒有相應依據時，勿斷言在家也休息不好。',/(?:在家|請了假|請假成功|請到假).{0,10}(?:一定|仍會|還是會|也會|肯定|也).{0,4}(?:不安心|無法放鬆|放心不下|休息不好|睡不著)/);
     const personal=personalStateIssue(packet,answer);
     if(personal)issues.push(personal);
     return issues;
@@ -1052,7 +1067,7 @@ function isFinancialAmountQuestion(question) {
     function issue(code,severity,message,excerpt){if(!issues.some(function(i){return i.code===code;}))issues.push({code:code,severity:severity,message:message,excerpt:excerpt||''});}
     if(!answer){issue('EMPTY_ANSWER','error','請貼上實際答案。');return {version:VERSION,status:'needs_revision',issues:issues,semanticVerification:'not_performed'};}
     var factVerification=reviewFacts(options,issue);
-    writingIssues(answer).forEach(function(hit){issue(hit.code,'revision',hit.message,hit.excerpt);});
+    writingIssues(answer,root.JYPromptPacket?.get?.(options.sourcePrompt)||{question:options.question,method:options.method}).forEach(function(hit){issue(hit.code,'revision',hit.message,hit.excerpt);});
     var nativeFacts=readVerificationFacts(options).facts?.charts||[];
     var readableFacts=nativeFacts.some(function(c){return Object.keys(c.pillars||{}).length>=3||Object.keys(c.planets||{}).length>0||(c.cards||[]).length>0||(c.palaces||[]).length>0||(c.transmissions||[]).length>0||!!c.original||!!c.body||(c.names||[]).length>0||(c.completed||[]).length>0||(c.axes||[]).length>0||!!c.poem;});
     var blanketRefusal=/(?:命理|本法|本方法|這份資料|這個問題|本題|整題|全部).{0,18}(?:不能解讀|無法解讀|無法回答|不能回答|無法作答|沒有辦法判讀)|(?:不能|無法).{0,8}(?:對這個問題|對本題).{0,8}(?:解讀|回答|判讀)/.test(answer);
