@@ -98,6 +98,11 @@
   function oracle(c, a, q) {
     const d = a.methodData, rows = list(d.lines);
     const categories = [
+      [/住院|生病|症狀|手術|病情|康復|開刀|就醫|治療|停藥|服藥/, '治病'],
+      [/訴訟|法院|官司|官事|提告|判決/, '官事'],
+      [/遺失|失物|弄丟|不見了/, '失物'], [/遠信|回信|書信/, '遠信'],
+      [/求子|求兒|備孕/, '求兒'], [/懷孕|孕期/, '六甲'],
+      [/出國|旅行|出遠門/, '出外'], [/上榜|筆試|口試|證照/, '功名'],
       [/升遷|主管|考試|錄取|功名/, '功名'], [/生意|開店|攤位|營業/, '經商'], [/收入|款項|財運|錢/, '求財'],
       [/結婚|婚姻/, '婚姻'], [/搬家|移居/, '移居'], [/找人|尋人/, '尋人'], [/家人|家事/, '家事']
     ];
@@ -122,11 +127,12 @@
         ['先看發端有沒有著力處，這會影響後面的承接。', '把這一步和初傳連起來看，事情要經過什麼轉折。', '這一步讀的是三傳收束。具體時日還要另有應期條件。'][n], { mark: t.branch, sector: t.branch && '子丑寅卯辰巳午未申酉戌亥'.indexOf(t.branch) });
     });
     const targets = list(a.targets), primary = targets.filter(t => t.priority === 'primary');
+    const sameRole=primary.some((t,i)=>primary.some((x,j)=>j!==i&&x.role===t.role));
     const rows = (primary.length ? primary : targets).flatMap(t => {
       if (!list(t.candidates).length) return [gap(t.role, '本次沒有找到可確認的' + t.relative + '。', '缺少落點時，只能先核對取用條件。')];
       return t.candidates.map(r => {
         const state = r.assessment || {}, line = list(c.lines).find(l => l.position === r.position);
-        const label = t.role + '・第' + r.position + '爻';
+        const label = t.role + (sameRole?'（'+t.relative+'）':'') + '・第' + r.position + '爻';
         const fact = (r.hidden ? '伏藏' : '明現') + t.relative + r.branch + (r.element || '');
         // A hidden spirit and its covering line have different kinship and strength.
         const detail = r.hidden ? join([fact, line ? '飛神為' + line.relative + line.branch : '', r.hiddenRelation || '']) :
@@ -241,7 +247,7 @@
   function asksForPractical(question, priority) {
     const q=[question, priority].filter(Boolean).join('。');
     if (/(?:不要|不必|不用|只要|只從|只想).{0,6}(?:建議|做法|命理|卦象|盤象|看盤)/.test(q)) return false;
-    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆)|怎辦|(?:可以|該|我能|要)(?:先)?做什麼|下一步|具體做法|行動建議|實際建議|一件[^。！？\n]{0,22}(?:就能做|可以做|能先做|值得先做)/.test(q);
+    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆)|怎辦|(?:如何|怎麼|從哪裡).{0,5}(?:開始|走出|跨出|走過|找回方向)|(?:可以|該|我能|要)(?:先)?做什麼|下一步|具體做法|行動建議|實際建議|一件[^。！？\n]{0,22}(?:就能做|可以做|能先做|值得先做)/.test(q);
   }
 
   function openingPoints(visit, entry, question) {
@@ -277,7 +283,11 @@
     else if (method === 'oracle') points = oracle(chart, analysis, question);
     else if (method === 'name') points = names(chart);
     else if (method === 'compat') points = pairs(chart, analysis);
-    else if (method === 'personality') points = analysis.coverage.provisional ? [gap('時辰待確認', '本次未能計出完整五軸。', '先保留不確定的部分。')] : list(analysis.items).map(i => fromItem(i, '想一件你真的做過的事來對照這個傾向。生活經驗可以和這個模型不一樣。', { mark: i.evidence[0][i.evidence[0].rightSelected ? 'right' : 'left'] }));
+    else if (method === 'personality') {
+      const axis=/壓力|負擔|承擔|焦慮|抗壓/.test(question)?'pressure':/團隊|合作|人際|關係|感情|相處/.test(question)?'relation':/變化|適應|轉換/.test(question)?'rhythm':/計畫|規劃|紀律|管理/.test(question)?'order':null;
+      const weight=i=>axis&&i.evidence[0]?.key===axis?1:0;
+      points = analysis.coverage.provisional ? [gap('時辰待確認', '本次未能計出完整五軸。', '先保留不確定的部分。')] : list(analysis.items).slice().sort((a,b)=>weight(b)-weight(a)).map(i => fromItem(i, '想一件你真的做過的事來對照這個傾向。生活經驗可以和這個模型不一樣。', { mark: i.evidence[0][i.evidence[0].rightSelected ? 'right' : 'left'] }));
+    }
     else if (['meihua','liuren','liuyao','yijing'].includes(method)) points = gua(chart, analysis, method);
     else points = natal(chart, analysis, method, primaryItems, question);
     points = points.filter(p => p?.label && p.detail);
@@ -295,7 +305,7 @@
 // BEGIN SHARED FINANCIAL QUESTION
 function financialSubject(question) {
   var q = String(question || '').replace(/\s+/g, '');
-  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
+  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
@@ -313,7 +323,7 @@ function isFinancialAmountQuestion(question) {
   });
 }
 // END SHARED FINANCIAL QUESTION
-  const VERSION='20261212native137',LIMIT=12000,BYTES=28000;
+  const VERSION='20261212native138',LIMIT=12000,BYTES=28000;
   if(root.JYSinglePaste?.version===VERSION)return;
   const A=x=>Array.isArray(x)?x:[],P=(x,keys)=>Object.fromEntries(keys.filter(k=>x&&x[k]!==undefined).map(k=>[k,x[k]]));
   const keys=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu','Uranus','Neptune','Pluto','NorthNode','SouthNode'];
@@ -409,6 +419,7 @@ function isFinancialAmountQuestion(question) {
     const intent=wearingIntent(data.question);
     let guide='【頁尾・靜月選品】先完整解惑，再另起一小段，明示為本站自家選品。不得從商品反推盤義。';
     if(intent==='current')guide+='原題問現有戴法，先答本來的搭配，只談已知材質的象徵，不另推新品。';
+    else if(root.JYReadingWorkflow?.questionProfile?.(context)?.facets.clinical)guide+='醫療處置不選品，不以病情引導消費。';
     else if(noSpend)guide+='本人說不再花錢：優先用已持有的飾品或身邊現成物件，連回一個已說明的盤面落點；不要求購買，賣場只當日後自願瀏覽的入口。';
     else if(!usable.length)guide+='這次沒有可用來選材的盤面落點，略過品項，不拿缺資料或凶象促購。';
     else{
@@ -1319,7 +1330,7 @@ function isFinancialAmountQuestion(question) {
     yijing:'依所取主辭的條件判斷，免咎不等於如願。',
     tarot:'只有實際分路的牌位才可對比，建議牌不能代替結果。',
     ootk:'各輪重現同一牌時，核對其位置與作用有無改變，不重複計票。',
-    lenormand:'主線有兩種讀法時，以另一條實際相交的牌路核對，別用遠距離聯想蓋過相鄰牌。',
+    lenormand:'主線有兩種讀法時，有交線就用交線，線陣只用同線鄰牌核對，別用遠距離聯想蓋過相鄰牌。',
     oracle:'辨出籤中哪個條件已具備，典故人物不可直接套成本人遭遇。',
     name:'音義與數理相反時交代各自範圍，不用總分預測際遇。',
     compat:'互相吸引、相處穩定和承諾是三件事，不替對方決定。',
@@ -1329,9 +1340,48 @@ function isFinancialAmountQuestion(question) {
     bazi:'本命看長期傾向，歲運看引動，不能把整年趨勢縮成某一晚的吉凶。',
     ziwei:'分開本命與限年宮位，未排到的時間層次不補推。'
   };
+  // Describe what counts as an answer. Each fragment is conditional and supplies no chart facts.
+  function resultCriteria(entries,q){
+    const profile=root.JYReadingWorkflow?.questionProfile?.(q);
+    if(!profile)return '';
+    const f=profile.facets,asks=profile.asks,methods=entries.map(e=>e.method);
+    const lines=[];
+    const limits=[...new Set(methods.map(m=>root.JYReadingWorkflow?.readingBoundary?.(m,q)).filter(Boolean))];
+    if(limits.length&&!f.clinical&&!f.legal&&!f.chance)lines.push('〔本法界線〕'+limits.join(''));
+    function include(ok,kind,rule){if(ok)lines.push('〔'+kind+'〕'+rule);}
+    include(f.clinical,'健康','只談處境和感受。不可從盤象決定診斷、療程或用藥，這些交由醫療專業判斷。');
+    include(f.legal,'法律','分開談協商與裁判，不用象徵認定勝訴、責任或法律效力。');
+    include(f.chance,'機率','不換算百分比、必中號碼或保證獲利。');
+    include(f.lost,'尋找','物品、動物、失聯者分清。方向只作象徵，不作定位、平安證明或延誤求助的理由。');
+    include(f.threshold,'門檻','重述本人給的標準，分開看趨勢與是否跨過門檻，不能從數象配出數值。');
+    include(f.compare,'比較','核對基準、期間及同一指標，只有一段資料就不能直接斷增減。');
+    include(methods.includes('name'),'姓名','逐名對照原題要的讀音、辨識或寓意，未載的讀法不補造，不能保證改名後的事件。');
+    include(methods.includes('personality'),'性格','以一軸解釋在原情境的優勢和代價，不以分數替本人貼標籤。');
+    include(f.payment,'收款','分清承諾、付款、實際到帳及是否足額，問哪一步就斷哪一步。');
+    include(f.permission,'核准','區分對方態度、口頭答應與正式核准。');
+    include(f.shipping,'交付','分辨已寄出、運送與實際收到。');
+    include(f.hire,'錄取','能進面試、獲得聘書與正式入職要分開看。');
+    include(f.papers,'文書','分清送件、審核與取得文件，問合約時另辨是否履行。');
+    include(f.message,'聯繫','有意聯絡、採取行動與得到回應分開，保留原題由誰主動。');
+    include(f.trade,'經營','依原題分辨詢問、成交、營收及扣除成本後的盈虧。');
+    include(f.study,'學習','學習條件、考試表現和實際上榜分開。');
+    include(f.relocation,'居所','對照移動與定居條件，別把搬得成當成住得好。');
+    include(f.bond||methods.includes('compat'),'配合','指出雙方各自如何作用，區分短期吸引與長期磨合。');
+    include(f.romance,'感情','區分好感、互動和承諾，不能讀成對方親口表態。');
+    include(f.family&&!f.clinical,'家人','分清本人與親人的位置，不能把本人的傾向移作家人的遭遇。');
+    include(f.career,'職涯','承擔更多、得到肯定與職位改變各有不同依據。');
+    include(isFinancialQuestion(q)&&!f.payment,'財務','區分進帳和留存；不推算精確金額或以此決定交易。');
+    include(f.inner,'解惑','先接住本人寫明的困擾，說清何處還有選擇，不替他下性格定論。');
+    const original=entries.find(e=>e.chart?.methodData?.questionPlan)?.chart.methodData.questionPlan;
+    const choice=original?.originalQuestion===q ? original : root.JYTarotFoundation?.analyzeReadingQuestion?.(q);
+    include(choice?.options?.length>1||(!choice&&f.choiceAction),'取捨','明列原題的選項或行動，只有已綁定的分路才能逐路斷結果。');
+    include(asks.timing,'時間','只用已實算、能指向原題事件的時間層次，沒有應期就不報日期。');
+    if(!lines.length)return '';
+    return '【只核對所問結果，不逐條照抄】'+lines.join('');
+  }
   function answerCheck(entries,q){
     const checks=[...new Set(entries.map(e=>limitsByMethod[e.method]).filter(Boolean))];
-    const action=/該不該|要不要|適不適合|是否該|應不應該|今晚適合|明天適合|還是|好嗎/.test(q);
+    const action=root.JYReadingWorkflow?.questionProfile?.(q)?.facets.choiceAction;
     return '【落筆前核對，不列出檢查表】'+checks.join('')+
       (action?'比較時先說原題在乎的結果。若沒有分路就評所問行動的利弊，沒有各自依據時，不替另一方案編造結局。':'')+
       (/請假|休假|出勤|調班/.test(q)?'分清適不適合提出、能否獲准與休息感受，只答所問。溝通不順不等於遭拒，也不能推成在家仍不安心。':'')+
@@ -1451,6 +1501,7 @@ function isFinancialAmountQuestion(question) {
       !safe&&depth?'【本法解讀重點】'+(data.method==='bazi'?baziEvidence:data.method==='ziwei'?ziweiEvidence:'')+depth:'',
       !safe&&'【作答順序】先給每個原題子題的主判，再挑能改變判斷的盤面作用解釋。只在本盤真有反證時交代它如何改判；說清哪一處更切合所問的結果，另一處影響的是過程、時間或程度。若沒有分出高下，指出還差哪一個條件。比較選項用同一標準，不把心意當行動、機會當成事、變好當達標。若某子題沒有切題資料，用一句話明說缺哪一環，不把整題推回現實常識。',
       !safe&&steps?'【原題也問行動】命理解讀之後，只給一件與盤面主判有關、本人能自行開始的事；保留原題的時限、費用或其他限制，說明做完可觀察什麼。不要把這一步寫成必然改運。'+(situation?.checks?.length?'如與此題相符，優先核對：'+situation.checks[0].question:''):'',
+      !safe&&resultCriteria(entries,data.question),
       !safe&&answerCheck(entries,data.question),
       !safe&&verifyFor(visits), !safe&&statedConditions(data.question,data.knownFacts),
       safe?(root.JYReadingWorkflow?.prepareDeliveryText?.(safetyClose,{question:data.question,notes:caseNotes,methods:entries.map(e=>e.method)})||safetyClose):'【收束】用一句白話區分盤象與現實結果；'+CLOSING_NOTICE,

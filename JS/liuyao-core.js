@@ -160,7 +160,7 @@
 // BEGIN SHARED FINANCIAL QUESTION
 function financialSubject(question) {
   var q = String(question || '').replace(/\s+/g, '');
-  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
+  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
@@ -182,7 +182,7 @@ function isFinancialAmountQuestion(question) {
     var q=normalizeQuestion(question),frames=[];
     function add(id,domain,relative,role,evidence){if(evidence.length)frames.push({id:id,domain:domain,relative:relative,role:role,score:scoreEvidence(evidence),evidence:evidence});}
     var draw=/(?:統一)?發票.{0,8}(?:開獎|對獎|中獎|中多少)|(?:開獎|對獎).{0,8}(?:發票|彩券|彩票|樂透)|中獎|彩金|頭獎|特獎|特別獎|大樂透|威力彩|今彩|樂透|彩券|彩票|刮刮樂|抽獎/;
-    var money=/(?:三節獎金|績效獎金|加薪|調薪|津貼|補助|退稅|錢|金錢|現金|營業額|營收|收入|獲利|利潤|毛利|淨利|貨款|回款|收款|款項|薪資|薪水|工資|報酬|佣金|分紅|賠償金|租金|財運|求財|資金|回本|收益|賺錢|賺到|拿到.*錢|收到.*錢|討債|還錢|欠款|投資|股票|基金|股利|股息)/;
+    var money=/(?:三節獎金|績效獎金|加薪|調薪|津貼|補助|退稅|錢(?!包)|金錢|現金|營業額|營收|收入|獲利|利潤|毛利|淨利|貨款|回款|收款|款項|薪資|薪水|工資|報酬|佣金|分紅|賠償金|租金|財運|求財|資金|回本|收益|賺錢|賺到|拿到.*錢|收到.*錢|討債|還錢|欠款|投資|股票|基金|股利|股息)/;
     var wealth=[];evidenceHit([draw],q,140,'中獎／獎金事件',wealth);evidenceHit([money],q,120,'實際金錢得失',wealth);
     var subject=financialSubject(q);
     var amount=isFinancialAmountQuestion(q)||(money.test(q)||draw.test(q))&&/多少(?:錢|元|萬|塊)|幾(?:元|萬|千|塊)|金額/.test(q);
@@ -191,17 +191,30 @@ function isFinancialAmountQuestion(question) {
     if((subject||draw.test(q)||money.test(q))&&/(?:中|得|拿|收|領|賺|獲).{0,6}(?:多少|錢|金|款|獎|收入|利潤)/.test(q))wealth.push({label:'取得金錢結果',weight:90,match:(q.match(/(?:中|得|拿|收|領|賺|獲).{0,6}(?:多少|錢|金|款|獎|收入|利潤)/)||[''])[0]});
     add('financial-gain','wealth','妻財','事情用神',wealth);
 
-    var career=[],careerOutcome=/(?:上班|值班|輪班|交接|代班|調班|出勤|求職|找工作|錄取|面試|升遷|升職|職位|主管|考公職|轉職|換工作|失業|裁員|辭職|聘用|offer|官司|訴訟|工作.{0,8}(?:找到|保住|穩定|去留|發展)|事業.{0,8}(?:發展|升遷|去留)|副業.{0,8}(?:發展|去留|做下去|擴大))/i;
+    var career=[],careerOutcome=/(?:上班|值班|輪班|交接|代班|調班|出勤|求職|調職|應聘|應徵|調任|轉調|找工作|錄取|面試|升遷|升職|職位|主管|考公職|轉職|換工作|失業|裁員|辭職|聘用|offer|官司|訴訟|工作.{0,8}(?:找到|保住|穩定|去留|發展)|事業.{0,8}(?:發展|升遷|去留)|副業.{0,8}(?:發展|去留|做下去|擴大))/i;
     evidenceHit([careerOutcome],q,120,'職位／功名結果',career);
-    if(/(?:工作|職場|事業)/.test(q)&&!career.length)career.push({label:'職業事項',weight:95,match:(q.match(/(?:工作|職場|事業)/)||[''])[0]});
+    if(/(?:工作(?!簽證|許可|證明)|職場|事業)/.test(q)&&!career.length)career.push({label:'職業事項',weight:95,match:(q.match(/(?:工作|職場|事業)/)||[''])[0]});
     else if(/副業/.test(q)&&!career.length)career.push({label:'副業情境',weight:60,match:'副業'});
     add('career-status','career','官鬼','事情用神',career);
 
-    var document=[],documentOutcome=/(?:合約|簽約|契約|租約|證照|證書|文書|文件|申請|核准|許可|房屋|房子|住宅|不動產|考試|成績單|通知書|公文)/;
+    var document=[],documentOutcome=/(?:簽證|護照|協議書?|租期|續租|租屋申請|工作許可|公文書|學測|統測|筆試|合約|簽約|契約|租約|證照|證書|文書|文件|申請|核准|許可|房屋|房子|住宅|不動產|考試|成績單|通知書|公文)/;
     evidenceHit([documentOutcome],q,110,'文書／房屋事項',document);add('document-property','document','父母','事情用神',document);
 
     var relationship=[],relationshipOutcome=/(?:交往|在一起|感情|現任|女友|男友|伴侶|另一半|對象|喜歡我|愛我|愛上|曖昧|告白|結婚|婚姻|復合|分手|正緣|桃花|對方.{0,8}(?:想|願意|態度)|我們.{0,8}(?:關係|發展)|合作.{0,8}(?:成|順利|意願))/;
     evidenceHit([relationshipOutcome],q,125,'雙方互動／關係結果',relationship);add('counterparty-relationship','relationship','世應','雙方對接',relationship);
+
+    // Communication concerns two parties. A pending message is not proof of consent.
+    if(!relationship.length&&/(?:他|她|對方|前任|同學|朋友|房東|客戶|客服|廠商|店家|同事|我).{0,16}(?:主動約|約我|邀約|聯絡|聯繫|聯絡我|回覆|回信|回我|找我|見面|答應|同意)/.test(q)){
+      var contact=[];
+      evidenceHit([/主動約|約我|邀約|聯絡|聯繫|回覆|回信|回我|找我|見面|答應|同意/],q,100,'當事人與對方的接觸',contact);
+      add('contact-response','interaction','世應','雙方往來',contact);
+    }
+    // A transaction count is not a currency amount. Track the deal separately from collection.
+    if(/訂單|成交筆數|下單|接單/.test(q)&&!wealth.length){
+      var trade=[];
+      evidenceHit([/訂單|成交筆數|下單|接單/],q,115,'交易是否成立，不以爻數換算筆數',trade);
+      add('trade-order','trade','世應','買賣雙方對接',trade);
+    }
 
     var child=[],childOutcome=/(?:孩子|小孩|女兒|兒子|子女|懷孕|受孕|生子|寶寶)/;
     evidenceHit([childOutcome],q,125,'子女／晚輩事項',child);add('children','kin','子孫','明示親屬',child);
@@ -218,7 +231,7 @@ function isFinancialAmountQuestion(question) {
         additionalParticipantRole:additionalParticipant?'unassigned':'not-mentioned',
         additionalParticipantDescription:additionalParticipant&&/(?:女性|女生|女人)/.test(q)?'question-describes-female':'unspecified',
         policy:'辨識問句事件類型不等於辨識人物或事件用神；僅有世應時，只映射雙方對接，不推定額外參與者、同意或事件發生。'},
-      health=[],healthOutcome=/(?:健康|身體|病情|生病|疾病|症狀|手術|治療|康復|痊癒|住院|疼痛|不舒服)/;
+      health=[],healthOutcome=/(?:健康|身體|開刀|就醫|用藥|停藥|病情|生病|疾病|症狀|手術|治療|康復|痊癒|住院|疼痛|不舒服)/;
     evidenceHit([healthOutcome],q,115,'健康／疾病事項',health);if(health.length)add('self-health','health','世','本人狀態',health);
 
     var high=frames.filter(function(f){return f.score>=90;});
@@ -241,12 +254,15 @@ function isFinancialAmountQuestion(question) {
       ['父母',/祖父|祖母|外公|外婆|伯父|叔父|姑母|姨母|師長|老師|師父|岳父|岳母|公公|婆婆|繼父|繼母|乳母|文書|文契|房契|宅舍|屋宇|房屋|舟船|船隻|車輛|汽車|衣服|雨具|布匹|綢緞|章奏/,'長輩／庇護／文契'],
       ['官鬼',/功名|官府|丈夫|先生的|老公|盜賊|賊盜|失竊|邪祟|鬼神/,'夫／功名／拘束'],
       ['兄弟',/結拜兄弟|族兄|族弟|堂兄|堂弟|表兄|表弟|姊妹|姐妹|兄弟/,'同輩'],
-      ['妻財',/妻子|老婆|妻妾|婢女|僕役|僕人|珠寶|貨財|倉庫/,'妻／財物／役使'],
+      ['妻財',/妻子|老婆|妻妾|婢女|僕役|僕人|珠寶|錢包|皮夾|貨財|倉庫/,'妻／財物／役使'],
       ['妻財',/她(?=.{0,10}(?:喜歡|愛|在一起|交往|復合|對我|想我|單身|對象|男友|結婚|告白|感情))|女友|女朋友|前女友|女方|女同事|女工程師|女主管|女老闆|女生|女性|女孩|女人|異性女|那位小姐|未婚妻/,'女方人物：男占女以妻財為用（婚戀通例，世應另看雙方互動）'],
       ['官鬼',/男友|男朋友|前男友|男方|男同事|男工程師|男主管|男老闆|男生|男性|男孩|男人|異性男|未婚夫/,'男方人物：女占男以官鬼為用（婚戀通例，世應另看雙方互動）'],
       ['子孫',/女婿|姪子|姪女|侄子|侄女|外甥|門生|醫藥|藥物|藥品|僧人|和尚|道士|兵卒|忠臣|良將|六畜|禽獸|寵物|狗|貓/,'晚輩／醫藥／六畜']
     ],out=[];
-    rules.forEach(function(r){var m=q.match(r[1]);if(m)out.push({relative:r[0],role:r[2],match:m[0],source:TARGET_SOURCE});});
+    // Workplace titles don't establish a romantic role. Keep explicit relationship questions.
+    var roleQuestion=/感情|曖昧|戀|交往|喜歡|愛我|愛上|追求|告白|在一起|對象|結婚|心意|單身|桃花|約會|親密|復合|分手|好感/.test(q)
+      ?q:q.replace(/[男女](?:同事|工程師|主管|老闆)/g,'');
+    rules.forEach(function(r){var m=roleQuestion.match(r[1]);if(m)out.push({relative:r[0],role:r[2],match:m[0],source:TARGET_SOURCE});});
     if(/單身|有沒有(?:男|女)?(?:朋友|對象|伴侶|另一半)|有(?:男|女)友|有對象|死會|已婚|結婚了|名花有主|心有所屬/.test(q))out=out.map(function(x){return x.relative==='妻財'||x.relative==='官鬼'?Object.assign({},x,{role:x.role+'；問有無對象（通行斷法）：用神與他爻相合或被合住、或有生合用神之爻發動，多主心有所屬；用神獨靜無合，多主暫無對象'}):x;});
     if(/姑姨|我的姑姑|我的阿姨/.test(q))['父母','兄弟'].forEach(function(k){out.push({relative:k,role:'姑姨：章內兩處列法不同，需明示輩分',match:'姑姨',source:TARGET_SOURCE,ambiguous:true});});
     if(/姊丈|姐夫|妹夫/.test(q)){out=out.filter(function(x){return x.relative!=='兄弟';});out.push({relative:'世',role:'姊丈妹夫：作者案語以世爻取用',match:(q.match(/姊丈|姐夫|妹夫/)||[])[0],source:TARGET_SOURCE,variant:'章末作者驗例；前段兄弟通則另保留',alternative:'兄弟'});}

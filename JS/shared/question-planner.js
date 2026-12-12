@@ -917,7 +917,7 @@ function analyzeReadingQuestion(value) {
 // BEGIN SHARED FINANCIAL QUESTION
 function financialSubject(question) {
   var q = String(question || '').replace(/\s+/g, '');
-  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
+  var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
@@ -972,12 +972,57 @@ function jyQuestionProfile(question){
     unknownPerson:/有沒有人|是否有人|有人(?:在)?(?:暗戀|喜歡|追|想|愛|注意|搞|陷害|說我|針對)|有誰|是誰在|誰(?:在)?(?:暗戀|喜歡|追|搞|針對)|哪個人|暗戀我|偷偷喜歡|有沒有.{0,6}(?:喜歡|暗戀|追)我/.test(q),
     destiny:/正緣|正缘|命中註定|命中注定|註定|注定|宿命|天生|這輩子|这辈子|一輩子|一辈子|姻緣|姻缘|真命天子|真命天女|靈魂伴侶|灵魂伴侣|命定|天注定|有沒有緣|有没有缘|是不是對的人|對的人嗎/.test(q)
   };
+  // Determine the requested result independently of the surrounding person, place and date.
+  // More than one dimension may apply. A reply, an approval and a payment are different results.
+  var facets={
+    career:/職涯|職業|工作(?!許可|簽證)|求職|職位|升職|轉職|升遷|主管|部門|跳槽|離職|職場|面試|加薪|事業|轉組|調任|調職/.test(q),
+    romance:/結婚|婚姻|婚後|夫妻|感情|戀愛|正緣|交往|曖昧|分手|復合|好感|暗戀|桃花|喜歡我|愛我|姻緣/.test(q),
+    choiceAction:/該不該|要不要|適不適合|是否該|應不應該|應該|是否適合|哪個更好|哪一個好|二擇一|二選一|還是|或者|或是/.test(q)&&!/(?:他|她|對方|我)還是(?:會|想|愛|喜歡|不|覺得)/.test(q),
+    hire:/錄取|面試|求職|聘用|獲聘|轉正|試用期|offer/i.test(q),
+    shipping:/包裹|運送|出貨|到貨|送達|物流|寄件|配送|收件/.test(q),
+    family:/父母|爸媽|爸爸|媽媽|母親|父親|家人|親子|手足|兄弟|姊妹|子女|孩子|兒子|女兒/.test(q),
+    study:/筆試|口試|國考|考試|研究所|學測|統測|證照|升學|學業|考上|上榜|放榜|進修|留學|錄取通知書/.test(q),
+    papers:/簽證|護照|契約|租約|申請|證書|證照|許可|文件|合約|通知書|公文|協議書|簽署|簽完|簽約/.test(q),
+    permission:/答應|同意|核准|批准|通過審核|獲准|核貸|准假|放行/.test(q),
+    payment:/尾款|頭款|貨款|押金|退款|匯款|款項|撥款|薪水|年終獎金|訂金|帳款|回款|款入帳|收款|欠款|付款|付清/.test(q),
+    lost:/遺失|走失|走丟|掉了|弄丟|失物|尋回|失蹤|不見了/.test(q),
+    message:/訊息|回覆|回信|聯絡|聯繫|回我|來電|消息|通知|主動約|約.{0,4}見面/.test(q),
+    bond:/(?:我和|我跟|我與|兩人|我們|伴侶|夫妻|合夥人|另一半|情侶).{0,20}(?:合得來|合得攏|適合.{0,6}(?:相處|生活|交往|結婚|合作|合夥|同居|走下去)|長久相處|能走多久|長期磨合|相容)/.test(q),
+    inner:/茫然|低潮|迷惘|迷茫|撐下去|撐不下去|撐不住|很無力|看不到希望|不知道該怎麼走|困惑|走不出|走出|自責|不知所措|放不下|瓶頸|不知從何|無助|找不到方向/.test(q),
+    threshold:/突破|達到|超過|至少|達標|滿足門檻|破[一二三四五六七八九十百千萬\d]/.test(q),
+    compare:/比(?:上|去|往|前)|相較|相比|持平|增加還是減少|高於|低於/.test(q),
+    legal:/官司|訴訟|法律|法院|提告|判決|判刑|調解|離婚協議|合約糾紛/.test(q),
+    clinical:/住院|出院|就診|用藥|停藥|換藥|減藥|藥量|就醫|治療|診斷|確診|病情|手術|開刀|症狀|癌症|懷孕|康復|痊癒/.test(q),
+    relocation:/搬家|搬到|搬去|移居|移民|租屋|租房|遷居|換住所|買房|住宅|續租/.test(q),
+    trade:/生意|網店|電商|經營|訂單|成交|業績|營收|營業額|回本|獲利|毛利|淨利|進貨|出貨|庫存|客源|客流|銷量/.test(q),
+    chance:/機率|概率|百分之|幾成|勝算|中獎|頭獎|彩券|樂透/.test(q)
+  };
+  if(/(?:他|她|我|對方|你|我們)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
+    facets.choiceAction=false;asks.choice=false;
+  }
+  var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
+  var resultVerb=/(?:會|能|可否|能否|何時|有望|是否|能不能|有沒有機會).{0,16}(?:過關|辦妥|考上|拿到|通過|核准|批准|過嗎|錄取|送達|送到|抵達|簽完|簽成|付清|付完|成交|突破|達到|達標|成功|得到|退回|收回|收到|獲得|有回音|有結果|上榜|回來|找回|尋回|入帳|到帳|確認|完成|獲准|同意|答應|核貸|撥款|履約|履行|交付|退還|動工|聯繫|主動約)/.test(q);
+  facets.singleEvent=resultVerb||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
+    /何時|哪天|多久|什麼時候|會不會|能否|可否|會.{0,12}嗎|能.{0,12}嗎|能不能/.test(q)&&
+    !/長期|每年|終生|一輩子|未來幾年|一生/.test(q));
+  if(facets.singleEvent||facets.lost)asks.event=true;
+  if(facets.bond)asks.twoPeople=true;
+  if(bounded)asks.shortTime=true;
+  if(/(?:辦|獲|核|申|簽|登).{0,3}(?:證|文書)|筆試|口試|學測/.test(q)&&domain==='general')domain='career';
   // 「明年2月領年終」這類指定月份的具體事件，不因出現今年／明年就當成長期命運題。
   if(asks.longTerm&&asks.event&&/\d{1,2}\s*月|[一二三四五六七八九十]{1,2}月/.test(q)&&!/適合|一直|長期|長遠|人生|命中|命盤|天生|個性|性格|整體運勢|大運|流年/.test(q))asks.longTerm=false;
   // 具體事件（包裹、消息、面試、簽約…）問「何時」是短期應期，不升成長期命運題。
   if(asks.timing&&!asks.shortTime&&!asks.event&&!/幾月|哪一天|幾天|幾週/.test(q))asks.longTerm=true;
+  if(facets.singleEvent&&!/長期|一生|一輩子|每年|終生|整體運勢|命盤|大運|流年|未來幾年/.test(q))asks.longTerm=false;
+  // A participant is not necessarily the subject. A reply about an order is not a love reading.
+  if(!facets.romance&&!facets.bond){
+    if(facets.clinical)domain='health';
+    else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
+    else if(facets.trade||/店家|客服|客戶|客人/.test(q))domain='business';
+    else if(facets.career&&domain==='love'&&facets.message)domain='career';
+  }
   var CARD_TOPIC={love:'love',career:'career',business:'wealth',wealth:'wealth',health:'health',move:'general',general:'general'};
-  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks};
+  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets};
 }
 // END SHARED QUESTION PROFILE
 function recommendReadingSystem(question, options) {
@@ -1031,7 +1076,7 @@ function recommendReadingSystem(question, options) {
   if(f.vocation){add('bazi',5,'適合哪一行要看格局與喜用五行');add('ziwei',4,'官祿宮主星直接對應職業類型');add('vedic',2,'十宮與職業代表星');add('astro',2,'天頂與十宮');}
   if(f.business){add('bazi',3,'生意做不做得起來，看財星食傷與大運');add('liuyao',2,'這門生意最近成不成，看妻財');add('lenormand',2,'生意的錢、客人、通路在大牌陣看得到');add('meihua',1,'');}
   if(f.money&&!f.business&&!f.event){add('bazi',3,'財運看財星與大運流年');add('liuyao',2,'一筆錢進不進得來看妻財');add('lenormand',1,'');}
-  if(f.health){add('bazi',3,'體質與哪一年要注意，看五行與流年');add('liuyao',3,'病占看官鬼與世爻');add('ziwei',1,'');add('vedic',1,'');}
+  if(f.health){add('bazi',3,'只看生活節奏與壓力傾向，健康問題請以醫療評估為準');add('liuyao',3,'僅談處境與感受，不用卦象診斷疾病或決定治療');add('ziwei',1,'');add('vedic',1,'');}
   if(f.work&&!f.longTerm&&!f.event&&!f.mind&&!f.choice){add('ziwei',2,'官祿宮與流年');add('bazi',2,'官殺印與大運');add('tarot',2,'');}
   if(f.thirdPerson&&!f.mind&&!f.interact){add('liuyao',1,'');add('tarot',1,'');add('lenormand',1,'');}
   // 無明顯性質：開放式，先用能分層整理的方法
@@ -1046,6 +1091,19 @@ function recommendReadingSystem(question, options) {
     add('bazi',10,'想了解長期方向，可先看反覆出現的特質和適合的節奏');
   else if(/迷惘|迷茫|好無助|不知所措|不知道該怎麼辦/.test(q)&&!f.longTerm&&!f.choice&&!f.vocation)
     add('tarot',6,'還說不清問題時，可以先看最困擾你的事和能掌握的一步');
+  var facets=prof.facets;
+  if(facets.singleEvent&&!plan.options.length&&!f.longTerm&&!f.destiny&&!f.mind){
+    add('liuyao',7,'先看所問結果能否成立，再核對過程中的阻力');
+    add('liuren',5,'分辨事情的開端、轉折和收尾');
+  }
+  if(facets.chance&&!f.choice&&/中獎|頭獎|彩券|開獎|樂透/.test(q))
+    add('liuyao',12,'只能看這次問事的象徵，無法預測號碼、命中率或金額');
+  if(facets.shipping&&!f.choice&&!f.longTerm)
+    add('lenormand',10,'包裹的消息、運送與簽收可分開看');
+  if(facets.lost&&!f.choice)add('liuren',12,'按失物或走失情境看尋找線索，無法由盤面確定位置');
+  if(facets.bond&&!facets.singleEvent&&!plan.options.length)add('compat',10,'對照雙方資料，看長期配合與磨合條件');
+  if(facets.inner&&!f.longTerm&&!f.event&&!f.choice&&!f.guidance)add('tarot',7,'從眼前困擾和阻礙釐清能採取的一步');
+  if(plan.options.length===2&&plan.decisionScope&&current!=='tarot')add('lenormand',4,'分開看兩項行動');
   // 工具限制
   if(exclusions.bazi)score.bazi=-99;Object.keys(exclusions).forEach(function(k){score[k]=-99;});
   var noBirth=opts.noBirthData||/(?:沒有|不知道|不清楚|不提供|不想提供|缺少|不方便提供)(?:(?:對方|彼此|自己|我|他|她|另一半|男友|女友|伴侶)的?)?(?:生辰|出生資料|出生日期|生日|八字)/.test(q);

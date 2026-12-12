@@ -45,6 +45,11 @@
     if(!rec.system||rec.system===system){copy.textContent=!rec.system?rec.reason:'這題用'+rec.label+'合適：'+rec.reason+'。';}
     else if(rec.stay&&rec.stay.system===system){copy.textContent=rec.stay.reason+'；也能改用'+rec.label+'（'+rec.reason+'）。';}
     else{copy.textContent='這題更適合'+rec.label+'：'+rec.reason+'。';}
+    const boundary=root.JYReadingWorkflow?.readingBoundary?.(system,q);
+    if(boundary){
+      if(rec.system===system&&/用藥|真實機率|法律結論/.test(boundary))copy.textContent=boundary;
+      else copy.textContent+=' '+boundary;
+    }
     host.appendChild(copy);
     var actions=document.createElement('div');actions.className='jy-recommend-actions';
     var makeBtn=function(sys,label,primary){var b=document.createElement('button');b.type='button';b.setAttribute('data-tool',sys==='astro'?'western':sys);b.setAttribute('data-room-title',label);b.className='btn btn-sm '+(primary?'btn-primary':'btn-outline');b.textContent=(primary?'改用':'也可用')+label;b.addEventListener('click',function(){switchSystem(system,sys,q);});return b;};
@@ -57,6 +62,8 @@
       var plan=manual?F.instantiateMethod(manual,route.compiledQuestion):route.methodPlan;
       var detail=document.createElement('p');
       detail.textContent=plan?(manual?'手動選擇：':'牌陣建議：')+plan.label+'（'+plan.count+' 張）。'+(manual?'':route.reason):route.reason;
+      if(plan?.id==='either_or'&&rec.plan.options.length===2)
+        detail.textContent+='\nA：'+rec.plan.options[0]+'\nB：'+rec.plan.options[1]+(rec.plan.implicitChoice?'\n第二路是暫不行動的對照。抽牌前可修改原題。':'');
       if(plan&&plan.branches)detail.textContent+='\n'+plan.branches.map(function(b,i){return (i+1)+'. '+b.question+(b.scope?'〔'+b.scope+'〕':'');}).join('\n');
       if(route.ready===false)detail.textContent+='\n'+route.questionPlan.notes.join(' ');
       if(manual&&plan.missingObservables.length)detail.textContent+='\n本陣沒有獨立位置回答：'+plan.missingObservables.map(function(k){return F.OBSERVABLES[k]||k;}).join('、');

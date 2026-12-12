@@ -96,6 +96,11 @@
   function oracle(c, a, q) {
     const d = a.methodData, rows = list(d.lines);
     const categories = [
+      [/住院|生病|症狀|手術|病情|康復|開刀|就醫|治療|停藥|服藥/, '治病'],
+      [/訴訟|法院|官司|官事|提告|判決/, '官事'],
+      [/遺失|失物|弄丟|不見了/, '失物'], [/遠信|回信|書信/, '遠信'],
+      [/求子|求兒|備孕/, '求兒'], [/懷孕|孕期/, '六甲'],
+      [/出國|旅行|出遠門/, '出外'], [/上榜|筆試|口試|證照/, '功名'],
       [/升遷|主管|考試|錄取|功名/, '功名'], [/生意|開店|攤位|營業/, '經商'], [/收入|款項|財運|錢/, '求財'],
       [/結婚|婚姻/, '婚姻'], [/搬家|移居/, '移居'], [/找人|尋人/, '尋人'], [/家人|家事/, '家事']
     ];
@@ -120,11 +125,12 @@
         ['先看發端有沒有著力處，這會影響後面的承接。', '把這一步和初傳連起來看，事情要經過什麼轉折。', '這一步讀的是三傳收束。具體時日還要另有應期條件。'][n], { mark: t.branch, sector: t.branch && '子丑寅卯辰巳午未申酉戌亥'.indexOf(t.branch) });
     });
     const targets = list(a.targets), primary = targets.filter(t => t.priority === 'primary');
+    const sameRole=primary.some((t,i)=>primary.some((x,j)=>j!==i&&x.role===t.role));
     const rows = (primary.length ? primary : targets).flatMap(t => {
       if (!list(t.candidates).length) return [gap(t.role, '本次沒有找到可確認的' + t.relative + '。', '缺少落點時，只能先核對取用條件。')];
       return t.candidates.map(r => {
         const state = r.assessment || {}, line = list(c.lines).find(l => l.position === r.position);
-        const label = t.role + '・第' + r.position + '爻';
+        const label = t.role + (sameRole?'（'+t.relative+'）':'') + '・第' + r.position + '爻';
         const fact = (r.hidden ? '伏藏' : '明現') + t.relative + r.branch + (r.element || '');
         // A hidden spirit and its covering line have different kinship and strength.
         const detail = r.hidden ? join([fact, line ? '飛神為' + line.relative + line.branch : '', r.hiddenRelation || '']) :
@@ -239,7 +245,7 @@
   function asksForPractical(question, priority) {
     const q=[question, priority].filter(Boolean).join('。');
     if (/(?:不要|不必|不用|只要|只從|只想).{0,6}(?:建議|做法|命理|卦象|盤象|看盤)/.test(q)) return false;
-    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆)|怎辦|(?:可以|該|我能|要)(?:先)?做什麼|下一步|具體做法|行動建議|實際建議|一件[^。！？\n]{0,22}(?:就能做|可以做|能先做|值得先做)/.test(q);
+    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆)|怎辦|(?:如何|怎麼|從哪裡).{0,5}(?:開始|走出|跨出|走過|找回方向)|(?:可以|該|我能|要)(?:先)?做什麼|下一步|具體做法|行動建議|實際建議|一件[^。！？\n]{0,22}(?:就能做|可以做|能先做|值得先做)/.test(q);
   }
 
   function openingPoints(visit, entry, question) {
@@ -275,7 +281,11 @@
     else if (method === 'oracle') points = oracle(chart, analysis, question);
     else if (method === 'name') points = names(chart);
     else if (method === 'compat') points = pairs(chart, analysis);
-    else if (method === 'personality') points = analysis.coverage.provisional ? [gap('時辰待確認', '本次未能計出完整五軸。', '先保留不確定的部分。')] : list(analysis.items).map(i => fromItem(i, '想一件你真的做過的事來對照這個傾向。生活經驗可以和這個模型不一樣。', { mark: i.evidence[0][i.evidence[0].rightSelected ? 'right' : 'left'] }));
+    else if (method === 'personality') {
+      const axis=/壓力|負擔|承擔|焦慮|抗壓/.test(question)?'pressure':/團隊|合作|人際|關係|感情|相處/.test(question)?'relation':/變化|適應|轉換/.test(question)?'rhythm':/計畫|規劃|紀律|管理/.test(question)?'order':null;
+      const weight=i=>axis&&i.evidence[0]?.key===axis?1:0;
+      points = analysis.coverage.provisional ? [gap('時辰待確認', '本次未能計出完整五軸。', '先保留不確定的部分。')] : list(analysis.items).slice().sort((a,b)=>weight(b)-weight(a)).map(i => fromItem(i, '想一件你真的做過的事來對照這個傾向。生活經驗可以和這個模型不一樣。', { mark: i.evidence[0][i.evidence[0].rightSelected ? 'right' : 'left'] }));
+    }
     else if (['meihua','liuren','liuyao','yijing'].includes(method)) points = gua(chart, analysis, method);
     else points = natal(chart, analysis, method, primaryItems, question);
     points = points.filter(p => p?.label && p.detail);

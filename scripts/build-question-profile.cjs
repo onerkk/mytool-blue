@@ -16,3 +16,11 @@ for (const name of ['reading-workflow','liuyao-core','liuren-completion','liuren
   const next = previous.replace(financialBlock, () => financialSource);
   if (previous !== next) fs.writeFileSync(file, next);
 }
+
+// Standalone chart tools do not require Tarot. Reuse the same interpretation of the question.
+const workflowFile=path.join(root,'JS/reading-workflow.js');
+const workflow=fs.readFileSync(workflowFile,'utf8');
+const intent=block.slice(block.indexOf('function jyQuestionProfile('),block.indexOf('// END SHARED QUESTION PROFILE'));
+const markers=/\/\/ BEGIN SHARED INTENT FUNCTION[\s\S]*?\/\/ END SHARED INTENT FUNCTION/;
+if(!markers.test(workflow)||!intent.trim())throw Error('Shared intent markers missing');
+fs.writeFileSync(workflowFile,workflow.replace(markers,()=> '// BEGIN SHARED INTENT FUNCTION\n'+intent+'// END SHARED INTENT FUNCTION'));
