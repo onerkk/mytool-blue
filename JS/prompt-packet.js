@@ -323,7 +323,7 @@ function isFinancialAmountQuestion(question) {
   });
 }
 // END SHARED FINANCIAL QUESTION
-  const VERSION='20261212native138',LIMIT=12000,BYTES=28000;
+  const VERSION='20261212native139',LIMIT=12000,BYTES=28000;
   if(root.JYSinglePaste?.version===VERSION)return;
   const A=x=>Array.isArray(x)?x:[],P=(x,keys)=>Object.fromEntries(keys.filter(k=>x&&x[k]!==undefined).map(k=>[k,x[k]]));
   const keys=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu','Uranus','Neptune','Pluto','NorthNode','SouthNode'];
@@ -418,6 +418,7 @@ function isFinancialAmountQuestion(question) {
     const noSpend=/(?:不(?:要|用|能|想)(?:再)?花錢|不花錢|零預算|手頭緊|沒有預算|無預算|預算吃緊|不能增加(?:支出|花費))/.test(context);
     const intent=wearingIntent(data.question);
     let guide='【頁尾・靜月選品】先完整解惑，再另起一小段，明示為本站自家選品。不得從商品反推盤義。';
+    if(data.sourceCoverage?.requestedRecords>1)guide+='只依選品對象自己的資料；給A的建議只能用A已覆核的取用。沒有指定對象就略過品項。';
     if(intent==='current')guide+='原題問現有戴法，先答本來的搭配，只談已知材質的象徵，不另推新品。';
     else if(root.JYReadingWorkflow?.questionProfile?.(context)?.facets.clinical)guide+='醫療處置不選品，不以病情引導消費。';
     else if(noSpend)guide+='本人說不再花錢：優先用已持有的飾品或身邊現成物件，連回一個已說明的盤面落點；不要求購買，賣場只當日後自願瀏覽的入口。';
@@ -738,6 +739,34 @@ function isFinancialAmountQuestion(question) {
     const av=s('八分法所有分盤');add('AV原表：D/SAV/BAV日/月/水/金/火/木/土；SAV逗號分隔，BAV各12個位數逐字對牡羊至雙魚',Object.entries(av?.vargas||{}).map(([d,v])=>'D'+d+'/'+v.sav.join(',')+'/'+keys.slice(0,7).map(k=>A(v.bav?.[k]).join('')).join('/')).join('\n'));
     const t=s('本次歲時完整核算');if(t){add('本次年度範圍',{status:t.status,muntha:t.muntha,yearLord:P(t.ruleLedger?.yearLord,['status','winner','alternatives','tier']),annualLagna:P(t.annual?.lagna,['signName','degree']),interval:interval(t.window)});add('年度星位',planetRows(t.annual?.planets,false),2);add('當期月與細段',[t.currentMonth,t.currentSixtyHour].filter(Boolean).map(p=>({kind:p.kind,interval:interval(p.window),lagna:P(p.chart?.lagna,['signName','degree']),planets:planetRows(p.chart?.planets,false),lord:P(p.monthLord||p.ruleLedger?.yearLord,['status','winner','alternatives','tier'])})),4);}
     const sc=s('Sudarsana三重年運月運細運');add('三重年運',sc?{status:sc.status,yearOfLife:sc.yearOfLife,yearHouse:sc.yearHouse,interval:interval(sc.window)}:null,4);
+    const question=String(ctx.data.question||'');
+    const points=s('Jaimini與特殊點')?.specialPoints;
+    if(/特殊上升|特殊點|副星|BhavaLagna|Upagraha/i.test(question)&&points){
+      const describe=o=>Object.entries(o||{}).filter(([,v])=>Number.isFinite(v?.longitude)).map(([key,v])=>key+' '+v.signName+' '+Number(v.degree??v.longitude%30).toFixed(2)+'°').join('、');
+      add('特殊上升與副星的不同取法',[describe(points.specialLagnaVariants),describe(points.upagrahas),
+        ...Object.entries(points.upagrahaVariants||{}).map(([key,v])=>key+' '+describe(v.points))].filter(Boolean).join('\n'));
+    }
+    if(t?.annual&&/年|歲時|月運|分盤|Tara|Saham/i.test(question)){
+      const taras=A(s('行運逐項核算')?.taras),divisions=A(s('二十分盤'));
+      add('本次歲時核算範圍',[taras.length+'Tara（月宿）',A(t.sixtyHours).length+'段',divisions.length+'分盤',A(t.sahams?.points).length+'Sahams（歲時敏感點）'].join('、')+'。核算項數不作吉凶票數。');
+      if(/年度副運|歲時條件/.test(question)){
+        const periods={Patyayini:t.dashas?.patyayini,Mudda:t.dashas?.mudda,...(t.dashas?.varshaNarayana||{})};
+        add('當期年度副運（起迄為世界時，末端不含）',Object.entries(periods).flatMap(([k,d])=>{
+          const sub=d?.current?.antar;
+          if(!Number.isFinite(sub?.start)||!Number.isFinite(sub?.end))return [];
+          return [(isNaN(Number(k))?k:'D'+k)+' '+zh(sub.lord||'')+' '+new Date(sub.start).toISOString()+'～'+new Date(sub.end).toISOString()];
+        }).join('\n'));
+      }
+    }
+    if(/三重運|三重年運|三輪|Sudarsana/i.test(question)&&sc?.vargas){
+      const refs=['Lagna','Moon','Sun'],triple=v=>refs.map(k=>v?.[k]??'?').join(',');
+      add('三重運期完整對照','分盤／原始起點／當年起點（上升、月、日；牡羊為0），三者分開，不偷偷改成一致。\n'+Object.values(sc.vargas).map(v=>v.division+'/'+triple(v.anchors)+'/'+triple(v.annualSigns)).join('\n'));
+      const actions=Object.entries(sc.vargas[1]?.current||{}).flatMap(([level,p])=>refs.flatMap(k=>{
+        const places=A(p?.readings?.[k]?.placements);
+        return places.length?[level+'/'+k+' '+places.map(x=>zh(x.planet)+x.house+({adverse:'阻',favorable:'助',mixed:'雜',neutral:'平'}[x.assessment]||x.assessment)).join('、')]:[];
+      }));
+      if(actions.length)add('三重運期九曜作用','D1期別／參照點／星曜及宮位作用，分開看年、月與細段。\n'+actions.join('\n'));
+    }
     {const SIGN=['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍','射手','摩羯','水瓶','雙魚'],AN={AL:'上升象（AL）',UL:'婚姻象（UL）'};
       const vg=s('Jaimini與特殊點')?.vargas||{};
       add('Arudha 象點（Jaimini；依 PVR 算法）',Object.entries(vg).map(([d,v])=>{const ar=v.arudhas||{};
@@ -1349,6 +1378,7 @@ function isFinancialAmountQuestion(question) {
     const limits=[...new Set(methods.map(m=>root.JYReadingWorkflow?.readingBoundary?.(m,q)).filter(Boolean))];
     if(limits.length&&!f.clinical&&!f.legal&&!f.chance)lines.push('〔本法界線〕'+limits.join(''));
     function include(ok,kind,rule){if(ok)lines.push('〔'+kind+'〕'+rule);}
+    include(/非現任|現任以外|不是現任|其他對象/.test(q),'人物','非現任對象與現任分開，未指定的人不填姓名、年齡或身分。');
     include(f.clinical,'健康','只談處境和感受。不可從盤象決定診斷、療程或用藥，這些交由醫療專業判斷。');
     include(f.legal,'法律','分開談協商與裁判，不用象徵認定勝訴、責任或法律效力。');
     include(f.chance,'機率','不換算百分比、必中號碼或保證獲利。');
@@ -1387,6 +1417,20 @@ function isFinancialAmountQuestion(question) {
       (/請假|休假|出勤|調班/.test(q)?'分清適不適合提出、能否獲准與休息感受，只答所問。溝通不順不等於遭拒，也不能推成在家仍不安心。':'')+
       '若同一線索有另一種解釋，要指出哪個具體落點使其中一解較貼題。若無法區分就說明界線。刪去換一個問題也通用的套話。';
   }
+  // Only report calculated evidence. Partial or missing modules are not positive findings.
+  function methodAudit(ctx){
+    const {a,add}=ctx;
+    const b=a.classicalAdjudication,z=a.schoolCompletion,v=a.applicability,r=a.topicRules,l=a.classicalBalance,w=a.traditionProfile;
+    if(b?.status==='calculated'){
+      const quality=({'profile-clear':'所取格局的清濁條件偏清','profile-turbid':'所取格局有混雜條件'})[b.classicalQuality?.status]||'不可由局部推全局清濁';
+      add('古法質性裁決・八格成敗救應',[b.seasonalCommander?.name,b.selectedPattern?.name,quality].filter(Boolean).join('，'));
+    }
+    if(z?.status==='calculated')add('流派配置稽核','本盤採用 '+z.officialOptions.algorithm+'，設定差異 '+A(z.profileDifferences).length+' 項。不同流派不能重複計為相同證據。');
+    if(v?.status==='calculated'&&v.dashaSelection?.primary)add('多運法適用性與Yoga啟動','主運採 '+v.dashaSelection.primary+'。'+(A(v.dashaSelection.eligibleSupporting).join('、')||'無其他已確認運法')+' 僅作對照。格局成立仍須有運期引動。');
+    if(r?.status==='calculated')add('分類占法條件',A(r.checks).filter(x=>x.status==='matched').map(x=>x.id).join('、')||'沒有命中可確認的分類條件。');
+    if(l?.status==='calculated')add('增刪卜易作用平衡',A(l.targets).filter(x=>x.priority==='primary').map(x=>x.relative+'：'+(A(x.candidates).map(y=>(y.hidden?'伏':'明')+y.branch+'在第'+y.position+'爻').join('、')||'本卦未定')).join('；'));
+    if(w)add('傳統卜卦定義分流',w.status==='not-horary'?'本次不是問事盤，不套用問事盤空亡規則。':({true:'各定義皆判月亮空亡。',false:'各定義皆判月亮未空亡。','definition-dependent':'空亡定義不同會改判，各自分述。'})[w.voidOfCourse?.consensus]||'月亮空亡條件未能確定。');
+  }
   function compile(entries,data){
     if(!Object.hasOwn(data,'knownFacts'))data={...data,knownFacts:root.JYKnownFacts?.get?.(entries.map(e=>e.method),data.question)||''};
     const caseNotes=[data.notes,data.knownFacts,data.priority,data.followUp?.note].filter(Boolean).join('\n');
@@ -1395,9 +1439,17 @@ function isFinancialAmountQuestion(question) {
     const steps=root.JYConsultationEvidence.asksForPractical(data.question,data.priority);
     const natalWestern=data.method==='astro'&&entries.length===1&&entries[0].chart?.input?.chartPurpose==='natal';
     const header=['【一次貼上・完整解讀提示詞】',json({schema:'jy.native-analysis/1',method:data.method,delivery:'single-message',build:VERSION}),'【原問題】\n'+JSON.stringify(data.question),hasData(data.notes)?'【本次補充】\n'+JSON.stringify(data.notes):'',data.knownFacts?'【原題補充：他自己寫的實際情況】\n'+JSON.stringify(data.knownFacts):'', data.priority?'【本人希望這次幫忙釐清的事】\n'+JSON.stringify(data.priority)+'\n這是他看重的標準，不能當成已經發生的事。':'', data.followUp?observationText(data.followUp):'', '【解讀與查證規則】\n'+(safe?['用台灣繁體中文溫和回應。','本次優先照顧眼前安全，暫停占斷。',rules[2]]:rules).join('\n'),
-      '【資料閱讀方式】\n以下是本次實算資料。表格依標題欄序還原，?是未定；不需要附件。'].filter(Boolean);
+      '【資料閱讀方式】\n以下是本次實算資料。表格依標題欄序還原，?是未定；不需要上傳附件。不得聲稱重新抽牌或起盤。'].filter(Boolean);
     const visits=[],openingBlocks=[];
     const blocks=[];const add=(label,v,priority=0)=>{zhMethod=data.method;if(hasData(v))blocks.push({label,value:typeof v==='string'?zhText(v):readable(v),priority,method:'shared'});};
+    if(!safe){
+      const audit=entries.map(e=>{
+        const a=e.analysis,version=a.depthContract?.version;
+        const status=({verified:'核對通過',partial:'部分核對',invalid:'未通過'})[a.computationAudit?.status]||'核對範圍未定';
+        return [e.label||names[e.method],status,version].filter(Boolean).join('／');
+      });
+      add('本次計算查核',audit.join('、')+'。只核對計算與資料結構，不代表預測已驗證。');
+    }
     const tasks=data.requestCoverage?.[0]?.coverage?.requirements?.tasks;if(A(tasks).length>1||A(tasks).some(t=>A(t.measurement).length)){const GW={general:'這個子題本身',direction:'方向／會不會',compare:'比較',comparison:'比較',timing:'時間',amount:'數量金額',count:'數量',rate:'比率',state:'現況',yesno:'是否',reason:'原因',cause:'原因',person:'人物',enumeration:'列出有哪些',advice:'該怎麼做',choice:'選哪一個',location:'在哪裡',vocation:'適合做什麼'},OW0=root.JYTarotFoundation?.OBSERVABLES||{},OW=Object.assign({},OW0,{existence:'有沒有',independent_subjects:'每個人、每件事分開講',independent_options:'每個選項分開講',state:'現在的狀況',realization:'會不會成',trajectory:'接下來怎麼走',conditional_outcome:'照現況下去的結果',bounded_outcome:'到他說的期限時會怎樣',threshold_outcome:'過不過得了那個門檻',comparison_outcome:'兩邊用同一把尺比',enumeration:'逐項列出',attention_focus:'最該注意什麼',cause:'為什麼會這樣',antecedent:'之前的影響',obstacle:'卡住的地方',enabler:'幫得上忙的力量',advice:'可以怎麼做',dyad:'兩個人各自的狀態與互動',temporal_sequence:'先後順序',annual_overview:'整年各方面',domain_coverage:'各方面分開講',hidden:'檯面下的因素',external:'外在條件',location:'在哪裡的線索',structural_depth:'更深一層的原因',narrative:'來龍去脈',exhaustive:'完整走一遍',willingness:'對方的意願',event_action:'實際會不會行動',invitation_or_arrangement:'邀約與安排',participant_structure:'牽涉哪些人',reported_event:'他提到的那件事',causal_layers:'背景、原因與結果',evaluation_outcome:'這個人或這件事適不適合他',relationship_context:'關係現況',option_set:'有哪些選項',decision_criteria:'用什麼標準選',action_guidance:'下一步怎麼做',threshold_timing:'什麼時候達到',recurrence_context:'會不會再發生',count:'數量',amount:'金額',rate:'比率',timing:'時間',comparison:'比較',person:'對方',reason:'原因'}),zhOnly=v=>/[A-Za-z]/.test(String(v||''))?null:v;const lines=tasks.map((t,i)=>{
         const source=t.source||'';
         const goal=['general','direction','yesno','state'].includes(t.goal)?'':GW[t.goal];
@@ -1420,6 +1472,7 @@ function isFinancialAmountQuestion(question) {
       const visit=root.JYConsultationEvidence.build(e,data.question,primaryItems);
       if(visit)visits.push(visit);
       (writers[e.method]||cards)(ctx);
+      if(!safe&&!e.analysis.coverage?.provisional)methodAudit(ctx);
       const a=e.analysis;/* 2026-11-12：資料正常時這一段只有「暫定：否／已核」，沒有資訊；只有暫定、未核或輸入有缺時才送。 */{const prov=!!a.coverage?.provisional,st=a.computationAudit?.status,lim=a.coverage?.limitations;if(prov||hasData(lim)||(st&&!/^(verified|ok|pass|passed|已核)$/i.test(String(st))))ctx.add('資料完整度',{provisional:prov,computation:P(a.computationAudit,['status']),inputLimits:lim});}
       {const informative=A(a.items).filter(p=>!primaryItems.has(p)).filter(p=>hasData(p.support)||hasData(p.caution)||(p.summary&&!/^依本次原生操作保留作用關係$/.test(String(p.summary).trim()))).filter(p=>!/引擎JSON|原始JSON/.test(JSON.stringify([p.support,p.caution])||'')&&!/^已算$|：已算／/.test(String(p.summary||'').trim()));/* 指向本提示詞沒有附上的資料、或只寫「已算」的項目不送：AI 看不到那些資料，留著只會引它編造 *//* 只有制式佔位句的項目不送（大牌陣曾送出36行同一句），避免稀釋真正的資料 *//* 吠陀：六力、宮力、八分法、五支曆、分盤等項目在前面各有專屬資料段，這裡只留十二宮逐宮作用，不重複送。 *//* 牌卡類（塔羅、雷諾曼、五輪）：這一段若沒有佐證或反證，內容只是把前面牌序表與牌義表的牌義再抄一次，不送。 */const shown=e.method==='vedic'?informative.filter(p=>/^\d{1,2}宮/.test(String(p.label||''))):(['tarot','lenormand','ootk','mathers','yijing','name','compat'].includes(e.method)&&!informative.some(p=>hasData(p.support)||hasData(p.caution)))?[]:informative;/* 2026-11-12：這幾種方法的逐項段在沒有佐證或反證時，只是把前面的牌義、爻辭或「見上表」再寫一次（已逐一看過內容），不送；五軸人格的逐項段是各軸的實際判定，保留。 */if(shown.length)ctx.add('逐項作用與相反依據',shown.map(p=>({item:p.label,finding:p.summary,support:p.support,caution:p.caution})),6);}
       const sources=[...new Set(A(a.sources).map(x=>x.url).filter(Boolean))];ctx.add('規則來源（供你自行查證；回答裡不要引用、提及或附上這些網址）',sources.join('\n'),3);
@@ -1441,11 +1494,11 @@ function isFinancialAmountQuestion(question) {
           mathers:'取法：結果位置的牌所屬花色所主的行業排前面，逆位多的花色所主的行業要明說不利。花色所主：'+SUIT+'。'};
         if(TRADE[e.method]&&asksForOccupation(data.question)&&procedure.trade!==false)ctx.add('行業取象表（傳統取象；他問適合做什麼時，從這裡定出叫得出名稱的項目）',TRADE[e.method],1);}
       if(e.method==='vedic'){const q=String(data.question||'')+' '+caseNotes;
-        if(!/所有|全部|完整|逐年|二十分盤|20分盤/.test(q)){const love=/感情|戀|愛|喜歡|曖昧|桃花|交往|男友|女友|老公|老婆|丈夫|妻|婚|正緣|伴侶|對象|復合|分手|前任/.test(q),near=/這個月|本月|這幾天|最近|近期|這週|這星期|今天|這陣子|下個月/.test(q),year=near||/今年|明年|這一年|年度|年底|年初|\d{4}/.test(q);
+        if(!/所有|全部|完整|逐年|二十分盤|20分盤|三輪|三重運|三重年運|Sudarsana/i.test(q)){const love=/感情|戀|愛|喜歡|曖昧|桃花|交往|男友|女友|老公|老婆|丈夫|妻|婚|正緣|伴侶|對象|復合|分手|前任/.test(q),near=/這個月|本月|這幾天|最近|近期|這週|這星期|今天|這陣子|下個月/.test(q),year=near||/今年|明年|這一年|年度|年底|年初|\d{4}/.test(q);
           const declared=s=>A(ctx.section('分盤分析範圍')?.[s]);
           const keepV=new Set(declared('detailedDivisions').map(n=>'D'+n));
           for(let i=ctx.b.length-1;i>=0;i--){const L=ctx.b[i].label;
-            if(/火星婚姻位置/.test(L)&&!love||/多運法適用性/.test(L)||/當期月與細段/.test(L)&&!near||/年度星位|三重年運/.test(L)&&!year||/Arudha/.test(L)&&!(love||/名聲|形象|地位|別人怎麼看/.test(q)))ctx.b.splice(i,1);
+            if(/火星婚姻位置/.test(L)&&!love||/多運法適用性/.test(L)&&!L.includes('Yoga啟動')||/當期月與細段/.test(L)&&!near||/年度星位|三重年運/.test(L)&&!year||/Arudha/.test(L)&&!(love||/名聲|形象|地位|別人怎麼看/.test(q)))ctx.b.splice(i,1);
             else if(/^([^·／]*[·／] ?)?20分盤/.test(L)&&typeof ctx.b[i].value==='string'){const rows=ctx.b[i].value.split('\n').filter(r=>!keepV.size||keepV.has(r.split('/')[0]));if(rows.length)ctx.b[i]={...ctx.b[i],label:L.replace('20分盤','與本題相關的分盤'),value:rows.join('\n')};}
             else if(/AV原表/.test(L)&&typeof ctx.b[i].value==='string'){const rows=ctx.b[i].value.split('\n').filter(r=>!keepV.size||keepV.has(r.split('/')[0]));if(rows.length)ctx.b[i]={...ctx.b[i],value:rows.join('\n')};}}}}
       if(e.method==='ziwei'&&!/月|何時|什麼時候|幾時|時間點|所有|全部|完整|逐/.test(String(data.question||'')))for(let i=ctx.b.length-1;i>=0;i--)if(/流月/.test(ctx.b[i].label))ctx.b.splice(i,1);

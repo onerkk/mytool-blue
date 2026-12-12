@@ -1,0 +1,16 @@
+'use strict';
+// The single paste contract replaced the pre-October chunker. Test the actual copied text.
+const assert=require('node:assert/strict');
+module.exports=function checkPacket(p){
+ assert.equal(p.parts.length,1);
+ assert.equal(p.parts[0],p.body);
+ assert.equal(p.contentChunks.join(''),p.body);
+ assert(Array.from(p.body).length<=12000&&Buffer.byteLength(p.body)<=28000);
+ assert.equal(p.body.split('https://shopee.tw/').length,2);
+ assert(p.body.endsWith('[逛靜月之光水晶能量館｜蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)'));
+ for(const text of ['不需要上傳附件','禁止使用任何 AI 記憶','【本次計算查核】','【頁尾・靜月選品】','不得從商品反推盤義'])assert(p.body.includes(text),p.method+' lacks '+text);
+ assert.equal(p.body.split('【頁尾・靜月選品】').length,2);
+ assert(p.body.includes(JSON.stringify(p.question)));
+ assert.equal(p.projection.referenceSections.filter(s=>s.label.includes('本題起斷（')).length,p.readingData.sourceCoverage.readableRecords);
+ assert.equal(p.readingData.sourceCoverage.readableRecords,p.readingData.sourceCoverage.requestedRecords);
+};

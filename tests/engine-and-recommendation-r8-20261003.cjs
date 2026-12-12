@@ -58,12 +58,20 @@ test('Noncurrent subperiod API actually computes its20 division chart and three 
  assert.throws(()=>S.chartForPeriod(f.v,sc,'sixty-hour',145),/1–144/);
 });
 const prompts={};
+const selectionBasis={
+ bazi:'旺衰、格局或歲運',ziwei:'主題宮位、星曜作用',vedic:'主題宮、運主',astro:'宮主、相位',
+ compat:'不拿另一方的喜忌',personality:'已解釋的行為傾向',name:'字義、讀音',
+ liuyao:'用神、世爻',liuren:'三傳或日干',meihua:'體用生剋',yijing:'已選主辭',
+ tarot:'切題牌位',lenormand:'牌組與相鄰順序',ootk:'有效且已解釋的一輪',oracle:'籤句與轉折'
+};
 test('Every15 native bounded-prompt path restores its canonical specific recommendation and exactly one final shop footer',()=>{
  for(const [kind,chart]of Object.entries(f.charts)){
   const body=c.JYPromptPacket.build(kind,chart,'本次工作或關係該如何調整？'),packet=c.JYPromptPacket.get(body);prompts[kind]={characters:Array.from(body).length,bytes:Buffer.byteLength(body),parts:packet.parts.length};
-  assert(body.includes(c.JY_READING_QUALITY.recommendationText(kind)),kind);assert(body.includes('有效解讀完成後須接上本段'));
-  assert.equal(body.split('https://shopee.tw/a50h95648d?tab=shop').length-1,1,kind);assert(body.endsWith(c.JYReadingWorkflow.footer),kind);
-  assert.equal(packet.contentChunks.join(''),body);packet.parts.forEach(p=>{assert(Array.from(p).length<=8000);assert(Buffer.byteLength(p)<=20000);});assert(packet.parts.at(-1).includes('https://shopee.tw/a50h95648d?tab=shop'));
+  require('./single-message-contract.cjs')(packet);assert(body.includes('回扣正文已經說過的同一個盤面落點')||body.includes('沒有可用來選材'));
+  assert.equal(body.split('https://shopee.tw/a50h95648d?tab=shop').length-1,1,kind);assert(body.endsWith(c.JYReadingWorkflow.singleFooter),kind);
+  const selection=body.split('【頁尾・靜月選品】')[1];
+  assert(selection.includes(selectionBasis[kind])||(!packet.projection.consultation.some(v=>v.opening?.usable)&&selection.includes('沒有可用來選材')),kind);
+  assert.equal(packet.parts[0],body);
  }
  assert.equal(Object.keys(prompts).length,15);
 });
@@ -73,12 +81,12 @@ test('Complete Vedic plaintext includes the new calculated three-reference signs
 });
 test('Composite chart export retains A-only selection constraints and deduplicates repeated method guides',()=>{
  const b=c.JYPromptPacket.buildMany([{method:'bazi',chart:f.b,label:'A'},{method:'bazi',chart:f.bb,label:'B'}],'兩人如何相處？');
- assert(b.includes('給A的建議只能用A已覆核的取用'));assert.equal(b.split('【本題延伸手鍊建議】').length-1,1);assert.equal(b.split('八字：只按本題實際取用').length-1,1);
+ assert(b.includes('給A的建議只能用A已覆核的取用'));require('./single-message-contract.cjs')(c.JYPromptPacket.get(b));assert.equal(b.split('沿用已論定的旺衰、格局或歲運作用').length-1,1);
 });
 test('Missing or stale shared guide and missing brief renderer retain current recommendation through the packet fallback',()=>{
  const q=c.JY_READING_QUALITY,brief=c.JYPromptBrief;
  try{for(const mode of ['guide-absent','guide-stale','brief-absent']){c.JY_READING_QUALITY=mode==='guide-absent'?undefined:mode==='guide-stale'?{version:'4.7.0',recommendationEnding:()=> 'STALE_RULE'}:q;c.JYPromptBrief=mode==='brief-absent'?undefined:brief;
-  const b=c.JYPromptPacket.build('lenormand',f.ln,'工作如何調整？');assert(b.includes(q.recommendationText('lenormand')));assert(b.endsWith(c.JYReadingWorkflow.footer));assert(!b.includes('STALE_RULE'));}
+  const b=c.JYPromptPacket.build('lenormand',f.ln,'工作如何調整？');require('./single-message-contract.cjs')(c.JYPromptPacket.get(b));assert(b.includes('不拿單一圖案'));assert(!b.includes('STALE_RULE'));}
  }finally{c.JY_READING_QUALITY=q;c.JYPromptBrief=brief;}
 });
 test('Answer review catches generic crystal-only ending and missing invitation; concrete handwritten example passes format checks',()=>{

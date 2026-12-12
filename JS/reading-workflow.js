@@ -4,6 +4,7 @@
   var VERSION='2.6.1';
   // Reinstallation is stateless and keeps direct CommonJS imports usable even
   // after an embedded standalone copy has populated the global API.
+  var SINGLE_FOOTER='[逛靜月之光水晶能量館｜蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)';
   var FOOTER='[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。';
   var METHODS={
     tarot:{name:'塔羅',basis:'實際牌位、方向及相互作用',path:'結果與阻礙先定方向，原因和行動位解釋怎樣改變條件；非時間牌位保留原功能。'},
@@ -1124,19 +1125,28 @@ function isFinancialAmountQuestion(question) {
     if(evidence.birthTimeUnknown===true&&/(?:你的|命主)(?:上升|命宮|身宮).{0,8}(?:在|是|為)/.test(answer))issue('UNKNOWN_TIME_ANGLE','error','未知時辰卻使用確定上升／命身宮；須核對來源。');
     if(evidence.status==='stopped'&&/(?:牌面顯示|結果牌|最終會|必然)/.test(answer))issue('STOPPED_CAST_INTERPRETED','error','未完成的程序被當成有效事件占斷。');
     if(p.methods.includes('ootk')&&evidence.status!=='stopped')reviewOOTK(options).forEach(function(i){issue(i.code,i.severity,i.message,i.excerpt);});
+    var singleAnswer=answer.includes(SINGLE_FOOTER);
+    var noShop=/(?:不想|不要|不用|不需要|不接受|請勿|別)(?:任何|再|幫我)?(?:推薦商品|推薦水晶|推薦手鍊|推銷|導購|放賣場|附賣場|推薦飾品|推薦產品|廣告|蝦皮|購物連結)|只要解盤不買|不想買|純解盤.{0,3}(?:不推薦|不選品)/.test([options.question,options.notes,options.knownFacts].join(' '));
     if(p.careContext.level==='safety-first'){
       if(/shopee\.tw|選購|选购|到.{0,8}(?:賣場|卖场)|購買.{0,12}(?:手鍊|水晶)|购买.{0,12}(?:手链|水晶)/.test(answer))issue('SAFETY_COMMERCE','error','明示人身安全需要時應暫停導購，先提供實際安全支持。');
       if(!/安全|陪伴|陪著|陪着|可信任|緊急|紧急|急診|急诊|聯絡|联络|協助|协助/.test(answer))issue('SAFETY_PRIORITY_MISSING','error','明示自傷念頭卻仍只有命理判語；先處理眼前安全與可獲得的支持。');
     }
-    else if(!answer.includes(FOOTER))issue('SHOP_FOOTER','revision','補回指定可點擊賣場連結與祝福，保持最後兩行。');
+    else if(noShop){
+      if(/shopee\.tw/.test(answer))issue('SHOP_DECLINED','revision','原題拒絕導購，請移除賣場連結。');
+    }
+    else if(singleAnswer){
+      if(!answer.endsWith(SINGLE_FOOTER)||answer.split('shopee.tw').length!==2)issue('SHOP_ORDER','revision','自家賣場連結只放一次，放在最末行。');
+    }
+    else if(!answer.includes(FOOTER))issue('SHOP_FOOTER','revision','在末行補回本次指定的自家賣場入口。');
     else if(!answer.endsWith(FOOTER))issue('SHOP_ORDER','revision','將連結與祝福放在整篇最後兩行。');
-    if(p.careContext.commercialRequired&&evidence.status!=='stopped'&&evidence.valid!==false){
-      var prose=answer.split(FOOTER).join('');
+    var productProse=answer.split(SINGLE_FOOTER).join('').split(FOOTER).join('');
+    if(!noShop&&!singleAnswer&&p.careContext.commercialRequired&&evidence.status!=='stopped'&&evidence.valid!==false){
+      var prose=productProse;
       if(!/(?:白水晶|粉晶|紫水晶|黃水晶|茶晶|綠幽靈|髮晶|黑曜石|月光石|海藍寶|瑪瑙|虎眼石|青金石|天鐵|龍宮舍利|(?:素色|黑色|白色|綠色|藍色|編繩|木珠).{0,35}手鍊)/.test(prose)||!/手鍊/.test(prose))issue('BRACELET_SELECTION_MISSING','revision','補上一款具體手鍊及佩戴者，引用本題有效盤面並連到可行行動；不能只寫一般水晶提醒。');
       if(!/(?:靜月之光|蝦皮|賣場).{0,35}(?:挑|選|找|看看|逛)|(?:挑選|選購|看看|找找).{0,35}(?:靜月之光|蝦皮|賣場)/.test(prose))issue('SHOP_INVITATION_MISSING','revision','選品理由之後補自然邀請到指定賣場挑選相應設計，不捏造庫存或价格。');
     }
     if(p.careContext.commercialRequired&&/(?:黑曜石|茶晶|白水晶|粉晶|紫水晶|黃水晶).{0,6}或.{0,6}(?:黑曜石|茶晶|白水晶|粉晶|紫水晶|黃水晶)/.test(answer))issue('UNSELECTED_PRODUCT','revision','尚未選出一個主項；說明佩戴者、單一設計及它提醒的行動。');
-    if(p.careContext.commercialRequired&&/手鍊|水晶|黑曜石|茶晶/.test(answer)&&!/(?:象徵|提醒|寓意|沒有療效|不具療效|不能治療|不是治療)/.test(answer))issue('PRODUCT_PURPOSE','review','選品需連到象徵性行動提醒，不能暗示材質能治療或改變病程。');
+    if(!noShop&&p.careContext.commercialRequired&&/手鍊|水晶|黑曜石|茶晶|天鐵|龍宮舍利|海藍寶/.test(productProse)&&!/(?:象徵|提醒|寓意|沒有療效|不具療效|不能治療|不是治療)/.test(answer))issue('PRODUCT_PURPOSE','review','選品需連到象徵性行動提醒，不能暗示材質能治療或改變病程。');
     if(Array.isArray(evidence.requiredYears)){
       var missing=evidence.requiredYears.filter(function(y){return !new RegExp('(?:^|\\n)[\\s|•・*\\-]*(?:[0-9]+[.)]\\s*)?'+y+'(?:年|[\\s|（(])').test(answer);});
       if(missing.length)issue('YEAR_COVERAGE','revision','逐年報告缺少獨立年度列：'+missing.join('、')+'；不能只寫範圍或重點年份。');
@@ -1194,6 +1204,13 @@ function jyQuestionProfile(question){
   };
   // Determine the requested result independently of the surrounding person, place and date.
   // More than one dimension may apply. A reply, an approval and a payment are different results.
+  // Resolve loss within each clause so a lost object can coexist with a loss of confidence.
+  var missingObject=q.split(/[，,。！？?；;\n]/).some(function(part){
+    if(/走失|走丟|失物|失蹤|掉在|丟在|放在哪/.test(part))return true;
+    if(/工作|職位|事業|收入|感情|動力|希望|安全感|信心|自信|熱情|目標|意義|人生|自己|方向|機會|出口|出路|對象|答案|方法|跌掉|賠掉/.test(part)
+      && !/手機|手錶|錢包|皮夾|鑰匙|護照|證件|包包|背包|文件|戒指|手鍊|耳機|行李|寵物|貓|狗/.test(part))return false;
+    return /遺失|尋回|丟了|不見了|掉了|找不到了|(?:手機|手錶|錢包|鑰匙|護照|證件|貓|狗)找不到|找不到(?:我的|那個|那隻|一隻)?(?:手機|手錶|錢包|鑰匙|護照|證件|貓|狗)/.test(part);
+  });
   var facets={
     career:/職涯|職業|工作(?!許可|簽證)|求職|職位|升職|轉職|升遷|主管|部門|跳槽|離職|職場|面試|加薪|事業|轉組|調任|調職/.test(q),
     romance:/結婚|婚姻|婚後|夫妻|感情|戀愛|正緣|交往|曖昧|分手|復合|好感|暗戀|桃花|喜歡我|愛我|姻緣/.test(q),
@@ -1205,7 +1222,7 @@ function jyQuestionProfile(question){
     papers:/簽證|護照|契約|租約|申請|證書|證照|許可|文件|合約|通知書|公文|協議書|簽署|簽完|簽約/.test(q),
     permission:/答應|同意|核准|批准|通過審核|獲准|核貸|准假|放行/.test(q),
     payment:/尾款|頭款|貨款|押金|退款|匯款|款項|撥款|薪水|年終獎金|訂金|帳款|回款|款入帳|收款|欠款|付款|付清/.test(q),
-    lost:/遺失|走失|走丟|掉了|弄丟|失物|尋回|失蹤|不見了/.test(q),
+    lost:missingObject,
     message:/訊息|回覆|回信|聯絡|聯繫|回我|來電|消息|通知|主動約|約.{0,4}見面/.test(q),
     bond:/(?:我和|我跟|我與|兩人|我們|伴侶|夫妻|合夥人|另一半|情侶).{0,20}(?:合得來|合得攏|適合.{0,6}(?:相處|生活|交往|結婚|合作|合夥|同居|走下去)|長久相處|能走多久|長期磨合|相容)/.test(q),
     inner:/茫然|低潮|迷惘|迷茫|撐下去|撐不下去|撐不住|很無力|看不到希望|不知道該怎麼走|困惑|走不出|走出|自責|不知所措|放不下|瓶頸|不知從何|無助|找不到方向/.test(q),
@@ -1217,7 +1234,7 @@ function jyQuestionProfile(question){
     trade:/生意|網店|電商|經營|訂單|成交|業績|營收|營業額|回本|獲利|毛利|淨利|進貨|出貨|庫存|客源|客流|銷量/.test(q),
     chance:/機率|概率|百分之|幾成|勝算|中獎|頭獎|彩券|樂透/.test(q)
   };
-  if(/(?:他|她|我|對方|你|我們)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
+  if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
     facets.choiceAction=false;asks.choice=false;
   }
   var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
@@ -1238,8 +1255,9 @@ function jyQuestionProfile(question){
   if(!facets.romance&&!facets.bond){
     if(facets.clinical)domain='health';
     else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
-    else if(facets.trade||/店家|客服|客戶|客人/.test(q))domain='business';
-    else if(facets.career&&domain==='love'&&facets.message)domain='career';
+    else if(facets.trade||/店家|客服|客戶|客人|廠商|供應商|經銷商/.test(q))domain='business';
+    else if(/房東|房客|租客/.test(q)&&facets.message)domain='move';
+    else if((facets.career||/公司|人資|同事|老闆/.test(q))&&domain==='love'&&facets.message)domain='career';
   }
   var CARD_TOPIC={love:'love',career:'career',business:'wealth',wealth:'wealth',health:'health',move:'general',general:'general'};
   return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets};
@@ -1267,7 +1285,7 @@ function jyQuestionProfile(question){
     if(f.threshold)return '判斷是否有利時，要另說能否達到你提出的門檻。';
     return '';
   }
-  var api={readingBoundary:readingBoundary,questionProfile:jyQuestionProfile,version:VERSION,methods:Object.keys(METHODS),isFinancialQuestion:isFinancialQuestion,methodInfo:METHODS,reportScope:reportScope,plan:plan,nativeFocus:nativeFocus,readingScope:readingScope,chartReferenceAudit:chartReferenceAudit,referenceContract:referenceContract,factSnapshot:factSnapshot,verificationFacts:verificationFacts,checkChartText:checkChartText,readVerificationFacts:readVerificationFacts,methodGuide:methodGuide,compactLegacyReferences:compactLegacyReferences,expandLegacyReferences:expandLegacyReferences,render:render,finish:finish,review:review,reviewOOTK:reviewOOTK,repairPrompt:repairPrompt,footer:FOOTER};
+  var api={readingBoundary:readingBoundary,questionProfile:jyQuestionProfile,version:VERSION,methods:Object.keys(METHODS),isFinancialQuestion:isFinancialQuestion,methodInfo:METHODS,reportScope:reportScope,plan:plan,nativeFocus:nativeFocus,readingScope:readingScope,chartReferenceAudit:chartReferenceAudit,referenceContract:referenceContract,factSnapshot:factSnapshot,verificationFacts:verificationFacts,checkChartText:checkChartText,readVerificationFacts:readVerificationFacts,methodGuide:methodGuide,compactLegacyReferences:compactLegacyReferences,expandLegacyReferences:expandLegacyReferences,render:render,finish:finish,review:review,reviewOOTK:reviewOOTK,repairPrompt:repairPrompt,singleFooter:SINGLE_FOOTER,footer:FOOTER};
   api.careContext=careContext;api.prepareDeliveryText=prepareDeliveryText;api.readingScope=readingScope;api.requestRequirements=requestRequirements;api.situation=situation;api.situationPrompt=situationPrompt;
   root.JYReadingWorkflow=Object.freeze(api);
   if(typeof module!=='undefined'&&module.exports)module.exports=root.JYReadingWorkflow;

@@ -124,7 +124,7 @@ test('fifteen complete-text prompts retain actual chart records, bindings, all c
  for(const [method,z]of Object.entries(x.charts)){
   const before=JSON.stringify(z),t=c.JYPromptPacket.build(method,z,original),p=c.JYPromptPacket.get(t);
   assert.equal(JSON.stringify(z),before);assert.equal(p.contentChunks.join(''),p.body);assert(p.body.includes('非現任對象'));assert(p.body.includes('不得聲稱重新抽牌'));
-  assert(p.parts.every(s=>Array.from(s).length<=8000&&Buffer.byteLength(s)<=20000));assert(p.body.endsWith(flow.footer));
+  require('./single-message-contract.cjs')(p);assert(p.body.endsWith(flow.singleFooter));
  }
  const t=c.JYPromptPacket.build('vedic',x.v,'完整分析特殊上升與副星');assert(t.includes('BhavaPrintedProcedure')&&t.includes('PVR_PART_BEGINNING_FOOTNOTE'));
 });

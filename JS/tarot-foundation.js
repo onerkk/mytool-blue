@@ -1758,6 +1758,13 @@ function jyQuestionProfile(question){
   };
   // Determine the requested result independently of the surrounding person, place and date.
   // More than one dimension may apply. A reply, an approval and a payment are different results.
+  // Resolve loss within each clause so a lost object can coexist with a loss of confidence.
+  var missingObject=q.split(/[，,。！？?；;\n]/).some(function(part){
+    if(/走失|走丟|失物|失蹤|掉在|丟在|放在哪/.test(part))return true;
+    if(/工作|職位|事業|收入|感情|動力|希望|安全感|信心|自信|熱情|目標|意義|人生|自己|方向|機會|出口|出路|對象|答案|方法|跌掉|賠掉/.test(part)
+      && !/手機|手錶|錢包|皮夾|鑰匙|護照|證件|包包|背包|文件|戒指|手鍊|耳機|行李|寵物|貓|狗/.test(part))return false;
+    return /遺失|尋回|丟了|不見了|掉了|找不到了|(?:手機|手錶|錢包|鑰匙|護照|證件|貓|狗)找不到|找不到(?:我的|那個|那隻|一隻)?(?:手機|手錶|錢包|鑰匙|護照|證件|貓|狗)/.test(part);
+  });
   var facets={
     career:/職涯|職業|工作(?!許可|簽證)|求職|職位|升職|轉職|升遷|主管|部門|跳槽|離職|職場|面試|加薪|事業|轉組|調任|調職/.test(q),
     romance:/結婚|婚姻|婚後|夫妻|感情|戀愛|正緣|交往|曖昧|分手|復合|好感|暗戀|桃花|喜歡我|愛我|姻緣/.test(q),
@@ -1769,7 +1776,7 @@ function jyQuestionProfile(question){
     papers:/簽證|護照|契約|租約|申請|證書|證照|許可|文件|合約|通知書|公文|協議書|簽署|簽完|簽約/.test(q),
     permission:/答應|同意|核准|批准|通過審核|獲准|核貸|准假|放行/.test(q),
     payment:/尾款|頭款|貨款|押金|退款|匯款|款項|撥款|薪水|年終獎金|訂金|帳款|回款|款入帳|收款|欠款|付款|付清/.test(q),
-    lost:/遺失|走失|走丟|掉了|弄丟|失物|尋回|失蹤|不見了/.test(q),
+    lost:missingObject,
     message:/訊息|回覆|回信|聯絡|聯繫|回我|來電|消息|通知|主動約|約.{0,4}見面/.test(q),
     bond:/(?:我和|我跟|我與|兩人|我們|伴侶|夫妻|合夥人|另一半|情侶).{0,20}(?:合得來|合得攏|適合.{0,6}(?:相處|生活|交往|結婚|合作|合夥|同居|走下去)|長久相處|能走多久|長期磨合|相容)/.test(q),
     inner:/茫然|低潮|迷惘|迷茫|撐下去|撐不下去|撐不住|很無力|看不到希望|不知道該怎麼走|困惑|走不出|走出|自責|不知所措|放不下|瓶頸|不知從何|無助|找不到方向/.test(q),
@@ -1781,7 +1788,7 @@ function jyQuestionProfile(question){
     trade:/生意|網店|電商|經營|訂單|成交|業績|營收|營業額|回本|獲利|毛利|淨利|進貨|出貨|庫存|客源|客流|銷量/.test(q),
     chance:/機率|概率|百分之|幾成|勝算|中獎|頭獎|彩券|樂透/.test(q)
   };
-  if(/(?:他|她|我|對方|你|我們)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
+  if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
     facets.choiceAction=false;asks.choice=false;
   }
   var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
@@ -1802,8 +1809,9 @@ function jyQuestionProfile(question){
   if(!facets.romance&&!facets.bond){
     if(facets.clinical)domain='health';
     else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
-    else if(facets.trade||/店家|客服|客戶|客人/.test(q))domain='business';
-    else if(facets.career&&domain==='love'&&facets.message)domain='career';
+    else if(facets.trade||/店家|客服|客戶|客人|廠商|供應商|經銷商/.test(q))domain='business';
+    else if(/房東|房客|租客/.test(q)&&facets.message)domain='move';
+    else if((facets.career||/公司|人資|同事|老闆/.test(q))&&domain==='love'&&facets.message)domain='career';
   }
   var CARD_TOPIC={love:'love',career:'career',business:'wealth',wealth:'wealth',health:'health',move:'general',general:'general'};
   return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets};
@@ -1839,7 +1847,6 @@ function recommendReadingSystem(question, options) {
   if(/哪一年|哪年|幾歲|20\d\d|流年|大運|未來幾年|幾年內/.test(q)){add('bazi',3,'指定年份要看流年對本命的作用');add('ziwei',2,'可逐年比較四化牽動的宮位');}
   if(f.event){add('liuyao',4,'一件具體的事成不成，六爻看用神最直接');add('liuren',3,'急事、消息、來人、失物，六壬看三傳');add('lenormand',3,'具體事件與周邊條件，雷諾曼把牌連成一件事');add('meihua',2,'當下一事成不成，梅花看體用');}
   if(f.shortTime&&(f.event||f.timing||f.decision||f.money)){add('liuyao',2,'可看短期成事條件');add('liuren',2,'短期看三傳與候選日');add('lenormand',2,'快慢看牌的距離');add('meihua',1,'');add('bazi',-2,'');add('ziwei',-2,'');add('vedic',-2,'');add('astro',-1,'');}
-  if(/遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到(?!.{0,5}(?:方向|意義|目標|動力|工作|對象|人生|自己|答案|出路|機會|方法|信心))|放在哪|失物/.test(q)){add('liuren',4,'失物、方位與找回，六壬看玄武與三傳最直接');add('liuyao',2,'失物看用神旺衰與方位');}
   if(/包裹|快遞|快递|物流|到貨|信件|來信|消息|訊息|音訊|郵件/.test(q)){add('lenormand',4,'消息、信件、包裹本是雷諾曼騎士與信的本題牌，可串讀消息與後續互動');}
   if(f.timing){add('liuyao',3,'有動變與時令依據時，可找可能的轉折期');add('liuren',2,'有候選日');add('bazi',2,'問年份看流年');add('lenormand',1,'');}
   if(f.mind){add('tarot',5,'對方心意與互動動機，塔羅的關係陣最能分層看');add('liuyao',3,'用神看對方的狀態與對你的態度');add('lenormand',2,'');add('bazi',-1,'');}
@@ -1884,7 +1891,10 @@ function recommendReadingSystem(question, options) {
     add('liuyao',12,'只能看這次問事的象徵，無法預測號碼、命中率或金額');
   if(facets.shipping&&!f.choice&&!f.longTerm)
     add('lenormand',10,'包裹的消息、運送與簽收可分開看');
-  if(facets.lost&&!f.choice)add('liuren',12,'按失物或走失情境看尋找線索，無法由盤面確定位置');
+  if(facets.lost&&!f.choice){
+    add('liuren',16,'按失物或走失情境看尋找線索，無法由盤面確定位置');
+    add('liuyao',2,'失物可核對用神和阻力');
+  }
   if(facets.bond&&!facets.singleEvent&&!plan.options.length)add('compat',10,'對照雙方資料，看長期配合與磨合條件');
   if(facets.inner&&!f.longTerm&&!f.event&&!f.choice&&!f.guidance)add('tarot',7,'從眼前困擾和阻礙釐清能採取的一步');
   if(plan.options.length===2&&plan.decisionScope&&current!=='tarot')add('lenormand',4,'分開看兩項行動');

@@ -124,9 +124,9 @@ for(const [method,chart]of Object.entries(x.charts)){
  const analysis=c.JYNativeAnalysis.analyze(method,chart,{question:q});
  ok(analysis.computationAudit.status!=='invalid',method+' arithmetic/structural audit');
  const prompt=c.JYPromptPacket.build(method,chart,q,{notes:'只採本次資料'});
- ok(prompt.includes('不使用帳號記憶'),method+' memory isolation survives actual brief path');
- ok(prompt.includes('最強反證')&&prompt.includes('本次具名方法'),method+' scoped synthesis instruction');
- ok(/(?:2026100[45]depth(?:14|15|16)|20261014depth(?:20|21|22))/.test(prompt),method+' depth contract is delivered');
+ ok(prompt.includes('禁止使用任何 AI 記憶')&&prompt.includes('其他對話或舊盤'),method+' memory isolation survives actual brief path');
+ ok(prompt.includes('本法正統取法')&&prompt.includes('反證')&&prompt.includes('另一種解釋'),method+' scoped synthesis instruction');
+ ok(prompt.includes(analysis.depthContract.version),method+' actual depth contract is delivered');
  ok(prompt.includes('shopee.tw/a50h95648d'),method+' relevant shop ending remains');
  eq(JSON.stringify(chart),before,method+' analysis/export do not mutate the chart');
 }
