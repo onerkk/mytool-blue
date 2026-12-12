@@ -5781,7 +5781,7 @@ showAuraResult = function(){
     hookScreen.innerHTML = '<div class="at-home">'+
       '<section class="at-hero" aria-labelledby="at-hero-title"><div class="at-hero-copy"><span class="at-eyebrow"><span aria-hidden="true">✦</span> 留一刻，給自己</span><h1 id="at-hero-title">為心裡的問號，<br><em>找到下一步的光。</em></h1><p>感情、工作，或更認識自己。<br>從你最在意的事，開始探索。</p></div><div class="at-hero-art"><img id="hero-moon" src="assets/share/moon-atelier-bright-20261011.webp" width="1000" height="800" fetchpriority="high" loading="eager" alt="金色月弧與塔羅牌交織的立體星軌雕塑" onclick="_moonTap()"><span class="at-hero-seal" aria-hidden="true">THE MOON ATELIER</span></div><div class="at-hero-actions"><button type="button" id="home-cta-btn" class="at-primary" onclick="window.JYAsk ? JYAsk.open() : _atelierChoose(\'tarot\')"><span>說說困惑，幫我選方法</span><span aria-hidden="true">↗</span></button><a class="at-text-link" href="#at-explore">探索全部命理 <span aria-hidden="true">↓</span></a><span class="at-hero-meta">免費抽牌・排盤・解讀提示詞</span></div></section>'+
       '<div class="at-quick"><span>還沒有想好問題？</span><button type="button" onclick="_quickAsk(\'我今天的整體運勢走向如何？今天需要特別注意或把握什麼？\')"><i class="fas fa-sun" aria-hidden="true"></i>今日方向</button><button type="button" onclick="_quickAsk(\'我今天的財運如何？今天適不適合進貨、談錢、做生意上的決定？\')"><i class="fas fa-coins" aria-hidden="true"></i>工作財運</button><button type="button" onclick="_quickAsk(\'我今天的桃花與感情運如何？今天在感情上會有什麼互動或機會？\')"><i class="far fa-heart" aria-hidden="true"></i>感情關係</button></div>'+
-      '<div class="at-section-head" id="at-explore"><div><span class="at-eyebrow">THE COLLECTION · 十四扇探索之門</span><h2>此刻的你，<em>想問什麼？</em></h2></div><p>選一扇門，走近心裡的答案。</p></div><div class="at-tools">'+tiles+'</div>'+
+      '<div class="at-section-head" id="at-explore"><div><span class="at-eyebrow">THE COLLECTION · 探索命理</span><h2>此刻的你，<em>想問什麼？</em></h2></div><p>選一扇門，走近心裡的答案。</p></div><div class="at-tools">'+tiles+'</div>'+
       '<p class="at-home-note"><i class="fas fa-check-circle" aria-hidden="true"></i>免費抽牌與排盤 · 複製提示詞後可交由 AI 解讀</p>'+
       '<section class="at-shop-story" aria-labelledby="at-shop-title"><span class="at-shop-monogram" aria-hidden="true">月<br>光<br>選<br>物</span><div><span class="at-eyebrow">JINGYUE · EVERYDAY RITUAL</span><h2 id="at-shop-title">把喜歡的月光，<br>留在日常裡。</h2><p>挑一件喜歡的水晶與飾品，<br>提醒自己，也值得被好好照顧。</p><a href="https://shopee.tw/a50h95648d?tab=shop" target="_blank" rel="noopener noreferrer" class="at-shop-link">到蝦皮，看看靜月選物 <span aria-hidden="true">↗</span></a></div><span class="at-art at-shop-art" data-art="compat" aria-hidden="true"></span></section>'+
       '<div class="jy-home-footer"><div class="counter-badge" id="counter-badge"><i class="fas fa-user-clock"></i> 今日 <span id="counter-today">0</span> 人 ｜ <i class="fas fa-users"></i> 累計 <span id="counter-num">0</span> 人</div><div id="jy-home-quota-text" class="jy-home-quota"></div></div></div>';
@@ -7562,9 +7562,12 @@ function resetToHome() {
 
   // ── #18: 回到頂部浮動按鈕 ──
   var _bttBtn = document.createElement('button');
-  _bttBtn.innerHTML = '<i class="fas fa-chevron-up"></i>';
-  _bttBtn.style.cssText = 'position:fixed;bottom:80px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,175,55,.2);background:rgba(26,10,10,.85);color:var(--c-gold,#d4af37);font-size:.9rem;cursor:pointer;z-index:9990;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.3)';
-  _bttBtn.onclick = function(){ window.scrollTo({top:0,behavior:'smooth'}); };
+  _bttBtn.type='button';
+  _bttBtn.tabIndex=-1;
+  _bttBtn.setAttribute('aria-label','回到頁首');
+  _bttBtn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 13L12 6L19 13M12 6V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  _bttBtn.style.cssText = 'position:fixed;display:grid;place-items:center;bottom:calc(14px + env(safe-area-inset-bottom));right:12px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #dbbc8199;background:#0d1b30eb;color:#f7d59c;font-size:.9rem;cursor:pointer;z-index:9990;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.3)';
+  _bttBtn.onclick = function(){ window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}); };
   document.body.appendChild(_bttBtn);
   var _bttVisible = false;
   window.addEventListener('scroll', function(){
@@ -7573,6 +7576,7 @@ function resetToHome() {
       _bttVisible = show;
       _bttBtn.style.opacity = show ? '1' : '0';
       _bttBtn.style.pointerEvents = show ? 'auto' : 'none';
+      _bttBtn.tabIndex=show?0:-1;
     }
   }, {passive:true});
 

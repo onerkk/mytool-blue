@@ -38,6 +38,7 @@
   var oldFlow=container.querySelector('.at-flow-guide');if(oldFlow)oldFlow.hidden=true;
   function update(focus){
    steps[kind]=current;expanded[kind]=all;
+   nav.style.setProperty?.('--moon-progress',(all?100:(current+1)*100/groups.length)+'%');
    groups.forEach(function(g,i){g.forEach(function(s){s.classList.add('jc-pane');s.hidden=!all&&i!==current;});});
    nav.querySelectorAll('[data-jc-step]').forEach(function(b,i){b.setAttribute('aria-current',i===current?'step':'false');});
    nav.querySelector('.jc-flow-status').textContent=all?'所有欄位已展開，可自由核對。':'第 '+(current+1)+' 步，共 '+groups.length+' 步 · '+(labels[current]||'核對資料');

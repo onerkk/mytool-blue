@@ -1,5 +1,5 @@
 /* 靜月之光・第一次使用指引 v1（2026-11-12）
- * 1) 首次進站：四步動畫說明整個流程（選方式 → 寫問題／資料 → 看盤面 → 複製提示詞貼到 AI）。
+ * 1) 點選新手教學：四步動畫說明整個流程（選方式 → 寫問題／資料 → 看盤面 → 複製提示詞貼到 AI）。
  * 2) 第一次看到「複製提示詞」按鈕：光圈＋提示泡泡指給使用者看。
  * 3) 複製按鈕在畫面下方時：浮動按鈕告訴他在下面，點了帶過去。（複製後的下一步說明沿用結果頁原有的。）
  * 左下角「?」說明鈕改開這份新指引（舊教學內容已過時）。
@@ -8,7 +8,7 @@
 (function(){
   'use strict';
   if(window._jyFirstGuideLoaded)return;window._jyFirstGuideLoaded=true;
-  var K_SEEN='_jy_first_guide_v1',K_COACH='_jy_copy_coach_v1';
+  var K_COACH='_jy_copy_coach_v1';
   function get(k){try{return localStorage.getItem(k);}catch(_){return null;}}
   function set(k,v){try{localStorage.setItem(k,v);}catch(_){}}
   function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
@@ -71,7 +71,7 @@
     {h:'四、複製提示詞，貼給 AI',p:'按<b>「複製提示詞」</b>，打開你平常用的 ChatGPT、Gemini 或 Claude，<b>貼上、送出</b>，就會得到完整的白話解讀和建議。全程免費。',
      s:'<div class="fg-flow"><div class="fg-chip a">複製<br>提示詞</div><span class="fg-arrow">→</span><div class="fg-chip b">打開<br>AI</div><span class="fg-arrow">→</span><div class="fg-chip c">貼上<br>送出</div></div>'}
   ];
-  var wrap=null,idx=0;
+  var wrap=null,idx=0,opener=null;
   function render(){
     var scenes=wrap.querySelectorAll('.jy-fg-scene'),dots=wrap.querySelectorAll('.jy-fg-dots i');
     for(var i=0;i<scenes.length;i++){scenes[i].classList.toggle('cur',i===idx);dots[i].classList.toggle('cur',i===idx);}
@@ -79,15 +79,26 @@
     wrap.querySelector('.jy-fg-p').innerHTML=STEPS[idx].p;
     wrap.querySelector('.jy-fg-btn').textContent=idx===STEPS.length-1?'我知道了，開始':'下一步';
   }
-  function close(){if(!wrap)return;wrap.classList.remove('on');set(K_SEEN,'1');var w=wrap;wrap=null;setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},400);}
+  function close(){if(!wrap)return;wrap.classList.remove('on');var w=wrap;wrap=null;w.inert=true;if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null;setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},400);}
   function open(){
-    if(wrap)return;idx=0;
+    if(wrap)return;idx=0;opener=document.activeElement;
     wrap=el('div','jy-fg');wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','第一次使用說明');
     wrap.innerHTML='<div class="jy-fg-sheet"><div class="jy-fg-top"><span class="jy-fg-kicker">第一次來？三十秒看懂</span><button type="button" class="jy-fg-skip">略過</button></div>'+
       '<div class="jy-fg-stage">'+STEPS.map(function(s){return '<div class="jy-fg-scene">'+s.s+'</div>';}).join('')+'</div>'+
       '<h3 class="jy-fg-h"></h3><p class="jy-fg-p"></p><div class="jy-fg-dots">'+STEPS.map(function(){return '<i></i>';}).join('')+'</div>'+
       '<button type="button" class="jy-fg-btn"></button></div>';
     document.body.appendChild(wrap);render();
+    wrap.setAttribute('aria-modal','true');
+    wrap.querySelector('.jy-fg-h').setAttribute('aria-live','polite');
+    var first=wrap.querySelector('.jy-fg-skip'),last=wrap.querySelector('.jy-fg-btn');
+    last.focus({preventScroll:true});
+    wrap.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();close();}
+      else if(e.key==='Tab'){e.preventDefault();(document.activeElement===first?last:first).focus();}
+      else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();idx=Math.max(0,Math.min(STEPS.length-1,idx+(e.key==='ArrowLeft'?-1:1)));render();
+      }
+    });
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(wrap)wrap.classList.add('on');});});
     wrap.querySelector('.jy-fg-skip').addEventListener('click',close);
     wrap.querySelector('.jy-fg-btn').addEventListener('click',function(){if(idx<STEPS.length-1){idx++;render();}else close();});
@@ -119,27 +130,20 @@
   // 「?」說明鈕與舊入口一律開新指引
   window._showGuide=open;
 
-  function introBusy(){var i=document.getElementById('jy-cinematic-intro');if(!i)return false;var s=getComputedStyle(i);return s.display!=='none'&&s.visibility!=='hidden'&&parseFloat(s.opacity||'1')>0.05&&i.getBoundingClientRect().height>40;}
-  function maybeOpen(tries){
-    if(get(K_SEEN))return;
-    if(document.hidden||introBusy()||document.querySelector('.jy-gov.v')){if(tries<60)setTimeout(function(){maybeOpen(tries+1);},1000);return;}
-    open();
-  }
   // 首頁放一個隨時可重看的入口（原本的「?」說明鈕早已停用，看過一次就找不到說明了）。
   function addReopen(){
     if(document.querySelector('.jy-fg-reopen'))return;
     var anchor=document.querySelector('#home-cta-btn');if(!anchor||!anchor.parentNode)return;
     var link=document.querySelector('.at-text-link');
-    var b=el('button','jy-fg-reopen','第一次用？30 秒看懂怎麼玩');b.type='button';
+    var b=el('button','jy-fg-reopen','新手教學');b.type='button';
     b.style.cssText='display:block;margin:10px auto 0;background:none;border:0;color:#e7c966;font-size:.86rem;letter-spacing:.04em;text-decoration:underline;text-underline-offset:4px;padding:8px 10px;cursor:pointer';
     b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();open();});
     var host=(link&&link.parentNode)||anchor.parentNode;
     if(link&&link.nextSibling)host.insertBefore(b,link.nextSibling);else host.appendChild(b);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(addReopen,800);});else setTimeout(addReopen,800);
-  window.addEventListener('load',function(){setTimeout(addReopen,1500);});
-  if(document.readyState==='complete')setTimeout(function(){maybeOpen(0);},1400);
-  else window.addEventListener('load',function(){setTimeout(function(){maybeOpen(0);},1400);});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addReopen);
+  else addReopen();
+  window.addEventListener('load',addReopen);
 
   // ── 複製提示詞按鈕：第一次出現時指給使用者看 ──
   function isCopyBtn(b){if(b.closest&&b.closest('.jy-coach-pill,.jy-coach-tip,.jy-fg'))return false;var t=(b.innerText||b.textContent||'').replace(/\s/g,'');return /複製/.test(t)&&/(提示詞|AI|解讀|解籤)/.test(t)&&!/診斷|手動|查看|無法/.test(t)&&t.length<=24;}

@@ -268,7 +268,7 @@ async function review(page,kind,row,expectedQuestion=q){
 }
 async function run(browser,kind){
   const [tool,variant]=kind.split('-');
-  const row={kind,portal:tool==='personality'?'compat → 人格':tool,mode,result:false,status:'failed'};
+  const row={kind,portal:tool,mode,result:false,status:'failed'};
   const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:process.env.JY_QA_FULL_MOTION?'no-preference':'reduce',locale:'zh-TW',timezoneId:'Asia/Taipei',serviceWorkers:'block',acceptDownloads:true});
   const page=await c.newPage(),errors=[];page.setDefaultTimeout(6500);page.on('pageerror',err=>errors.push(err.message));
   page.on('dialog',dialog=>dialog.accept());
@@ -277,8 +277,10 @@ async function run(browser,kind){
   try {
     if(!publicURL)await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin!==officialOrigin)return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({contentType:'application/json',body:'{"ok":true,"total":1,"remaining":10,"isAdmin":false}'});const f=path.resolve(root,'.'+decodeURIComponent(u.pathname==='/'?'/index.html':u.pathname));if(!f.startsWith(root+path.sep))return route.abort();try{return await route.fulfill({path:f,contentType:types[path.extname(f)]||'application/octet-stream'});}catch{return route.fulfill({status:404,body:''});}});
     await page.goto(publicURL||officialOrigin,{waitUntil:'domcontentloaded',timeout:35000});
-    const home=page.locator('.at-tools button[data-tool]');await home.first().waitFor();row.portals=await home.count();assert.equal(row.portals,14);
-    await visible(page,'.at-tools button[data-tool="'+(tool==='personality'?'compat':tool)+'"]').click();row.entered=true;
+    const home=page.locator('.at-tools button[data-tool]');await home.first().waitFor();row.portals=await home.count();assert.equal(row.portals,methodOrder.length);
+    assert.deepEqual(await home.evaluateAll(items=>items.map(i=>i.dataset.tool)),methodOrder);
+    assert.equal(await home.locator('.mg-seal').count(),methodOrder.length);
+    await visible(page,'.at-tools button[data-tool="'+tool+'"]').click();row.entered=true;
     await go(page,tool,variant);row.result=true;
     if(variant==='bonus'){
       const consult=page.locator('.jy-consult:visible').first();

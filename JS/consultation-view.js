@@ -188,7 +188,7 @@
     return '<section class="jy-consult" data-visit="' + r.id + '" data-theme="' + esc(r.steps[r.index].visit.theme) + '" aria-label="本次互動解讀">' +
       '<header><div><h2>' + esc(paired?'一起讀這幾份盤':first.title) + '</h2>' + (question ? '<p class="jc-question">' + question + '</p>':'') + '</div></header>' + (context ? '<details class="jc-context"><summary>你帶來的情況</summary><dl>'+context+'</dl></details>' : '') +
       openingPanel(visits)+limitPanel+'<div class="jc-reading" aria-live="polite" aria-atomic="true"' + (r.steps.length>1?' tabindex="0" role="group" aria-label="讀這一處，可用左右方向鍵切換" aria-keyshortcuts="ArrowLeft ArrowRight Home End"':'') + '>' + panel(r) + '</div>' +
-      (r.steps.length>1?'<div class="jc-pager" role="group" aria-label="逐處讀這份盤"><button type="button" data-consult-move="-1"'+(r.index===0?' disabled':'')+'>‹ 上一處</button><span>'+ (r.index+1)+' / '+r.steps.length+'</span><button type="button" data-consult-move="1"'+(r.index===r.steps.length-1?' disabled':'')+'>下一處 ›</button></div>':'')+
+      (r.steps.length>1?'<div class="mg-track" aria-hidden="true" style="--moon-progress:'+((r.index+1)*100/r.steps.length)+'%"></div><div class="jc-pager" role="group" aria-label="逐處讀這份盤"><button type="button" data-consult-move="-1"'+(r.index===0?' disabled':'')+'>‹ 上一處</button><span>'+ (r.index+1)+' / '+r.steps.length+'</span><button type="button" data-consult-move="1"'+(r.index===r.steps.length-1?' disabled':'')+'>下一處 ›</button></div>':'')+
       '<div class="jc-stations" role="group" aria-label="' + esc(first.action) + '">' +
       r.steps.map((s,i) => '<button type="button" data-consult-point="' + i + '" aria-pressed="' + (i===r.index) + '">' +
         (paired ? '<small>' + esc(s.visit.source) + '</small>':'') + esc(tabLabel(s)) + '</button>').join('') + '</div>' +
@@ -217,6 +217,7 @@
     el.querySelector('.jc-message').textContent = '';
     el.dataset.theme = r.steps[r.index].visit.theme;
     reading.innerHTML=panel(r,previous);
+    el.querySelector('.mg-track')?.style.setProperty?.('--moon-progress',((index+1)*100/r.steps.length)+'%');
     const pager=el.querySelector('.jc-pager');
     if(pager){
       pager.querySelector('span').textContent=(index+1)+' / '+r.steps.length;
