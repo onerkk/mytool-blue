@@ -11,8 +11,9 @@
   var canAnimate = typeof Element.prototype.animate === 'function';
 
   /* ── 1. 門卡綻放 ── */
-  var DOOR = '.at-tool,#home-cta-btn';
+  var DOOR = '.at-tool,#jy-ask [data-tool],.jy-recommend-actions [data-tool]';
   function doorTitle(el) {
+    if(el.dataset.roomTitle)return el.dataset.roomTitle;
     var t = el.querySelector('strong,h3,b');
     var s = (t ? t.textContent : el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, '');
     if (/走進月下神殿/.test(s)) return '月下神殿';
@@ -20,6 +21,7 @@
   }
   // Each doorway carries its instrument into the room. Marks are scenery only.
   var doors = {
+    personality: ['orbit', 5, '#a1cddc', 'celestial-observatory'],
     tarot: ['fan', 5, '#d8ae75', 'moon-sanctum'],
     ootk: ['gate', 5, '#e0c58d', 'moon-sanctum'],
     lenormand: ['spread', 9, '#91c5ae', 'moon-garden'],
@@ -76,17 +78,29 @@
       });
     }
     function finish() {
+      doc.removeEventListener('pointerdown',dismiss,true);
+      doc.removeEventListener('keydown',dismiss,true);
       veil.remove();
       if (currentVeil === veil) currentVeil = null;
     }
+    // A trail expands from the actual tap point, even when the menu was scrolled.
+    var halo=doc.createElement('div');
+    halo.className='jy-entry-halo';
+    halo.style.left=(r.left+r.width/2)+'px';
+    halo.style.top=(r.top+r.height/2)+'px';
+    veil.appendChild(halo);
     var timeline = veil.animate([{opacity:0}, {opacity:1,offset:.20},
       {opacity:1,offset:.72}, {opacity:0}], {duration:1850, easing:'linear'});
     timeline.onfinish = timeline.oncancel = finish;
+    // Dismiss the overlay immediately when the visitor starts interacting.
+    var dismiss=function(){if(currentVeil===veil)finish();};
+    doc.addEventListener('pointerdown',dismiss,true);
+    doc.addEventListener('keydown',dismiss,true);
     root.setTimeout(finish, 2200);
   }
   doc.addEventListener('click', function (e) {
     var el = e.target && e.target.closest && e.target.closest(DOOR);
-    if (!el || !el.closest('#hook-screen')) return;
+    if (!el || !el.closest('#hook-screen,#jy-ask,.jy-recommend-actions')) return;
     el.classList.add('jy-door-pressed'); setTimeout(function () { el.classList.remove('jy-door-pressed'); }, 140);
     try { bloom(el); } catch (_) {}
   }, true);

@@ -30,7 +30,7 @@
           '<div><b id="' + ID + '-title">提示詞已複製' + (chars ? '（' + chars + ' 字）' : '') + '</b><small>接下來三步，答案就會回到你面前。</small></div>' +
           '<button type="button" class="jy-handoff-close" aria-label="關閉導引">✕</button></div>' +
         '<ol class="jy-handoff-steps">' +
-          '<li><i>1</i><div><b>打開你常用的 AI</b><span>ChatGPT、Gemini、Claude、Copilot 都可以；點上面的 AI 圖示會直接幫你開新分頁。</span></div></li>' +
+          '<li><i>1</i><div><b>開啟全新對話</b><span>建議選臨時對話或關閉記憶，讓解讀只看這次的問題與盤面。</span></div></li>' +
           '<li><i>2</i><div><b>在對話框長按 → 貼上 → 送出</b><span>整段一次貼，不用刪、不用改，也不用先解釋你是誰。</span></div></li>' +
           '<li><i>3</i><div><b>讀完，想追問就直接問</b><span>看不懂的地方用白話再問一次；若它沒答完，回它一句：「請依提示詞要求，把沒回答的部分補完。」</span></div></li>' +
         '</ol>' +

@@ -959,7 +959,7 @@ function jyQuestionProfile(question){
     intimacy:/肉體|肉体|上床|發生關係|发生关系|性關係|性关系|做愛|做爱/.test(q),
     longTerm:/適合我|適不適合|一直|長期|長遠|一輩子|這輩子|人生|命中|天生|體質|個性|性格|本性|該走哪條路|方向|整體運勢|今年|明年|後年|運勢|流年|大運|命盤|哪一年|哪年|幾歲|未來幾年|幾年內|20\d\d/.test(q),
     overall:/整體|各方面|全面|人生|運勢|回顧|展望|一整年|每個月|全年/.test(q),
-    event:/會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
+    event:/會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到(?!.{0,5}(?:方向|意義|目標|動力|工作|對象|人生|自己|答案|出路|機會|方法|信心))|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
     shortTime:/今天|明天|這週|這幾天|這個月|下個月|幾天|幾週|週內|月內|最近|近期|這陣子/.test(q),
     interact:/我們|彼此|相處|溝通|關係|吵架|冷戰|和好|感情|婚姻|伴侶|男友|女友|老公|老婆|前任/.test(q),
     choice:/還是|或是|或者|哪個比較|哪一個|選哪|二選一/.test(q),
@@ -983,7 +983,7 @@ function jyQuestionProfile(question){
 function recommendReadingSystem(question, options) {
   var q=String(question||'').trim(), plan=analyzeReadingQuestion(q), opts=options||{}, current=opts.current||null;
   if(!q)return {system:null,label:'',reason:'輸入問題後推薦',plan:plan,alternatives:[]};
-  var rules=[['lenormand','雷諾曼',/雷諾曼|雷诺曼|lenormand/i],['tarot','塔羅',/塔羅|塔罗|tarot|RWS|Book\s*T|Golden\s*Dawn|黃金黎明|黄金黎明|偉特|韋特|韦特|托特|開鑰|开钥|Opening\s*of\s*the\s*Key|OOTK/i],['liuren','大六壬',/大六壬|六壬/],['name','姓名學',/姓名學|姓名学|姓名筆畫|五格/],['compat','合盤',/合盤|合盘|合婚|八字合/],['oracle','靈籤',/(?:觀音|媽祖|妈祖|關帝|关帝|月老|雷雨師)?(?:靈籤|灵签|求籤|求签|籤詩|签诗|抽籤|抽签)/],['meihua','梅花易數',/梅花|(?:時間|数字|數字|報數|报数)起卦/],['liuyao','六爻占卜',/六爻|六卦|納甲|纳甲|文王卦|(?<!時間|數字|数字|報數|报数)起卦|搖卦|摇卦|金錢卦|金钱卦/],['yijing','易經占卜',/易經|易经|周易|卦爻辭|卦爻辞|蓍草|揲蓍|大衍筮法/],['ziwei','紫微斗數',/紫微/],['bazi','八字',/八字|四柱|大運|大运/],['vedic','印度占星',/印度占星|吠陀占星|Jyotish|Vedic/i],['astro','西洋占星',/西洋占星|西方占星|Western astrology|星盤|星盘|占星|行星|上升星座/i]];
+  var rules=[['lenormand','雷諾曼',/雷諾曼|雷诺曼|lenormand/i],['tarot','塔羅',/塔羅|塔罗|tarot|RWS|Book\s*T|Golden\s*Dawn|黃金黎明|黄金黎明|偉特|韋特|韦特|托特/i],['ootk','開鑰之法',/(?:塔羅|塔罗)?開鑰|(?:塔羅|塔罗)?开钥|Opening\s*of\s*the\s*Key|OOTK/i],['personality','靜月五軸人格',/(?:靜月)?五軸人格|五轴人格/],['liuren','大六壬',/大六壬|六壬/],['name','姓名學',/姓名學|姓名学|姓名筆畫|五格/],['compat','合盤',/合盤|合盘|合婚|八字合/],['oracle','靈籤',/(?:觀音|媽祖|妈祖|關帝|关帝|月老|雷雨師)?(?:靈籤|灵签|求籤|求签|籤詩|签诗|抽籤|抽签)/],['meihua','梅花易數',/梅花|(?:時間|数字|數字|報數|报数)起卦/],['liuyao','六爻占卜',/六爻|六卦|納甲|纳甲|文王卦|(?<!時間|數字|数字|報數|报数)起卦|搖卦|摇卦|金錢卦|金钱卦/],['yijing','易經占卜',/易經|易经|周易|卦爻辭|卦爻辞|蓍草|揲蓍|大衍筮法/],['ziwei','紫微斗數',/紫微/],['bazi','八字',/八字|四柱|大運|大运/],['vedic','印度占星',/印度占星|吠陀占星|Jyotish|Vedic/i],['astro','西洋占星',/西洋占星|西方占星|Western astrology|星盤|星盘|占星|行星|上升星座/i]];
   var LABEL={lenormand:'雷諾曼',tarot:'塔羅',oracle:'靈籤',meihua:'梅花易數',liuyao:'六爻占卜',liuren:'大六壬',yijing:'易經占卜',ziwei:'紫微斗數',bazi:'八字',vedic:'印度占星',astro:'西洋占星',name:'姓名學',compat:'合盤',ootk:'開鑰之法',personality:'五軸'};
   var BIRTH={bazi:true,ziwei:true,vedic:true,astro:true,compat:true,personality:true};
   var requests=[],exclusions={};
@@ -1004,21 +1004,21 @@ function recommendReadingSystem(question, options) {
     choice:!!(plan&&plan.options&&plan.options.length>=2)||ak.choice,decision:ak.decision,why:ak.why,how:ak.how,guidance:ak.guidance,name:ak.name,twoPeople:ak.twoPeople,
     business:prof.domain==='business',money:prof.domain==='wealth',health:prof.domain==='health',work:prof.domain==='career',thirdPerson:ak.thirdPerson,vocation:ak.vocation,destiny:ak.destiny};
   // ── 各方法擅長什麼：打分 ──
-  var score={bazi:0,ziwei:0,vedic:0,astro:0,liuyao:0,liuren:0,meihua:0,yijing:0,tarot:0,lenormand:0,oracle:0,name:0,compat:0};
+  var score={bazi:0,ziwei:0,vedic:0,astro:0,liuyao:0,liuren:0,meihua:0,yijing:0,tarot:0,lenormand:0,oracle:0,name:0,compat:0,ootk:0,personality:0};
   var why={},whyWeight={};/* 理由只留分量最重的一條；原本用頓號把多條硬接在一起，讀起來不通。 */function add(id,n,text){score[id]+=n;if(text&&n>0&&(!why[id]||n>whyWeight[id])){why[id]=text;whyWeight[id]=n;}}
-  if(f.longTerm||f.overall){add('bazi',5,'問的是長期適不適合或整體走勢，看本命與大運流年最準');add('ziwei',4,'宮位能把這件事落到人生哪一塊');add('vedic',3,'大運與分盤能看長期週期');add('astro',3,'行運與小限能看哪一年動');}
-  if(/哪一年|哪年|幾歲|20\d\d|流年|大運|未來幾年|幾年內/.test(q)){add('bazi',3,'指定年份要看流年對本命的作用');add('ziwei',2,'流年四化能定年份');}
+  if(f.longTerm||f.overall){add('bazi',5,'問的是長期適不適合或整體走勢，適合對照本命、大運與流年');add('ziwei',4,'宮位能把這件事落到人生哪一塊');add('vedic',3,'大運與分盤能看長期週期');add('astro',3,'行運與小限能看哪一年動');}
+  if(/哪一年|哪年|幾歲|20\d\d|流年|大運|未來幾年|幾年內/.test(q)){add('bazi',3,'指定年份要看流年對本命的作用');add('ziwei',2,'可逐年比較四化牽動的宮位');}
   if(f.event){add('liuyao',4,'一件具體的事成不成，六爻看用神最直接');add('liuren',3,'急事、消息、來人、失物，六壬看三傳');add('lenormand',3,'具體事件與周邊條件，雷諾曼把牌連成一件事');add('meihua',2,'當下一事成不成，梅花看體用');}
-  if(f.shortTime&&(f.event||f.timing||f.decision||f.money)){add('liuyao',2,'短期有應期');add('liuren',2,'短期看三傳與候選日');add('lenormand',2,'快慢看牌的距離');add('meihua',1,'');add('bazi',-2,'');add('ziwei',-2,'');add('vedic',-2,'');add('astro',-1,'');}
-  if(/遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|失物/.test(q)){add('liuren',4,'失物、方位與找回，六壬看玄武與三傳最直接');add('liuyao',2,'失物看用神旺衰與方位');}
-  if(/包裹|快遞|快递|物流|到貨|信件|來信|消息|訊息|音訊|郵件/.test(q)){add('lenormand',4,'消息、信件、包裹本是雷諾曼騎士與信的本題牌，能直接看到消息怎麼來');}
-  if(f.timing){add('liuyao',3,'應期可以到月日');add('liuren',2,'有候選日');add('bazi',2,'問年份看流年');add('lenormand',1,'');}
+  if(f.shortTime&&(f.event||f.timing||f.decision||f.money)){add('liuyao',2,'可看短期成事條件');add('liuren',2,'短期看三傳與候選日');add('lenormand',2,'快慢看牌的距離');add('meihua',1,'');add('bazi',-2,'');add('ziwei',-2,'');add('vedic',-2,'');add('astro',-1,'');}
+  if(/遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到(?!.{0,5}(?:方向|意義|目標|動力|工作|對象|人生|自己|答案|出路|機會|方法|信心))|放在哪|失物/.test(q)){add('liuren',4,'失物、方位與找回，六壬看玄武與三傳最直接');add('liuyao',2,'失物看用神旺衰與方位');}
+  if(/包裹|快遞|快递|物流|到貨|信件|來信|消息|訊息|音訊|郵件/.test(q)){add('lenormand',4,'消息、信件、包裹本是雷諾曼騎士與信的本題牌，可串讀消息與後續互動');}
+  if(f.timing){add('liuyao',3,'有動變與時令依據時，可找可能的轉折期');add('liuren',2,'有候選日');add('bazi',2,'問年份看流年');add('lenormand',1,'');}
   if(f.mind){add('tarot',5,'對方心意與互動動機，塔羅的關係陣最能分層看');add('liuyao',3,'用神看對方的狀態與對你的態度');add('lenormand',2,'');add('bazi',-1,'');}
   if(f.interact&&!f.longTerm){add('tarot',3,'兩人互動與拉扯');add('liuyao',1,'');}
   if(f.interact&&f.longTerm){add('compat',5,'兩個人長期合不合，合盤看雙方命盤互動');add('bazi',2,'');add('ziwei',2,'');}
   if(f.twoPeople){add('compat',6,'兩個人合不合，直接看合盤');}
   if(f.choice){add('tarot',5,'兩條路比較，塔羅雙路陣各走一條');add('lenormand',3,'雙路比較陣');add('meihua',1,'');}
-  if(f.decision){add('tarot',3,'該不該做要看成因、代價與介入點');add('meihua',3,'做下去划不划算，體用生剋一眼看');add('yijing',3,'進退分寸看卦爻辭');add('liuyao',2,'');if(f.longTerm||f.business){add('bazi',3,'要不要長期堅持一件事，先看你命裡有沒有這條路');}}
+  if(f.decision){add('tarot',3,'該不該做要看成因、代價與介入點');add('meihua',3,'做下去划不划算，體用生剋一眼看');add('yijing',3,'進退分寸看卦爻辭');add('liuyao',2,'');if(f.longTerm||f.business){add('bazi',3,'要不要長期堅持一件事，可對照自身特質與運勢週期');}}
   if(f.why){add('tarot',3,'成因與阻礙有專門牌位');add('yijing',2,'處境看卦辭');add('bazi',2,'為什麼一直這樣，看本命格局');add('ziwei',2,'');}
   if(f.how&&!f.event){add('yijing',4,'該怎麼做、進退分寸，卦爻辭最直接');add('tarot',2,'建議位');add('oracle',2,'要一個方向');}
   if(f.guidance){add('oracle',5,'要的是一句提醒與方向，靈籤最貼');add('yijing',2,'');}
@@ -1033,21 +1033,36 @@ function recommendReadingSystem(question, options) {
   // 無明顯性質：開放式，先用能分層整理的方法
   var any=Object.keys(f).some(function(k){return f[k];});
   if(!any){add('tarot',2,'開放式問題先用具名牌位整理');add('bazi',2,'想看整體先看本命');add('oracle',1,'');}
+  // Distinguish a single outcome from a long-term pattern, even with a calendar year.
+  if(/(?:會|能|是否|有沒有|可不可以).{0,6}(?:資遣|裁員|被裁|解雇|解僱|開除|丟工作|錄取|拿到通知|收到錄取|通過面試)/.test(q)&&!f.choice)
+    add('liuyao',9,'你問的是一件事會不會發生，可分開看目前的跡象與最後結果');
+  if(isFinancialAmountQuestion(q)&&/(?:年終|年终|獎金|奖金|紅利|分紅|尾款|補助|赔偿|賠償)/.test(q)&&!f.choice&&!/每年|歷年|逐年/.test(q))
+    add('liuyao',10,'可看這筆款項的取得條件與阻力');
+  if(/(?:找不到|失去|沒有|看不到).{0,4}(?:人生方向|生活目標|人生目標|人生的意義)|人生.{0,4}(?:迷茫|迷惘)/.test(q))
+    add('bazi',10,'想了解長期方向，可先看反覆出現的特質和適合的節奏');
+  else if(/迷惘|迷茫|好無助|不知所措|不知道該怎麼辦/.test(q)&&!f.longTerm&&!f.choice&&!f.vocation)
+    add('tarot',6,'還說不清問題時，可以先看最困擾你的事和能掌握的一步');
   // 工具限制
   if(exclusions.bazi)score.bazi=-99;Object.keys(exclusions).forEach(function(k){score[k]=-99;});
-  if(opts.noBirthData){['bazi','ziwei','vedic','astro','compat'].forEach(function(k){score[k]-=3;});}
+  var noBirth=opts.noBirthData||/(?:沒有|不知道|不清楚|不提供|不想提供|缺少|不方便提供)(?:(?:對方|彼此|自己|我|他|她|另一半|男友|女友|伴侶)的?)?(?:生辰|出生資料|出生日期|生日|八字)/.test(q);
+  if(noBirth){
+    Object.keys(BIRTH).forEach(function(k){score[k]=-99;});
+    if(explicit&&BIRTH[explicit[0]])explicit=null;
+    if(!exclusions.tarot)add('tarot',1,'不用出生資料，可從當下的處境與選擇切入');
+  }
   var ranked=Object.keys(score).filter(function(k){return score[k]>-50;}).sort(function(a,b){return score[b]-score[a];});
   var top=ranked[0],result;
+  if(!top&&!explicit)return {system:null,label:'',reason:'請放寬一項選法限制',plan:plan,alternatives:[]};
   if(explicit)result={system:explicit[0],label:explicit[1],reason:'依你明確指定的解讀系統',explicit:true};
   else result={system:top,label:LABEL[top],reason:why[top]||'這類問題用它最直接',explicit:false};
   // 現在正在用的工具：夠好就不要趕人走
   var cur=current&&score[current]!=null?current:null;
-  if(cur&&!explicit){
+  if(cur&&!explicit&&score[cur]>-50){
     var gap=score[top]-score[cur];
     // 同一類的方法互相等價：已經在用西洋占星的人，不必被告知「更適合八字」。本命類看的是同一件事（長期方向與時間節奏），卦類也是（一事的成敗進退）。
     var FAMILY=[['bazi','ziwei','astro','vedic'],['liuyao','liuren','meihua','yijing']],FAMILY_WHY=['本命盤與行運能看長期方向與時間節奏','起一卦就能看這件事的成敗與進退'];
     var famIdx=-1;FAMILY.forEach(function(g,i){if(g.indexOf(cur)>=0&&g.indexOf(top)>=0)famIdx=i;});
-    if(famIdx>=0&&cur!==top){result.system=cur;result.label=LABEL[cur];result.reason=why[cur]||FAMILY_WHY[famIdx];result.sameFamilyAs=top;top=cur;gap=0;}
+    if(famIdx>=0&&cur!==top&&gap<=2){result.system=cur;result.label=LABEL[cur];result.reason=why[cur]||FAMILY_WHY[famIdx];result.sameFamilyAs=top;top=cur;gap=0;}
     if(cur===top||gap<=1)result.stay={system:cur,label:LABEL[cur],reason:cur===top?'這題用'+LABEL[cur]+'就合適':'這題用'+LABEL[cur]+'可以，'+(why[cur]||'')};
     else result.stay=null;
   }

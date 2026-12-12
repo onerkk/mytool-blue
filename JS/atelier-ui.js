@@ -78,7 +78,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
-    if (tool === 'compat' && window.BaziSuiteUI) { window.BaziSuiteUI.open('compat'); return; }
+    if ((tool === 'compat' || tool === 'personality') && window.BaziSuiteUI) { window.BaziSuiteUI.open(tool); return; }
     var calls = { lenormand: '_lenormandOpen', bazi: '_baziOpen', ziwei: '_ziweiOpen', vedic: '_vedicOpen', western: '_westernOpen', meihua: '_meihuaOpen', oracle: '_oracleOpen', liuyao: '_liuyaoOpen', yijing: '_yijingOpen', name: '_nameOpen', liuren: '_liurenOpen' };
     if (calls[tool] && typeof window[calls[tool]] === 'function') window[calls[tool]]();
   };

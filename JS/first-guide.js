@@ -62,7 +62,7 @@
   document.head.appendChild(css);
 
   var STEPS=[
-    {h:'一、選一種你想用的方式',p:'首頁有塔羅、八字、紫微等十多種。<b>不知道選哪個</b>，就按最上面的金色按鈕，從塔羅開始。',
+    {h:'一、選一種你想用的方式',p:'首頁有塔羅、八字、紫微等十多種。<b>不知道選哪個</b>，就按最上面的金色按鈕，寫下問題，看哪種方法適合你。',
      s:'<div class="fg-cards"><div class="fg-card pick"><span>🃏</span>塔羅</div><div class="fg-card"><span>☯</span>八字</div><div class="fg-card"><span>✦</span>紫微</div><div class="fg-card"><span>🌙</span>靈籤</div></div><div class="fg-finger">👆</div>'},
     {h:'二、寫下你想問的事',p:'問題寫得<b>越具體越好</b>，像是「他最近變冷淡，我該主動聯絡嗎？」。八字、紫微這類要另外填出生資料，照畫面一步一步做就好。',
      s:'<div class="fg-input"><span class="fg-type">我該主動聯絡他嗎？</span><span class="fg-caret"></span></div>'},

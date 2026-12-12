@@ -148,7 +148,7 @@
   var cap=document.createElement('div');cap.className='jc-home-caption';cap.innerHTML='<span>月見 <small>· 塔羅引路人</small></span><p>「不必急著有答案，先說說你最在意的事。」</p>';art.appendChild(cap);
   homeHost.addEventListener('pointerenter',function(){homePhase(3);});
   homeHost.addEventListener('pointerleave',function(){homePhase(0);});
-  var button=hero.querySelector('#home-cta-btn>span');if(button)button.textContent='走進月下神殿';
+  var button=hero.querySelector('#home-cta-btn>span');if(button)button.textContent='說說困惑，幫我選方法';
   if(typeof IntersectionObserver==='function'){homeObserver?.disconnect();homeObserver=new IntersectionObserver(function(entries){homeVisible=entries.some(function(e){return e.isIntersecting;});syncHome();},{threshold:.08});homeObserver.observe(homeHost);}
   // Older browsers keep an illustrated entrance rather than a permanent render loop.
  }
