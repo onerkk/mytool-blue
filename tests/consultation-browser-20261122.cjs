@@ -402,6 +402,8 @@ async function run(browser,kind){
       await check.locator('.jc-repair-status').filter({hasText:'已複製'}).waitFor();
       const repaired=await page.evaluate(real=>real?navigator.clipboard.readText():window.__consultClipboard.at(-1),variant==='liveclip');
       assert.ok(repaired.includes(currentQuestion)&&repaired.includes(repeated)&&repaired.includes('請直接對提問的人說話'));
+      assert.ok(repaired.includes('【資料結束】')&&repaired.includes('【補讀核對】')&&repaired.includes('【本題起斷'));
+      assert.ok([...repaired].length<=12000&&Buffer.byteLength(repaired)<=28000);
       row.repairFromReply=true;
       await answer.fill(claim+extra);
       assert.equal(await check.locator('.jc-repair').isVisible(),false);

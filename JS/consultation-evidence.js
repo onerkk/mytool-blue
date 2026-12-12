@@ -69,12 +69,21 @@
     const paths = list(d.paths);
     const route = paths.slice();
     if (spread === 'nine') {
-      const topic = data.customFocus?.id || (/請假|上班|工作|職場|職位|出勤/.test(question) ? 35 :
-        /感情|戀愛|愛我/.test(question) ? 24 : /收入|金錢|財運/.test(question) ? 34 :
-        /訊息|回信|文件/.test(question) ? 27 : null);
-      // Keep the central cross, then prefer an actual line through the topic.
-      const rank = p => p.includes(5) && (p[0]===4 || p[0]===2) ? 2 :
-        topic && p.length===3 && p.some(i => rows[i-1]?.id===topic) ? 1 : 0;
+      // Rank only paths actually dealt. Keep the central cross together,
+      // then look for a line through the requested outcome, even in a mixed question.
+      const f=root.JYReadingWorkflow?.questionProfile?.(question)?.facets||{};
+      const wanted=[Number(data.customFocus?.id),
+        f.payment&&34, f.shipping&&3, (f.message||f.papers||f.permission)&&27,
+        (f.career||f.hire||/請假|上班|出勤/.test(question))&&35,
+        /結婚|婚約|簽約|續約/.test(question)&&25, f.romance&&24,
+        /收入|金錢|財運/.test(question)&&34, /搬家|住所|定居/.test(question)&&4,
+        f.clinical&&5, (f.message||f.shipping)&&1, f.payment&&15, f.career&&14
+      ].filter(id=>id&&rows.some(r=>Number(r.id)===id));
+      const rank = p => {
+        const cross=p.length===3&&p[1]===5&&(p[0]===4||p[0]===2);
+        const hit=wanted.findIndex(id=>p.some(i=>Number(rows[i-1]?.id)===id));
+        return (cross?100:0)+(p.length===3&&hit>=0?30-hit:0);
+      };
       route.sort((a,b)=>rank(b)-rank(a));
     }
     return distinct(route).slice(0, 6).map(p => {

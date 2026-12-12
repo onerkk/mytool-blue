@@ -883,6 +883,15 @@ function isFinancialAmountQuestion(question) {
       }
       for (var line of answer.split(/[。！？!?；;\n]/u)) {
         if (nonClaim.test(line)||/未必|不確定|相反|寫成|舉過|別張|另一張盤|上次|前一盤/.test(line)) continue;
+        if (chart.cards?.length && ['tarot','lenormand'].includes(chart.method)) {
+          const known=chart.cards.map(c=>c.name);
+          if(chart.method==='lenormand')known.push(...'騎士 幸運草 船 房屋 大樹 雲 蛇 棺材 花束 鐮刀 鞭子 鳥 孩子 狐狸 熊 星星 鸛 狗 塔 花園 山 十字路口 老鼠 心 戒指 書 信 紳士 淑女 百合 太陽 月亮 鑰匙 魚 錨 十字架'.split(' '));
+          const digits='零一二三四五六七八九十';
+          for(const hit of line.matchAll(/第(\d{1,2}|[一二三]?十[一二三四五六七八九]?|[一二三四五六七八九])(?:張牌?|格|位)\s*(?:是|為|：|:)\s*[「『]?([\u3400-\u9fff\d]{1,12}?)(?=正位|逆位|[，,、。；;\s」』（(]|$)/gu)){
+            const [t,u]=hit[1].split('十'),index=Number(hit[1])||(u===undefined?digits.indexOf(t):(t?digits.indexOf(t):1)*10+(u?digits.indexOf(u):0));
+            if(known.includes(hit[2]) && chart.cards[index-1])check('第'+index+'張','LINE_CARD_'+index,hit[2],chart.cards[index-1].name,line);
+          }
+        }
         if (chart.method==='tarot') {
           for (var card of chart.cards || []) {
             if (!['正位','逆位'].includes(card.direction) || !card.name || !line.includes(card.name)) continue;
@@ -898,9 +907,6 @@ function isFinancialAmountQuestion(question) {
             var planet=chart.planets?.[stars[pos[1]]];
             if(planet)check(pos[1]+'落宮','NATAL_HOUSE_'+stars[pos[1]],Number(pos[2])||hn.indexOf(pos[2]),chart.unknownTime?'時辰未定':planet.house,line);
           }
-        } else if (chart.method==='lenormand') {
-          var ln=line.match(/第(\d{1,2})張(?:牌)?\s*(?:是|為|：|:)\s*([\u3400-\u9fff\d]{1,12})(?=[，,、。；;\s]|$)/u);
-          if(ln && chart.cards?.some(r=>r.name===ln[2]))check('第'+ln[1]+'張','LINE_CARD_'+ln[1],ln[2],chart.cards[Number(ln[1])-1]?.name,line);
         } else if (chart.method==='name') {
           var named=(chart.names||[]).filter(n=>line.includes(n.name));
           var grid=line.match(/(天格|人格|地格|外格|總格)(?:數)?\s*(?:是|為|：|:)\s*(\d{1,3})/u);
@@ -922,6 +928,7 @@ function isFinancialAmountQuestion(question) {
         } else if (chart.method==='meihua' || chart.method==='liuyao' || chart.method==='yijing') {
           var movements=chart.method==='meihua' ? [chart.movingPosition] : chart.movingPositions;
           var single=line.match(/(?:唯一動爻|只有一個動爻|動爻)\s*(?:是|為|在|：|:)\s*第?([一二三四五六1-6])爻(?![、和與及或])/u);
+          if(single && movements && movements.length!==1 && /唯一動爻|只有一個動爻/.test(single[0]))check('動爻數','MOVING_COUNT',1,movements.length,line);
           if(single && movements?.length===1) check('動爻','MOVING_LINE',Number(single[1])||ordinals.indexOf(single[1])+1,movements[0],line);
         } else if (chart.method==='oracle') {
           var lot=line.match(/(?:本籤|本次(?:求得|抽到|抽中)|你(?:求得|抽到))\s*(?:的是|是|為|：|:)?\s*第(\d{1,3})籤/u);
@@ -1012,6 +1019,69 @@ function isFinancialAmountQuestion(question) {
     if(personal)issues.push(personal);
     return issues;
   }
+  // Coverage is a reading aid. A missing phrase is never a factual mismatch.
+  function answerGaps(packet,answer){
+    if(!packet?.projection || packet.body.includes('【安全支持優先】'))return [];
+    const gaps=[],q=packet.question||'',text=String(answer||'').replace(/^>.*$/gm,'').replaceAll(JSON.stringify(q),'');
+    const body=text.split(/(?:靜月選品|本站自家|自家選品|蝦皮賣場|推薦(?:你|您)?(?:配戴|使用|選購))/)[0];
+    const add=(code,message,excerpt='')=>gaps.push({code,message,excerpt:excerpt.slice(0,120)});
+    const method=packet.method,source=packet.projection.referenceSections?.find(s=>s.label.startsWith('本題起斷（'));
+    const facts=packet.readingFacts?.charts||[];
+    const cues={
+      bazi:/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|正官|偏官|七殺|正印|偏印|食神|傷官|正財|偏財|比肩|劫財|日主[甲乙丙丁戊己庚辛壬癸]/g,
+      ziwei:/天機|天梁|天府|太陽|天同|廉貞|太陰|貪狼|巨門|天相|七殺|破軍|武曲|紫微(?!斗數)|空宮/g,
+      astro:/太陽|月亮|[金木水火土]星|[天海冥]王星|上升|[0-9]+宮/g,
+      vedic:/太陽|月亮|[金木水火土]星|羅睺|計都|月宿|上升|D\d+/g,
+      liuyao:/妻財|父母|兄弟|官鬼|子孫|持世|世爻|應爻|旬空/g,
+      liuren:/[初中末]傳|天后|勾陳|青龍|玄武|太常|白虎|螣蛇|朱雀|六合|貴人/g,
+      meihua:/體克用|用克體|體生用|用生體|比和|[乾坤震巽坎離艮兌][金木水火土]|[金木水火土]體/g,
+      yijing:/[\u4e00-\u9fff]卦|初[六九]|[六九][二三四五]|上[六九]|[\u4e00-\u9fff]{4,7}(?=[，。])/g,
+      ootk:/第[1-5]輪|(?:權杖|寶劍|金幣|聖杯)(?:國王|皇后|騎士|侍者|[一二三四五六七八九十])/g,
+      oracle:/第\d+籤|[\u4e00-\u9fff]{4,7}(?=[，。\n]|$)/g,
+      name:/人格|地格|天格|總格|外格|讀音|筆畫|[a-zāáǎàēéěèīíǐìōóǒòūúǔù]{2,}/gi,
+      compat:/[木火土金水][生剋克][木火土金水]|六合|相破|相沖|三合|相刑|日主/g,
+      personality:/獨行|協作|內省|外放|自主|秩序|導向|驅動|訊號/g
+    };
+    if(source && !/資料不足|未能起|無法排|不能判|無法判|缺少.{0,6}資料/.test(body)){
+      const cards=facts.flatMap(f=>f.cards||[]).map(c=>c.name).filter(Boolean);
+      const terms=cards.length?cards:cues[method]?source.value.match(cues[method])||[]:[];
+      if(terms.length&&!terms.some(t=>body.includes(t)))
+        add('CHECK_EVIDENCE','正文尚未辨識到本題的盤面依據。請核對「'+source.value.split('\n')[0].slice(0,76)+'」，用白話說它如何影響答案。若另有更切題的落點，請指出。');
+    }
+    // Keep multiple objectives independent. A forecast about contact cannot
+    // silently answer approval, cash receipt, or a separate deadline.
+    const deadline=q.match(/今晚|明晚|今天|明天|本週末|這週末|下週|下個月|下月|月底前?|年底前?|[一二兩三四五六七八九十\d]+(?:個月|週|天|日)內/);
+    if(deadline&&!body.includes(deadline[0])&&!/期限|限期|如期|趕得上|來得及|時間|時限|應期|這段期間|指定日期/.test(body))
+      add('CHECK_WINDOW','請核對「'+deadline[0]+'」這個期限。分開說事情有沒有機會，以及是否趕得上。無法細斷時明說。');
+    for(const [ask,result,label] of [
+      [/核准|批准|獲准|准假|核貸|通過審核/,/核准|批准|獲准|放行|准假|核貸|通過|同意|准許|准駁|批下來/,'正式核准'],
+      [/回覆|回我|回信|回訊/,/回覆|回我|回你|回信|回訊|回應|答覆|回音|回話|回電/,'實際回應'],
+      [/回本|淨利|賺到錢/,/回本|淨利|賺|收回成本|盈虧|損益|獲利/,'扣成本後的結果'],
+      [/比去年|比上年|比上次|與去年相比|比上一年/,/上次|去年|往年|比較|較高|較低|增減|持平|高於|低於|去年同期|基準/,'與原有基準比較'],
+      [/多少錢|幾萬元|多少元|金額區間|能領多少/,/金額|數字|多少|數額|區間|元|金錢數量/,'金額能否估算'],
+      [/送達|收到包裹|到貨/,/送達|簽收|收到|送到|到貨|抵達|到手/,'實際收到'],
+      [/入帳|到帳|收到尾款/,/入帳|到帳|收到|收回|到手|收款|進帳/,'實際收到款項'],
+      [/錄取|上榜/,/錄取|上榜|考上|中選|入選|通過|獲聘|錄用|聘書|拿到工作/,'錄取或上榜'],
+      [/哪段時間|何時|什麼時候|幾月/,/時[間段機]|應期|月|年|週|日|階段|時候|早晚|期程/,'所問的時間範圍'],
+      [/突破|達到|超過|至少/,/突破|達到|超過|至少|過關|達標|門檻|[\d一二三四五六七八九十百萬]+(?:元|筆|萬|分|件)/,'是否達到原題門檻']
+    ])if(ask.test(q)&&!result.test(body))add('CHECK_RESULT','請核對是否答到「'+label+'」。若盤面只看得出過程，請點出還缺哪一環。');
+    const clauses=text.split(/[。！？；\n]|但(?:是)?|然而/).filter(s=>!/不能|沒有|無法|不(?:會|代表|是|能|可|保證|一定|等於)|未必|禁止|請勿|別把|勿用|不得|假設|如果|豈能/.test(s));
+    const over=clauses.find(s=>/一定會|必定會|百分之百|保證(?:你|能|會)|註定會|(?:成功率|機率|勝率)(?:高達|約為|為|是|有|約)?\s*\d+(?:\.\d+)?[%％]/.test(s));
+    if(over)add('CHECK_CONFIDENCE','請核對是否把盤象寫成保證或精確機率。保留有依據的方向和條件。',over);
+    const items=[...new Set(text.match(/白水晶|海藍寶|粉晶|茶晶|天鐵|龍宮舍利/g)||[])];
+    const sale=clauses.find(s=>/(?:配戴|戴上|戴了|買下|購買|水晶|海藍寶|粉晶|茶晶|天鐵|舍利).{0,18}(?:改運|招財|治病|治療|擋災|辟邪|保證|復合成功)/.test(s));
+    if(sale)add('CHECK_SHOP_PROMISE','移除商品效果承諾，商品只能作日常提醒。',sale);
+    const shop=packet.body.split('【頁尾・靜月選品】')[1]||'';
+    if(items.length && (/推薦|選品|配戴|蝦皮/.test(text))){
+      if(/醫療處置不選品|沒有可用來選材/.test(shop)||(/不再花錢|不另推新品/.test(shop)&&/購買|下單|選購/.test(text)))
+        add('CHECK_SHOP_LIMIT','本題不宜引導購買，請依原題及本次選品限制移除建議。');
+      if(items.includes('龍宮舍利')&&!/舍利|信仰|宗教|佛教|禮佛/.test(q+' '+(packet.projection.intake?.facts||'')))
+        add('CHECK_SHOP_BELIEF','請先核對本人有沒有明示信仰偏好，沒有就省略龍宮舍利。');
+      if(items.length>1||!packet.projection.shopFooter)add('CHECK_SHOP_SCOPE','核對原題是否適合選品。只在原包允許時推薦最多一款。');
+      if(!/提醒/.test(text)||gaps.some(g=>g.code==='CHECK_EVIDENCE'))add('CHECK_SHOP_REASON','請先用正文盤象解惑，再說明同一困擾需要什麼日常提醒。對不上就省略品項。');
+    }
+    return gaps;
+  }
   function checkChartText(sourcePrompt, answer) {
     var issues=[];
     var report=reviewFacts({sourcePrompt:sourcePrompt,answer:answer},function(code,severity,message,excerpt){
@@ -1028,7 +1098,7 @@ function isFinancialAmountQuestion(question) {
       });
       if(unsupported)issues.push({code:'YIJING_CLAIM_EXCEEDS_SELECTED_TEXT',message:'本次主、參辭言無咎。請重讀兩爻所說的免咎條件，這個判詞沒有許成交往。',excerpt:unsupported.slice(0,160)});
     }
-    return {checks:report.checks,status:report.status,issues:issues,writing:writingIssues(answer,packet)};
+    return {checks:report.checks,status:report.status,issues:issues,writing:writingIssues(answer,packet),guidance:answerGaps(packet,answer)};
   }
   function reviewOOTK(options){
     var source=String(options.sourcePrompt||''),answer=String(options.answer||''),issues=[];
