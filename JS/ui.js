@@ -886,7 +886,7 @@ async function _jyPrepareCompositeAstro(birth) {
     // Idle preloading is optional; an immediate submission must load its own dependencies.
     var dependencies = [
       ['JS/vendor/lunar.js?v=20261024hf83873549e', function(){return typeof Solar !== 'undefined';}],
-      ['JS/bazi-calendar-core.js?v=20261122h526567406b', function(){return !!window.BaziCalendarCore;}],
+      ['JS/bazi-calendar-core.js?v=20261217h129d54d33d', function(){return !!window.BaziCalendarCore;}],
       ['JS/solar-location.js?v=20261024h4ec96f83c4', function(){return typeof calcTrueSolarTime === 'function';}],
       ['JS/bazi.js?v=20261109hd224547d79', function(){return typeof computeBazi === 'function';}],
       ['JS/bazi_upgrade.js?v=20261024h443df3631a', function(){return typeof enhanceBazi === 'function';}],
@@ -5839,7 +5839,7 @@ showAuraResult = function(){
     // ★ v80.18：紫微獨立頁。模組未載入則即時補載 JS/ziwei-standalone.js（避開 index.html 快取沒更新），絕不再掉回舊 step-0 表單。
     if (typeof window._ziweiStandaloneOpen === 'function') { window._ziweiStandaloneOpen(); return; }
     if (typeof window._jyLazyScript === 'function') {
-      window._jyLazyScript('JS/ziwei-standalone.js?v=20261212he4fe6f56f0', function(ok){
+      window._jyLazyScript('JS/ziwei-standalone.js?v=20261217h12d195e4b0', function(ok){
         if (ok && typeof window._ziweiStandaloneOpen === 'function') window._ziweiStandaloneOpen();
         else alert('紫微獨立頁載入失敗：請確認主機 JS/ 資料夾內已有 ziwei-standalone.js，並強制重新整理一次。');
       });
@@ -5909,7 +5909,7 @@ showAuraResult = function(){
     // ★ v80.18：梅花獨立頁。模組未載入則即時補載 JS/meihua-standalone.js（避開 index.html 快取沒更新），絕不再掉回舊 step-1。
     if (typeof window._meihuaStandaloneOpen === 'function') { window._meihuaStandaloneOpen(); return; }
     if (typeof window._jyLazyScript === 'function') {
-      window._jyLazyScript('JS/meihua-standalone.js?v=20261212hb1fce59bda', function(ok){
+      window._jyLazyScript('JS/meihua-standalone.js?v=20261217h854dba51d1', function(ok){
         if (ok && typeof window._meihuaStandaloneOpen === 'function') window._meihuaStandaloneOpen();
         else alert('梅花獨立頁載入失敗：請確認主機 JS/ 資料夾內已有 meihua-standalone.js，並強制重新整理一次。');
       });

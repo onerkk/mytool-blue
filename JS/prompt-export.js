@@ -12,6 +12,7 @@ function financialSubject(question) {
   var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  if (/(?:發給|給|發放|補發|領取|領到|拿到)(?:我|我們|員工)?(?:今年|明年|去年|這筆|一筆|一份|幾個月|的){0,2}年[終终](?!聚餐|晚宴|尾牙|活動|會議|考核|評鑑|聚會|報告|表單)|年[終终](?:能不能|能否|能|會不會|到底|還|預計|可不可以){0,3}(?:拿得到|領得到|入帳|到帳|發下來|有幾個月)/.test(q))return '年終';
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
   return bonus ? (bonus[1] || bonus[0]) : '';
 }
@@ -29,7 +30,11 @@ function isFinancialAmountQuestion(question) {
 // END SHARED FINANCIAL QUESTION
 function jyQuestionProfile(question){
   var q=String(question||'');
-  // 結構詞族：人物詞（代名詞、女／男＋孩生人性友方、稱謂、親屬）與情感動詞；組合出現就算感情題、出現人物詞就算有第三人。
+  // Resolve the object of preference before classifying a relationship. Keep
+  // the original text for parsing dates, quotations and separate questions.
+  var withoutWorkLikes=q.replace(/(?:喜歡|喜欢|愛上|热爱|熱愛)(?=(?:(?:我|他|她|你|我們|自己|現在|目前|這|那|新|原本|的|做|寫|提交|設計|這份|這個|這款|那份|這樣|一份|的這份|賣|推出|提出)){0,9}(?:提案|報告|工作|職位|職業|產品|商品|作品|專案|計畫|設計|表現|服務|履歷|論文|方案|生意|手鍊|創作|教學|文章|品牌|作法|做法|能力|表達方式|穿搭|想法|企劃|課程|商品照|做事方式|工作態度))/g,'')
+    .replace(/在一起(?=工作|上班|共事|開會|做生意|合作|讀書)/g,'');
+  var preferenceOnly=withoutWorkLikes!==q&&!/喜歡|喜欢|愛上|暗戀|感情|曖昧|戀愛|交往|復合|告白|結婚|婚姻|分手|桃花|好感|心意|愛我/.test(withoutWorkLikes);
   var PERSON=/客人|客戶|阿嬤|阿公|奶奶|爺爺|外婆|外公|長輩|親戚|我們|我倆|兩個人|合夥人|夥伴|搭檔|他|她|對方|某人|那個人|別人|有人|誰|(?:女|男)(?:孩|生|人|子|性|友|方|同事|朋友|網友)|妹子|帥哥|美女|小姐|先生|老公|老婆|老闆|老師|主管|上司|同事|朋友|網友|家人|前任|現任|客戶|爸|媽|父親|母親|兒子|女兒|孩子|小孩|妹妹|弟弟|哥哥|姊姊|姐姐|學長|學姊|學弟|學妹|室友|鄰居|伴侶|另一半|對象|曖昧對象/;
   var AFFECTION=/備胎|劈腿|外遇|小三|愛(?:上|我|你|他|她|情|人|慕)|單身|脫單|相親|約(?:我|她|他).{0,4}見面|戀|喜歡|暗戀|追(?:我|求|她|他)|交往|在一起|復合|告白|約會|曖昧|心動|動心|好感|桃花|婚|分手|正緣|姻緣|心意|真心/;
   var DOMAIN_RULES=[
@@ -99,6 +104,27 @@ function jyQuestionProfile(question){
   if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
     facets.choiceAction=false;asks.choice=false;
   }
+  var partnership=/合夥|搭檔|合資|共事|一起(?:開店|工作|上班|做生意|創業)|分工|合作夥伴/.test(q);
+  var directLove=/愛上(?:我|她|他|對方)|喜歡(?:你|他|她|對方)|暗戀|追求我|交往|婚姻|結婚|戀愛|曖昧|桃花|感情|復合|分手|告白|好感|喜歡我(?!的)/.test(withoutWorkLikes);
+  facets.romance=(!preferenceOnly&&facets.romance)||directLove;
+  facets.workRelation=(!facets.romance&&!asks.intimacy)&&(partnership||preferenceOnly||/(?:主管|上司|老闆|同事|客戶|客人|部屬|下屬|同仁|員工|人資|老闆娘|同學|老師).{0,16}(?:關係|看我|重視|重用|信任|相處|賞識|肯定|支持|提拔|認可|提案|升遷|考績|留任|轉正|態度|意見|合作|表現)|(?:相處|合作|共事).{0,10}(?:主管|同事|老闆|客戶)/.test(q));
+  if(preferenceOnly) {
+    asks.mind=false;
+    facets.occupationPreference=true;
+    if(/論文|課程|學習|學科/.test(q))facets.study=true;
+  }
+  if(/轉正|轉調|重用|提拔|升等|調職|績效|考績|留任|裁員|資遣|續聘|提案|試用期|轉任|獲聘|被錄取/.test(q)
+     ||facets.workRelation&&/同事|老闆|上司|主管|職務|部屬|同仁/.test(q))facets.career=true;
+  if(/商品|產品|商店|賣場|客戶|客人|合夥(?:做|開)|做生意|開店|創業|網拍/.test(q))facets.trade=true;
+  if(/同意|答應/.test(q)&&facets.romance&&!/申請|核准|批准|合約|職務|調職|請假|文件|許可|貸款|准假/.test(q))facets.permission=false;
+  if(/轉正|續聘|獲聘|升職|升等|被提拔/.test(q)&&/嗎|何時|能否|是否|會不會|有沒有|可不可以/.test(q))asks.event=true;
+  if(isFinancialQuestion(q)&&/年終|薪資|調薪|加薪|獎金|分紅|薪水/.test(q)&&/領|入帳|拿到|拿得到|給我|發放|匯入|到帳/.test(q))facets.payment=true;
+  // A workplace title can identify a person without asking about a job.
+  facets.workplaceRomance=facets.romance&&/主管|上司|老闆|同事|員工|同仁|公司|工程師/.test(q)&&
+    !/工作|事業|職|考核|考績|績效|升遷|提拔|升官|升等|給我機會|轉正|調動|調任|裁員|資遣|開除|續聘|錄取|加薪|薪水|年終|獎金|合夥|提案|共事|合作|創業|表現|生意|公司.{0,3}(?:發展|前景)|帶人|重用|重視|排班|請假|有影響/.test(q);
+  if(facets.workplaceRomance){facets.career=false;domain='love';}
+  if(facets.workRelation)domain=facets.trade?'business':facets.career||facets.study?'career':'general';
+  else if(facets.career&&domain==='general')domain='career';
   var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
   var resultVerb=/(?:會|能|可否|能否|何時|有望|是否|能不能|有沒有機會).{0,16}(?:過關|辦妥|考上|拿到|通過|核准|批准|過嗎|錄取|送達|送到|抵達|簽完|簽成|付清|付完|成交|突破|達到|達標|成功|得到|退回|收回|收到|獲得|有回音|有結果|上榜|回來|找回|尋回|入帳|到帳|確認|完成|獲准|同意|答應|核貸|撥款|履約|履行|交付|退還|動工|聯繫|主動約)/.test(q);
   facets.singleEvent=resultVerb||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
@@ -114,7 +140,7 @@ function jyQuestionProfile(question){
   if(asks.timing&&!asks.shortTime&&!asks.event&&!/幾月|哪一天|幾天|幾週/.test(q))asks.longTerm=true;
   if(facets.singleEvent&&!/長期|一生|一輩子|每年|終生|整體運勢|命盤|大運|流年|未來幾年/.test(q))asks.longTerm=false;
   // A participant is not necessarily the subject. A reply about an order is not a love reading.
-  if(!facets.romance&&!facets.bond){
+  if(!facets.romance&&(!facets.bond||facets.workRelation)){
     if(facets.clinical)domain='health';
     else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
     else if(facets.trade||/店家|客服|客戶|客人|廠商|供應商|經銷商/.test(q))domain='business';
@@ -152,7 +178,23 @@ function jyQuestionProfile(question){
       const keywords=rws&&editionMeaning?editionMeaning.split('、').slice(0,3):curated?String(up?original.kwUp:original.kwRv).split('·'):[];
       return {index:i+1,id:c.id,name:c.name||c.n||p?.n,position:pos,direction:rws?(c.isUp===true?'正位':c.isUp===false?'逆位':'方向未記錄'):sourceProfile==='gd_book_t'?'Book T，不套RWS逆位':'牌義版本未記錄',keywords,meaning,meaningTopic,element:book?.element||p?.el||null,binding:copy(c.binding||c.slotBinding||slot.binding),suit:c.suit||p?.suit,rank:c.rank||p?.rank,number:p?.num};});
     const groups={},ranks={};for(const r of records){const k=r.binding?.eventId||'QUERY_EVENT';(groups[k]||(groups[k]=[])).push(r.index);if(r.suit!=='major')(ranks[r.rank]||(ranks[r.rank]=[])).push(r.index);}
-    return {sourceProfile,records,eventGroups:Object.entries(groups).map(([eventId,positions])=>({eventId,positions})),rankEchoes:Object.entries(ranks).filter(([,p])=>p.length>1).map(([rank,positions])=>({rank,positions})),majorPositions:records.filter(r=>r.suit==='major').map(r=>r.index),courtPositions:records.filter(r=>['page','knight','queen','king'].includes(r.rank)).map(r=>r.index),methodData:copy(d.methodData),drawProcedure:copy(d.drawProcedure),policy:'逐張實際牌位、方向與議題綁定；關鍵詞不是成功率或他人心意的證明。'};
+    // Read the physical layout, never the semantic arrows between positions.
+    const flanks=[];
+    if(sourceProfile==='gd_book_t'&&root.JYGoldenDawn?.dignityContext&&
+      root.JYTarotFoundation?.METHODS?.[spread]?.dignityLines?.length){
+      const dealt=records.map(r=>register.find(p=>p.id===r.id));
+      if(dealt.every(Boolean))dealt.forEach((c,i)=>{
+        const ctx=root.JYGoldenDawn.dignityContext(dealt,i,spread);
+        for(const f of (ctx?.lineReadings||[ctx])){
+          if(!f?.full||arr(f.neighbors).length!==2)continue;
+          const [left,right]=f.neighbors;
+          const effect=f.neutralizedByContraryFlanks?'兩側相反，回到中心牌本義':
+            f.state==='well_dignified'?'增強中心牌的作用':f.state==='ill_dignified'?'牽制中心牌的作用':'兩側作用不同，保留原義';
+          flanks.push({positions:[left+1,i+1,right+1],effect});
+        }
+      });
+    }
+    return {sourceProfile,records,flanks,eventGroups:Object.entries(groups).map(([eventId,positions])=>({eventId,positions})),rankEchoes:Object.entries(ranks).filter(([,p])=>p.length>1).map(([rank,positions])=>({rank,positions})),majorPositions:records.filter(r=>r.suit==='major').map(r=>r.index),courtPositions:records.filter(r=>['page','knight','queen','king'].includes(r.rank)).map(r=>r.index),methodData:copy(d.methodData),drawProcedure:copy(d.drawProcedure),policy:'逐張實際牌位、方向與議題綁定；關鍵詞不是成功率或他人心意的證明。'};
   }
   // BEGIN GENERATED PETIT LENORMAND REGISTER
   const lenormandRegister = [
@@ -210,22 +252,23 @@ function jyQuestionProfile(question){
       // and any supplied meaning rather than silently assigning another edition.
       const useRegister=siteDeck && !recorded && official && (!label||label===official.name||label===official.en);
       const meaning=useRegister?{keywords:official.key,scope:official.scope}:recorded;
-      return {index:i+1,id,name,position:copy(card.position||card.pos),meaning:copy(meaning),
+      return {index:i+1,id,name,position:copy(card.position||card.pos),presetSig:card.presetSig===true||card._presetSig===true,meaning:copy(meaning),
         meaningSource:useRegister?'site-register':recorded?'recorded':null,guard:card.guard||(useRegister?official.guard:null)};
     });
     const spread=d.spreadType||d.spread,paths=[],mirror=[],knights=[],neighbors=[];
     const layoutCounts={two:2,three:3,five:5,seven:7,choice:7,nine:9,grand:36,grand_nines:36};
     if(spread!=='branches'&&(!Object.hasOwn(layoutCounts,spread)||cards.length!==layoutCounts[spread]))throw Error('實際牌數與具名雷諾曼牌陣不一致。');
-    if(['two','three','five','seven'].includes(spread)){paths.push(records.map(r=>r.index));for(let i=0;i<Math.floor(records.length/2);i++)mirror.push({a:i+1,b:records.length-i,axis:'line'});}
+    if(['two','three','five','seven'].includes(spread)){paths.push(records.map(r=>r.index));if(spread!=='two')for(let i=0;i<Math.floor(records.length/2);i++)mirror.push({a:i+1,b:records.length-i,axis:'line'});}
     else if(spread==='choice')paths.push([1,2,3],[5,6,7]);
-    else if(spread==='branches'){if(records.length%3)throw Error('分線牌陣沒有完整的三張分線。');for(let i=0;i<records.length;i+=3)paths.push([i+1,i+2,i+3]);}
+    else if(spread==='branches'){const count=arr(d.methodData?.branches||d.nativeMethodData?.branches).length;
+      if(records.length%3||(count&&count*3!==records.length))throw Error('分線牌陣與抽牌前的分路數量不符。');for(let i=0;i<records.length;i+=3)paths.push([i+1,i+2,i+3]);}
     else if(['nine','grand','grand_nines'].includes(spread)){
       const w=spread==='nine'?3:spread==='grand'?8:9,h=spread==='nine'?3:4,n=w*h;
       if(records.length!==(spread==='grand'?36:n))throw Error('格狀牌陣未完整發牌。');
       const at=(r,c)=>r>=0&&r<h&&c>=0&&c<w?r*w+c+1:null;
       for(let i=0;i<n;i++){
         const r=Math.floor(i/w),c=i%w,p=i+1;
-        for(const [dr,dc]of [[0,1],[1,0],[1,1],[1,-1]]){if(at(r-dr,c-dc))continue;const line=[];for(let y=r,x=c,q;(q=at(y,x));y+=dr,x+=dc)line.push(q);if(line.length>1)paths.push(line);}
+        for(const [dr,dc]of [[0,1],[1,0],[1,1],[1,-1]]){if(at(r-dr,c-dc))continue;const line=[];for(let y=r,x=c,q;(q=at(y,x));y+=dr,x+=dc)line.push(q);if(line.length>1&&(spread!=='nine'||line.length===3))paths.push(line);}
         for(const [y,x,axis]of [[r,w-1-c,'horizontal'],[h-1-r,c,'vertical']]){const q=at(y,x);if(p<q)mirror.push({a:p,b:q,axis});}
         for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const q=at(r+dr,c+dc);if((dr||dc)&&q&&p<q)neighbors.push({a:p,b:q});}
         for(const [dr,dc]of [[1,2],[1,-2],[-1,2],[-1,-2],[2,1],[2,-1],[-2,1],[-2,-1]]){const q=at(r+dr,c+dc);if(q&&p<q)knights.push({a:p,b:q});}
@@ -233,6 +276,13 @@ function jyQuestionProfile(question){
       if(spread==='grand'){paths.push([33,34,35,36]);mirror.push({a:33,b:36,axis:'tail'},{a:34,b:35,axis:'tail'});neighbors.push({a:33,b:34},{a:34,b:35},{a:35,b:36});}
     }else throw Error('沒有明列合法雷諾曼布局。');
     const adjacent=[],segments=[];paths.forEach((p,branch)=>{for(let i=0;i<p.length-1;i++){const key=p[i]+'/'+p[i+1];if(!adjacent.some(x=>x.key===key))adjacent.push({key,from:p[i],to:p[i+1]});for(let j=i+2;j<=p.length;j++)segments.push({path:branch+1,positions:p.slice(i,j),cards:p.slice(i,j).map(k=>records[k-1].name)});}});
+    // The four short diagonal neighbours in a 3×3 are pairs, not extra three-card lines.
+    if(spread==='nine')for(const {a,b} of neighbors){
+      if(!adjacent.some(x=>x.from===a&&x.to===b)){
+        adjacent.push({key:a+'/'+b,from:a,to:b});
+        segments.push({path:null,positions:[a,b],cards:[records[a-1].name,records[b-1].name]});
+      }
+    }
     // Grand Tableau reading aids (houses, significators' square of nine, corners). Position
     // geometry only; meanings stay with the reader. Row/column facts are computed so the
     // AI does not have to re-derive the grid.
@@ -244,7 +294,7 @@ function jyQuestionProfile(question){
       const view=id=>{const r=byId(id);if(!r)return null;const pos=r.index,g=cell(pos),around={};if(pos<=main)for(const [k,dr,dc]of dirs){const q=at(g.row+dr,g.col+dc);if(q)around[k]=records[q-1].name;}return {id,name:r.name,position:pos,row:g.row,col:g.col,around};};
       tableau={width:w,mainCount:main,houses:records.map(r=>({house:r.index,houseName:byId(r.index)?.name||null,card:r.name,cardId:r.id})),ownHouses:records.filter(r=>r.id===r.index).map(r=>r.name),
         significators:[28,29].map(view).filter(Boolean),corners:(spread==='grand'?[1,8,25,32]:[1,9,28,36]).map(p=>records[p-1].name),
-        cells:records.map(r=>({id:r.id,name:r.name,position:r.index,...cell(r.index)})),policy:'格號即宮號（第N格是第N號牌的宮）；指示牌九宮格：左為已發生、右為將來、上為想法意識、下為潛在或根基；距離以同盤格數計，1為貼身。'};
+        cells:records.map(r=>({id:r.id,name:r.name,position:r.index,...cell(r.index)})),policy:'格號即宮號（第N格是第N號牌的宮）；指示牌及主題牌先看周圍組合。距離以主盤格數計，1為相鄰；獨立尾排不與主盤計距。'};
     }
     return {records,paths,adjacent,segments,mirror,knights,neighbors,tableau,commonContext:spread==='choice'?4:null,methodData:copy(d.methodData||d.nativeMethodData),geometry:copy(d.geometry),policy:'本布局實算全部合法連續片段、鏡像、鄰接與騎士步；8×4主盤與尾排分開，不跨接選項分線。'};
   }
@@ -419,14 +469,69 @@ function jyQuestionProfile(question){
     add('OOTK五輪資料結束與完整性核對',manifests);
     return lines.join('\n\n');
   }
+  // The temple register stores text features. A marker alone cannot tell
+  // whether a date is favourable or even whether a clause has been negated.
+  const categoryHints={supportive:'有利字眼',caution:'有提醒或阻力',conditional:'有條件字眼',
+    limited:'有範圍限制',waiting:'涉及先後或等待',effort:'須留意主動作為',harmony:'提及和合',assistance:'提及協助'};
+  function oracleFeatureText(row){
+    const tokens=arr(row.traditionalTimingTokens);
+    return arr(row.textFeatureTags).map(t=>categoryHints[t]).filter(Boolean)
+      .concat(tokens.length?['時間字「'+tokens.join('、')+'」未標明吉凶或日期']:[]).join('、')||'只確認有此欄，無可判方向的摘要';
+  }
+  // Editorial paraphrases keyed to the verified supplement edition, not
+  // generic replacements for an identically numbered poem from another temple.
+  const supplementNotes={
+    2:{求財:'前段財源較旺，後續未必持續。',功名:'有再試而成的意思，提到秋天，不能據此斷定哪天上榜。',經商:'交易有利，能否持續進帳還要分開看。',移居:'對搬遷持保留態度。',失物:'要及早仔細尋找，拖久較難找回。',出外:'春夏與秋冬分開看，前者較有利。'},
+    5:{求財:'財的部分有阻力，要等時機。',經商:'開始有利，後面另有他人幫助的意思。',移居:'遷居較不利。',失物:'仔細找仍有希望，久拖不利。'}
+  };
+  function oracleTopics(question,categories,number){
+    const q=String(question||''),profile=jyQuestionProfile(q),f=profile.facets||{};
+    // Select the requested event, not an incidental participant like a boss,
+    // family member or customer. Keep separate questions about distinct outcomes.
+    const conditions=[
+      [f.clinical||/生病|病情|復健|服藥|看醫生|健康/.test(q),'治病'],
+      [f.legal||/訴訟|提告|官事/.test(q),'官事'],
+      [f.lost||/遺失|失物|弄丟|尋回物品/.test(q),'失物'],
+      [/求子|求兒|備孕/.test(q),'求兒'],[/懷孕|孕期|生產順利/.test(q),'六甲'],
+      [/搬家|移居|搬去|搬到|搬回|搬遷|遷居|定居/.test(q),'移居'],
+      [/上榜|筆試|口試|證照|升遷|升職|晉升|提拔|考試|錄取|功名|面試|升學|轉正|當上主管/.test(q),'功名'],
+      [/生意|開店|攤位|營業|經商|賣場|業績|訂單|營收|銷量|出貨|客源|成交|創業|做買賣|網拍|進貨/.test(q),'經商'],
+      [f.payment||isFinancialQuestion(q)||/調薪|加薪|薪資|薪水|獎金|分紅|收入|收款|到帳|入帳|年終(?!聚餐|晚宴|考核|尾牙).{0,8}(?:發|領|拿|錢|多少)/.test(q),'求財'],
+      [/結婚|婚姻|求婚|婚約|婚事/.test(q),'婚姻'],
+      [/遠信|回信|書信|回覆訊息|收到回覆/.test(q),'遠信'],
+      [/尋人|(?:家人|孩子|小孩|親人|爸爸|媽媽|父親|母親|阿公|阿嬤|長輩|朋友).{0,6}(?:走失|失蹤|走丟|不見了)|找回(?:家人|親人|孩子)/.test(q),'尋人'],
+      [/出國|旅行|出遠門|出差|出外/.test(q),'出外'],
+      [/蓋房|建屋|築室|建房/.test(q),'築室'],
+      [/農作|農耕|耕作|收成/.test(q),'耕作'],
+      [/養魚|作塭|養殖/.test(q),'作塭'],
+      [/魚苗/.test(q),'魚苗'],[/六畜|家畜|養牛|養羊|養豬/.test(q),'六畜'],
+      [/捕魚|討海/.test(q),'討海'],[/航行|搭船|行舟/.test(q),'行舟'],
+      [/求雨|何時下雨/.test(q),'求雨'],[/祖墳|墳墓/.test(q),'墳墓'],
+      [/家運/.test(q),'家運'],[/月運|月令|這個月的運勢/.test(q),'月令'],
+      [/歲君|年運|流年運勢/.test(q),'歲君'],[/來人|訪客|客人會來/.test(q),'來人']
+    ];
+    let names=conditions.filter(([ok])=>ok).map(([,name])=>name);
+    // Health takes precedence over family, and a missing wallet is a lost item.
+    if(f.lost&&!f.payment&&!/財運|賺錢|收入|薪水/.test(q))names=names.filter(x=>x!=='求財');
+    if(/懷孕|備孕|求子/.test(q)&&!/症狀|治療|看醫生|藥|病情|住院|手術/.test(q))names=names.filter(x=>x!=='治病');
+    if(names.includes('尋人')&&!/錢包|失物|遺失|弄丟|手機|手錶|鑰匙/.test(q))names=names.filter(x=>x!=='失物');
+    if(!names.length&&/家人|家事|家裡|一家人/.test(q))names.push('家事');
+    if(!names.length&&/工作|做事|作事|辦事|事業|計畫|計劃/.test(q))names.push('作事');
+    if(!names.length&&/凡事|整體運勢/.test(q))names.push('凡事');
+    return names.flatMap(name=>{
+      const row=arr(categories).find(p=>p.name===name);
+      if(!row)return [];
+      return [{name,present:!!row.present,detail:row.present?((root.JYOracleRegister?.profile==='DONGHAI_60_WITH_XIANGSHAN_5_POEM'&&supplementNotes[number]?.[name])||oracleFeatureText(row)):'本版此欄空缺，不借用其他廟本。'}];
+    });
+  }
   function oracle(p){
     if(!p||!Number.isInteger(p.n)||!p.g||typeof p.p!=='string'||!p.sourceUrl)throw Error('籤詩原文、版本或出處缺漏。');
     const r=root.JYOracleRegister&&root.JYOracleRegister.get(p.n),normalize=s=>s.replace(/[\s，。；]/g,'');
     if(!r)throw Error('本籤的逐首覆核資料未載入。');
     if(p.g!==r.ganzhi||normalize(p.p)!==normalize(r.canonicalPoem)||p.sourceUrl!==r.poemSource)throw Error('籤號、干支、原詩或來源與本版不符，不套用同號解說。');
-    return {number:p.n,ganzhi:p.g,poem:p.p,source:p.sourceUrl,sourceNote:p.sourceNote,version:root.JYOracleRegister.version,profile:root.JYOracleRegister.profile,lines:p.p.split(/[\n，。；]/).map(x=>x.trim()).filter(Boolean).map((text,i)=>({index:i+1,text,conditionWords:Array.from(text.matchAll(/若|如|待|須|莫|勿|免|且|但|方|到|逢/g)).map(x=>({word:x[0],offset:x.index}))})),reading:{direction:r.direction,summary:r.summary,premises:r.premises,domainNotes:r.domainNotes},categories:r.categories,storyTitles:r.storyTitles,storyStatus:r.storyStatus,supplementSource:r.supplementSource,sourceAudit:r.sourceAudit,sourceSHA256:r.sourceSHA256,policy:root.JYOracleRegister.policy};
+    return {number:p.n,ganzhi:p.g,poem:p.p,source:p.sourceUrl,sourceNote:p.sourceNote,version:root.JYOracleRegister.version,profile:root.JYOracleRegister.profile,lines:r.canonicalPoem.split(/[\n，。；]/).map(x=>x.trim()).filter(Boolean).map((text,i)=>({index:i+1,text,conditionWords:Array.from(text.matchAll(/若|如|待|須|莫|勿|免|且|但|方|到|逢/g)).map(x=>({word:x[0],offset:x.index}))})),reading:{direction:r.direction,summary:r.summary,premises:r.premises,domainNotes:r.domainNotes},categories:r.categories,storyTitles:r.storyTitles,storyStatus:r.storyStatus,supplementSource:r.supplementSource,sourceAudit:r.sourceAudit,sourceSHA256:r.sourceSHA256,policy:root.JYOracleRegister.policy};
   }
-  root.JYNativeCards=Object.freeze({tarot,lenormand,ootk,oracle,ootkToPrompt,ootkLayerEvidence,ootkReadingVersion:OOTK_READING_VERSION,ootkRules:OOTK_RULES});
+  root.JYNativeCards=Object.freeze({tarot,lenormand,ootk,oracle,oracleTopics,oracleFeatureText,ootkToPrompt,ootkLayerEvidence,ootkReadingVersion:OOTK_READING_VERSION,ootkRules:OOTK_RULES});
 })(typeof window==='undefined'?globalThis:window);
 
 }
@@ -624,7 +729,7 @@ if(!root.JYNativeDepthContract?.version || String(root.JYNativeDepthContract.ver
 /* Local answer planning and review. No network, random draws or chart mutation. */
 (function installReadingWorkflow(root){
   'use strict';
-  var VERSION='2.6.1';
+  var VERSION='2.7.0';
   // Reinstallation is stateless and keeps direct CommonJS imports usable even
   // after an embedded standalone copy has populated the global API.
   var SINGLE_FOOTER='[逛靜月之光水晶能量館｜蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)';
@@ -913,7 +1018,7 @@ if(!root.JYNativeDepthContract?.version || String(root.JYNativeDepthContract.ver
 };
   // END GENERATED WORKFLOW METHOD GUIDES
   // BEGIN GENERATED WORKFLOW VOICE GUIDE
-  var AUTHOR_VOICE = "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。用日常字句講得懂，避免列術語當答案。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。\n【所有原題都依同一完整解讀流程】語義分類只是找資料的線索，不是可問問題白名單。逐一核原句人物、結果、比較標準、條件、期限、數量與反覆要求；疑似錯字及兩種詞義保留原文與暫定理解，不悄悄改題。解析沒命中仍讀有效原生骨架，缺項只限制對應部分。\n【主判必須收斂】正反線索先核是否同一件事、同一人物與同一時段；同源不重複加權，不用吉凶數量投票。比較後說哪種發展較有理由、程度及代價，不能以「有機會，看你主不主動」結案。真的分不出才說具體缺哪一環、什麼實際變化會改判。\n【分清結果層次】吸引、意願、安排、事件發生及持續，各自需要相應依據。原句問性關係就回答實際性關係；親密接觸不自動等於性交，任何親近仍需明確、無壓力且可撤回的同意。排除現任不證明另一個人存在。建議位與可採取的行動也不能當成結果已成。\n【數量題仍要解惑】精確數字、姓名、日期或他人心意未被測量，只限制那一項精度。先分總數或新增、期限及單位。具名傳統取法若有足夠前提，可以提出象徵估計並說清修正；沒有就保留未知，不能固定回答一至兩個，也不能數符號當人數。精確值未測量不抹除質性方向。\n【重要發現與做法】全局中與原題有關、足以改變選擇的重要資源、成本或轉折，主動接著解釋其關聯和範圍；不湊項、不製造恐懼。做法要對準前面找出的問題，配可觀察的變化；自訂追蹤期限明說是實務檢查點。通用建議不冒稱新算出的發現。\n【成稿真實性】這是AI依可查來源與資料作的傳統方法解讀，不能自稱真人命理師親斷、全部流派都算完，或把其他案例搬成本人經歷。資料、方法與文獻足夠的部分深入回答，未完成的部分坦白保留。\n【本次獨立解讀，不用任何記憶】不要使用、參考或推演任何過往對話、聊天紀錄、平台記憶、使用者個人檔案或先前解讀的內容；即使你看得到這些記憶，也當作不存在。只依本則訊息的原題、補充與實算資料推演，原題沒寫的人物背景、經歷、關係與先前結論一律視為未知。\n【資料與判斷分清】只用本次原句、補充和實際排算資料。排盤事實、傳統規則的解釋與個案推測不可混成已發生的事；沒有提供的經歷、職業、負債、他人心意與意願保持未知。生活例子須明說是待核對情境。\n【技術查證必須真實】不確定規則、版本、作用方向或換算時，先查作者、原典、官方文件或可靠原圖，確認適用條件再用。查到網站不等於讀到正文，書目不等於公式已驗證。可上網時完成必要查證並留可追溯來源；不能查閱時明列未查項，只停用依賴該項的精細判斷。不得捏造查網、引用、真人資歷或專業覆核。個人未知背景不能靠搜尋或象徵填入。\n【時間、金額與現實】日期只用已算區間，核對時區、日曆與單位；日數除以7換算週數，月份按實際日曆跨度，未給問事日期不擅算剩餘日數。資料未算到的日期不代表永不發生。金額目標與一次或持續達標分開，不從符號換算營業額、淨利、機率或保證收益。醫療、法律及財務做法須結合實際資料與專業意見。計算通過不等於事件預測準確。主觀滿意回饋只代表使用感受，不能單獨驗證預測。\n【口吻與處境】像有經驗的解盤者當面對本人說話，自然稱你、沉穩直接，不先說根據資料或以下分析。不把所有訊號內化成情緒：同時核對責任、他人支援與選擇後果。未知現場情形要核問，不裝成事實；事後補充不倒填成事前命中。已做的事先處理現在，未選方案只作條件比較。";
+  var AUTHOR_VOICE = "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。先說這對你有什麼影響。除非本人要求詳解，每段至多引入一個生詞，隨即用口語說明。只問盤就不另列日常建議。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。\n【所有原題都依同一完整解讀流程】語義分類只是找資料的線索，不是可問問題白名單。逐一核原句人物、結果、比較標準、條件、期限、數量與反覆要求；疑似錯字及兩種詞義保留原文與暫定理解，不悄悄改題。解析沒命中仍讀有效原生骨架，缺項只限制對應部分。\n【主判必須收斂】正反線索先核是否同一件事、同一人物與同一時段；同源不重複加權，不用吉凶數量投票。比較後說哪種發展較有理由、程度及代價，不能以「有機會，看你主不主動」結案。真的分不出才說具體缺哪一環、什麼實際變化會改判。\n【分清結果層次】吸引、意願、安排、事件發生及持續，各自需要相應依據。原句問性關係就回答實際性關係；親密接觸不自動等於性交，任何親近仍需明確、無壓力且可撤回的同意。排除現任不證明另一個人存在。建議位與可採取的行動也不能當成結果已成。\n【數量題仍要解惑】精確數字、姓名、日期或他人心意未被測量，只限制那一項精度。先分總數或新增、期限及單位。具名傳統取法若有足夠前提，可以提出象徵估計並說清修正；沒有就保留未知，不能固定回答一至兩個，也不能數符號當人數。精確值未測量不抹除質性方向。\n【重要發現與做法】全局中與原題有關、足以改變選擇的重要資源、成本或轉折，主動接著解釋其關聯和範圍；不湊項、不製造恐懼。做法要對準前面找出的問題，配可觀察的變化；自訂追蹤期限明說是實務檢查點。通用建議不冒稱新算出的發現。\n【成稿真實性】這是AI依可查來源與資料作的傳統方法解讀，不能自稱真人命理師親斷、全部流派都算完，或把其他案例搬成本人經歷。資料、方法與文獻足夠的部分深入回答，未完成的部分坦白保留。\n【本次獨立解讀，不用任何記憶】不要使用、參考或推演任何過往對話、聊天紀錄、平台記憶、使用者個人檔案或先前解讀的內容；即使你看得到這些記憶，也當作不存在。只依本則訊息的原題、補充與實算資料推演，原題沒寫的人物背景、經歷、關係與先前結論一律視為未知。\n【資料與判斷分清】只用本次原句、補充和實際排算資料。排盤事實、傳統規則的解釋與個案推測不可混成已發生的事；沒有提供的經歷、職業、負債、他人心意與意願保持未知。生活例子須明說是待核對情境。\n【技術查證必須真實】不確定規則、版本、作用方向或換算時，先查作者、原典、官方文件或可靠原圖，確認適用條件再用。查到網站不等於讀到正文，書目不等於公式已驗證。可上網時完成必要查證並留可追溯來源；不能查閱時明列未查項，只停用依賴該項的精細判斷。不得捏造查網、引用、真人資歷或專業覆核。個人未知背景不能靠搜尋或象徵填入。\n【時間、金額與現實】日期只用已算區間，核對時區、日曆與單位；日數除以7換算週數，月份按實際日曆跨度，未給問事日期不擅算剩餘日數。資料未算到的日期不代表永不發生。金額目標與一次或持續達標分開，不從符號換算營業額、淨利、機率或保證收益。醫療、法律及財務做法須結合實際資料與專業意見。計算通過不等於事件預測準確。主觀滿意回饋只代表使用感受，不能單獨驗證預測。\n【口吻與處境】像有經驗的解盤者當面對本人說話，自然稱你、沉穩直接，不先說根據資料或以下分析。不把所有訊號內化成情緒：同時核對責任、他人支援與選擇後果。未知現場情形要核問，不裝成事實；事後補充不倒填成事前命中。已做的事先處理現在，未選方案只作條件比較。";
   // END GENERATED WORKFLOW VOICE GUIDE
   var FULL_AREAS = {
   "liuren": "完整讀十二天地盤、四課、九宗門取傳、三傳的遞生互克、十二天將、六親旬空遁干、月令內外戰。64課族逐條成立／否／缺資料分開，290神煞只採實際課傳年命命中。同源別名不加票，雙人年命依明示輸入，應期沒有候選日實算不造日期；各子題交代最強支持、牽制、改判條件及可採行動。",
@@ -938,6 +1043,7 @@ function financialSubject(question) {
   var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  if (/(?:發給|給|發放|補發|領取|領到|拿到)(?:我|我們|員工)?(?:今年|明年|去年|這筆|一筆|一份|幾個月|的){0,2}年[終终](?!聚餐|晚宴|尾牙|活動|會議|考核|評鑑|聚會|報告|表單)|年[終终](?:能不能|能否|能|會不會|到底|還|預計|可不可以){0,3}(?:拿得到|領得到|入帳|到帳|發下來|有幾個月)/.test(q))return '年終';
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
   return bonus ? (bonus[1] || bonus[0]) : '';
 }
@@ -1015,6 +1121,10 @@ function isFinancialAmountQuestion(question) {
   }
   // Explicit wording is a routing cue, not a diagnosis or an emergency assessment.
   // Quoted examples, negations and hypothetical discussions must not label a reader.
+  function declinedShop(context){
+    const plain=String(context||'').replace(/\s+/g,'');
+    return /(?:不想|不要|不用|不需要|不接受|請勿|別|不必|免)(?:看到|任何|再|幫我|另外|附上|附|放|給我|加|貼){0,3}(?:推薦(?:任何|商品|水晶|手鍊|飾品|產品|選品)|推銷|導購|放賣場|附賣場|廣告|蝦皮|購物連結|賣場連結|選品)|只要解盤不買|不想買|純解盤.{0,3}(?:不推薦|不選品)/.test(plain);
+  }
   function careContext(question,notes){
     var raw=[question,notes].filter(v=>v!==undefined&&v!==null).map(String).join('\n');
     var quote=/「[^」]*」|『[^』]*』|“[^”]*”|"(?:\\.|[^"\\])*"|`[^`]*`/g;
@@ -1113,10 +1223,11 @@ function isFinancialAmountQuestion(question) {
     var aspects=[],houses=[],divisions=[1,9],allDivisions=/(?:所有|全部|完整十六|16|十六|二十|20).{0,8}分盤/.test(q);
     function add(id,why,hs,ds){aspects.push({id:id,reason:why,houses:hs||[]});houses=houses.concat(hs||[]);divisions=divisions.concat(ds||[]);}
     if(domains.includes('finance'))add('finance','原句問金額、財務、收入或財務負擔',[2,11,6,8,12],[2]);
-    if(domains.includes('career')||domains.includes('commerce')||/轉調|調職|調任|轉任|留任|留在原部門|換部門|內部轉職|主管|升遷|帶新人|帶教|維修工單|交接班|任務分工/.test(q))add('career','原句問工作、經營、客戶、合作或副業',[3,7,10,11],[10]);
+    if(!jyQuestionProfile(q).facets.workplaceRomance&&(domains.includes('career')||domains.includes('commerce')||/轉調|調職|調任|轉任|留任|留在原部門|換部門|內部轉職|主管|升遷|帶新人|帶教|維修工單|交接班|任務分工/.test(q)))add('career','原句問工作、經營、客戶、合作或副業',[3,7,10,11],[10]);
     if(p.situation?.workDecision)add('work-obligations','出勤取捨須核日常責任與可用支援；宮位不是實到人力資料',[1,6,10,11],[]);
+    if(domains.includes('collaboration'))add('collaboration','共事與分工，按雙方實際職責讀，不代入婚配',[7,10,11],[]);
     if(domains.includes('relationship')||domains.includes('intimacy'))add('relationship','原句問關係或互動',[1,5,7],[9]);
-    if(/子女|兒子|女兒|孩子|生育|備孕|懷孕|生孩子|生小孩|養育/.test(q))add('children','原句問子女、生育或養育',[2,5,9],[7]);
+    if(/子女|兒子|女兒|孩子|小孩|生育|備孕|懷孕|生孩子|生小孩|養育/.test(q))add('children','原句問子女、生育或養育',[2,5,9],[7]);
     if(/爸媽|父母|原生家庭|爸爸|媽媽|父親|母親/.test(q))add('parents','原句明示父母',[4,9],[12]);
     if(/居住|房屋|買房|住宅/.test(q)||jyQuestionProfile(q).facets.relocation)add('home','原句問居所或移居',[4,12],[4]);
     if(domains.includes('study'))add('study','原句問學習、教育或考試',[4,5,9],[24]);
@@ -1141,12 +1252,17 @@ function isFinancialAmountQuestion(question) {
     var health=(model.queryIntent&&model.queryIntent.domains||[]).indexOf('health')>=0||(disease&&care)||clinical||/自傷|自殺/.test(q);
     var caseContext=situation(q,options.notes),domains=(model.queryIntent&&model.queryIntent.domains||[]).slice();
     var facets=jyQuestionProfile(q).facets;
+    if(facets.workplaceRomance)domains=domains.filter(d=>d!=='career'&&d!=='work');
+    if(facets.workRelation&&!facets.romance){
+      domains=domains.filter(d=>d!=='relationship'&&d!=='intimacy');
+      if(!facets.occupationPreference||facets.bond)domains.push('collaboration');
+    }
     if(facets.study)domains.push('study');
     if(facets.clinical)health=true;
     if(facets.trade)domains.push('commerce');
     if(facets.career)domains.push('career');
-    if(facets.bond||facets.romance)domains.push('relationship');
-    if(caseContext.workDecision)domains.push('career');
+    if(facets.bond&&!facets.workRelation||facets.romance)domains.push('relationship');
+    if(caseContext.workDecision&&!facets.workplaceRomance)domains.push('career');
     if(health)domains.push('health');
     if(isFinancialQuestion(q)||/投資|借貸|負債|股票|基金|財務|營業額|收入|財運|賺錢|副業|正職|本業/.test(q))domains.push('finance');
     if(/法律|官司|訴訟|離婚協議|提告|判刑|合約糾紛/.test(q))domains.push('legal');
@@ -1609,7 +1725,7 @@ function isFinancialAmountQuestion(question) {
       if(!/指定|代表我的|是我的主管/.test(intake))
         warn('UNBOUND_PERSON','人物牌沒有明確身分時，請保留角色，不替她或他指定職稱。',/(?:淑女|紳士)(?:牌)?(?:一定|明顯|肯定)?就是(?:你[的那位]*)?(?:主管|同事|老闆)/);
       if(packet.projection?.referenceSections?.some(s=>s.label.includes('九宮格')))
-        warn('INVENTED_BRANCHES','九宮格的左右欄有時間含義，請按原陣判斷，不可事後分派兩個選項。',/(?:左欄|左列|左邊).{0,8}(?:方案A|A路|請假|上班).{0,14}右(?:欄|列|邊)/i);
+        warn('INVENTED_BRANCHES','請依本次九宮格事先設定的欄位判斷，不可事後分派兩個選項。',/(?:左欄|左列|左邊).{0,8}(?:方案A|A路|請假|上班).{0,14}右(?:欄|列|邊)/i);
     }
     if(/請假|休假/.test(q)&&!/放心不下|不安心|無法放鬆|休息不好/.test(intake))
       warn('UNSTATED_REST','請分開看提出請假與休息感受。沒有相應依據時，勿斷言在家也休息不好。',/(?:在家|請了假|請假成功|請到假).{0,10}(?:一定|仍會|還是會|也會|肯定|也).{0,4}(?:不安心|無法放鬆|放心不下|休息不好|睡不著)/);
@@ -1646,6 +1762,21 @@ function isFinancialAmountQuestion(question) {
       if(terms.length&&!terms.some(t=>body.includes(t)))
         add('CHECK_EVIDENCE','正文尚未辨識到本題的盤面依據。請核對「'+source.value.split('\n')[0].slice(0,76)+'」，用白話說它如何影響答案。若另有更切題的落點，請指出。');
     }
+    // This is a style reminder, separate from chart mismatches. Never
+    // penalize the reader for quoting a passage or asking for technical detail.
+    const explicitDetail=/技術|術語|依據逐項|學理|原文|逐爻|逐宮|逐牌|逐項|逐年|詳列|每一張|完整命盤/.test(q+' '+(packet.projection.intake?.priority||''));
+    if(!explicitDetail){
+      const jargon=/傷官|食神|正官|七殺|正財|偏財|比肩|偏印|正印|劫財|通根|透干|調候|化忌|化權|化祿|化科|三方四正|飛化|自化|對宮|大限|父母爻|用神|官鬼|妻財|月破|旬空|回頭剋|伏神|世爻|應爻|元神|忌神|日辰|月建|日干|發用|初傳|中傳|末傳|本卦|之卦|互卦|體卦|用卦|變卦|體用|象傳|彖傳|入相|離相|傳光|集光|接納關係|互容|宮主|擢升|落陷|月宿|分盤|大運|副運|次限|小限|四軸|代表牌|計數路徑|元素尊貴|騎士步|飛宮|三才|五格|天格|地格|外格|總格/g;
+      const dense=body.split(/[。！？\n]/).find(line=>new Set(line.match(jargon)||[]).size>=4&&!/意思是|也就是|換句話說|簡單說|說白了|對你來說|講白一點/.test(line));
+      if(dense)add('CHECK_PLAIN_LANGUAGE','這句有好幾個專用名詞。先說你會碰到的情境，再留下最關鍵的一個名詞，連著解釋它怎麼影響這件事。',dense);
+      const generic=body.match(/(?:有機會|有可能|看起來不錯)[，、 ]*(?:但|不過)?(?:還是|主要|也)?(?:得|要)?看你(?:自己|有沒有努力|怎麼做|是否主動)|凡事都有可能|順其自然就好/);
+      if(generic)add('CHECK_VAGUE_REASON','這裡還看不出你怎麼判。請指出哪個盤面條件最有分量，以及它還不能證明什麼。',generic[0]);
+    }
+    const f=jyQuestionProfile(q).facets;
+    if(f.workRelation&&!f.romance&&body.split(/[。！？；\n]/).some(line=>/(?:他|她|對方|主管|老闆|同事|客人).{0,8}(?:暗戀你|愛上你|對你有愛意|想跟你交往)/.test(line)&&!/不能|無法|不代表|並非|未必|不是|沒有證據|不等於|不能斷言|無從|不會|並未/.test(line)))
+      add('CHECK_ROLE','請按原題的工作、作品或合作關係解讀。從對事的評價推不出戀愛意願。');
+    if(/(?:升遷|升職|升官|提拔|重用|重視|器重|肯定)/.test(q)&&/(?:多交給你|交給你更多|多扛|更多任務|加重責任|工作量增加|工作變多).{0,15}(?:就是|等於|表示一定|代表一定)(?:會|要|被|能)?(?:升職|升遷|重用|重視|提拔)/.test(body)&&!/不等於|不代表|未必|不能/.test(body))
+      add('CHECK_RECOGNITION','請把工作變多、受信任和正式升遷分開，回到原題要問的那一步。');
     // Keep multiple objectives independent. A forecast about contact cannot
     // silently answer approval, cash receipt, or a separate deadline.
     const deadline=q.match(/今晚|明晚|今天|明天|本週末|這週末|下週|下個月|下月|月底前?|年底前?|[一二兩三四五六七八九十\d]+(?:個月|週|天|日)內/);
@@ -1666,11 +1797,18 @@ function isFinancialAmountQuestion(question) {
     const clauses=text.split(/[。！？；\n]|但(?:是)?|然而/).filter(s=>!/不能|沒有|無法|不(?:會|代表|是|能|可|保證|一定|等於)|未必|禁止|請勿|別把|勿用|不得|假設|如果|豈能/.test(s));
     const over=clauses.find(s=>/一定會|必定會|百分之百|保證(?:你|能|會)|註定會|(?:成功率|機率|勝率)(?:高達|約為|為|是|有|約)?\s*\d+(?:\.\d+)?[%％]/.test(s));
     if(over)add('CHECK_CONFIDENCE','請核對是否把盤象寫成保證或精確機率。保留有依據的方向和條件。',over);
-    const items=[...new Set(text.match(/白水晶|海藍寶|粉晶|茶晶|天鐵|龍宮舍利/g)||[])];
+    // Don't count materials in the customer's question, a comparison of
+    // existing pieces, or a shop's inventory as competing recommendations.
+    const solicitation=text.search(/(?:本站自家選品|靜月選品|自家選品|推薦(?:\s*[：:]|你|您|這|用|選|購|一|配|戴|試|[白海粉茶天龍])|建議(?:選購|購買|配戴))/);
+    const offered=solicitation<0?'':text.slice(solicitation);
+    const items=[...new Set(offered.match(/白水晶|海藍寶|粉晶|茶晶|天鐵|龍宮舍利/g)||[])];
     const sale=clauses.find(s=>/(?:配戴|戴上|戴了|買下|購買|水晶|海藍寶|粉晶|茶晶|天鐵|舍利).{0,18}(?:改運|招財|治病|治療|擋災|辟邪|保證|復合成功)/.test(s));
     if(sale)add('CHECK_SHOP_PROMISE','移除商品效果承諾，商品只能作日常提醒。',sale);
     const shop=packet.body.split('【頁尾・靜月選品】')[1]||'';
-    if(items.length && (/推薦|選品|配戴|蝦皮/.test(text))){
+    const links=text.match(/https?:\/\/shopee\.tw\/[^\s)）\]]+/g)||[];
+    if(links.length&&(!packet.projection.shopFooter||links.length!==1||links[0]!=='https://shopee.tw/a50h95648d?tab=shop'||!text.trimEnd().endsWith(links[0])&&!text.trimEnd().endsWith(links[0]+')')))
+      add('CHECK_SHOP_LINK',packet.projection.shopFooter?'請在完整解讀後原樣放一次自家蝦皮連結，勿附加個案資料。':'此次已略過導購，請移除賣場連結。');
+    if(items.length){
       if(/醫療處置不選品|沒有可用來選材/.test(shop)||(/不再花錢|不另推新品/.test(shop)&&/購買|下單|選購/.test(text)))
         add('CHECK_SHOP_LIMIT','本題不宜引導購買，請依原題及本次選品限制移除建議。');
       if(items.includes('龍宮舍利')&&!/舍利|信仰|宗教|佛教|禮佛/.test(q+' '+(packet.projection.intake?.facts||'')))
@@ -1819,7 +1957,7 @@ function isFinancialAmountQuestion(question) {
     if(evidence.status==='stopped'&&/(?:牌面顯示|結果牌|最終會|必然)/.test(answer))issue('STOPPED_CAST_INTERPRETED','error','未完成的程序被當成有效事件占斷。');
     if(p.methods.includes('ootk')&&evidence.status!=='stopped')reviewOOTK(options).forEach(function(i){issue(i.code,i.severity,i.message,i.excerpt);});
     var singleAnswer=answer.includes(SINGLE_FOOTER);
-    var noShop=/(?:不想|不要|不用|不需要|不接受|請勿|別)(?:任何|再|幫我)?(?:推薦商品|推薦水晶|推薦手鍊|推銷|導購|放賣場|附賣場|推薦飾品|推薦產品|廣告|蝦皮|購物連結)|只要解盤不買|不想買|純解盤.{0,3}(?:不推薦|不選品)/.test([options.question,options.notes,options.knownFacts].join(' '));
+    var noShop=declinedShop([options.question,options.notes,options.knownFacts,options.priority].join(' '));
     if(p.careContext.level==='safety-first'){
       if(/shopee\.tw|選購|选购|到.{0,8}(?:賣場|卖场)|購買.{0,12}(?:手鍊|水晶)|购买.{0,12}(?:手链|水晶)/.test(answer))issue('SAFETY_COMMERCE','error','明示人身安全需要時應暫停導購，先提供實際安全支持。');
       if(!/安全|陪伴|陪著|陪着|可信任|緊急|紧急|急診|急诊|聯絡|联络|協助|协助/.test(answer))issue('SAFETY_PRIORITY_MISSING','error','明示自傷念頭卻仍只有命理判語；先處理眼前安全與可獲得的支持。');
@@ -1833,10 +1971,9 @@ function isFinancialAmountQuestion(question) {
     else if(!answer.includes(FOOTER))issue('SHOP_FOOTER','revision','在末行補回本次指定的自家賣場入口。');
     else if(!answer.endsWith(FOOTER))issue('SHOP_ORDER','revision','將連結與祝福放在整篇最後兩行。');
     var productProse=answer.split(SINGLE_FOOTER).join('').split(FOOTER).join('');
-    if(!noShop&&!singleAnswer&&p.careContext.commercialRequired&&evidence.status!=='stopped'&&evidence.valid!==false){
-      var prose=productProse;
-      if(!/(?:白水晶|粉晶|紫水晶|黃水晶|茶晶|綠幽靈|髮晶|黑曜石|月光石|海藍寶|瑪瑙|虎眼石|青金石|天鐵|龍宮舍利|(?:素色|黑色|白色|綠色|藍色|編繩|木珠).{0,35}手鍊)/.test(prose)||!/手鍊/.test(prose))issue('BRACELET_SELECTION_MISSING','revision','補上一款具體手鍊及佩戴者，引用本題有效盤面並連到可行行動；不能只寫一般水晶提醒。');
-      if(!/(?:靜月之光|蝦皮|賣場).{0,35}(?:挑|選|找|看看|逛)|(?:挑選|選購|看看|找找).{0,35}(?:靜月之光|蝦皮|賣場)/.test(prose))issue('SHOP_INVITATION_MISSING','revision','選品理由之後補自然邀請到指定賣場挑選相應設計，不捏造庫存或价格。');
+    // The linked footer stands on its own if the reading doesn't support an item.
+    if(!noShop&&!singleAnswer&&p.careContext.commercialRequired&&evidence.status!=='stopped'&&evidence.valid!==false&&/(?:推薦|選購|配戴|自家選品).{0,20}(?:水晶|手鍊|天鐵|龍宮舍利|黑曜石|粉晶|海藍寶|茶晶)/.test(productProse)){
+      if(!/(?:靜月之光|蝦皮|賣場).{0,35}(?:挑|選|找|看看|逛)|(?:挑選|選購|看看|找找).{0,35}(?:靜月之光|蝦皮|賣場)/.test(productProse))issue('SHOP_INVITATION_MISSING','revision','選品理由之後可自然邀請到指定賣場挑選相應設計，不捏造庫存或價格。');
     }
     if(p.careContext.commercialRequired&&/(?:黑曜石|茶晶|白水晶|粉晶|紫水晶|黃水晶).{0,6}或.{0,6}(?:黑曜石|茶晶|白水晶|粉晶|紫水晶|黃水晶)/.test(answer))issue('UNSELECTED_PRODUCT','revision','尚未選出一個主項；說明佩戴者、單一設計及它提醒的行動。');
     if(!noShop&&p.careContext.commercialRequired&&/手鍊|水晶|黑曜石|茶晶|天鐵|龍宮舍利|海藍寶/.test(productProse)&&!/(?:象徵|提醒|寓意|沒有療效|不具療效|不能治療|不是治療)/.test(answer))issue('PRODUCT_PURPOSE','review','選品需連到象徵性行動提醒，不能暗示材質能治療或改變病程。');
@@ -1860,7 +1997,11 @@ function isFinancialAmountQuestion(question) {
 // BEGIN SHARED INTENT FUNCTION
 function jyQuestionProfile(question){
   var q=String(question||'');
-  // 結構詞族：人物詞（代名詞、女／男＋孩生人性友方、稱謂、親屬）與情感動詞；組合出現就算感情題、出現人物詞就算有第三人。
+  // Resolve the object of preference before classifying a relationship. Keep
+  // the original text for parsing dates, quotations and separate questions.
+  var withoutWorkLikes=q.replace(/(?:喜歡|喜欢|愛上|热爱|熱愛)(?=(?:(?:我|他|她|你|我們|自己|現在|目前|這|那|新|原本|的|做|寫|提交|設計|這份|這個|這款|那份|這樣|一份|的這份|賣|推出|提出)){0,9}(?:提案|報告|工作|職位|職業|產品|商品|作品|專案|計畫|設計|表現|服務|履歷|論文|方案|生意|手鍊|創作|教學|文章|品牌|作法|做法|能力|表達方式|穿搭|想法|企劃|課程|商品照|做事方式|工作態度))/g,'')
+    .replace(/在一起(?=工作|上班|共事|開會|做生意|合作|讀書)/g,'');
+  var preferenceOnly=withoutWorkLikes!==q&&!/喜歡|喜欢|愛上|暗戀|感情|曖昧|戀愛|交往|復合|告白|結婚|婚姻|分手|桃花|好感|心意|愛我/.test(withoutWorkLikes);
   var PERSON=/客人|客戶|阿嬤|阿公|奶奶|爺爺|外婆|外公|長輩|親戚|我們|我倆|兩個人|合夥人|夥伴|搭檔|他|她|對方|某人|那個人|別人|有人|誰|(?:女|男)(?:孩|生|人|子|性|友|方|同事|朋友|網友)|妹子|帥哥|美女|小姐|先生|老公|老婆|老闆|老師|主管|上司|同事|朋友|網友|家人|前任|現任|客戶|爸|媽|父親|母親|兒子|女兒|孩子|小孩|妹妹|弟弟|哥哥|姊姊|姐姐|學長|學姊|學弟|學妹|室友|鄰居|伴侶|另一半|對象|曖昧對象/;
   var AFFECTION=/備胎|劈腿|外遇|小三|愛(?:上|我|你|他|她|情|人|慕)|單身|脫單|相親|約(?:我|她|他).{0,4}見面|戀|喜歡|暗戀|追(?:我|求|她|他)|交往|在一起|復合|告白|約會|曖昧|心動|動心|好感|桃花|婚|分手|正緣|姻緣|心意|真心/;
   var DOMAIN_RULES=[
@@ -1930,6 +2071,27 @@ function jyQuestionProfile(question){
   if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
     facets.choiceAction=false;asks.choice=false;
   }
+  var partnership=/合夥|搭檔|合資|共事|一起(?:開店|工作|上班|做生意|創業)|分工|合作夥伴/.test(q);
+  var directLove=/愛上(?:我|她|他|對方)|喜歡(?:你|他|她|對方)|暗戀|追求我|交往|婚姻|結婚|戀愛|曖昧|桃花|感情|復合|分手|告白|好感|喜歡我(?!的)/.test(withoutWorkLikes);
+  facets.romance=(!preferenceOnly&&facets.romance)||directLove;
+  facets.workRelation=(!facets.romance&&!asks.intimacy)&&(partnership||preferenceOnly||/(?:主管|上司|老闆|同事|客戶|客人|部屬|下屬|同仁|員工|人資|老闆娘|同學|老師).{0,16}(?:關係|看我|重視|重用|信任|相處|賞識|肯定|支持|提拔|認可|提案|升遷|考績|留任|轉正|態度|意見|合作|表現)|(?:相處|合作|共事).{0,10}(?:主管|同事|老闆|客戶)/.test(q));
+  if(preferenceOnly) {
+    asks.mind=false;
+    facets.occupationPreference=true;
+    if(/論文|課程|學習|學科/.test(q))facets.study=true;
+  }
+  if(/轉正|轉調|重用|提拔|升等|調職|績效|考績|留任|裁員|資遣|續聘|提案|試用期|轉任|獲聘|被錄取/.test(q)
+     ||facets.workRelation&&/同事|老闆|上司|主管|職務|部屬|同仁/.test(q))facets.career=true;
+  if(/商品|產品|商店|賣場|客戶|客人|合夥(?:做|開)|做生意|開店|創業|網拍/.test(q))facets.trade=true;
+  if(/同意|答應/.test(q)&&facets.romance&&!/申請|核准|批准|合約|職務|調職|請假|文件|許可|貸款|准假/.test(q))facets.permission=false;
+  if(/轉正|續聘|獲聘|升職|升等|被提拔/.test(q)&&/嗎|何時|能否|是否|會不會|有沒有|可不可以/.test(q))asks.event=true;
+  if(isFinancialQuestion(q)&&/年終|薪資|調薪|加薪|獎金|分紅|薪水/.test(q)&&/領|入帳|拿到|拿得到|給我|發放|匯入|到帳/.test(q))facets.payment=true;
+  // A workplace title can identify a person without asking about a job.
+  facets.workplaceRomance=facets.romance&&/主管|上司|老闆|同事|員工|同仁|公司|工程師/.test(q)&&
+    !/工作|事業|職|考核|考績|績效|升遷|提拔|升官|升等|給我機會|轉正|調動|調任|裁員|資遣|開除|續聘|錄取|加薪|薪水|年終|獎金|合夥|提案|共事|合作|創業|表現|生意|公司.{0,3}(?:發展|前景)|帶人|重用|重視|排班|請假|有影響/.test(q);
+  if(facets.workplaceRomance){facets.career=false;domain='love';}
+  if(facets.workRelation)domain=facets.trade?'business':facets.career||facets.study?'career':'general';
+  else if(facets.career&&domain==='general')domain='career';
   var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
   var resultVerb=/(?:會|能|可否|能否|何時|有望|是否|能不能|有沒有機會).{0,16}(?:過關|辦妥|考上|拿到|通過|核准|批准|過嗎|錄取|送達|送到|抵達|簽完|簽成|付清|付完|成交|突破|達到|達標|成功|得到|退回|收回|收到|獲得|有回音|有結果|上榜|回來|找回|尋回|入帳|到帳|確認|完成|獲准|同意|答應|核貸|撥款|履約|履行|交付|退還|動工|聯繫|主動約)/.test(q);
   facets.singleEvent=resultVerb||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
@@ -1945,7 +2107,7 @@ function jyQuestionProfile(question){
   if(asks.timing&&!asks.shortTime&&!asks.event&&!/幾月|哪一天|幾天|幾週/.test(q))asks.longTerm=true;
   if(facets.singleEvent&&!/長期|一生|一輩子|每年|終生|整體運勢|命盤|大運|流年|未來幾年/.test(q))asks.longTerm=false;
   // A participant is not necessarily the subject. A reply about an order is not a love reading.
-  if(!facets.romance&&!facets.bond){
+  if(!facets.romance&&(!facets.bond||facets.workRelation)){
     if(facets.clinical)domain='health';
     else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
     else if(facets.trade||/店家|客服|客戶|客人|廠商|供應商|經銷商/.test(q))domain='business';
@@ -1978,7 +2140,7 @@ function jyQuestionProfile(question){
     if(f.threshold)return '判斷是否有利時，要另說能否達到你提出的門檻。';
     return '';
   }
-  var api={readingBoundary:readingBoundary,questionProfile:jyQuestionProfile,version:VERSION,methods:Object.keys(METHODS),isFinancialQuestion:isFinancialQuestion,methodInfo:METHODS,reportScope:reportScope,plan:plan,nativeFocus:nativeFocus,readingScope:readingScope,chartReferenceAudit:chartReferenceAudit,referenceContract:referenceContract,factSnapshot:factSnapshot,verificationFacts:verificationFacts,checkChartText:checkChartText,readVerificationFacts:readVerificationFacts,methodGuide:methodGuide,compactLegacyReferences:compactLegacyReferences,expandLegacyReferences:expandLegacyReferences,render:render,finish:finish,review:review,reviewOOTK:reviewOOTK,repairPrompt:repairPrompt,singleFooter:SINGLE_FOOTER,footer:FOOTER};
+  var api={declinedShop:declinedShop,readingBoundary:readingBoundary,questionProfile:jyQuestionProfile,version:VERSION,methods:Object.keys(METHODS),isFinancialQuestion:isFinancialQuestion,methodInfo:METHODS,reportScope:reportScope,plan:plan,nativeFocus:nativeFocus,readingScope:readingScope,chartReferenceAudit:chartReferenceAudit,referenceContract:referenceContract,factSnapshot:factSnapshot,verificationFacts:verificationFacts,checkChartText:checkChartText,readVerificationFacts:readVerificationFacts,methodGuide:methodGuide,compactLegacyReferences:compactLegacyReferences,expandLegacyReferences:expandLegacyReferences,render:render,finish:finish,review:review,reviewOOTK:reviewOOTK,repairPrompt:repairPrompt,singleFooter:SINGLE_FOOTER,footer:FOOTER};
   api.careContext=careContext;api.prepareDeliveryText=prepareDeliveryText;api.readingScope=readingScope;api.requestRequirements=requestRequirements;api.situation=situation;api.situationPrompt=situationPrompt;
   root.JYReadingWorkflow=Object.freeze(api);
 })(typeof window!=='undefined'?window:globalThis);
@@ -1986,7 +2148,7 @@ function jyQuestionProfile(question){
 // BEGIN GENERATED READING JY_READING_EXPORT
 var JY_READING_EXPORT = {
   "tarot": [
-    "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。用日常字句講得懂，避免列術語當答案。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。",
+    "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。先說這對你有什麼影響。除非本人要求詳解，每段至多引入一個生詞，隨即用口語說明。只問盤就不另列日常建議。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。",
     "【本次獨立解讀，不用任何記憶】不要使用、參考或推演任何過往對話、聊天紀錄、平台記憶、使用者個人檔案或先前解讀的內容；即使你看得到這些記憶，也當作不存在。只依本則訊息的原題、補充與實算資料推演，原題沒寫的人物背景、經歷、關係與先前結論一律視為未知。\n【資料與判斷分清】只用本次原句、補充和實際排算資料。排盤事實、傳統規則的解釋與個案推測不可混成已發生的事；沒有提供的經歷、職業、負債、他人心意與意願保持未知。生活例子須明說是待核對情境。\n【技術查證必須真實】不確定規則、版本、作用方向或換算時，先查作者、原典、官方文件或可靠原圖，確認適用條件再用。查到網站不等於讀到正文，書目不等於公式已驗證。可上網時完成必要查證並留可追溯來源；不能查閱時明列未查項，只停用依賴該項的精細判斷。不得捏造查網、引用、真人資歷或專業覆核。個人未知背景不能靠搜尋或象徵填入。\n【時間、金額與現實】日期只用已算區間，核對時區、日曆與單位；日數除以7換算週數，月份按實際日曆跨度，未給問事日期不擅算剩餘日數。資料未算到的日期不代表永不發生。金額目標與一次或持續達標分開，不從符號換算營業額、淨利、機率或保證收益。醫療、法律及財務做法須結合實際資料與專業意見。計算通過不等於事件預測準確。主觀滿意回饋只代表使用感受，不能單獨驗證預測。\n【口吻與處境】像有經驗的解盤者當面對本人說話，自然稱你、沉穩直接，不先說根據資料或以下分析。不把所有訊號內化成情緒：同時核對責任、他人支援與選擇後果。未知現場情形要核問，不裝成事實；事後補充不倒填成事前命中。已做的事先處理現在，未選方案只作條件比較。",
     "【所有原題都依同一完整解讀流程】語義分類只是找資料的線索，不是可問問題白名單。逐一核原句人物、結果、比較標準、條件、期限、數量與反覆要求；疑似錯字及兩種詞義保留原文與暫定理解，不悄悄改題。解析沒命中仍讀有效原生骨架，缺項只限制對應部分。\n【主判必須收斂】正反線索先核是否同一件事、同一人物與同一時段；同源不重複加權，不用吉凶數量投票。比較後說哪種發展較有理由、程度及代價，不能以「有機會，看你主不主動」結案。真的分不出才說具體缺哪一環、什麼實際變化會改判。\n【分清結果層次】吸引、意願、安排、事件發生及持續，各自需要相應依據。原句問性關係就回答實際性關係；親密接觸不自動等於性交，任何親近仍需明確、無壓力且可撤回的同意。排除現任不證明另一個人存在。建議位與可採取的行動也不能當成結果已成。\n【數量題仍要解惑】精確數字、姓名、日期或他人心意未被測量，只限制那一項精度。先分總數或新增、期限及單位。具名傳統取法若有足夠前提，可以提出象徵估計並說清修正；沒有就保留未知，不能固定回答一至兩個，也不能數符號當人數。精確值未測量不抹除質性方向。\n【重要發現與做法】全局中與原題有關、足以改變選擇的重要資源、成本或轉折，主動接著解釋其關聯和範圍；不湊項、不製造恐懼。做法要對準前面找出的問題，配可觀察的變化；自訂追蹤期限明說是實務檢查點。通用建議不冒稱新算出的發現。\n【成稿真實性】這是AI依可查來源與資料作的傳統方法解讀，不能自稱真人命理師親斷、全部流派都算完，或把其他案例搬成本人經歷。資料、方法與文獻足夠的部分深入回答，未完成的部分坦白保留。",
     "【方法參考：供判讀，不是正文清單】只啟用本次有資料的方法；輸出依上述規則，方法說明不另設回答格式。",
@@ -2007,7 +2169,7 @@ var JY_READING_EXPORT = {
     "【本法重要發現與解惑方式】合讀全陣重要支線與反覆模式；未問但會影響決策、互動、界線或下一步的關鍵牌組也要解釋，牌圖不當成未提供的現實事故。"
   ],
   "ootk": [
-    "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。用日常字句講得懂，避免列術語當答案。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。",
+    "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。先說這對你有什麼影響。除非本人要求詳解，每段至多引入一個生詞，隨即用口語說明。只問盤就不另列日常建議。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。",
     "【本次獨立解讀，不用任何記憶】不要使用、參考或推演任何過往對話、聊天紀錄、平台記憶、使用者個人檔案或先前解讀的內容；即使你看得到這些記憶，也當作不存在。只依本則訊息的原題、補充與實算資料推演，原題沒寫的人物背景、經歷、關係與先前結論一律視為未知。\n【資料與判斷分清】只用本次原句、補充和實際排算資料。排盤事實、傳統規則的解釋與個案推測不可混成已發生的事；沒有提供的經歷、職業、負債、他人心意與意願保持未知。生活例子須明說是待核對情境。\n【技術查證必須真實】不確定規則、版本、作用方向或換算時，先查作者、原典、官方文件或可靠原圖，確認適用條件再用。查到網站不等於讀到正文，書目不等於公式已驗證。可上網時完成必要查證並留可追溯來源；不能查閱時明列未查項，只停用依賴該項的精細判斷。不得捏造查網、引用、真人資歷或專業覆核。個人未知背景不能靠搜尋或象徵填入。\n【時間、金額與現實】日期只用已算區間，核對時區、日曆與單位；日數除以7換算週數，月份按實際日曆跨度，未給問事日期不擅算剩餘日數。資料未算到的日期不代表永不發生。金額目標與一次或持續達標分開，不從符號換算營業額、淨利、機率或保證收益。醫療、法律及財務做法須結合實際資料與專業意見。計算通過不等於事件預測準確。主觀滿意回饋只代表使用感受，不能單獨驗證預測。\n【口吻與處境】像有經驗的解盤者當面對本人說話，自然稱你、沉穩直接，不先說根據資料或以下分析。不把所有訊號內化成情緒：同時核對責任、他人支援與選擇後果。未知現場情形要核問，不裝成事實；事後補充不倒填成事前命中。已做的事先處理現在，未選方案只作條件比較。",
     "【所有原題都依同一完整解讀流程】語義分類只是找資料的線索，不是可問問題白名單。逐一核原句人物、結果、比較標準、條件、期限、數量與反覆要求；疑似錯字及兩種詞義保留原文與暫定理解，不悄悄改題。解析沒命中仍讀有效原生骨架，缺項只限制對應部分。\n【主判必須收斂】正反線索先核是否同一件事、同一人物與同一時段；同源不重複加權，不用吉凶數量投票。比較後說哪種發展較有理由、程度及代價，不能以「有機會，看你主不主動」結案。真的分不出才說具體缺哪一環、什麼實際變化會改判。\n【分清結果層次】吸引、意願、安排、事件發生及持續，各自需要相應依據。原句問性關係就回答實際性關係；親密接觸不自動等於性交，任何親近仍需明確、無壓力且可撤回的同意。排除現任不證明另一個人存在。建議位與可採取的行動也不能當成結果已成。\n【數量題仍要解惑】精確數字、姓名、日期或他人心意未被測量，只限制那一項精度。先分總數或新增、期限及單位。具名傳統取法若有足夠前提，可以提出象徵估計並說清修正；沒有就保留未知，不能固定回答一至兩個，也不能數符號當人數。精確值未測量不抹除質性方向。\n【重要發現與做法】全局中與原題有關、足以改變選擇的重要資源、成本或轉折，主動接著解釋其關聯和範圍；不湊項、不製造恐懼。做法要對準前面找出的問題，配可觀察的變化；自訂追蹤期限明說是實務檢查點。通用建議不冒稱新算出的發現。\n【成稿真實性】這是AI依可查來源與資料作的傳統方法解讀，不能自稱真人命理師親斷、全部流派都算完，或把其他案例搬成本人經歷。資料、方法與文獻足夠的部分深入回答，未完成的部分坦白保留。",
     "【方法參考：供判讀，不是正文清單】只啟用本次有資料的方法；輸出依上述規則，方法說明不另設回答格式。",
@@ -2030,7 +2192,7 @@ var JY_READING_EXPORT = {
     "【本法重要發現與解惑方式】逐輪深入交代第一至第五輪有效資料新增的理解，重要的跨輪轉折和代價即使未問也提醒；採自然敘述，輪次標示供辨識，不套支持／反證欄位。"
   ],
   "meihua": [
-    "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。用日常字句講得懂，避免列術語當答案。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。",
+    "【白話優先】【像命理師當面解惑】先回答，再解釋。第一句直接回答當事人問的事，在同段解釋本盤哪一處及其象義支持此判。只讀到趨避或免咎就停在這一層，沒有成象就明講。原題問做法時，斷清之後再談。\n【原因要講到事情上】讀完有效原局、角色關係、支持、反向作用及已算時間，選出真正改變答案的理由。把它說成當事人會遇到的選擇、收益、負擔與轉變，讓讀者知道為什麼這樣判、為什麼另一種解釋較弱。只呈現整理後的理由，不展示隱藏思考過程。\n【日常用語優先】首段點名本法一處實算落點、位置與作用，把它的象義說成原題的斷語。先說這對你有什麼影響。除非本人要求詳解，每段至多引入一個生詞，隨即用口語說明。只問盤就不另列日常建議。\n【解惑的成稿方式】圍繞原題寫連貫段落，每段增加一個新的理解；不要按資料順序念牌義或分宮百科，也不要固定開結論、支持、反證、建議等欄。技術核對表不是成稿目錄。原題指定逐年、逐期、逐輪、逐項或全盤，仍須完整覆蓋。",
     "【本次獨立解讀，不用任何記憶】不要使用、參考或推演任何過往對話、聊天紀錄、平台記憶、使用者個人檔案或先前解讀的內容；即使你看得到這些記憶，也當作不存在。只依本則訊息的原題、補充與實算資料推演，原題沒寫的人物背景、經歷、關係與先前結論一律視為未知。\n【資料與判斷分清】只用本次原句、補充和實際排算資料。排盤事實、傳統規則的解釋與個案推測不可混成已發生的事；沒有提供的經歷、職業、負債、他人心意與意願保持未知。生活例子須明說是待核對情境。\n【技術查證必須真實】不確定規則、版本、作用方向或換算時，先查作者、原典、官方文件或可靠原圖，確認適用條件再用。查到網站不等於讀到正文，書目不等於公式已驗證。可上網時完成必要查證並留可追溯來源；不能查閱時明列未查項，只停用依賴該項的精細判斷。不得捏造查網、引用、真人資歷或專業覆核。個人未知背景不能靠搜尋或象徵填入。\n【時間、金額與現實】日期只用已算區間，核對時區、日曆與單位；日數除以7換算週數，月份按實際日曆跨度，未給問事日期不擅算剩餘日數。資料未算到的日期不代表永不發生。金額目標與一次或持續達標分開，不從符號換算營業額、淨利、機率或保證收益。醫療、法律及財務做法須結合實際資料與專業意見。計算通過不等於事件預測準確。主觀滿意回饋只代表使用感受，不能單獨驗證預測。\n【口吻與處境】像有經驗的解盤者當面對本人說話，自然稱你、沉穩直接，不先說根據資料或以下分析。不把所有訊號內化成情緒：同時核對責任、他人支援與選擇後果。未知現場情形要核問，不裝成事實；事後補充不倒填成事前命中。已做的事先處理現在，未選方案只作條件比較。",
     "【所有原題都依同一完整解讀流程】語義分類只是找資料的線索，不是可問問題白名單。逐一核原句人物、結果、比較標準、條件、期限、數量與反覆要求；疑似錯字及兩種詞義保留原文與暫定理解，不悄悄改題。解析沒命中仍讀有效原生骨架，缺項只限制對應部分。\n【主判必須收斂】正反線索先核是否同一件事、同一人物與同一時段；同源不重複加權，不用吉凶數量投票。比較後說哪種發展較有理由、程度及代價，不能以「有機會，看你主不主動」結案。真的分不出才說具體缺哪一環、什麼實際變化會改判。\n【分清結果層次】吸引、意願、安排、事件發生及持續，各自需要相應依據。原句問性關係就回答實際性關係；親密接觸不自動等於性交，任何親近仍需明確、無壓力且可撤回的同意。排除現任不證明另一個人存在。建議位與可採取的行動也不能當成結果已成。\n【數量題仍要解惑】精確數字、姓名、日期或他人心意未被測量，只限制那一項精度。先分總數或新增、期限及單位。具名傳統取法若有足夠前提，可以提出象徵估計並說清修正；沒有就保留未知，不能固定回答一至兩個，也不能數符號當人數。精確值未測量不抹除質性方向。\n【重要發現與做法】全局中與原題有關、足以改變選擇的重要資源、成本或轉折，主動接著解釋其關聯和範圍；不湊項、不製造恐懼。做法要對準前面找出的問題，配可觀察的變化；自訂追蹤期限明說是實務檢查點。通用建議不冒稱新算出的發現。\n【成稿真實性】這是AI依可查來源與資料作的傳統方法解讀，不能自稱真人命理師親斷、全部流派都算完，或把其他案例搬成本人經歷。資料、方法與文獻足夠的部分深入回答，未完成的部分坦白保留。",
     "【方法參考：供判讀，不是正文清單】只啟用本次有資料的方法；輸出依上述規則，方法說明不另設回答格式。",
@@ -2051,9 +2213,9 @@ var JY_READING_EXPORT = {
 // END GENERATED READING JY_READING_EXPORT
 // BEGIN GENERATED RECOMMENDATION JY_REC_EXPORT
 var JY_REC_EXPORT = {
-  "tarot": "【成稿檢查】用完全沒學過命理的人能懂的話，先答問題，再深入說原因、還沒確認的部分、可能的影響及做法。點名定方向的盤位、牌或星，再解釋其象義與原題。重要且有據的發現也要白話提醒。明示逐年／逐輪等內容完整保留；不補背景、不照抄示範、不把建議當結果，也不重複同一結論。\n【本題延伸手鍊建議】一般有效解讀完成後須接上本段；原題明示自傷、自殺或眼前人身危險時，本段、導購及賣場收尾要求全部暫停，先提供安全支持，不用命理或商品承諾安全。手鍊建議放在分析與行動之後，用二到四句自然對話推薦本人佩戴的一款手鍊：先點出本次解讀裡最需要照顧的一件事（例如要把話說清楚、要穩住別衝動、要收心專注、要給自己安全感、要重新提起行動），再從靜月之光常備品類挑最貼那件事的材質或設計，說清是提醒自己的象徵，連回解讀裡講到的那個下一步。品類參考（傳統象徵對應，不是療效）：安穩護持—黑曜石、茶晶、黑碧璽、天鐵、龍宮舍利；開口表達—海藍寶、青金石、藍紋瑪瑙；感情柔軟、善待自己—粉晶、草莓晶、摩根石；清明決斷、靜心—白水晶、紫水晶、拉長石；行動力與財務推進—黃水晶、綠幽靈、鈦晶、虎眼石；轉換與放下—煙晶、月光石。只挑一款、只寫一個材質名（不寫「A或B」）；理由須引用本次一項有效盤面發現，用日常用語說明，不對買家講五行、課名或補石術語；選品規則不得影響前面的占卜判斷，不先選商品再反推需求，不承諾療效、改運、復合等結果。不可為導購加重凶象、製造恐懼。命理取象不代表礦物有療效，不把五行／星盤象徵說成身體實際缺少某種礦物。不捏造使用者偏好；不捏造商品庫存、價格、成分、產地或認證。若提問者提到預算吃緊或暫不想購買，先用現有物件承載同一提醒。依上述理由自然邀請到靜月之光蝦皮賣場挑選相應設計，不可只說「挑喜歡的水晶」。全文最後兩行實際輸出指定賣場連結與祝福。無有效盤面或程序停止時說明缺項，不做命理選材。\n【本法選材提醒】\n塔羅：從本次牌位與牌組的實際走向連到行動；不由單張牌、花色或元素直接指定礦物。\n[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。",
-  "ootk": "【成稿檢查】用完全沒學過命理的人能懂的話，先答問題，再深入說原因、還沒確認的部分、可能的影響及做法。點名定方向的盤位、牌或星，再解釋其象義與原題。重要且有據的發現也要白話提醒。明示逐年／逐輪等內容完整保留；不補背景、不照抄示範、不把建議當結果，也不重複同一結論。\n【本題延伸手鍊建議】一般有效解讀完成後須接上本段；原題明示自傷、自殺或眼前人身危險時，本段、導購及賣場收尾要求全部暫停，先提供安全支持，不用命理或商品承諾安全。手鍊建議放在分析與行動之後，用二到四句自然對話推薦本人佩戴的一款手鍊：先點出本次解讀裡最需要照顧的一件事（例如要把話說清楚、要穩住別衝動、要收心專注、要給自己安全感、要重新提起行動），再從靜月之光常備品類挑最貼那件事的材質或設計，說清是提醒自己的象徵，連回解讀裡講到的那個下一步。品類參考（傳統象徵對應，不是療效）：安穩護持—黑曜石、茶晶、黑碧璽、天鐵、龍宮舍利；開口表達—海藍寶、青金石、藍紋瑪瑙；感情柔軟、善待自己—粉晶、草莓晶、摩根石；清明決斷、靜心—白水晶、紫水晶、拉長石；行動力與財務推進—黃水晶、綠幽靈、鈦晶、虎眼石；轉換與放下—煙晶、月光石。只挑一款、只寫一個材質名（不寫「A或B」）；理由須引用本次一項有效盤面發現，用日常用語說明，不對買家講五行、課名或補石術語；選品規則不得影響前面的占卜判斷，不先選商品再反推需求，不承諾療效、改運、復合等結果。不可為導購加重凶象、製造恐懼。命理取象不代表礦物有療效，不把五行／星盤象徵說成身體實際缺少某種礦物。不捏造使用者偏好；不捏造商品庫存、價格、成分、產地或認證。若提問者提到預算吃緊或暫不想購買，先用現有物件承載同一提醒。依上述理由自然邀請到靜月之光蝦皮賣場挑選相應設計，不可只說「挑喜歡的水晶」。全文最後兩行實際輸出指定賣場連結與祝福。無有效盤面或程序停止時說明缺項，不做命理選材。\n【本法選材提醒】\n開鑰之法：只採完成且有效操作中的主線；停止或驗題未成立時，不把程序失敗當成選材訊號。\n[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。",
-  "meihua": "【成稿檢查】用完全沒學過命理的人能懂的話，先答問題，再深入說原因、還沒確認的部分、可能的影響及做法。點名定方向的盤位、牌或星，再解釋其象義與原題。重要且有據的發現也要白話提醒。明示逐年／逐輪等內容完整保留；不補背景、不照抄示範、不把建議當結果，也不重複同一結論。\n【本題延伸手鍊建議】一般有效解讀完成後須接上本段；原題明示自傷、自殺或眼前人身危險時，本段、導購及賣場收尾要求全部暫停，先提供安全支持，不用命理或商品承諾安全。手鍊建議放在分析與行動之後，用二到四句自然對話推薦本人佩戴的一款手鍊：先點出本次解讀裡最需要照顧的一件事（例如要把話說清楚、要穩住別衝動、要收心專注、要給自己安全感、要重新提起行動），再從靜月之光常備品類挑最貼那件事的材質或設計，說清是提醒自己的象徵，連回解讀裡講到的那個下一步。品類參考（傳統象徵對應，不是療效）：安穩護持—黑曜石、茶晶、黑碧璽、天鐵、龍宮舍利；開口表達—海藍寶、青金石、藍紋瑪瑙；感情柔軟、善待自己—粉晶、草莓晶、摩根石；清明決斷、靜心—白水晶、紫水晶、拉長石；行動力與財務推進—黃水晶、綠幽靈、鈦晶、虎眼石；轉換與放下—煙晶、月光石。只挑一款、只寫一個材質名（不寫「A或B」）；理由須引用本次一項有效盤面發現，用日常用語說明，不對買家講五行、課名或補石術語；選品規則不得影響前面的占卜判斷，不先選商品再反推需求，不承諾療效、改運、復合等結果。不可為導購加重凶象、製造恐懼。命理取象不代表礦物有療效，不把五行／星盤象徵說成身體實際缺少某種礦物。不捏造使用者偏好；不捏造商品庫存、價格、成分、產地或認證。若提問者提到預算吃緊或暫不想購買，先用現有物件承載同一提醒。依上述理由自然邀請到靜月之光蝦皮賣場挑選相應設計，不可只說「挑喜歡的水晶」。全文最後兩行實際輸出指定賣場連結與祝福。無有效盤面或程序停止時說明缺項，不做命理選材。\n【本法選材提醒】\n梅花：依本互變、體用與旺衰連到本次應對；不把卦象當成終身八字喜忌。\n[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。"
+  "tarot": "【成稿檢查】用完全沒學過命理的人能懂的話，先答問題，再深入說原因、還沒確認的部分、可能的影響及做法。點名定方向的盤位、牌或星，再解釋其象義與原題。重要且有據的發現也要白話提醒。明示逐年／逐輪等內容完整保留；不補背景、不照抄示範、不把建議當結果，也不重複同一結論。\n【本題延伸手鍊建議】先完整回答原題，才另起一小段靜月之光自家選品。本人明確拒絕推薦就省略本段和賣場，遇到自傷、自殺或眼前人身危險先提供安全支持，省略所有導購。醫療處置不選品。用一兩句自然對話，最多推薦一款適合本人的水晶、天鐵或龍宮舍利。龍宮舍利限本人明問或有相關信仰偏好。先點出本次解讀裡最需要照顧的一件事（例如要把話說清楚、要穩住別衝動、要收心專注、要給自己安全感、要重新提起行動），再從靜月之光選品範圍挑最貼那件事的材質或設計，說清是提醒自己的象徵，連回解讀裡講到的那個下一步。品類參考（傳統象徵對應，不是療效）：安穩護持—黑曜石、茶晶、黑碧璽、天鐵、龍宮舍利；開口表達—海藍寶、青金石、藍紋瑪瑙；感情柔軟、善待自己—粉晶、草莓晶、摩根石；清明決斷、靜心—白水晶、紫水晶、拉長石；行動力與財務推進—黃水晶、綠幽靈、鈦晶、虎眼石；轉換與放下—煙晶、月光石。若沒有合適依據就只留賣場入口。選品時只挑一款、只寫一個材質名（不寫「A或B」）；理由須引用本次一項有效盤面發現，用日常用語說明，不對買家講五行、課名或補石術語；選品規則不得影響前面的占卜判斷，不先選商品再反推需求，不承諾療效、改運、復合等結果。不可為導購加重凶象、製造恐懼。命理取象不代表礦物有療效，不把五行／星盤象徵說成身體實際缺少某種礦物。不捏造使用者偏好；不捏造商品庫存、價格、成分、產地或認證。若提問者提到預算吃緊或暫不想購買，先用現有物件承載同一提醒。依上述理由自然邀請到靜月之光蝦皮賣場挑選相應設計，不可只說「挑喜歡的水晶」。全文最後兩行實際輸出指定賣場連結與祝福。無有效盤面或程序停止時說明缺項，不做命理選材。\n【本法選材提醒】\n塔羅：從本次牌位與牌組的實際走向連到行動；不由單張牌、花色或元素直接指定礦物。\n[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。",
+  "ootk": "【成稿檢查】用完全沒學過命理的人能懂的話，先答問題，再深入說原因、還沒確認的部分、可能的影響及做法。點名定方向的盤位、牌或星，再解釋其象義與原題。重要且有據的發現也要白話提醒。明示逐年／逐輪等內容完整保留；不補背景、不照抄示範、不把建議當結果，也不重複同一結論。\n【本題延伸手鍊建議】先完整回答原題，才另起一小段靜月之光自家選品。本人明確拒絕推薦就省略本段和賣場，遇到自傷、自殺或眼前人身危險先提供安全支持，省略所有導購。醫療處置不選品。用一兩句自然對話，最多推薦一款適合本人的水晶、天鐵或龍宮舍利。龍宮舍利限本人明問或有相關信仰偏好。先點出本次解讀裡最需要照顧的一件事（例如要把話說清楚、要穩住別衝動、要收心專注、要給自己安全感、要重新提起行動），再從靜月之光選品範圍挑最貼那件事的材質或設計，說清是提醒自己的象徵，連回解讀裡講到的那個下一步。品類參考（傳統象徵對應，不是療效）：安穩護持—黑曜石、茶晶、黑碧璽、天鐵、龍宮舍利；開口表達—海藍寶、青金石、藍紋瑪瑙；感情柔軟、善待自己—粉晶、草莓晶、摩根石；清明決斷、靜心—白水晶、紫水晶、拉長石；行動力與財務推進—黃水晶、綠幽靈、鈦晶、虎眼石；轉換與放下—煙晶、月光石。若沒有合適依據就只留賣場入口。選品時只挑一款、只寫一個材質名（不寫「A或B」）；理由須引用本次一項有效盤面發現，用日常用語說明，不對買家講五行、課名或補石術語；選品規則不得影響前面的占卜判斷，不先選商品再反推需求，不承諾療效、改運、復合等結果。不可為導購加重凶象、製造恐懼。命理取象不代表礦物有療效，不把五行／星盤象徵說成身體實際缺少某種礦物。不捏造使用者偏好；不捏造商品庫存、價格、成分、產地或認證。若提問者提到預算吃緊或暫不想購買，先用現有物件承載同一提醒。依上述理由自然邀請到靜月之光蝦皮賣場挑選相應設計，不可只說「挑喜歡的水晶」。全文最後兩行實際輸出指定賣場連結與祝福。無有效盤面或程序停止時說明缺項，不做命理選材。\n【本法選材提醒】\n開鑰之法：只採完成且有效操作中的主線；停止或驗題未成立時，不把程序失敗當成選材訊號。\n[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。",
+  "meihua": "【成稿檢查】用完全沒學過命理的人能懂的話，先答問題，再深入說原因、還沒確認的部分、可能的影響及做法。點名定方向的盤位、牌或星，再解釋其象義與原題。重要且有據的發現也要白話提醒。明示逐年／逐輪等內容完整保留；不補背景、不照抄示範、不把建議當結果，也不重複同一結論。\n【本題延伸手鍊建議】先完整回答原題，才另起一小段靜月之光自家選品。本人明確拒絕推薦就省略本段和賣場，遇到自傷、自殺或眼前人身危險先提供安全支持，省略所有導購。醫療處置不選品。用一兩句自然對話，最多推薦一款適合本人的水晶、天鐵或龍宮舍利。龍宮舍利限本人明問或有相關信仰偏好。先點出本次解讀裡最需要照顧的一件事（例如要把話說清楚、要穩住別衝動、要收心專注、要給自己安全感、要重新提起行動），再從靜月之光選品範圍挑最貼那件事的材質或設計，說清是提醒自己的象徵，連回解讀裡講到的那個下一步。品類參考（傳統象徵對應，不是療效）：安穩護持—黑曜石、茶晶、黑碧璽、天鐵、龍宮舍利；開口表達—海藍寶、青金石、藍紋瑪瑙；感情柔軟、善待自己—粉晶、草莓晶、摩根石；清明決斷、靜心—白水晶、紫水晶、拉長石；行動力與財務推進—黃水晶、綠幽靈、鈦晶、虎眼石；轉換與放下—煙晶、月光石。若沒有合適依據就只留賣場入口。選品時只挑一款、只寫一個材質名（不寫「A或B」）；理由須引用本次一項有效盤面發現，用日常用語說明，不對買家講五行、課名或補石術語；選品規則不得影響前面的占卜判斷，不先選商品再反推需求，不承諾療效、改運、復合等結果。不可為導購加重凶象、製造恐懼。命理取象不代表礦物有療效，不把五行／星盤象徵說成身體實際缺少某種礦物。不捏造使用者偏好；不捏造商品庫存、價格、成分、產地或認證。若提問者提到預算吃緊或暫不想購買，先用現有物件承載同一提醒。依上述理由自然邀請到靜月之光蝦皮賣場挑選相應設計，不可只說「挑喜歡的水晶」。全文最後兩行實際輸出指定賣場連結與祝福。無有效盤面或程序停止時說明缺項，不做命理選材。\n【本法選材提醒】\n梅花：依本互變、體用與旺衰連到本次應對；不把卦象當成終身八字喜忌。\n[靜月之光蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)\n願你諸事順遂。"
 };
 // END GENERATED RECOMMENDATION JY_REC_EXPORT
 // 20260912accuracy1: refresh stopped-operation and original-question guards in previously open clients.

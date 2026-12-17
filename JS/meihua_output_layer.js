@@ -75,7 +75,7 @@ function buildMeihuaTags(mh, type, analysis) {
     '用生體': { label: '用卦生體',   dir: 'neutral',  w: 6 },
     '用克體': { label: '用卦克體',   dir: 'negative', w: 8 },
     '體生用': { label: '自耗',       dir: 'negative', w: 5 },
-    '比和':   { label: '拉鋸',       dir: 'neutral',  w: 4 }
+    '比和':   { label: '同氣',       dir: 'neutral',  w: 4 }
   };
   var se = subjectMap[rel];
   if (se) pt(se.label, se.dir, se.w, '高', 'tiYong');
@@ -88,7 +88,6 @@ function buildMeihuaTags(mh, type, analysis) {
   var obstacleMap = {
     '外部壓制': '互卦克體',
     '自耗':     '互卦耗力',
-    '拉鋸':     '互卦相持',
     '變數':     '條件待明'
   };
   var obs = obstacleMap[huHidden.cat];
@@ -125,7 +124,7 @@ function buildMeihuaTags(mh, type, analysis) {
   if (t === 'love') {
     if (rel === '用生體' && dong >= 3 && dong <= 4)
       pt('互動待核', 'neutral', 5, '低', 'tiYong');
-    if (rel === '比和' || huHidden.cat === '拉鋸')
+    if (rel === '比和' || huHidden.cat === '同氣')
       pt('雙方意願待確認', 'neutral', 5, '低', 'hu');
     if (rel === '體生用' && bianTrend.type === '好轉')
       pt('投入與回應待核', 'neutral', 5, '低', 'tiYong');
@@ -184,14 +183,12 @@ function buildMeihuaTags(mh, type, analysis) {
   }
 
   // ── 去重（同 label 只保留 weight 最高者），按 weight 降冪 ──
-  var seen = {};
-  return tags.filter(function(tag) {
-    if (seen[tag.label] === undefined || seen[tag.label] < tag.weight) {
-      seen[tag.label] = tag.weight;
-      return true;
-    }
-    return false;
-  }).sort(function(a, b) { return b.weight - a.weight; });
+  var best = new Map();
+  tags.forEach(function(tag) {
+    var prior=best.get(tag.label);
+    if (!prior||prior.weight<tag.weight) best.set(tag.label,tag);
+  });
+  return Array.from(best.values()).sort(function(a, b) { return b.weight - a.weight; });
 }
 
 

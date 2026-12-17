@@ -62,7 +62,10 @@ group('凱爾特十字保留全部十位、希望與結果、RWS 方向與並列
   const end=v.points.find(p=>p.label.includes('最終將至')),hope=v.points.find(p=>p.label.includes('希望或恐懼'));
   assert.equal(end.visual.face,17);assert.equal(end.visual.reversed,true);
   assert.match(end.detail,/星星（逆位）/);assert.match(hope.reading,/擔心/);
-  assert.match(body,/風、土各1張，同為最少。結果位第10張星星屬風，按本站規則取金/);
+  // Keep the two equal counts. Waite's result position is not a rule for
+  // converting air to metal or choosing an accessory.
+  assert.match(body,/權杖\(火\)2 聖杯\(水\)5 寶劍\(風\)1 錢幣\(土\)1/);
+  assert.doesNotMatch(body,/按本站規則取金|缺風補金/);
   assert.match(body,/逆位8張/);
   const opening=api.get(body).projection.referenceSections.find(s=>s.label.includes('本題起斷')).value;
   assert.match(opening,/^第10位・最終將至｜星星（逆位）/);assert.match(opening,/第6位・短期走向｜金幣皇后（逆位）/);assert.doesNotMatch(opening,/第9位/);

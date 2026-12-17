@@ -11,11 +11,11 @@ if(typeof KE==='undefined')    var KE  ={木:'土',土:'水',水:'火',火:'金'
 
 // ═══ 體用生剋判定 ═══
 function tiYong(ti,yo){
-  if(ti===yo)return{r:'比和',f:'吉',d:'體用相同，事情順利。'};
-  if(SHENG[yo]===ti)return{r:'用生體',f:'大吉',d:'外力助益，事半功倍。'};
-  if(SHENG[ti]===yo)return{r:'體生用',f:'小凶',d:'耗費精力，付出多回報少。'};
-  if(KE[yo]===ti)return{r:'用克體',f:'凶',d:'外力阻礙，困難重重。'};
-  if(KE[ti]===yo)return{r:'體克用',f:'吉',d:'諸事吉，主動在我；仍須依旺衰判斷實際落實度。'};
+  if(ti===yo)return{r:'比和',f:'吉',d:'雙方較容易接上步調，還要看有沒有力氣繼續。'};
+  if(SHENG[yo]===ti)return{r:'用生體',f:'大吉',d:'外在條件對你有幫助，能否接住還要看時機。'};
+  if(SHENG[ti]===yo)return{r:'體生用',f:'小凶',d:'需要你先投入，收穫未必跟得上。'};
+  if(KE[yo]===ti)return{r:'用克體',f:'凶',d:'外在條件有牽制，要看你有多少餘力應付。'};
+  if(KE[ti]===yo)return{r:'體克用',f:'吉',d:'有你能主動處理的地方，也得衡量能否負擔這份力氣。'};
   return{r:'—',f:'平',d:''};
 }
 
@@ -110,11 +110,11 @@ function calcMH(un,ln,dy,castContext){
 // tarot.js publishes the same shared table before this upgrade is loaded.
 // A top-level const would reject the entire script before any function runs.
 var MH_WX_EVENT={
-  木:{label:'木',events:['成長','推進','發展','啟動','人際互動'],timing:'春季/1-3月',speed:'中快'},
-  火:{label:'火',events:['曝光','情緒','主動','衝突','熱度'],timing:'夏季/4-6月',speed:'快'},
-  土:{label:'土',events:['穩定','拖延','現實','承擔','阻滯'],timing:'季末/3,6,9,12月',speed:'慢'},
-  金:{label:'金',events:['決斷','切割','壓力','規則','競爭'],timing:'秋季/7-9月',speed:'中'},
-  水:{label:'水',events:['流動','變數','隱情','等待','資訊','距離'],timing:'冬季/10-12月',speed:'慢'}
+  木:{label:'木',events:['成長','推進','發展','啟動','人際互動'],timing:'木旺的寅、卯月',speed:'中快'},
+  火:{label:'火',events:['曝光','情緒','主動','衝突','熱度'],timing:'火旺的巳、午月',speed:'快'},
+  土:{label:'土',events:['穩定','拖延','現實','承擔','阻滯'],timing:'土旺的辰、未、戌、丑月',speed:'慢'},
+  金:{label:'金',events:['決斷','切割','壓力','規則','競爭'],timing:'金旺的申、酉月',speed:'中'},
+  水:{label:'水',events:['流動','變數','隱情','等待','資訊','距離'],timing:'水旺的亥、子月',speed:'慢'}
 };
 
 // ═══ 卦型分類（本卦判性質）═══
@@ -141,12 +141,17 @@ function _mhGuaType(guaName, guaEl){
 }
 
 // ═══ 互卦隱藏問題分類 ═══
-function _mhHuHidden(huRel){
-  if(huRel==='交錯')return {cat:'作用交錯',desc:'上互與下互對體一生一剋：過程中助力與阻力並見'};
+function _mhHuHidden(huRel,lower,upper,bodyAbove){
+  if(huRel==='交錯'){
+    // 卷三體用互變之訣。作用不同也可能是一邊生體、一邊同氣。
+    var sense={'B生A':'生體，有助力','B剋A':'剋體，有阻力','A生B':'受體所生，需要你投入','A剋B':'受體所剋，需要你主動處理','比和':'與體同氣，較易配合'};
+    var body=bodyAbove?'上互':'下互',use=bodyAbove?'下互':'上互';
+    return {cat:'作用交錯',desc:body+'是體互，'+sense[bodyAbove?upper:lower]+'。'+use+'是用互，'+sense[bodyAbove?lower:upper]};
+  }
   if(huRel==='B剋A') return {cat:'外部壓制',desc:'互卦剋體：過程中有阻力、受人牽制'};
   if(huRel==='A生B') return {cat:'自耗',desc:'體生互卦：過程中耗費心力，付出多、回收慢'};
   if(huRel==='B生A') return {cat:'暗中有助',desc:'互卦生體：過程中有暗助，中段得到支援'};
-  if(huRel==='比和') return {cat:'拉鋸',desc:'互卦比和體：過程平順，同氣相扶'};
+  if(huRel==='比和') return {cat:'同氣',desc:'互卦比和體：過程平順，同氣相扶'};
   if(huRel==='A剋B') return {cat:'可控',desc:'體剋互卦：過程中自己能掌控局面，但要費力'};
   return {cat:'變數',desc:'中間過程有未知因素'};
 }
@@ -154,11 +159,11 @@ function _mhHuHidden(huRel){
 // ═══ 變卦走向分類 ═══
 function _mhBianTrend(bianRel, bianName){
   // type 保留舊資料消費者相容；它表示變後用卦對原體的象義方向，不是事件預測。
-  if(bianRel==='B生A') return {type:'好轉',scope:'symbolic-condition',desc:'變卦生體：結局吉，事情最後好轉、有所得'};
-  if(bianRel==='B剋A') return {type:'惡化',scope:'symbolic-condition',desc:'變卦剋體：結局凶，最後受損或受阻'};
-  if(bianRel==='比和') return {type:'平穩',scope:'symbolic-condition',desc:'變卦比和體：結局吉，事情順遂延續'};
-  if(bianRel==='A生B') return {type:'拖延',scope:'symbolic-condition',desc:'體生變卦：結局耗洩，最後多付出、少回收，易拖延'};
-  if(bianRel==='A剋B') return {type:'另有出口',scope:'symbolic-condition',desc:'體剋變卦：結局可成但費力，要自己出力才落地'};
+  if(bianRel==='B生A') return {type:'好轉',scope:'symbolic-condition',desc:'變後用卦生體，收尾時較能得到支持'};
+  if(bianRel==='B剋A') return {type:'惡化',scope:'symbolic-condition',desc:'變後用卦剋體，到收尾時仍有制約'};
+  if(bianRel==='比和') return {type:'平穩',scope:'symbolic-condition',desc:'變後用卦與體比和，後續較能維持步調'};
+  if(bianRel==='A生B') return {type:'拖延',scope:'symbolic-condition',desc:'體生變後用卦，後續還得投入，未必馬上有回報'};
+  if(bianRel==='A剋B') return {type:'另有出口',scope:'symbolic-condition',desc:'體剋變後用卦，最後仍有你能主導的部分，也得出力'};
   // 卦名本身不足以推導另一條已成立的走勢；沒有體用資料就保留未判定。
   return {type:'待合參',scope:'insufficient',desc:'缺少可核對的變後用卦對原體關係，暫不能判定變化方向'};
 }
@@ -181,7 +186,7 @@ function _mhTySemantics(rel){
   const map={
     '用生體':{主動:'順勢而為',我方:'得助',對方:'外境或對方來生我',控制:'易得支援',勢力:'大吉'},
     '比和':  {主動:'可推進',我方:'同氣相助',對方:'雙方同類相應',控制:'配合順暢',勢力:'吉'},
-    '體克用':{主動:'可主動出手',我方:'我能制事',對方:'事在我掌控之中',控制:'費力可成',勢力:'吉（稍費力）'},
+    '體克用':{主動:'可主動出手',我方:'我能制事',對方:'有自己可以使力的地方',控制:'費力可成',勢力:'吉（稍費力）'},
     '體生用':{主動:'需持續投入',我方:'耗洩',對方:'我去生對方，付出多',控制:'多費心力',勢力:'小凶（洩氣）'},
     '用克體':{主動:'宜守不宜攻',我方:'受制',對方:'外境或對方剋我',控制:'阻力大',勢力:'凶'}
   };
@@ -258,10 +263,10 @@ function _mhTypeAnalysis(type, rel, tiEl, yoEl, dong, dongStage, huHidden, bianT
     else focus='動爻在上，宜回看原有互動是否需要調整';
     if(huHidden.cat==='外部壓制') blockSource='互卦提示可能有壓力，具體原因須核對距離、時機與相處方式';
     else if(huHidden.cat==='自耗') blockSource='留意自己投入多少，以及對方是否有相應行動';
-    else if(huHidden.cat==='拉鋸') blockSource='互卦偏向現有互動延續，先看是否有人實際推進';
+    else if(huHidden.cat==='同氣') blockSource='互卦偏向現有互動延續，先看是否有人實際推進';
     else blockSource=huHidden.desc;
     mainRisk=bianTrend.type==='惡化'?'變後用卦克體，若互動持續受阻，先確認對方的界線':bianTrend.type==='好轉'?'變後用卦生體，若對方也持續回應，可以循序靠近':'卦象仍需與現實互動合參，別憑猜測升級關係判斷';
-    if(rel==='用生體') actionCore=['對方若持續主動延伸互動，可以自然回應','觀察是否只在工作之外也願意相處','有明確回應再考慮下一步'];
+    if(rel==='用生體') actionCore=['對方若持續主動延伸互動，可以自然回應','留意對方是否也願意安排相處的時間','有明確回應再考慮下一步'];
     else if(rel==='體生用') actionCore=['放慢單方面投入，觀察對方是否願意回應','對方的回應若長期不足，調整期待','有互相投入再評估關係'];
     else if(rel==='用克體') actionCore=['先核對實際卡點與對方界線','溝通時留意對方的回應','沒有明確意願就保持尊重'];
     else if(rel==='體克用') actionCore=['可主動提出一次自然邀約','給對方自由選擇的空間','依實際回應調整步調'];
@@ -423,7 +428,7 @@ function analyzeMeihua(mh, type){
   const tySemantics=_mhTySemantics(rel);
   const dongEl=(dong<=3)?mh.lo.el:mh.up.el;
   const dongSide=(dong>3?'上卦':'下卦')+'，即本次用卦；原體保留在另一個不動的三爻卦';
-  const huHidden=_mhHuHidden(huRelPrimary);
+  const huHidden=_mhHuHidden(huRelPrimary,huTiRel,huYoRel,dong<=3);
   const bianTrend=_mhBianTrend(bianRelPrimary, mh.bian&&mh.bian.n);
   const guaType=_mhGuaType(mh.ben&&mh.ben.n, mh.up&&mh.up.el);
   const timingObj=_mhTiming(dong, rel, dongEl, tiWS, type||'general');
@@ -437,7 +442,7 @@ function analyzeMeihua(mh, type){
   const consistency=
     (huRelPrimary==='B生A'&&bianRelPrimary==='B生A')?'互卦與變後用卦都有生體作用，繼續檢查旺衰及實際落實條件':
     (huRelPrimary==='B剋A'&&bianRelPrimary==='B剋A')?'互卦及變後用卦均有克體象，須對照實際阻力':
-    huRelPrimary==='交錯'?'互卦作用交錯，須分別看助力能否承接、阻力如何影響變後用卦':'互卦與變後用卦的作用需分層合參，不能只取其中較有利的一項';
+    huRelPrimary==='交錯'?'上下互作用不同，先讀原體同側，再看另一側對收尾有何影響':'互卦與變後用卦的作用需分層合參，不能只取其中較有利的一項';
 
   // ── narrativeBlocks ──
   const narrativeBlocks={

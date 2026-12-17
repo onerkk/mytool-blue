@@ -16,7 +16,7 @@
   const start=Date.parse(timeline.start),end=Date.parse(timeline.endExclusive),all=timeline.events.slice().sort((a,b)=>time(a)-time(b)),rows=[];
   const solar=root.JYWestern.solarConditions(chart.planets),hosting=chart.essentialDignities?.dignityHosting||[];
   for(const pair of pairs.filter(p=>p.phase==='入相')){
-   const dir=orientation(chart,pair),A=dir.applicant,B=dir.receiver,exact=all.find(e=>time(e)>start&&both(e,A,B)&&e.angle===pair.angle)||null,stop=exact?time(exact):end;
+   const dir=orientation(chart,pair),A=dir.applicant,B=dir.receiver,exact=(pair.exactEvents||all).find(e=>time(e)>start&&time(e)<end&&both(e,A,B)&&e.angle===pair.angle)||null,stop=exact?time(exact):end;
    const before=e=>time(e)>start&&time(e)<stop,events=all.filter(before),changes=timeline.ingresses.filter(before),stations=timeline.stations.filter(before);
    const contact=k=>events.filter(e=>has(e,k)),pairAt=(a,b)=>pairs.find(p=>both(p,a,b));
    const checks=[],add=(id,profile,matched,evidence,conditions,qualitativeRemaining=[])=>{checks.push({id,profile,status:matched?'established':exact||['return-of-light'].includes(id)?'not-established':'undetermined',matched,evidence,conditions,qualitativeRemaining,scope:'具名形式前提；不等於現實事件成敗'});};

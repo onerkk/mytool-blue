@@ -63,9 +63,32 @@
     var results=facts.map(function(f,i){var hits=[];['like','dislike'].forEach(function(side){rules[side].forEach(function(rule){var matched=rule.roots.filter(function(r){return f.roots.includes(r);});if(matched.length)hits.push({direction:side==='like'?'取象助力':'取象牽制',roots:matched,label:rule.label,reason:rule.reason});});});return {char:f.char,position:i<surnameLength?'姓氏第'+(i+1)+'字':'名字第'+(i-surnameLength+1)+'字',roots:f.roots,coverage:f.rootCoverage,hits:hits};});
     return {status:'complete',zodiac:birth.zodiac,lunarYear:birth.lunarYear,yearBoundary:birth.yearBoundary,characters:results,scope:'生肖形義的民俗取象；同一字根不重複計成獨立證據。字位不指定年齡或性行為；未命中字根不代表不合。'};
   }
-  function tone(reading){var m=String(reading||'').match(/[1-5]$/);if(m)return Number(m[0]);var groups=['āēīōūǖ','áéíóúǘ','ǎěǐǒǔǚ','àèìòùǜ'];for(var i=0;i<groups.length;i++)if(Array.from(String(reading)).some(function(ch){return groups[i].includes(ch);}))return i+1;return null;}
+  // Read tone marks on a single syllable. A list of possible readings is
+  // not evidence for the first tone we happen to recognise.
+  function tone(reading){
+    var value=String(reading||'').trim().normalize('NFC').toLowerCase();
+    var bopomofo=value.match(/^(˙?)([ㄅ-ㄙ]?[ㄧ-ㄩ]?[ㄚ-ㄦ]?)([ˉˊˇˋ˙]?)$/u);
+    if(bopomofo&&bopomofo[2]){
+      if(bopomofo[1]&&bopomofo[3])return null;
+      if(/^[ㄅ-ㄒ]$/u.test(bopomofo[2]))return null;
+      var mark=bopomofo[1]||bopomofo[3];
+      return mark?'ˉˊˇˋ˙'.indexOf(mark)+1:1;
+    }
+    var numbered=value.match(/^[a-zü:]+([1-5])$/u);
+    if(numbered)return Number(numbered[1]);
+    var marks='\u0304\u0301\u030c\u0300',parts=value.normalize('NFD');
+    if(!/^[a-z\u0308\u0302\u0304\u0301\u030c\u0300]+$/u.test(parts))return null;
+    var found=Array.from(parts).filter(function(ch){return marks.includes(ch);});
+    return found.length===1?marks.indexOf(found[0])+1:null;
+  }
   function phonetic(facts){
-    var warnings=[],letters=facts.map(function(f){var reading=f.reading||(f.readings.length===1?f.readings[0]:null);if(!reading)warnings.push('「'+f.char+'」'+(f.readings.length>1?'有多個候選讀音，需確認姓名讀法。':'缺少已確認讀音。'));return {char:f.char,reading:reading,candidates:f.readings,confirmed:!!f.reading,tone:tone(reading),meaning:f.meaning,definitionEnglish:f.definitionEnglish};});
+    var warnings=[],letters=facts.map(function(f){
+      var alternatives=f.reading&&/[／/、,，;；或]/u.test(f.reading);
+      var reading=alternatives?null:f.reading||(f.readings.length===1?f.readings[0]:null);
+      if(alternatives)warnings.push('「'+f.char+'」填有多種讀法，未指定慣用音，不定聲調。');
+      else if(!reading)warnings.push('「'+f.char+'」'+(f.readings.length>1?'有多個候選讀音，需確認姓名讀法。':'缺少已確認讀音。'));
+      return {char:f.char,reading:reading,candidates:f.readings,confirmed:!!f.reading&&!alternatives,tone:tone(reading),meaning:f.meaning,definitionEnglish:f.definitionEnglish};
+    });
     letters.forEach(function(f,i){if(i&&f.reading&&letters[i-1].reading&&f.reading===letters[i-1].reading)warnings.push('「'+letters[i-1].char+f.char+'」連讀同音，請實際試叫確認辨識度。');if(i&&f.tone===3&&letters[i-1].tone===3)warnings.push('有相鄰第三聲；普通話連讀可能變調，需以本人讀法核對。');});
     facts.forEach(function(f){if(f.modern&&f.modern>=20)warnings.push('「'+f.char+'」現代筆畫較多，請試寫小字與電話報名。');if(!f.meaning&& !f.definitionEnglish)warnings.push('「'+f.char+'」缺字義參考，須查字典及本人用意。');});
     var writingComplete=facts.every(function(f){return f.modern!=null;}),knownWriting=sum(facts.map(function(f){return f.modern||0;}));
@@ -106,6 +129,10 @@
     result.strokeSensitivity.alternateNameGua=gua(alternateFacts,s.length);
     result.strokeSensitivity.selectedVersusAlternate=facts.map(function(f,i){return {char:f.char,selected:f.stroke,selectedSource:f.strokeSource,alternate:alternateFacts[i].stroke,alternateSource:alternateFacts[i].strokeSource,changed:f.stroke!==alternateFacts[i].stroke};});
     result.strokeSensitivity.manualReviews=facts.filter(function(f){return f.strokeSource.indexOf('使用者覆核')===0;}).map(function(f){return {char:f.char,selected:f.stroke,dictionarySelected:basis==='kangxi'?f.kangxi:f.modern,source:f.strokeSource};});
+    var compared=result.strokeSensitivity.selectedVersusAlternate;
+    if(compared.some(function(d){return d.selected==null||d.alternate==null;}))result.strokeSensitivity.status='有未核筆畫，兩套數理尚不能完整比較。';
+    else if(compared.some(function(d){return d.changed;}))result.strokeSensitivity.status='本次採用值與另一套字表有差異，請對照實際變動的格位。';
+    else result.strokeSensitivity.status='套用本次數字規則及覆核後，兩套採用的筆畫相同。';
     result.strokeSensitivity.policy='主要口徑定判讀，另一口徑只檢查結果依賴哪些字與規則；差異大不自動較差，也不是第二次獨立命運驗證。現代實際書寫與康熙數理總數分開。';
     result.evidenceCoverage={phonetic:result.phonetic.resolution,zodiac:{year:result.zodiac.status,characters:facts.map(function(f){return {char:f.char,rootCoverage:f.rootCoverage};}),note:'已查生肖規則不等於完成每字全部拆解；相反字根不按條數相抵。'},bazi:{chart:result.bazi.status,nameElement:'僅明列字根取象，非唯一字五行或實際補運'},stroke:five.status};
     result.coverage={fiveGrids:five.status,sanCai:five.status,yinYang:five.status,zodiac:result.zodiac.status,bazi:result.bazi.status,phonetic:result.phonetic.status,nameGua:result.nameGua.status};
@@ -129,8 +156,20 @@
     while((m=re.exec(q))){
       var token=m[3],original=token;
       if(!m[2]){
-        token=token.split(/比較|相比|還是|哪個|哪一個|那個|是否|值不值得/)[0];
+        token=token.split(/比較|相比|還是|哪個|哪一個|那個|是否|值不值得|(?:和|與|跟)(?:新名|候選|新取的名字)|改(?:成|為|叫)/)[0];
+        var surname=String(input.surname||'').trim();
+        (Array.isArray(input.candidates)?input.candidates:[input.given]).forEach(function(g){
+          if(!g)return;
+          ['和','與','跟','比'].forEach(function(op){
+            var split=token.indexOf(op+surname+String(g).trim(),surname.length+1);
+            if(split>0)token=token.slice(0,split);
+          });
+        });
         if(/(?:比|比起|勝過|優於)\s*$/.test(q.slice(0,m.index)))token=token.replace(/(?:更)?(?:好|適合|合適)(?:嗎|呢)?$/,'');
+        // In 「跟原名相比」 and 「原名適合嗎」 there is no named
+        // reference. Keep any explicit field, and never compute a predicate.
+        var explicitLabel=/[:：=是為叫]\s*$/.test(m[0].slice(0,-original.length));
+        if(!token||(!explicitLabel&&!token.startsWith(surname)))continue;
       }
       var mention=splitReference(token,input.surname,'question_explicit_label',m[1]);
       if(token!==original)mention.boundary={source:original,name:token,policy:'按明示比較述語分開姓名與問句；引號內姓名不刪字。'};

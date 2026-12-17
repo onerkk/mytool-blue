@@ -54,6 +54,45 @@
     if(endDate<startDate)throw Error('原題的結束日期早於開始日期，請核對日期順序。');
     return {startDate,endDate};
   }
+  // 六爻與六壬共用起卦地的日期標籤。時辰、交節和所選日界仍由各引擎分段。
+  // 不把「下週三」掃成整週，也不以瀏覽器今天取代舊盤的起卦日。
+  function relativeQuestionRange(question,castDate){
+    const q=String(question||'').normalize('NFKC').replace(/\s+/g,'').replace(/周/g,'週');
+    if(/農曆|陰曆|舊曆|民國|\d{4}[-/]\d|\d+\/\d+/.test(q))return null;
+    const hits=Array.from(q.matchAll(/今天|今日|今晚|今早|明天|明日|明晚|明早|後天|後日|(?:這|本|下下?|這個|下個)(?:週|星期|禮拜)[一二三四五六日天末]?|(?:本|這個?|下下?個?)月(?:底|末)?|(?<![一二三四五六七八九十\d])月底|(?:今年|明年|後年|20\d\d年)(?:[一二兩三四五六七八九十\d]{1,2}月(?:底|末)?|年?底)|年底/g));
+    if(hits.length!==1)return null;
+    const [hit]=hits,start=Date.parse(castDate+'T00:00:00Z'),day=86400000;
+    if(!Number.isFinite(start))return null;
+    const d=new Date(start),y=d.getUTCFullYear(),month=d.getUTCMonth(),k=hit[0];
+    let from=start,to=start;
+    const named=k.match(/^(今年|明年|後年|20\d\d年)(?:([一二兩三四五六七八九十\d]{1,2})月)?/);
+    if(named){
+      const yr=({今年:y,明年:y+1,後年:y+2})[named[1]]||Number(named[1].slice(0,4));
+      const m=named[2]?dateNumber(named[2]):12;
+      if(!Number.isInteger(m)||m<1||m>12)return null;
+      from=Date.UTC(yr,m-1,1);to=Date.UTC(yr,m,0);
+    }else if(/月|年底/.test(k)){
+      const m=k==='年底'?11:month+(k.startsWith('下下')?2:k.startsWith('下')?1:0);
+      from=Date.UTC(y,m,1);to=Date.UTC(y,m+1,0);
+    }else if(/週|星期|禮拜/.test(k)){
+      const monday=start+day*((k.startsWith('下下')?14:k.startsWith('下')?7:0)-(d.getUTCDay()+6)%7);
+      const n='一二三四五六日'.indexOf(k.slice(-1).replace('天','日'));
+      from=monday+day*(n>=0?n:k.endsWith('末')?5:0);to=n>=0?from:monday+6*day;
+    }else from=to=start+day*(k.startsWith('明')?1:k.startsWith('後')?2:0);
+    let tail=q.slice(hit.index+k.length);
+    if(k.endsWith('月')){
+      const exact=tail.match(/^([一二兩三四五六七八九十廿卅\d]{1,3})(?:號|日)/);
+      if(exact){
+        const n=dateNumber(exact[1]);
+        if(!Number.isInteger(n)||n<1||from+(n-1)*day>to)return null;
+        from=to=from+(n-1)*day;tail=tail.slice(exact[0].length);
+      }else if(/^[初一二兩三四五六七八九十廿卅\d]|^[上中下]旬/.test(tail))return null;
+    }
+    if(/^(?:之|以)?前|^為止/.test(tail)||/(?:截至|截止到?|到)$/.test(q.slice(0,hit.index)))from=start;
+    if(to<start||from>to||new Date(to).getUTCFullYear()>2100)return null;
+    const label=t=>new Date(t).toISOString().slice(0,10);
+    return {startDate:label(Math.max(start,from)),endDate:label(to),term:k};
+  }
   function splitGz(gz){return {gan:String(gz||'').charAt(0),zhi:String(gz||'').charAt(1)};}
   function hasEngine(){return typeof root.Solar!=='undefined'&&root.Solar&&typeof root.Solar.fromYmdHms==='function';}
   function validateInput(input){
@@ -153,7 +192,7 @@
   root.BaziCalendarCore={
     version:'1.2.0',engine:'lunar-javascript',engineVersion:'1.7.7',
     hasEngine:hasEngine,calculateChart:calculateChart,calculateYun:calculateYun,getLiChun:getLiChun,
-    formatParts:formatParts,questionDateRange:questionDateRange
+    formatParts:formatParts,questionDateRange:questionDateRange,relativeQuestionRange:relativeQuestionRange
   };
 })(typeof window!=='undefined'?window:this);
 

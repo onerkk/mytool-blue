@@ -1,6 +1,6 @@
 /* 六壬大全卷三分類占。Consume liuren-core's actual annual() participant schema. */
 (function(root){'use strict';
-  const VERSION='20261203native135',SOURCE='https://zh.wikisource.org/zh-hant/六壬大全/3';
+  const VERSION='20261217native141',SOURCE='https://zh.wikisource.org/zh-hant/六壬大全/3';
   const A=x=>Array.isArray(x)?x:[],clone=x=>x==null?null:JSON.parse(JSON.stringify(x));
   const B=Array.from('子丑寅卯辰巳午未申酉戌亥');
 // BEGIN SHARED FINANCIAL QUESTION
@@ -9,6 +9,7 @@ function financialSubject(question) {
   var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  if (/(?:發給|給|發放|補發|領取|領到|拿到)(?:我|我們|員工)?(?:今年|明年|去年|這筆|一筆|一份|幾個月|的){0,2}年[終终](?!聚餐|晚宴|尾牙|活動|會議|考核|評鑑|聚會|報告|表單)|年[終终](?:能不能|能否|能|會不會|到底|還|預計|可不可以){0,3}(?:拿得到|領得到|入帳|到帳|發下來|有幾個月)/.test(q))return '年終';
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
   return bonus ? (bonus[1] || bonus[0]) : '';
 }
@@ -27,7 +28,10 @@ function isFinancialAmountQuestion(question) {
   function topic(q){
     const out=[];q=String(q||'');
     if(/財|錢(?!包)|钱(?!包)|收入|利潤|利润|買賣|买卖|交易|求財|求财/.test(q)||isFinancialQuestion(q))out.push('wealth');
-    if(/行人|回來|回来|歸來|归来|失聯|失联|人在何方|何時回|何时回/.test(q))out.push('traveler');
+    // 卷三「行人」指人的行蹤。回覆、還款及物品找回不需要對方行年。
+    const movement=q.replace(/(?:找|拿|收|退|討|要|賺|匯|寄|送|領|追|取|撿|運|補|換|搬|贖|赢|贏)(?:得|不)?回[來来]/g,'');
+    if(/行人|歸來|归来|失聯|失联|人在何方|回家|返家|返鄉|回國|回国|歸隊|回公司/.test(movement)||
+       /(?:他|她|人|朋友|同事|父|母|爸|媽|兄|弟|姊|姐|妹|孩子|兒子|女兒|丈夫|太太|老公|老婆|男友|女友|伴侶|家屬|親戚|旅客|同學|主管|客戶|出差|出國).{0,12}回[來来]/.test(movement))out.push('traveler');
     if(/病|疾病|康復|康复|住院|症狀|症状/.test(q))out.push('illness');
     if(/空亡|虛假|虚假|落空|能不能成|是否成/.test(q))out.push('void-general');
     const work=root.JYReadingWorkflow?.situation?.(q)?.workDecision??/上班|值班|輪班|交接|代班|出勤|調班/.test(q);

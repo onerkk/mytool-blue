@@ -68,7 +68,7 @@
     const data = c.lenormandData || c, spread = data.spreadType || data.spread;
     const paths = list(d.paths);
     const route = paths.slice();
-    if (spread === 'nine') {
+    if (spread === 'nine' || d.tableau) {
       // Rank only paths actually dealt. Keep the central cross together,
       // then look for a line through the requested outcome, even in a mixed question.
       const f=root.JYReadingWorkflow?.questionProfile?.(question)?.facets||{};
@@ -80,20 +80,39 @@
         f.clinical&&5, (f.message||f.shipping)&&1, f.payment&&15, f.career&&14
       ].filter(id=>id&&rows.some(r=>Number(r.id)===id));
       const rank = p => {
-        const cross=p.length===3&&p[1]===5&&(p[0]===4||p[0]===2);
+        const cross=spread==='nine'&&p.length===3&&p[1]===5&&(p[0]===4||p[0]===2);
         const hit=wanted.findIndex(id=>p.some(i=>Number(rows[i-1]?.id)===id));
-        return (cross?100:0)+(p.length===3&&hit>=0?30-hit:0);
+        if(!d.tableau)return (cross?100:0)+(p.length===3&&hit>=0?30-hit:0);
+        const hasOwner=p.some(i=>rows[i-1]?.id===data.personRep?.id);
+        return (hasOwner?50:0)+(hit>=0?40-hit:0)+(p.length>2?3:0);
       };
       route.sort((a,b)=>rank(b)-rank(a));
     }
-    return distinct(route).slice(0, 6).map(p => {
+    // Keep the focus and its actual neighbours visible on long rows.
+    // The entire row remains in the operation record and in the full prompt.
+    if(d.tableau){
+      const f=root.JYReadingWorkflow?.questionProfile?.(question)?.facets||{};
+      const focus=[data.customFocus?.id,data.personRep?.id,f.payment&&34,f.shipping&&3,f.career&&35,
+        (f.message||f.papers)&&27,f.romance&&24,f.relocation&&4,f.clinical&&5].filter(Boolean);
+      route.forEach((p,i)=>{
+        const id=focus.find(id=>p.some(k=>rows[k-1]?.id===id));
+        if(id&&p.length>3){
+          const pivot=p.findIndex(k=>rows[k-1]?.id===id),start=Math.min(p.length-3,Math.max(0,pivot-1));
+          route[i]=p.slice(start,start+3);
+        }
+      });
+    }
+    const selected=distinct(route).slice(0,6);
+    if(spread==='choice'&&d.commonContext===4)selected.push([4]);
+    return selected.map(p => {
       const set = p.map(i => rows[i - 1]);
       const words = set.map(r => {
         const meaning = r.meaning?.scope || r.meaning?.keywords || r.meaning;
         const gloss = Array.isArray(meaning) ? meaning.join('、') : meaning;
         return typeof gloss === 'string' && gloss ? r.name + '：' + gloss : '';
       });
-      const gloss=join(words);
+      const gloss=join([p.length===1&&spread==='choice'?'兩路共用背景，不連接兩路':'',
+        set.some(r=>r.presetSig)?'抽牌前指定中心，不把置中視為徵兆':'',...words]);
       const point=make('第' + p.join('、') + '位', set.map(r => r.name).join(' → '),
         gloss || '沿這一條線把前後牌連成一句。保留這組牌的順序，另一分支要分開看。',
         { faces: set.slice(0, 3).map(r => r.id), mark: set[0].name });
@@ -104,23 +123,13 @@
 
   function oracle(c, a, q) {
     const d = a.methodData, rows = list(d.lines);
-    const categories = [
-      [/住院|生病|症狀|手術|病情|康復|開刀|就醫|治療|停藥|服藥/, '治病'],
-      [/訴訟|法院|官司|官事|提告|判決/, '官事'],
-      [/遺失|失物|弄丟|不見了/, '失物'], [/遠信|回信|書信/, '遠信'],
-      [/求子|求兒|備孕/, '求兒'], [/懷孕|孕期/, '六甲'],
-      [/出國|旅行|出遠門/, '出外'], [/上榜|筆試|口試|證照/, '功名'],
-      [/升遷|主管|考試|錄取|功名/, '功名'], [/生意|開店|攤位|營業/, '經商'], [/收入|款項|財運|錢/, '求財'],
-      [/結婚|婚姻/, '婚姻'], [/搬家|移居/, '移居'], [/找人|尋人/, '尋人'], [/家人|家事/, '家事']
-    ];
-    const name = categories.find(([rx, name]) => rx.test(q) || (name === '求財' && root.JYReadingWorkflow?.isFinancialQuestion?.(q)))?.[1];
-    const cat = list(d.categories).find(p => name && p.name === name && p.present);
-    const tags = { supportive: '有利', caution: '留意阻力', conditional: '有成立條件', delay: '待時', late: '偏晚', early: '偏早', negative: '不利', neutral: '平', waiting: '需等待' };
-    const qualified = cat && [...list(cat.textFeatureTags).map(t => tags[t]).filter(Boolean), ...list(cat.traditionalTimingTokens)].join('、');
+    const topics=root.JYNativeCards?.oracleTopics?.(q,d.categories,d.number)||[];
+    const attribution=d.supplementSource&&d.supplementSource!==d.source?'別本旁證・':'本廟本・';
     const clues = rows.map(r => make('第' + d.number + '籤・第' + r.index + '句', r.text,
       list(r.conditionWords).length ? '這句的轉折在「' + r.conditionWords.map(w => w.word).join('、') + '」。想想現實中對應的條件有沒有到。' : '把這一句放回前後句，看看它在描寫處境，還是在說下一步。', { mark: r.text }));
     if (d.reading?.summary) clues.splice(1, 0, make('本籤解意', d.reading.summary, d.reading.premises, { mark: d.ganzhi }));
-    if (qualified) clues.splice(1, 0, make('本廟本・' + name + '附記', qualified, '這是本版本附記的要點。所問事項有自己的條件，可以跟整首籤的方向合看。', { mark: name }));
+    clues.splice(1,0,...topics.map(t=>make(attribution+t.name+'附記', t.detail,
+      t.present?'回到整首籤的前後句，分清眼前的條件和所問結果。':'此處只依原詩判讀。',{mark:t.name})));
     return clues;
   }
 
@@ -221,14 +230,29 @@
     return out.concat(distinct([...relevant, ...rs]).slice(0, 3).map(r => make(r.type, r.description, '要看它落在雙方哪一柱。若日支同時有其他作用，也要一併考慮。', { mark: r.aBranch + '／' + r.bBranch })));
   }
 
-  function names(c) {
+  function names(c, question) {
     const people = list(c.names).length ? c.names : [c];
+    const soundFirst = /唸|念|讀|聲調|稱呼|叫起來|報名|諧音|順口/.test(question);
+    const writingFirst = /書寫|手寫|好寫|難寫|簽名|寫字|筆劃多|筆畫多|繁簡/.test(question);
+    const meaningFirst = /寓意|字義|含義|意思|意涵/.test(question);
     return people.map(p => {
       const grid = list(p.fiveGrids?.grids).find(g => g.role === '人格');
       const strokes = list(p.characters).map(x => x.char + (x.stroke ?? x.strokes ?? x.effectiveStrokes ?? '待核')).join('、');
-      const sound = list(p.phonetic?.characters).map(x => x.char + ' ' + (x.reading || list(x.candidates).join('／') || '待核') + (x.confirmed ? '（本人確認）' : '（待本人確認）'));
-      const details = [strokes && '各字筆畫：' + strokes, grid?.num != null ? '人格 ' + grid.num + '（' + grid.level + '，' + grid.theme + '）' : '五格未定', sound.length ? '讀音：' + sound.join('、') : ''];
-      return make(p.name + (p.name === c.baseline?.name ? '・原名' : ''), join(details), '逐個名字用同一筆畫口徑比較。你平常怎麼唸、希望名字表達什麼，也會改變實際取捨。', { mark: p.name });
+      const chars = list(p.phonetic?.characters), sameState=chars.every(x=>!!x.confirmed===!!chars[0].confirmed);
+      const sound = chars.map(x => x.char + ' ' + (x.reading || list(x.candidates).join('／') || '待核') + (sameState?'':x.confirmed ? '（本人確認）' : '（待本人確認）'));
+      const count = p.phonetic?.writingStrokes;
+      const details = [
+        sound.length ? '讀音：' + sound.join('、') + (sameState ? chars[0].confirmed?'（本人確認）':'（待本人確認）' : '') : '',
+        soundFirst && list(p.phonetic?.toneSequence).length ? '依上列讀法的聲調：' + p.phonetic.toneSequence.map(v => v === 5 ? '輕聲' : v).join('、') : '',
+        writingFirst ? '現代字表合計' + (Number.isFinite(count) ? count + '畫' : '待核') : '',
+        meaningFirst ? list(p.characters).slice(Array.from(p.surname || '').length).map(x => x.char + '（' + (x.meaning || '字義待核') + '）').join('、') : '',
+        strokes && '各字筆畫（數理）：' + strokes,
+        grid?.num != null ? '人格 ' + grid.num + '（' + grid.level + '，' + grid.theme + '）' : '五格未定'
+      ];
+      const reading = soundFirst ? '遇到多音字，先看你平常怎麼唸。能念得順和別人第一次就念對，是兩件事。' :
+        writingFirst ? '要看簽名好不好寫，用現代字形比較。數理採用的筆畫可能和你實際寫的不同。' :
+        '先看這個名字能不能傳達你的用意，再用相同的筆畫算法比較。';
+      return make(p.name + (p.name === c.baseline?.name ? '・原名' : ''), join(details), reading, { mark: p.name });
     });
   }
 
@@ -254,7 +278,89 @@
   function asksForPractical(question, priority) {
     const q=[question, priority].filter(Boolean).join('。');
     if (/(?:不要|不必|不用|只要|只從|只想).{0,6}(?:建議|做法|命理|卦象|盤象|看盤)/.test(q)) return false;
-    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆)|怎辦|(?:如何|怎麼|從哪裡).{0,5}(?:開始|走出|跨出|走過|找回方向)|(?:可以|該|我能|要)(?:先)?做什麼|下一步|具體做法|行動建議|實際建議|一件[^。！？\n]{0,22}(?:就能做|可以做|能先做|值得先做)/.test(q);
+    return /(?:怎[麼麽樣]|如何)[^。！？\n]{0,5}(?:做|辦|試|談|處理|回應|爭取|改善|準備|開口|著手|面對|答覆|選擇|選|溝通|挽回|調整|取捨)|怎辦|(?:如何|怎麼|從哪裡).{0,5}(?:開始|走出|跨出|走過|找回方向)|(?:可以|該|我能|要)(?:先)?做什麼|下一步|第一步|具體建議|具體做法|行動建議|實際建議|一件[^。！？\n]{0,22}(?:就能做|可以做|能先做|值得先做)/.test(q);
+  }
+
+  // A short, plain reading of the actual selection for the on-screen preview.
+  // Never insert these prompts for reflection into the evidence sent as facts.
+  function plainLead(visit, picked, question) {
+    const first=picked[0];
+    if(!first || first.visual?.kind==='limit')return '';
+    const {label,detail,visual}=first, q=String(question||'');
+    const clue=visual?.mark, points=visit.points;
+    switch(visit.method){
+      case 'meihua': {
+        const terms={比和:'彼此的步調容易合得來',生:'要你先投入心力，消耗也在你這邊',受生:'外在條件比較能幫上你',克:'你有主導的空間，也得親自出力',受克:'外在條件比較容易牽制你'};
+        const role=p=>p?.detail.match(/體對.：(受生|受克|比和|克|生)。/)?.[1];
+        const start=role(first),end=role(picked.find(p=>/^變卦用/.test(p.label)));
+        if(start&&end)return start===end?'從眼前到後來，這卦有個地方沒變。'+terms[start]+'。':'眼前，'+terms[start]+'。到後來，'+terms[end]+'。';
+        break;
+      }
+      case 'liuren': {
+        const stages=['起頭','中途的銜接','最後的落實'];
+        const empty=points.findIndex(p=>/本傳旬空/.test(p.detail));
+        if(empty>=0&&empty<3)return '我會特別留意'+stages[empty]+'。這一步在盤裡還懸著，要看接下來有沒有條件把它補上。';
+        const weak=points.findIndex(p=>/月破/.test(p.detail));
+        if(weak>=0&&weak<3)return '這件事要多看'+stages[weak]+'。這一步眼下受阻，時機如果改變，再看能不能接續。';
+        break;
+      }
+      case 'liuyao': {
+        const payment=/尾款|入帳|收款|到帳|領到|拿到錢|年終|獎金/.test(q)&&/妻財/.test(detail);
+        if(/^伏藏/.test(detail))return payment?'這筆錢在卦裡藏著。現在欠的是能讓款項真正到手的條件，光有發放的消息，還不能算入帳。':'你問的關鍵在卦裡藏著。得先看擋在前面的那一層有沒有鬆動，才好說事情能否落實。';
+        if(payment&&/日辰生爻/.test(detail))return '這筆錢在卦裡看得到，眼前也有助力。你問的是能不能拿到，還要看這股助力能否一直接到付款那一步。';
+        if(/明現/.test(detail)&&/月破|旬空/.test(detail))return '卦裡看得到這件事的線索，但眼下還有一處落不了實。要等這個缺口補上，才好把機會看成結果。';
+        break;
+      }
+      case 'bazi':
+        if(/工作與責任/.test(label)&&/透出：[^；]*(正官|七殺)/.test(detail))return '盤裡跟職責有關的訊號很明顯。我會分開看你能扛多少事，以及這份責任能不能換來職位或待遇。';
+        if(/財務與資源/.test(label)&&/藏支：[^；]*(正財|偏財)/.test(detail))return '盤裡有跟收入相關的線索。要看錢能不能到手，還得回到你問的那段時間，看機會怎麼出現。';
+        if(/合作與人際/.test(label))return '你跟人共事時，哪些地方能彼此支援，哪些事情最後還是得自己扛，這兩點要分開看。';
+        break;
+      case 'ziwei':
+        if(clue==='官祿')return /升遷|提拔|重用|重視|升職/.test(q)?'我會把有人找你做事，跟有人願意給你職位和決定權分開看。多交給你一份工作，還不能直接當成升遷的訊號。':'這裡先看你在工作上怎麼做事、肩負什麼責任。若你在意的是回報，還要另看收入這一面。';
+        if(clue==='田宅')return '這裡先看你安頓下來後住得穩不穩。要是問搬去外地，還要分開看你在外面發展得順不順。';
+        if(clue==='交友')return '這裡先看身邊的人能否跟你配合。分工說得來，和碰到困難時願不願意分擔，要分開看。';
+        if(clue==='夫妻')return '這裡看你在親密關係中容易遇到的相處方式。單憑你的命盤，還不能替對方說出心意。';
+        break;
+      case 'astro':case 'vedic': {
+        if(label.includes('問事盤'))return '你和這件事在盤裡各有一顆星代表。先看兩顆星接下來能否相遇，再看途中有沒有別的因素攔住。';
+        if(label.includes('遷居'))return '同一個出生時刻，換個地方看，生活重心可能跟著移動。先比較兩地有哪些地方真的變了。';
+        const from=Number(label.match(/^(\d+)宮/)?.[1]),to=Number(detail.match(/(?:第|落)(\d+)宮/)?.[1]);
+        const life=['','你自己怎麼做決定','手上的錢和資源','平常怎麼溝通','家庭和住處','創作與表達','日常工作和負擔','你和另一方的互動','共同財務與風險','進修和遠行','職務和發展方向','團體與人脈','獨處和休息'];
+        if(life[from]&&life[to])return from===to?'這顆星回到自己掌管的位置。重點集中在「'+life[from]+'」，要看時機，還得另找時間上的線索。':'這張盤把「'+life[from]+'」和「'+life[to]+'」連在一起。看前一件事能不能順，後一件事也值得一起看。';
+        break;
+      }
+      case 'yijing':
+        if(/無咎|无咎/.test(detail))return '這句說的「無咎」，重點在怎麼避開過失。能平安過關和能不能得到你要的結果，還要分開看。';
+        if(/有終/.test(detail)&&/徐徐/.test(detail))return '這句先說來得慢，後面才說有個收尾。眼前的拖延還不足以下定論，也不能把「有終」當成一定如願。';
+        if(/主讀/.test(label))return '這一卦先從「'+label.replace(/^主讀・/,'')+'」讀起。先看原文給了什麼條件，再看走到哪一步才適用。';
+        break;
+      case 'tarot':
+        if(clue&&label.includes('共同背景'))return '「'+clue+'」放在兩個選擇共同面對的位置。它提醒你比較時要看什麼，單靠這張還分不出哪邊更好。';
+        if(clue&&label.includes('・'))return '「'+clue+'」在這裡說的是「'+label.split('・').slice(1).join('・')+'」。同一張牌放在別的位置，回答的就會是另一件事。';
+        break;
+      case 'lenormand': {
+        const names=detail.split(' → ');
+        if(names.length>1)return '這一組從「'+names[0]+'」讀到「'+names.at(-1)+'」。我會把這幾張連成同一件事來看，抽出一張就斷好壞，很容易漏掉轉折。';
+        break;
+      }
+      case 'ootk':
+        if(visit.points.some(p=>p.visual?.kind==='limit'))return '';
+        if(clue&&/計數/.test(detail))return '這輪從「'+clue+'」這張代表牌看起。順著實際走過的牌，再看成對出現的線索，才看得出事情卡在哪裡。';
+        break;
+      case 'oracle': {
+        const turn=points.find(p=>/這句的轉折在/.test(p.reading));
+        if(turn)return '我會特別看「'+turn.detail+'」。'+turn.reading;
+        if(/第1句/.test(label))return '這首籤從「'+detail+'」說起。後面幾句如果還有條件，要連著看，才知道它應在你問的哪一步。';
+        break;
+      }
+      case 'name':return first.reading;
+      case 'compat':
+        if(/雙方日主/.test(label))return '先看你怎麼影響對方，再換到對方的位置看。同一件事，一邊覺得是在幫忙，另一邊可能感到有壓力，值得拿日常相處來對照。';
+        break;
+      case 'personality':return first.reading;
+    }
+    return '';
   }
 
   function openingPoints(visit, entry, question) {
@@ -272,6 +378,8 @@
       const one=i&&find(new RegExp('^第'+i+'輪'));
       if(one)return [one];
       first=[points[0],points.at(-1)];
+    } else if(method==='bazi'&&points[0]?.visual.kind!=='limit'){
+      first=[points[0],points[1],find(/^日柱$/)];
     } else if(method==='vedic'&&points[0]?.visual.kind!=='limit'){
       const requested=[...question.matchAll(/\bD(\d{1,3})\b/gi)].map(m=>'D'+m[1]+'・');
       first=[points[0],...points.filter(p=>requested.some(prefix=>p.label.startsWith(prefix))),...points.filter(p=>/^D\d+・/.test(p.label))];
@@ -288,12 +396,12 @@
     else if (method === 'ootk') points = opening(chart, analysis);
     else if (method === 'lenormand') points = lenormand(chart, analysis, question);
     else if (method === 'oracle') points = oracle(chart, analysis, question);
-    else if (method === 'name') points = names(chart);
+    else if (method === 'name') points = names(chart, question);
     else if (method === 'compat') points = pairs(chart, analysis);
     else if (method === 'personality') {
       const axis=/壓力|負擔|承擔|焦慮|抗壓/.test(question)?'pressure':/團隊|合作|人際|關係|感情|相處/.test(question)?'relation':/變化|適應|轉換/.test(question)?'rhythm':/計畫|規劃|紀律|管理/.test(question)?'order':null;
       const weight=i=>axis&&i.evidence[0]?.key===axis?1:0;
-      points = analysis.coverage.provisional ? [gap('時辰待確認', '本次未能計出完整五軸。', '先保留不確定的部分。')] : list(analysis.items).slice().sort((a,b)=>weight(b)-weight(a)).map(i => fromItem(i, '想一件你真的做過的事來對照這個傾向。生活經驗可以和這個模型不一樣。', { mark: i.evidence[0][i.evidence[0].rightSelected ? 'right' : 'left'] }));
+      points = analysis.coverage.provisional ? [gap('時辰待確認', '本次未能計出完整五軸。', '先保留不確定的部分。')] : list(analysis.items).slice().sort((a,b)=>weight(b)-weight(a)).map(i => fromItem(i, i.evidence[0].tie||i.evidence[0].uncertain?'想想看，事情很趕和時間充裕時，你的做法有何不同？這一軸先留給你的經驗判斷。':'想一件你真的做過的事來對照這個傾向。生活經驗可以和這個模型不一樣。', { mark: i.evidence[0].tie?'持平':i.evidence[0].uncertain?'待核對':i.evidence[0][i.evidence[0].rightSelected ? 'right' : 'left'] }));
     }
     else if (['meihua','liuren','liuyao','yijing'].includes(method)) points = gua(chart, analysis, method);
     else points = natal(chart, analysis, method, primaryItems, question);
@@ -301,5 +409,5 @@
     if (!points.length) points = [gap('可讀範圍', '本次尚無可定位的解讀落點。', '只保留已完成的程序，等缺少的資料補齊再看。')];
     return { method, source: entry.label || '', title: station[0], action: station[1], theme: station[2], points };
   }
-  root.JYConsultationEvidence = Object.freeze({ build, openingPoints, asksForPractical, conclusionScope:Object.freeze(conclusionScope) });
+  root.JYConsultationEvidence = Object.freeze({ build, openingPoints, plainLead, asksForPractical, conclusionScope:Object.freeze(conclusionScope) });
 })(typeof window === 'undefined' ? globalThis : window);

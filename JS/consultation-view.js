@@ -64,11 +64,11 @@
   }
   function openingPanel(visits) {
     return visits.filter(v=>v.opening?.anchors?.length).map((v,index)=>{
-      const {method,anchors,verdict,scope}=v.opening;
+      const {method,anchors,verdict,scope,lead}=v.opening;
       const title=visits.length>1 ? (v.source||method)+'・本題起斷' : '本題起斷';
       const summary=verdict?title:title+'・'+anchors[0].label;
       return '<details class="jc-opening"'+(verdict || index===0?' open':'')+'><summary>'+esc(summary)+'</summary>'+
-        (verdict?'<p class="jc-verdict">'+esc(verdict)+'</p>':'')+(scope?'<p class="jc-guide"><strong>這一法怎麼判：</strong>'+esc(scope)+'</p>':'')+'<dl>'+
+        (verdict?'<p class="jc-verdict">'+esc(verdict)+'</p>':lead?'<p class="jc-guide">'+esc(lead)+'</p>':'')+(!lead&&scope?'<p class="jc-guide"><strong>這一法怎麼判</strong>　'+esc(scope)+'</p>':'')+'<dl>'+
         anchors.map(p=>'<dt>'+esc(p.label)+'</dt><dd>'+esc(p.detail)+'</dd>').join('')+'</dl></details>';
     }).join('');
   }

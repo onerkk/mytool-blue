@@ -5,7 +5,7 @@ const assert=require('assert/strict');const {environment,examples}=require('./na
 const env=environment(),c=env.ctx;['tarot-foundation','prompt-brief','prompt-packet'].forEach(env.load);const x=examples(c),P=c.JYPromptPacket;
 const Q=require('./fixtures/question-corpus-20261023.cjs');const bad=[];let n=0;
 const FORBIDDEN=/本題焦點|本題邊界|能回答：|不能做：|量化題|看不到命定|不斷定某個人|沒問時間|回看資料|五輪時間規則|答案以這張為準|吉凶傾向/;
-for(const q of Q)for(const [m,chart] of Object.entries(x.charts)){let b;try{b=P.build(m,chart,q);}catch(e){if(/超過單次貼上預算/.test(e.message))continue;bad.push(m+'｜'+q+'｜build '+e.message.slice(0,40));continue;}n++;
+for(const q of Q)for(const [m,chart] of Object.entries(x.charts)){let b;try{b=P.build(m,chart,q);}catch(e){bad.push(m+'｜'+q+'｜build '+e.message.slice(0,40));continue;}n++;
   if(!/【本法正統取法（[^）]+）】\n依/.test(b))bad.push(m+'｜'+q+'｜no orthodox procedure');
   const rules=(b.split('【解讀與查證規則】\n')[1]||'').split('\n\n【')[0].split('\n');if(rules.length!==3)bad.push(m+'｜rules '+rules.length);
   const f=b.match(FORBIDDEN);if(f)bad.push(m+'｜'+q+'｜site rule present: '+f[0]);
@@ -21,4 +21,4 @@ for(const [m,chart] of Object.entries(x.charts)){let b;try{b=P.build(m,chart,'�
  const fs=require('fs');const o=JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','docs/qa-single-paste27/ootk-fixture.json'),'utf8'));
  const all=Object.entries(x.charts).map(([m,ch])=>{try{return [m,P.build(m,ch,'目前的工作適合我嗎？')];}catch(e){return null;}}).filter(Boolean).concat([['ootk-real',P.build('ootk',o,o.question)]]);
  for(const [m,b] of all){for(const sec of b.split(/\n\n(?=【)/)){const title=(sec.match(/^【([^】]*)】/)||[])[1]||'';if(/規則|取法|成稿|一次貼上|原問題|資料閱讀|讀完資料|規則來源/.test(title))continue;const g=sec.match(GLOSS);if(g)bad.push(m+'｜'+title.slice(0,20)+'｜site gloss: '+g[0]);if(/(?<!https?):\/\/|\/\/zh\.\./.test(sec))bad.push(m+'｜'+title.slice(0,20)+'｜broken URL');}}}
-console.log('builds',n,'problems',bad.length);bad.slice(0,15).forEach(x=>console.log(x));assert.equal(bad.length,0);console.log(JSON.stringify({passed:1}));
+console.log('builds',n,'problems',bad.length);bad.slice(0,15).forEach(x=>console.log(x));assert.equal(bad.length,0);assert.equal(n,Q.length*Object.keys(x.charts).length);console.log(JSON.stringify({passed:1}));

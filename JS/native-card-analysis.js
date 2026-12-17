@@ -9,6 +9,7 @@ function financialSubject(question) {
   var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  if (/(?:發給|給|發放|補發|領取|領到|拿到)(?:我|我們|員工)?(?:今年|明年|去年|這筆|一筆|一份|幾個月|的){0,2}年[終终](?!聚餐|晚宴|尾牙|活動|會議|考核|評鑑|聚會|報告|表單)|年[終终](?:能不能|能否|能|會不會|到底|還|預計|可不可以){0,3}(?:拿得到|領得到|入帳|到帳|發下來|有幾個月)/.test(q))return '年終';
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
   return bonus ? (bonus[1] || bonus[0]) : '';
 }
@@ -26,7 +27,11 @@ function isFinancialAmountQuestion(question) {
 // END SHARED FINANCIAL QUESTION
 function jyQuestionProfile(question){
   var q=String(question||'');
-  // 結構詞族：人物詞（代名詞、女／男＋孩生人性友方、稱謂、親屬）與情感動詞；組合出現就算感情題、出現人物詞就算有第三人。
+  // Resolve the object of preference before classifying a relationship. Keep
+  // the original text for parsing dates, quotations and separate questions.
+  var withoutWorkLikes=q.replace(/(?:喜歡|喜欢|愛上|热爱|熱愛)(?=(?:(?:我|他|她|你|我們|自己|現在|目前|這|那|新|原本|的|做|寫|提交|設計|這份|這個|這款|那份|這樣|一份|的這份|賣|推出|提出)){0,9}(?:提案|報告|工作|職位|職業|產品|商品|作品|專案|計畫|設計|表現|服務|履歷|論文|方案|生意|手鍊|創作|教學|文章|品牌|作法|做法|能力|表達方式|穿搭|想法|企劃|課程|商品照|做事方式|工作態度))/g,'')
+    .replace(/在一起(?=工作|上班|共事|開會|做生意|合作|讀書)/g,'');
+  var preferenceOnly=withoutWorkLikes!==q&&!/喜歡|喜欢|愛上|暗戀|感情|曖昧|戀愛|交往|復合|告白|結婚|婚姻|分手|桃花|好感|心意|愛我/.test(withoutWorkLikes);
   var PERSON=/客人|客戶|阿嬤|阿公|奶奶|爺爺|外婆|外公|長輩|親戚|我們|我倆|兩個人|合夥人|夥伴|搭檔|他|她|對方|某人|那個人|別人|有人|誰|(?:女|男)(?:孩|生|人|子|性|友|方|同事|朋友|網友)|妹子|帥哥|美女|小姐|先生|老公|老婆|老闆|老師|主管|上司|同事|朋友|網友|家人|前任|現任|客戶|爸|媽|父親|母親|兒子|女兒|孩子|小孩|妹妹|弟弟|哥哥|姊姊|姐姐|學長|學姊|學弟|學妹|室友|鄰居|伴侶|另一半|對象|曖昧對象/;
   var AFFECTION=/備胎|劈腿|外遇|小三|愛(?:上|我|你|他|她|情|人|慕)|單身|脫單|相親|約(?:我|她|他).{0,4}見面|戀|喜歡|暗戀|追(?:我|求|她|他)|交往|在一起|復合|告白|約會|曖昧|心動|動心|好感|桃花|婚|分手|正緣|姻緣|心意|真心/;
   var DOMAIN_RULES=[
@@ -96,6 +101,27 @@ function jyQuestionProfile(question){
   if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
     facets.choiceAction=false;asks.choice=false;
   }
+  var partnership=/合夥|搭檔|合資|共事|一起(?:開店|工作|上班|做生意|創業)|分工|合作夥伴/.test(q);
+  var directLove=/愛上(?:我|她|他|對方)|喜歡(?:你|他|她|對方)|暗戀|追求我|交往|婚姻|結婚|戀愛|曖昧|桃花|感情|復合|分手|告白|好感|喜歡我(?!的)/.test(withoutWorkLikes);
+  facets.romance=(!preferenceOnly&&facets.romance)||directLove;
+  facets.workRelation=(!facets.romance&&!asks.intimacy)&&(partnership||preferenceOnly||/(?:主管|上司|老闆|同事|客戶|客人|部屬|下屬|同仁|員工|人資|老闆娘|同學|老師).{0,16}(?:關係|看我|重視|重用|信任|相處|賞識|肯定|支持|提拔|認可|提案|升遷|考績|留任|轉正|態度|意見|合作|表現)|(?:相處|合作|共事).{0,10}(?:主管|同事|老闆|客戶)/.test(q));
+  if(preferenceOnly) {
+    asks.mind=false;
+    facets.occupationPreference=true;
+    if(/論文|課程|學習|學科/.test(q))facets.study=true;
+  }
+  if(/轉正|轉調|重用|提拔|升等|調職|績效|考績|留任|裁員|資遣|續聘|提案|試用期|轉任|獲聘|被錄取/.test(q)
+     ||facets.workRelation&&/同事|老闆|上司|主管|職務|部屬|同仁/.test(q))facets.career=true;
+  if(/商品|產品|商店|賣場|客戶|客人|合夥(?:做|開)|做生意|開店|創業|網拍/.test(q))facets.trade=true;
+  if(/同意|答應/.test(q)&&facets.romance&&!/申請|核准|批准|合約|職務|調職|請假|文件|許可|貸款|准假/.test(q))facets.permission=false;
+  if(/轉正|續聘|獲聘|升職|升等|被提拔/.test(q)&&/嗎|何時|能否|是否|會不會|有沒有|可不可以/.test(q))asks.event=true;
+  if(isFinancialQuestion(q)&&/年終|薪資|調薪|加薪|獎金|分紅|薪水/.test(q)&&/領|入帳|拿到|拿得到|給我|發放|匯入|到帳/.test(q))facets.payment=true;
+  // A workplace title can identify a person without asking about a job.
+  facets.workplaceRomance=facets.romance&&/主管|上司|老闆|同事|員工|同仁|公司|工程師/.test(q)&&
+    !/工作|事業|職|考核|考績|績效|升遷|提拔|升官|升等|給我機會|轉正|調動|調任|裁員|資遣|開除|續聘|錄取|加薪|薪水|年終|獎金|合夥|提案|共事|合作|創業|表現|生意|公司.{0,3}(?:發展|前景)|帶人|重用|重視|排班|請假|有影響/.test(q);
+  if(facets.workplaceRomance){facets.career=false;domain='love';}
+  if(facets.workRelation)domain=facets.trade?'business':facets.career||facets.study?'career':'general';
+  else if(facets.career&&domain==='general')domain='career';
   var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
   var resultVerb=/(?:會|能|可否|能否|何時|有望|是否|能不能|有沒有機會).{0,16}(?:過關|辦妥|考上|拿到|通過|核准|批准|過嗎|錄取|送達|送到|抵達|簽完|簽成|付清|付完|成交|突破|達到|達標|成功|得到|退回|收回|收到|獲得|有回音|有結果|上榜|回來|找回|尋回|入帳|到帳|確認|完成|獲准|同意|答應|核貸|撥款|履約|履行|交付|退還|動工|聯繫|主動約)/.test(q);
   facets.singleEvent=resultVerb||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
@@ -111,7 +137,7 @@ function jyQuestionProfile(question){
   if(asks.timing&&!asks.shortTime&&!asks.event&&!/幾月|哪一天|幾天|幾週/.test(q))asks.longTerm=true;
   if(facets.singleEvent&&!/長期|一生|一輩子|每年|終生|整體運勢|命盤|大運|流年|未來幾年/.test(q))asks.longTerm=false;
   // A participant is not necessarily the subject. A reply about an order is not a love reading.
-  if(!facets.romance&&!facets.bond){
+  if(!facets.romance&&(!facets.bond||facets.workRelation)){
     if(facets.clinical)domain='health';
     else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
     else if(facets.trade||/店家|客服|客戶|客人|廠商|供應商|經銷商/.test(q))domain='business';
@@ -149,7 +175,23 @@ function jyQuestionProfile(question){
       const keywords=rws&&editionMeaning?editionMeaning.split('、').slice(0,3):curated?String(up?original.kwUp:original.kwRv).split('·'):[];
       return {index:i+1,id:c.id,name:c.name||c.n||p?.n,position:pos,direction:rws?(c.isUp===true?'正位':c.isUp===false?'逆位':'方向未記錄'):sourceProfile==='gd_book_t'?'Book T，不套RWS逆位':'牌義版本未記錄',keywords,meaning,meaningTopic,element:book?.element||p?.el||null,binding:copy(c.binding||c.slotBinding||slot.binding),suit:c.suit||p?.suit,rank:c.rank||p?.rank,number:p?.num};});
     const groups={},ranks={};for(const r of records){const k=r.binding?.eventId||'QUERY_EVENT';(groups[k]||(groups[k]=[])).push(r.index);if(r.suit!=='major')(ranks[r.rank]||(ranks[r.rank]=[])).push(r.index);}
-    return {sourceProfile,records,eventGroups:Object.entries(groups).map(([eventId,positions])=>({eventId,positions})),rankEchoes:Object.entries(ranks).filter(([,p])=>p.length>1).map(([rank,positions])=>({rank,positions})),majorPositions:records.filter(r=>r.suit==='major').map(r=>r.index),courtPositions:records.filter(r=>['page','knight','queen','king'].includes(r.rank)).map(r=>r.index),methodData:copy(d.methodData),drawProcedure:copy(d.drawProcedure),policy:'逐張實際牌位、方向與議題綁定；關鍵詞不是成功率或他人心意的證明。'};
+    // Read the physical layout, never the semantic arrows between positions.
+    const flanks=[];
+    if(sourceProfile==='gd_book_t'&&root.JYGoldenDawn?.dignityContext&&
+      root.JYTarotFoundation?.METHODS?.[spread]?.dignityLines?.length){
+      const dealt=records.map(r=>register.find(p=>p.id===r.id));
+      if(dealt.every(Boolean))dealt.forEach((c,i)=>{
+        const ctx=root.JYGoldenDawn.dignityContext(dealt,i,spread);
+        for(const f of (ctx?.lineReadings||[ctx])){
+          if(!f?.full||arr(f.neighbors).length!==2)continue;
+          const [left,right]=f.neighbors;
+          const effect=f.neutralizedByContraryFlanks?'兩側相反，回到中心牌本義':
+            f.state==='well_dignified'?'增強中心牌的作用':f.state==='ill_dignified'?'牽制中心牌的作用':'兩側作用不同，保留原義';
+          flanks.push({positions:[left+1,i+1,right+1],effect});
+        }
+      });
+    }
+    return {sourceProfile,records,flanks,eventGroups:Object.entries(groups).map(([eventId,positions])=>({eventId,positions})),rankEchoes:Object.entries(ranks).filter(([,p])=>p.length>1).map(([rank,positions])=>({rank,positions})),majorPositions:records.filter(r=>r.suit==='major').map(r=>r.index),courtPositions:records.filter(r=>['page','knight','queen','king'].includes(r.rank)).map(r=>r.index),methodData:copy(d.methodData),drawProcedure:copy(d.drawProcedure),policy:'逐張實際牌位、方向與議題綁定；關鍵詞不是成功率或他人心意的證明。'};
   }
   // BEGIN GENERATED PETIT LENORMAND REGISTER
   const lenormandRegister = [
@@ -207,22 +249,23 @@ function jyQuestionProfile(question){
       // and any supplied meaning rather than silently assigning another edition.
       const useRegister=siteDeck && !recorded && official && (!label||label===official.name||label===official.en);
       const meaning=useRegister?{keywords:official.key,scope:official.scope}:recorded;
-      return {index:i+1,id,name,position:copy(card.position||card.pos),meaning:copy(meaning),
+      return {index:i+1,id,name,position:copy(card.position||card.pos),presetSig:card.presetSig===true||card._presetSig===true,meaning:copy(meaning),
         meaningSource:useRegister?'site-register':recorded?'recorded':null,guard:card.guard||(useRegister?official.guard:null)};
     });
     const spread=d.spreadType||d.spread,paths=[],mirror=[],knights=[],neighbors=[];
     const layoutCounts={two:2,three:3,five:5,seven:7,choice:7,nine:9,grand:36,grand_nines:36};
     if(spread!=='branches'&&(!Object.hasOwn(layoutCounts,spread)||cards.length!==layoutCounts[spread]))throw Error('實際牌數與具名雷諾曼牌陣不一致。');
-    if(['two','three','five','seven'].includes(spread)){paths.push(records.map(r=>r.index));for(let i=0;i<Math.floor(records.length/2);i++)mirror.push({a:i+1,b:records.length-i,axis:'line'});}
+    if(['two','three','five','seven'].includes(spread)){paths.push(records.map(r=>r.index));if(spread!=='two')for(let i=0;i<Math.floor(records.length/2);i++)mirror.push({a:i+1,b:records.length-i,axis:'line'});}
     else if(spread==='choice')paths.push([1,2,3],[5,6,7]);
-    else if(spread==='branches'){if(records.length%3)throw Error('分線牌陣沒有完整的三張分線。');for(let i=0;i<records.length;i+=3)paths.push([i+1,i+2,i+3]);}
+    else if(spread==='branches'){const count=arr(d.methodData?.branches||d.nativeMethodData?.branches).length;
+      if(records.length%3||(count&&count*3!==records.length))throw Error('分線牌陣與抽牌前的分路數量不符。');for(let i=0;i<records.length;i+=3)paths.push([i+1,i+2,i+3]);}
     else if(['nine','grand','grand_nines'].includes(spread)){
       const w=spread==='nine'?3:spread==='grand'?8:9,h=spread==='nine'?3:4,n=w*h;
       if(records.length!==(spread==='grand'?36:n))throw Error('格狀牌陣未完整發牌。');
       const at=(r,c)=>r>=0&&r<h&&c>=0&&c<w?r*w+c+1:null;
       for(let i=0;i<n;i++){
         const r=Math.floor(i/w),c=i%w,p=i+1;
-        for(const [dr,dc]of [[0,1],[1,0],[1,1],[1,-1]]){if(at(r-dr,c-dc))continue;const line=[];for(let y=r,x=c,q;(q=at(y,x));y+=dr,x+=dc)line.push(q);if(line.length>1)paths.push(line);}
+        for(const [dr,dc]of [[0,1],[1,0],[1,1],[1,-1]]){if(at(r-dr,c-dc))continue;const line=[];for(let y=r,x=c,q;(q=at(y,x));y+=dr,x+=dc)line.push(q);if(line.length>1&&(spread!=='nine'||line.length===3))paths.push(line);}
         for(const [y,x,axis]of [[r,w-1-c,'horizontal'],[h-1-r,c,'vertical']]){const q=at(y,x);if(p<q)mirror.push({a:p,b:q,axis});}
         for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const q=at(r+dr,c+dc);if((dr||dc)&&q&&p<q)neighbors.push({a:p,b:q});}
         for(const [dr,dc]of [[1,2],[1,-2],[-1,2],[-1,-2],[2,1],[2,-1],[-2,1],[-2,-1]]){const q=at(r+dr,c+dc);if(q&&p<q)knights.push({a:p,b:q});}
@@ -230,6 +273,13 @@ function jyQuestionProfile(question){
       if(spread==='grand'){paths.push([33,34,35,36]);mirror.push({a:33,b:36,axis:'tail'},{a:34,b:35,axis:'tail'});neighbors.push({a:33,b:34},{a:34,b:35},{a:35,b:36});}
     }else throw Error('沒有明列合法雷諾曼布局。');
     const adjacent=[],segments=[];paths.forEach((p,branch)=>{for(let i=0;i<p.length-1;i++){const key=p[i]+'/'+p[i+1];if(!adjacent.some(x=>x.key===key))adjacent.push({key,from:p[i],to:p[i+1]});for(let j=i+2;j<=p.length;j++)segments.push({path:branch+1,positions:p.slice(i,j),cards:p.slice(i,j).map(k=>records[k-1].name)});}});
+    // The four short diagonal neighbours in a 3×3 are pairs, not extra three-card lines.
+    if(spread==='nine')for(const {a,b} of neighbors){
+      if(!adjacent.some(x=>x.from===a&&x.to===b)){
+        adjacent.push({key:a+'/'+b,from:a,to:b});
+        segments.push({path:null,positions:[a,b],cards:[records[a-1].name,records[b-1].name]});
+      }
+    }
     // Grand Tableau reading aids (houses, significators' square of nine, corners). Position
     // geometry only; meanings stay with the reader. Row/column facts are computed so the
     // AI does not have to re-derive the grid.
@@ -241,7 +291,7 @@ function jyQuestionProfile(question){
       const view=id=>{const r=byId(id);if(!r)return null;const pos=r.index,g=cell(pos),around={};if(pos<=main)for(const [k,dr,dc]of dirs){const q=at(g.row+dr,g.col+dc);if(q)around[k]=records[q-1].name;}return {id,name:r.name,position:pos,row:g.row,col:g.col,around};};
       tableau={width:w,mainCount:main,houses:records.map(r=>({house:r.index,houseName:byId(r.index)?.name||null,card:r.name,cardId:r.id})),ownHouses:records.filter(r=>r.id===r.index).map(r=>r.name),
         significators:[28,29].map(view).filter(Boolean),corners:(spread==='grand'?[1,8,25,32]:[1,9,28,36]).map(p=>records[p-1].name),
-        cells:records.map(r=>({id:r.id,name:r.name,position:r.index,...cell(r.index)})),policy:'格號即宮號（第N格是第N號牌的宮）；指示牌九宮格：左為已發生、右為將來、上為想法意識、下為潛在或根基；距離以同盤格數計，1為貼身。'};
+        cells:records.map(r=>({id:r.id,name:r.name,position:r.index,...cell(r.index)})),policy:'格號即宮號（第N格是第N號牌的宮）；指示牌及主題牌先看周圍組合。距離以主盤格數計，1為相鄰；獨立尾排不與主盤計距。'};
     }
     return {records,paths,adjacent,segments,mirror,knights,neighbors,tableau,commonContext:spread==='choice'?4:null,methodData:copy(d.methodData||d.nativeMethodData),geometry:copy(d.geometry),policy:'本布局實算全部合法連續片段、鏡像、鄰接與騎士步；8×4主盤與尾排分開，不跨接選項分線。'};
   }
@@ -416,12 +466,67 @@ function jyQuestionProfile(question){
     add('OOTK五輪資料結束與完整性核對',manifests);
     return lines.join('\n\n');
   }
+  // The temple register stores text features. A marker alone cannot tell
+  // whether a date is favourable or even whether a clause has been negated.
+  const categoryHints={supportive:'有利字眼',caution:'有提醒或阻力',conditional:'有條件字眼',
+    limited:'有範圍限制',waiting:'涉及先後或等待',effort:'須留意主動作為',harmony:'提及和合',assistance:'提及協助'};
+  function oracleFeatureText(row){
+    const tokens=arr(row.traditionalTimingTokens);
+    return arr(row.textFeatureTags).map(t=>categoryHints[t]).filter(Boolean)
+      .concat(tokens.length?['時間字「'+tokens.join('、')+'」未標明吉凶或日期']:[]).join('、')||'只確認有此欄，無可判方向的摘要';
+  }
+  // Editorial paraphrases keyed to the verified supplement edition, not
+  // generic replacements for an identically numbered poem from another temple.
+  const supplementNotes={
+    2:{求財:'前段財源較旺，後續未必持續。',功名:'有再試而成的意思，提到秋天，不能據此斷定哪天上榜。',經商:'交易有利，能否持續進帳還要分開看。',移居:'對搬遷持保留態度。',失物:'要及早仔細尋找，拖久較難找回。',出外:'春夏與秋冬分開看，前者較有利。'},
+    5:{求財:'財的部分有阻力，要等時機。',經商:'開始有利，後面另有他人幫助的意思。',移居:'遷居較不利。',失物:'仔細找仍有希望，久拖不利。'}
+  };
+  function oracleTopics(question,categories,number){
+    const q=String(question||''),profile=jyQuestionProfile(q),f=profile.facets||{};
+    // Select the requested event, not an incidental participant like a boss,
+    // family member or customer. Keep separate questions about distinct outcomes.
+    const conditions=[
+      [f.clinical||/生病|病情|復健|服藥|看醫生|健康/.test(q),'治病'],
+      [f.legal||/訴訟|提告|官事/.test(q),'官事'],
+      [f.lost||/遺失|失物|弄丟|尋回物品/.test(q),'失物'],
+      [/求子|求兒|備孕/.test(q),'求兒'],[/懷孕|孕期|生產順利/.test(q),'六甲'],
+      [/搬家|移居|搬去|搬到|搬回|搬遷|遷居|定居/.test(q),'移居'],
+      [/上榜|筆試|口試|證照|升遷|升職|晉升|提拔|考試|錄取|功名|面試|升學|轉正|當上主管/.test(q),'功名'],
+      [/生意|開店|攤位|營業|經商|賣場|業績|訂單|營收|銷量|出貨|客源|成交|創業|做買賣|網拍|進貨/.test(q),'經商'],
+      [f.payment||isFinancialQuestion(q)||/調薪|加薪|薪資|薪水|獎金|分紅|收入|收款|到帳|入帳|年終(?!聚餐|晚宴|考核|尾牙).{0,8}(?:發|領|拿|錢|多少)/.test(q),'求財'],
+      [/結婚|婚姻|求婚|婚約|婚事/.test(q),'婚姻'],
+      [/遠信|回信|書信|回覆訊息|收到回覆/.test(q),'遠信'],
+      [/尋人|(?:家人|孩子|小孩|親人|爸爸|媽媽|父親|母親|阿公|阿嬤|長輩|朋友).{0,6}(?:走失|失蹤|走丟|不見了)|找回(?:家人|親人|孩子)/.test(q),'尋人'],
+      [/出國|旅行|出遠門|出差|出外/.test(q),'出外'],
+      [/蓋房|建屋|築室|建房/.test(q),'築室'],
+      [/農作|農耕|耕作|收成/.test(q),'耕作'],
+      [/養魚|作塭|養殖/.test(q),'作塭'],
+      [/魚苗/.test(q),'魚苗'],[/六畜|家畜|養牛|養羊|養豬/.test(q),'六畜'],
+      [/捕魚|討海/.test(q),'討海'],[/航行|搭船|行舟/.test(q),'行舟'],
+      [/求雨|何時下雨/.test(q),'求雨'],[/祖墳|墳墓/.test(q),'墳墓'],
+      [/家運/.test(q),'家運'],[/月運|月令|這個月的運勢/.test(q),'月令'],
+      [/歲君|年運|流年運勢/.test(q),'歲君'],[/來人|訪客|客人會來/.test(q),'來人']
+    ];
+    let names=conditions.filter(([ok])=>ok).map(([,name])=>name);
+    // Health takes precedence over family, and a missing wallet is a lost item.
+    if(f.lost&&!f.payment&&!/財運|賺錢|收入|薪水/.test(q))names=names.filter(x=>x!=='求財');
+    if(/懷孕|備孕|求子/.test(q)&&!/症狀|治療|看醫生|藥|病情|住院|手術/.test(q))names=names.filter(x=>x!=='治病');
+    if(names.includes('尋人')&&!/錢包|失物|遺失|弄丟|手機|手錶|鑰匙/.test(q))names=names.filter(x=>x!=='失物');
+    if(!names.length&&/家人|家事|家裡|一家人/.test(q))names.push('家事');
+    if(!names.length&&/工作|做事|作事|辦事|事業|計畫|計劃/.test(q))names.push('作事');
+    if(!names.length&&/凡事|整體運勢/.test(q))names.push('凡事');
+    return names.flatMap(name=>{
+      const row=arr(categories).find(p=>p.name===name);
+      if(!row)return [];
+      return [{name,present:!!row.present,detail:row.present?((root.JYOracleRegister?.profile==='DONGHAI_60_WITH_XIANGSHAN_5_POEM'&&supplementNotes[number]?.[name])||oracleFeatureText(row)):'本版此欄空缺，不借用其他廟本。'}];
+    });
+  }
   function oracle(p){
     if(!p||!Number.isInteger(p.n)||!p.g||typeof p.p!=='string'||!p.sourceUrl)throw Error('籤詩原文、版本或出處缺漏。');
     const r=root.JYOracleRegister&&root.JYOracleRegister.get(p.n),normalize=s=>s.replace(/[\s，。；]/g,'');
     if(!r)throw Error('本籤的逐首覆核資料未載入。');
     if(p.g!==r.ganzhi||normalize(p.p)!==normalize(r.canonicalPoem)||p.sourceUrl!==r.poemSource)throw Error('籤號、干支、原詩或來源與本版不符，不套用同號解說。');
-    return {number:p.n,ganzhi:p.g,poem:p.p,source:p.sourceUrl,sourceNote:p.sourceNote,version:root.JYOracleRegister.version,profile:root.JYOracleRegister.profile,lines:p.p.split(/[\n，。；]/).map(x=>x.trim()).filter(Boolean).map((text,i)=>({index:i+1,text,conditionWords:Array.from(text.matchAll(/若|如|待|須|莫|勿|免|且|但|方|到|逢/g)).map(x=>({word:x[0],offset:x.index}))})),reading:{direction:r.direction,summary:r.summary,premises:r.premises,domainNotes:r.domainNotes},categories:r.categories,storyTitles:r.storyTitles,storyStatus:r.storyStatus,supplementSource:r.supplementSource,sourceAudit:r.sourceAudit,sourceSHA256:r.sourceSHA256,policy:root.JYOracleRegister.policy};
+    return {number:p.n,ganzhi:p.g,poem:p.p,source:p.sourceUrl,sourceNote:p.sourceNote,version:root.JYOracleRegister.version,profile:root.JYOracleRegister.profile,lines:r.canonicalPoem.split(/[\n，。；]/).map(x=>x.trim()).filter(Boolean).map((text,i)=>({index:i+1,text,conditionWords:Array.from(text.matchAll(/若|如|待|須|莫|勿|免|且|但|方|到|逢/g)).map(x=>({word:x[0],offset:x.index}))})),reading:{direction:r.direction,summary:r.summary,premises:r.premises,domainNotes:r.domainNotes},categories:r.categories,storyTitles:r.storyTitles,storyStatus:r.storyStatus,supplementSource:r.supplementSource,sourceAudit:r.sourceAudit,sourceSHA256:r.sourceSHA256,policy:root.JYOracleRegister.policy};
   }
-  root.JYNativeCards=Object.freeze({tarot,lenormand,ootk,oracle,ootkToPrompt,ootkLayerEvidence,ootkReadingVersion:OOTK_READING_VERSION,ootkRules:OOTK_RULES});
+  root.JYNativeCards=Object.freeze({tarot,lenormand,ootk,oracle,oracleTopics,oracleFeatureText,ootkToPrompt,ootkLayerEvidence,ootkReadingVersion:OOTK_READING_VERSION,ootkRules:OOTK_RULES});
 })(typeof window==='undefined'?globalThis:window);

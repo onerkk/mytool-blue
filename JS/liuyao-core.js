@@ -163,6 +163,7 @@ function financialSubject(question) {
   var noun = q.match(/[財财]|[錢钱](?!包)|收入|[獲获]利|利[潤润]|投[資资]|付款|[費费]用|[營营]收|[現现]金|金[額额]|[賺赚]|尾款|頭款|貨款|押金|訂金|定金|退款|帳款|應收款|房貸|核貸|撥款|回款|收款|成本|售[價价]|[價价]格|股[價价]|[經经][濟济]|[賠赔][償偿]|中[獎奖]|彩券|[發发]票|彩金|[獎奖]金|年[終终][獎奖]|退休金|退休俸|月退俸|[資资]遣[費费]|薪[資资水酬]|工[資资]|月薪|底薪|加薪|[調调]薪|分[紅红]|[紅红]利|津[貼贴]|[補补]助金|存款|[儲储]蓄|[報报]酬|股利|股息|欠款|[還还]款|[負负][債债]|借[貸贷]|[貸贷]款/);
   if (noun) return noun[0];
   // 年終 can be a date. Treat the shorthand as compensation when it is being paid or measured.
+  if (/(?:發給|給|發放|補發|領取|領到|拿到)(?:我|我們|員工)?(?:今年|明年|去年|這筆|一筆|一份|幾個月|的){0,2}年[終终](?!聚餐|晚宴|尾牙|活動|會議|考核|評鑑|聚會|報告|表單)|年[終终](?:能不能|能否|能|會不會|到底|還|預計|可不可以){0,3}(?:拿得到|領得到|入帳|到帳|發下來|有幾個月)/.test(q))return '年終';
   var bonus = q.match(/年[終终](?=(?:可以|可能|大概|大約|大约|大致|[會会能可])*(?:[領领拿發发給给]到?|有多少|多少|幾個月|几个月|比去年|[入到]帳))|(?:[領领拿發发給给]到?|有沒有|有没有|有|沒|没)(?:今年|明年|去年|多少|多少的|我的|的)?(年[終终])(?!聚餐|晚宴|尾牙|活動|活动|會議|会议|考核|評鑑|评鉴|聚會|聚会)/);
   return bonus ? (bonus[1] || bonus[0]) : '';
 }
@@ -193,12 +194,15 @@ function isFinancialAmountQuestion(question) {
 
     var career=[],careerOutcome=/(?:上班|值班|輪班|交接|代班|調班|出勤|求職|調職|應聘|應徵|調任|轉調|找工作|錄取|面試|升遷|升職|職位|主管|考公職|轉職|換工作|失業|裁員|辭職|聘用|offer|官司|訴訟|工作.{0,8}(?:找到|保住|穩定|去留|發展)|事業.{0,8}(?:發展|升遷|去留)|副業.{0,8}(?:發展|去留|做下去|擴大))/i;
     evidenceHit([careerOutcome],q,120,'職位／功名結果',career);
+    if(!career.length)evidenceHit([/請假|休假|准假|核假|排班|換班|加班(?!費)|被(?:公司)?(?:解雇|解僱|開除|資遣|裁掉)|丟(?:掉)?工作|留任|晉升|升官|升等|考上|及第|上榜/],q,120,'職位／出勤結果',career);
     if(/(?:工作(?!簽證|許可|證明)|職場|事業)/.test(q)&&!career.length)career.push({label:'職業事項',weight:95,match:(q.match(/(?:工作|職場|事業)/)||[''])[0]});
     else if(/副業/.test(q)&&!career.length)career.push({label:'副業情境',weight:60,match:'副業'});
     add('career-status','career','官鬼','事情用神',career);
 
     var document=[],documentOutcome=/(?:簽證|護照|協議書?|租期|續租|租屋申請|工作許可|公文書|學測|統測|筆試|合約|簽約|契約|租約|證照|證書|文書|文件|申請|核准|許可|房屋|房子|住宅|不動產|考試|成績單|通知書|公文)/;
-    evidenceHit([documentOutcome],q,110,'文書／房屋事項',document);add('document-property','document','父母','事情用神',document);
+    evidenceHit([documentOutcome],q,110,'文書／房屋事項',document);
+    if(!document.length)evidenceHit([/錄取通知(?!書)|成績通知|論文|准考證/],q,110,'文書／房屋事項',document);
+    add('document-property','document','父母','事情用神',document);
 
     var relationship=[],relationshipOutcome=/(?:交往|在一起|感情|現任|女友|男友|伴侶|另一半|對象|喜歡我|愛我|愛上|曖昧|告白|結婚|婚姻|復合|分手|正緣|桃花|對方.{0,8}(?:想|願意|態度)|我們.{0,8}(?:關係|發展)|合作.{0,8}(?:成|順利|意願))/;
     evidenceHit([relationshipOutcome],q,125,'雙方互動／關係結果',relationship);add('counterparty-relationship','relationship','世應','雙方對接',relationship);
@@ -216,11 +220,11 @@ function isFinancialAmountQuestion(question) {
       add('trade-order','trade','世應','買賣雙方對接',trade);
     }
 
-    var child=[],childOutcome=/(?:孩子|小孩|女兒|兒子|子女|懷孕|受孕|生子|寶寶)/;
+    var child=[],childOutcome=/(?:孩子|小孩|小朋友|女兒|兒子|子女|懷孕|受孕|生子|寶寶)/;
     evidenceHit([childOutcome],q,125,'子女／晚輩事項',child);add('children','kin','子孫','明示親屬',child);
     var sibling=[],siblingOutcome=/(?:兄弟|姊妹|姐妹|哥哥|弟弟|姊姊|姐姐|妹妹|同輩手足)/;
     evidenceHit([siblingOutcome],q,125,'手足／同輩事項',sibling);add('siblings','kin','兄弟','明示親屬',sibling);
-    var parent=[],parentOutcome=/(?:父母|爸爸|媽媽|父親|母親|爸媽|長輩)/;
+    var parent=[],parentOutcome=/(?:父母|爸爸|媽媽|父親|母親|爸媽|長輩|(?:我|家|幫|替|問|陪|^)[爸媽](?!咪)|爺爺|奶奶|外公|外婆|祖父|祖母|岳父|岳母)/;
     evidenceHit([parentOutcome],q,125,'父母／長輩人物',parent);add('parents','kin','父母','明示親屬',parent);
 
     var intimacy=/3\s*p|做愛|性愛|性行為|性交|性關係|肉體(?:關係|桃花)|約炮|群交/i.test(q),
@@ -240,7 +244,15 @@ function isFinancialAmountQuestion(question) {
       if(hasWealth&&amount)high=high.filter(function(f){return f.domain==='wealth'||(f.score>=120&&f.domain!=='career');});
       frames=high;
     }else frames=[];
-    if(health.length){var kin=frames.filter(function(f){return f.domain==='kin';});if(kin.length)frames=frames.filter(function(f){return f.id!=='self-health';});}
+    if(health.length){
+      var kin=frames.filter(function(f){return f.domain==='kin';});
+      // 代問病情不可硬指本人。當題目同時提到家人與自己，以明示的病人為準。
+      var selfNamed=/(?:我自己|我本人|我)(?:的|也|現在|最近|這次|已經|因為|一直|很|要|需要|能|會|何時|什麼時候){0,3}(?:健康|身體|開刀|就醫|用藥|停藥|病情|生病|疾病|症狀|手術|治療|康復|痊癒|住院|疼痛|不舒服)/.test(q);
+      if(!selfNamed&&(kin.length||/先生|太太|丈夫|妻子|老公|老婆|寵物|貓|狗|朋友|男友|女友|同事|他|她/.test(q))){
+        frames=frames.filter(function(f){return f.id!=='self-health';});
+        if(!kin.length&&!/丈夫|妻子|老公|老婆|寵物|貓|狗/.test(q)&&!frames.some(function(f){return f.relative==='世應';}))frames.push({id:'other-health',domain:'health',relative:'應',role:'代問者所指的另一方，須確認人物',score:115,evidence:health});
+      }
+    }
     var seen={},resolved=[];frames.sort(function(a,b){return b.score-a.score;}).forEach(function(f){var key=f.relative+'|'+f.role;if(!seen[key]){seen[key]=1;resolved.push(f);}});
     return {question:q,status:resolved.length?'resolved':'unresolved',frames:resolved,facets:{amount:amount,timing:/何時|什麼時候|多久|哪天|哪月|哪年|期限|月底|本月|今天|明天|今年|明年/.test(q),intimacy:intimacyFacet}};
   }
@@ -255,15 +267,15 @@ function isFinancialAmountQuestion(question) {
       ['官鬼',/功名|官府|丈夫|先生的|老公|盜賊|賊盜|失竊|邪祟|鬼神/,'夫／功名／拘束'],
       ['兄弟',/結拜兄弟|族兄|族弟|堂兄|堂弟|表兄|表弟|姊妹|姐妹|兄弟/,'同輩'],
       ['妻財',/妻子|老婆|妻妾|婢女|僕役|僕人|珠寶|錢包|皮夾|貨財|倉庫/,'妻／財物／役使'],
-      ['妻財',/她(?=.{0,10}(?:喜歡|愛|在一起|交往|復合|對我|想我|單身|對象|男友|結婚|告白|感情))|女友|女朋友|前女友|女方|女同事|女工程師|女主管|女老闆|女生|女性|女孩|女人|異性女|那位小姐|未婚妻/,'女方人物：男占女以妻財為用（婚戀通例，世應另看雙方互動）'],
-      ['官鬼',/男友|男朋友|前男友|男方|男同事|男工程師|男主管|男老闆|男生|男性|男孩|男人|異性男|未婚夫/,'男方人物：女占男以官鬼為用（婚戀通例，世應另看雙方互動）'],
+      ['妻財',/她(?=.{0,10}(?:喜歡|愛|在一起|交往|復合|對我|想我|單身|對象|男友|結婚|告白|感情))|女友|女朋友|前女友|女方|女同事|女工程師|女主管|女老闆|女生|女性|女孩|女人|異性女|那位小姐|未婚妻/,'女方人物候選（傳統男占女時參看，未明示雙方關係先看世應）'],
+      ['官鬼',/男友|男朋友|前男友|男方|男同事|男工程師|男主管|男老闆|男生|男性|男孩|男人|異性男|未婚夫/,'男方人物候選（傳統女占男時參看，未明示雙方關係先看世應）'],
       ['子孫',/女婿|姪子|姪女|侄子|侄女|外甥|門生|醫藥|藥物|藥品|僧人|和尚|道士|兵卒|忠臣|良將|六畜|禽獸|寵物|狗|貓/,'晚輩／醫藥／六畜']
     ],out=[];
     // Workplace titles don't establish a romantic role. Keep explicit relationship questions.
     var roleQuestion=/感情|曖昧|戀|交往|喜歡|愛我|愛上|追求|告白|在一起|對象|結婚|心意|單身|桃花|約會|親密|復合|分手|好感/.test(q)
       ?q:q.replace(/[男女](?:同事|工程師|主管|老闆)/g,'');
     rules.forEach(function(r){var m=roleQuestion.match(r[1]);if(m)out.push({relative:r[0],role:r[2],match:m[0],source:TARGET_SOURCE});});
-    if(/單身|有沒有(?:男|女)?(?:朋友|對象|伴侶|另一半)|有(?:男|女)友|有對象|死會|已婚|結婚了|名花有主|心有所屬/.test(q))out=out.map(function(x){return x.relative==='妻財'||x.relative==='官鬼'?Object.assign({},x,{role:x.role+'；問有無對象（通行斷法）：用神與他爻相合或被合住、或有生合用神之爻發動，多主心有所屬；用神獨靜無合，多主暫無對象'}):x;});
+    if(/單身|有沒有(?:男|女)?(?:朋友|對象|伴侶|另一半)|有(?:男|女)友|有對象|死會|已婚|結婚了|名花有主|心有所屬/.test(q))out=out.map(function(x){return /方人物/.test(x.role)?Object.assign({},x,{role:x.role+'。合或獨靜僅供辨別牽繫，不能據此確認婚姻狀態或第三人'}):x;});
     if(/姑姨|我的姑姑|我的阿姨/.test(q))['父母','兄弟'].forEach(function(k){out.push({relative:k,role:'姑姨：章內兩處列法不同，需明示輩分',match:'姑姨',source:TARGET_SOURCE,ambiguous:true});});
     if(/姊丈|姐夫|妹夫/.test(q)){out=out.filter(function(x){return x.relative!=='兄弟';});out.push({relative:'世',role:'姊丈妹夫：作者案語以世爻取用',match:(q.match(/姊丈|姐夫|妹夫/)||[])[0],source:TARGET_SOURCE,variant:'章末作者驗例；前段兄弟通則另保留',alternative:'兄弟'});}
     return out.filter(function(x,i,a){return a.findIndex(function(y){return y.relative===x.relative&&y.role===x.role;})===i;});
@@ -282,7 +294,7 @@ function isFinancialAmountQuestion(question) {
     frames.forEach(function(f){if(candidates.indexOf(f.relative)<0)candidates.push(f.relative);});
     if(frames.some(function(f){return f.domain==='career';}))targets.push(structuredTarget('世','本人承受與出勤取捨','context','self-capacity'));
     if(frames.some(function(f){return f.domain==='wealth';}))targets.push(structuredTarget('世','問卜者承接','context','self-receipt'));
-    if(frames.some(function(f){return f.domain==='health'&&f.relative==='世';}))targets.push(structuredTarget('官鬼','病勢參照','context','illness-factor'));
+    if(/健康|身體|開刀|就醫|用藥|停藥|病情|生病|疾病|症狀|手術|治療|康復|痊癒|住院|疼痛|不舒服/.test(parsed.question))targets.push(structuredTarget('官鬼','病勢參照，不能作診斷','context','illness-factor'));
     var intimate=parsed.facets&&parsed.facets.intimacy,coverageNote=intimate&&intimate.present?
       (intimate.additionalParticipantMentioned?'本題含明示性行為及額外參與者；一般雙方互動已映射為世應，但額外參與者尚未有角色對應，不能據此視為其同意或事件已完整解析。':'本題含明示性情境；一般雙方互動已映射為世應，但這不等同性意願、同意或事件發生已完整解析。'):null;
     return {mode:'resolved',status:frames.length>1?'multiple':'resolved',primary:frames[0].relative,candidates:candidates,targets:targets,intent:parsed,
@@ -368,14 +380,17 @@ function isFinancialAmountQuestion(question) {
     function civil(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))throw new Error('應期範圍請使用 YYYY-MM-DD');var ms=Date.parse(s+'T00:00:00Z');if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==s)throw new Error('應期日期無效');return ms;}
     var calendarCore=root.BaziCalendarCore||(typeof module!=='undefined'&&module.exports?require('./bazi-calendar-core.js').BaziCalendarCore:null);
     var stated=explicit?null:calendarCore?.questionDateRange(question,wall.year);
+    var relative=explicit||stated?null:calendarCore?.relativeQuestionRange?.(question,new Date(today).toISOString().slice(0,10));
     if(explicit){start=explicit.start?civil(explicit.start):today;end=civil(explicit.end);why='明示日期範圍';}
     else if(stated){start=civil(stated.startDate);end=civil(stated.endDate);why='原題明示的日期範圍';}
+    else if(relative){start=civil(relative.startDate);end=civil(relative.endDate);why='按起卦地日期換算「'+relative.term+'」';}
     else{var q=String(question||''),m=q.match(/(?:未來|接下來|今起|這)\s*(\d{1,3})[天日]/);if(m&&Number(m[1])>0){end=today+(Number(m[1])-1)*86400000;why=m[0];}
       else if((m=q.match(/(?:未來|接下來|這)\s*([一二兩三四1-4])(?:個)?(?:週|星期)/))){var weeks={'一':1,'二':2,'兩':2,'三':3,'四':4}[m[1]]||Number(m[1]);end=today+(weeks*7-1)*86400000;why=m[0];}
       else if(/下個月|下月/.test(q)){start=Date.UTC(wall.year,wall.month,1);end=Date.UTC(wall.year,wall.month+1,0);why='下個民用月';}
       else if(/月底|這個月|本月/.test(q)){end=Date.UTC(wall.year,wall.month,0);why='本月截至月底';}
       else if((m=q.match(/(\d{4}-\d{2}-\d{2})\s*(?:之前|以前|前|為止|截止)/))){end=civil(m[1]);why=m[0];}}
     if(end===null)return {status:'unspecified',dates:[],note:'未給期限，不自造精確應期。'};
+    if(relative&&(end-start)/86400000>365)return {status:'unspecified',dates:[],note:'原題期限超出單次逐日查核範圍，保留原題，不以較短範圍代替。'};
     if(start<today||end<start||(end-start)/86400000>365)throw new Error('應期範圍須自起卦當日起，且不超過 366 日');
     return {status:'bounded',start:new Date(start).toISOString().slice(0,10),end:new Date(end).toISOString().slice(0,10),basis:why,startMs:start,endMs:end};
   }
@@ -434,11 +449,16 @@ function isFinancialAmountQuestion(question) {
     });
     var window=parseWindow(result.question,date,input.timeWindow),timing={window:window,status:window.status,candidates:[],inspectedDays:[],policy:'實際所選日界、交節瞬間分段。原課月破與未來月破分開，條件觸發日不等於事件發生。'};
     if(window.status==='bounded'){
+      // 同一對旬空支每六十日重現。只標記離開起卦當旬的那一天，
+      // 即使所問範圍從數月後才開始，也不可把後來的交旬稱為首次。
+      var cast=localTimeAt(Date.parse(date.instant),date.timezoneOffset==null?8:date.timezoneOffset);
+      var castLabel=Date.UTC(cast.year,cast.month-1,cast.day)+(date.dayBoundaryMode==='ZI_HOUR_23'&&cast.hour>=23?86400000:0);
+      var firstExit=castLabel+(10-GAN.indexOf(date.day[0]))*86400000;
       for(var ms=window.startMs;ms<=window.endMs;ms+=86400000){
         var label=new Date(ms).toISOString().slice(0,10),segments=calendarSegments(label,date),all=[];
         segments.forEach(function(cal){var w=localTimeAt(Date.parse(cal.start)-1000,date.timezoneOffset==null?8:date.timezoneOffset),previous=calendar(Object.assign({},w,{timezoneOffset:date.timezoneOffset,dayBoundaryMode:date.dayBoundaryMode})),triggers=[];
           targets.forEach(function(t){t.candidates.forEach(function(u){var l=u.hidden?lines[u.position-1].hidden:lines[u.position-1],links=branchLinks(u.branch,cal.day[1]),state=l.states,why=[],future=states(l,cal);
-            if(state.void&&!cal.voidBranches.includes(u.branch)&&previous.voidBranches.includes(u.branch))why.push('首次出原旬候選');
+            if(state.void&&ms===firstExit&&!cal.voidBranches.includes(u.branch)&&previous.voidBranches.includes(u.branch))why.push('首次出原旬候選');
             if(state.monthBroken){if(links.same)why.push('原課月破逢值');if(links.combine)why.push('原課月破逢合');if(cal.monthBranch!==date.monthBranch&&previous.monthBranch===date.monthBranch)why.push('首次進入新節令月');}
             if(l.moving){if(links.same)why.push('動爻逢值');if(links.combine)why.push('動爻逢合');if(l.changed&&cal.day[1]===l.changed.branch)why.push('變支逢值');}
             else {if(links.same)why.push('靜爻逢值');if(links.clash)why.push('靜爻逢沖');}
