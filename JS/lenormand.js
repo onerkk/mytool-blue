@@ -2,7 +2,7 @@
 /* Local answer planning and review. No network, random draws or chart mutation. */
 (function installReadingWorkflow(root){
   'use strict';
-  var VERSION='2.7.0';
+  var VERSION='2.8.0';
   // Reinstallation is stateless and keeps direct CommonJS imports usable even
   // after an embedded standalone copy has populated the global API.
   var SINGLE_FOOTER='[逛靜月之光水晶能量館｜蝦皮賣場](https://shopee.tw/a50h95648d?tab=shop)';
@@ -491,18 +491,48 @@ function isFinancialAmountQuestion(question) {
     return ['【本題處境與決策核對】',JSON.stringify({stage:s.stage,distinctions:s.distinctions,check:s.checks.map(function(x){return x.question;}),branches:s.branches,lexicalUncertainty:s.lexicalUncertainty}),
       '先從本法有效資料判斷較像個人消耗、外在責任還是兩者拉扯，並保留相反依據。有人接手與無人接手的後果須分開；不知道的現場資訊，用一個切題的核對問題或條件句交代，仍完成其餘解讀。'+s.boundary].join('\n');
   }
+  // Read the requested event independently from a reported, hypothetical or
+  // declined action. Never use a declarative-looking question as permission.
+  function decisionGuide(question,notes) {
+    const p=jyQuestionProfile(question),f=p.facets, choices=p.decisions||[];
+    const lines=[],has=kind=>choices.some(d=>d.kind===kind);
+    const intimacy=!!f.intimacyConsent;
+    const personal=intimacy||f.partnerDecision||f.invitation||f.personalDecision;
+    if(intimacy){
+      const discussion=choices.some(d=>d.kind==='intimacy'&&d.scope==='discussion');
+      lines.push('〔親密意願〕'+(discussion?'只答所問的那一步。':'只依本法能判的範圍說這項提議能否談成。')+
+        '願意聽、願意聊與自願參與分開。無法確認誰在顧慮時，判提議能否成，不編誰害怕什麼。任何人當下的拒絕或撤回都要尊重，不能用盤象替人同意。');
+    }
+    if(has('partner')||(!intimacy&&f.partnerDecision)){
+      const living=/同居|一起住|共同生活|住在一起|搬來跟|住到一起/.test(question);
+      lines.push('〔伴侶意願〕'+(living?'想一起住、談妥安排、真的搬入，原題問哪一步就答哪一步。':'辨清對這件提議的態度與真的答應。')+'關係親近不足以推定對方點頭。');
+    }
+    if(f.invitation)lines.push('〔邀約〕依邀請人和受邀者讀，分清願意聊、答應赴約、如期出現。');
+    if(f.cooperation)lines.push('〔合作〕口頭支持、願意分工與確實履行分開看，不把共事解成婚戀。');
+    if(f.personalDecision&&!intimacy&&!f.partnerDecision&&!f.invitation)lines.push('〔個人意願〕按原句看誰對哪件事表態。沒說明原因就不替他編動機。');
+    if(f.permission)lines.push('〔核准〕'+(personal||f.cooperation||f.payment?'只論原題涉及職權的那件事。':'')+'區分承辦態度、口頭允諾及正式核准。');
+    if(personal){
+      if(choices.some(x=>x.scope==='discussion'))lines.push('只同意談的那一部分，不能延伸到行動。');
+      if(notes||choices.some(x=>x.stance!=='unknown'))lines.push('照本人最新明說的答覆和範圍判。假設、轉述的猜想、過去同意及沒有拒絕，都不能當成現在的同意。');
+    }
+    if(new Set(choices.map(d=>d.kind)).size>1)lines.push('不同子題逐一對回做決定的人與原句條件。一方的態度不能替另一方作決定，有先後條件才按次序讀。');
+    return lines.join('');
+  }
   function nativeFocus(options){
     options=options||{};var q=String(options.question||''),p=options.plan||plan({method:options.method||'vedic',question:q,notes:options.notes}),domains=Array.from(new Set((p.domains||[]).map(function(d){return d==='work'?'career':d;})));
     var aspects=[],houses=[],divisions=[1,9],allDivisions=/(?:所有|全部|完整十六|16|十六|二十|20).{0,8}分盤/.test(q);
     function add(id,why,hs,ds){aspects.push({id:id,reason:why,houses:hs||[]});houses=houses.concat(hs||[]);divisions=divisions.concat(ds||[]);}
     if(domains.includes('finance'))add('finance','原句問金額、財務、收入或財務負擔',[2,11,6,8,12],[2]);
-    if(!jyQuestionProfile(q).facets.workplaceRomance&&(domains.includes('career')||domains.includes('commerce')||/轉調|調職|調任|轉任|留任|留在原部門|換部門|內部轉職|主管|升遷|帶新人|帶教|維修工單|交接班|任務分工/.test(q)))add('career','原句問工作、經營、客戶、合作或副業',[3,7,10,11],[10]);
+    const scope=jyQuestionProfile(q).facets;
+    if(!scope.workplaceRomance&&(!scope.invitation||scope.career||scope.permission)&&(domains.includes('career')||domains.includes('commerce')||/轉調|調職|調任|轉任|留任|留在原部門|換部門|內部轉職|主管|升遷|帶新人|帶教|維修工單|交接班|任務分工/.test(q)))add('career','原句問工作、經營、客戶、合作或副業',[3,7,10,11],[10]);
+    if(scope.papers&&/簽約|合約|契約|租約|續約|簽署/.test(q))add('contract','先核彼此條件與文書約定，再看履行',[3,7],[]);
     if(p.situation?.workDecision)add('work-obligations','出勤取捨須核日常責任與可用支援；宮位不是實到人力資料',[1,6,10,11],[]);
     if(domains.includes('collaboration'))add('collaboration','共事與分工，按雙方實際職責讀，不代入婚配',[7,10,11],[]);
+    if(domains.includes('invitation')&&!domains.includes('relationship'))add('invitation','看邀請與回應，不將見面當承諾',[1,7,11],[]);
     if(domains.includes('relationship')||domains.includes('intimacy'))add('relationship','原句問關係或互動',[1,5,7],[9]);
     if(/子女|兒子|女兒|孩子|小孩|生育|備孕|懷孕|生孩子|生小孩|養育/.test(q))add('children','原句問子女、生育或養育',[2,5,9],[7]);
     if(/爸媽|父母|原生家庭|爸爸|媽媽|父親|母親/.test(q))add('parents','原句明示父母',[4,9],[12]);
-    if(/居住|房屋|買房|住宅/.test(q)||jyQuestionProfile(q).facets.relocation)add('home','原句問居所或移居',[4,12],[4]);
+    if(/居住|房屋|買房|住宅|同居|住在一起|一起住|住到一起/.test(q)||jyQuestionProfile(q).facets.relocation)add('home','原句問居所或移居',[4,12],[4]);
     if(domains.includes('study'))add('study','原句問學習、教育或考試',[4,5,9],[24]);
     if(domains.includes('health'))add('health','原句明示健康或醫療，不由財務壓力推定疾病',[1,6,8,12],[6,27]);
     if(/內在|精神實踐|修行|信仰/.test(q))add('spiritual','原句明示內在實踐',[1,9,12],[20]);
@@ -525,16 +555,22 @@ function isFinancialAmountQuestion(question) {
     var health=(model.queryIntent&&model.queryIntent.domains||[]).indexOf('health')>=0||(disease&&care)||clinical||/自傷|自殺/.test(q);
     var caseContext=situation(q,options.notes),domains=(model.queryIntent&&model.queryIntent.domains||[]).slice();
     var facets=jyQuestionProfile(q).facets;
-    if(facets.workplaceRomance)domains=domains.filter(d=>d!=='career'&&d!=='work');
+    if(!facets.romance&&!facets.bond&&(facets.permission||facets.payment||facets.papers&&jyDisambiguateDate(q)!==q))
+      domains=domains.filter(d=>d!=='relationship');
+    if(!facets.intimacyConsent&&!jyQuestionProfile(q).asks.intimacy)
+      domains=domains.filter(d=>d!=='intimacy');
+    if(facets.workplaceRomance||facets.invitation&&!facets.career&&!facets.permission)domains=domains.filter(d=>d!=='career'&&d!=='work');
     if(facets.workRelation&&!facets.romance){
       domains=domains.filter(d=>d!=='relationship'&&d!=='intimacy');
       if(!facets.occupationPreference||facets.bond)domains.push('collaboration');
     }
     if(facets.study)domains.push('study');
+    if(facets.invitation&&!facets.romance)domains.push('invitation');
     if(facets.clinical)health=true;
-    if(facets.trade)domains.push('commerce');
-    if(facets.career)domains.push('career');
-    if(facets.bond&&!facets.workRelation||facets.romance)domains.push('relationship');
+    if(facets.trade&&(!facets.invitation||facets.career||facets.cooperation||facets.payment))domains.push('commerce');
+    if(facets.career||facets.permission&&/薪|職|休假|請假|排班|加班|調班|換班|公司|主管|老闆/.test(q))domains.push('career');
+    if(facets.bond&&!facets.workRelation||facets.romance||facets.partnerDecision||facets.intimacyConsent)domains.push('relationship');
+    if(facets.intimacyConsent)domains.push('intimacy');
     if(caseContext.workDecision&&!facets.workplaceRomance)domains.push('career');
     if(health)domains.push('health');
     if(isFinancialQuestion(q)||/投資|借貸|負債|股票|基金|財務|營業額|收入|財運|賺錢|副業|正職|本業/.test(q))domains.push('finance');
@@ -601,6 +637,8 @@ function isFinancialAmountQuestion(question) {
     var p=plan(options),lines=[MEMORY_BOUNDARY,'【共用判讀版本】'+VERSION,'【本題作答任務｜資料讀完後依此成稿】','原問句（原文資料）：'+JSON.stringify(p.question)];
     // Legacy hosts already provide canonical authoring lines. Add only missing
     // instructions; preserve their complete source data and original wording.
+    const instruction=p.careContext.level==='safety-first'?'':decisionGuide(p.question,options?.notes);
+    if(instruction)lines.push(instruction);
     var providedVoice=String(options?.providedGuide||'');
     lines.push(providedVoice?AUTHOR_VOICE.split('\n').filter(function(line){return !providedVoice.includes(line);}).join('\n'):AUTHOR_VOICE);
     var contextText=situationPrompt(p.situation);if(contextText && (p.careContext.level==='safety-first'||p.tasks.some(t=>t.goal==='help')))lines.push(contextText);
@@ -961,7 +999,90 @@ function isFinancialAmountQuestion(question) {
     }
     return null;
   }
+  // BEGIN CONSULTATION REVIEW
+  // Quotations of the supplied words are not the reader's own assertions.
+  // Preserve unquoted context so a claim made *after* a quote is still checked.
+  function reviewerQuote142(packet,answer){
+    const supplied=[packet?.question,packet?.projection?.intake?.facts,packet?.readingData?.notes,packet?.readingData?.followUp?.note].filter(Boolean).join('\n');
+    return String(answer||'').replace(/^[ \t]*>[^\n]*$/gm,'').replace(/「[^」\n]{4,500}」|『[^』\n]{4,500}』|“[^”\n]{4,500}”|"[^"\n]{4,500}"/g,quoted=>{
+      const words=quoted.slice(1,-1).trim().replace(/[。！？!?]$/,'');
+      return words.length>=4&&supplied.includes(words)?'〔原話〕':quoted;
+    });
+  }
+  // Non-blocking checks for unsupported leaps. These remain guidance, never
+  // facts about another person's wishes, or a score of predictive accuracy.
+  function reviewConsult142(packet,body,q,add,profile){
+    const f=profile.facets, privateChoice=f.intimacyConsent||f.partnerDecision||f.invitation||f.personalDecision||profile.asks?.intimacy;
+    const reports=[q,packet.projection?.intake?.facts,packet.readingData?.notes,packet.readingData?.followUp?.note].filter(Boolean)
+      .flatMap(t=>String(t).split(/[。！；，,\n]/)).filter(s=>!/[?？]|是否|會不會|是不是|我猜|懷疑|擔心她|擔心他|假設|如果|並非|並不|沒有|還沒|可能/.test(s));
+    const lines=body.replace(/[*_~]/g,'').split(/[。！；!;\n]|但是|然而|不過/).map(s=>s.trim()).filter(Boolean);
+    const conditional=/[?？]|如果|假設|假如|倘若|舉例|比如|例如|若是|要是|^若|是否|有沒有/;
+    const denied=/不(?:代表|表示|意味|等於|能|見得|足以|是|該|要|可以|一定)|並非|無法|無從|尚未|無關|並未|不必|不需要|沒有人知道|還不能|沒有(?:證據|根據|理由|說|提到)|未必|不可(?!能)|不會(?:斷|說|認為|推論|判斷)|請勿|看不出|別把|難以斷定|不得|不宜/;
+    const unqualified=s=>!conditional.test(s)&&!denied.test(s)&&!reports.some(t=>t.includes(s));
+    const claims=lines.filter(s=>!conditional.test(s)).flatMap(s=>s.split(/但(?!凡)|反而是/)).filter(unqualified);
+    function hint(code,msg,rule,pool=claims){
+      const line=pool.find(rule);
+      if(line)add(code,msg,line);
+    }
+    if(privateChoice){
+      hint('CHECK_AGREEMENT','請區分願意談、沒有拒絕和本人明確同意。若只有談話的線索，仍需另看有沒有答應參與的依據。',s=>
+        /(?:願意|肯|能|可以|答應)(?:跟你|再|先|坐下來)?(?:討論|談|聽|聊|了解)|沒(?:有)?拒絕|不反對|沉默|沒(?:有)?說不|沒有反對|不排斥|沒有反應/.test(s)&&
+        /(?:討論|談|聽|聊|了解|拒絕|不反對|沉默|說不|排斥|反對|反應).{0,14}(?:等於|表示|代表|就是|算是|證明|意味著|所以|當作|當成|可見).{0,12}(?:同意|答應|默許|願意參與|願意試|接受了|願意做|可以繼續|會配合)(?!聊|談|討論|開口|聽)/.test(s));
+      hint('CHECK_REFUSAL','明確拒絕要按原意保留。不能靠盤象把不同意解成默許，也不建議反覆施壓。',s=>
+        /(?:拒絕|說不|不願意|說不要|不想|不同意|嘴上說不).{0,12}(?:口是心非|欲拒還迎|心裡卻想|其實(?:是|很|還是)?想|只是害羞|就是答應|等於同意)|(?:再問幾次|多問幾次|多磨幾次|繼續施壓|繼續說服).{0,8}(?:會答應|會同意|就好|會接受)/.test(s),lines.filter(unqualified));
+      if(!f.permission)hint('CHECK_PERSONAL_CHOICE','這題問一個人的意願。請直接說有沒有答應的跡象，別把私人決定寫成正式審批。',s=>/正式核准|等候審批|通過審批|走完核准流程/.test(s));
+    }
+    if(privateChoice||f.romance||profile.asks?.thirdPerson||profile.asks?.mind||f.workRelation){
+      hint('CHECK_MOTIVE','這句替對方補了具體心思。若本人沒有提供這段話，請把解讀留在本盤可見的助力或阻力，並說明另一種解釋為何較弱。',s=>{
+        if(/或許|也許|可能|推測|猜測|恐怕|較像|更像|傾向於|不排除|似乎|不確定|未明|未能/.test(s))return false;
+        const match=s.match(/(她|他|對方|伴侶|女友|男友|同事|主管|老闆|客戶)(?:之所以.{0,12}(?:是因為|就是因為)|其實|就是|內心|心[裡裏中]|真正|早就|私下|根本|一直|只|已經|正|在|會|最|想|要|很|是|的真正原因是){0,5}(害怕|怕你|擔心|吃醋|嫉妒|想要保住|保住|保護自己在|想保護自己|害你|嘴硬|不敢承認|不想失去|怕失去|在乎自己的地位|早就決定|刻意刁難|討厭你|暗戀你|愛上你|想跟你交往|想要參加|想要嘗試|想試試)/);
+        if(!match)return false;
+        return !reports.some(t=>t.includes(match[1])&&t.includes(match[2]));
+      });
+    }
+    hint('CHECK_HORIZON','這次的阻礙能說到哪段時間？請保留本題的期限，別把目前趨勢推成一輩子，也別排除沒有查到的轉機。',s=>
+      /(?:永遠|終身|一輩子|一生|這輩子|無論多久|不管多久|等多久)(?:也|都|一定|絕對|再|將|肯定){0,4}(?:不會|不可能|無法|不願意|不答應|沒機會|只能|注定|只會)|(?:時間|時機)(?:絕對|完全)(?:沒(?:有)?關係|不影響)|(?:多久|幾年|一輩子).{0,6}(?:也改變不了|都一樣不可能)/.test(s));
+    // Only an actual single line permits testing adjacency by array index.
+    // Do not apply this to grids, choice branches, compound casts or mirrors.
+    const cards=packet.readingFacts?.charts?.length===1&&packet.readingFacts.charts[0].cards;
+    if(packet.method==='lenormand'&&cards?.length&&packet.projection?.referenceSections?.some(x=>x.label.startsWith('線陣讀法'))){
+      const names=cards.map(c=>c.name),records=packet.readingData?.sections?.find(x=>x.label==='本次完整操作與牌籤作用')?.data?.records||[];
+      const explicit=packet.sourceEntries?.[0]?.chart?.cards||[];
+      const marker=/(?:指定|代表牌|抽牌前|事前).{0,14}(?:伴侶|女友|男友|主管|同事|客戶|另一半)|(?:伴侶|女友|男友|主管|同事|客戶|另一半).{0,14}(?:指定|代表牌)/;
+      hint('CHECK_CARD_ROLE','本次線陣未見這張牌預先指定為該人。用前後兩張解釋事情怎麼發展，不把一張牌直接當成某人的身分。',s=>{
+        if(reports.some(t=>marker.test(t)))return false;
+        return names.some((name,i)=>{
+          const binding=records[i]?.binding||explicit[i]?.binding||explicit[i]?.slotBinding;
+          if(!name||binding?.entity||binding?.subjectRef||records[i]?.presetSig)return false;
+          const k=s.indexOf(name);
+          return k>=0&&/^(?:牌|」)?(?:在這裡)?(?:肯定是|代表的就是|代表的是|就是|一定是|是)(?:你(?:的)?)?(?:那位)?(?:伴侶|女友|男友|主管|同事|客戶|另一半)(?!的|在|會|對)/.test(s.slice(k+name.length));
+        });
+      });
+      hint('CHECK_LINE_ORDER','請核對實際牌序「'+names.join(' → ')+'」。隔著另一張牌就不能直接當成緊鄰來讀，首尾呼應也要回到近鄰核對。',s=>{
+        if(!/緊接|緊鄰|緊挨著|相鄰|隔壁|正後方/.test(s))return false;
+        return names.some((a,i)=>{
+          if(!a||!s.includes(a))return false;
+          const tail=s.slice(s.indexOf(a)+a.length).replace(/^[」』牌\s]+/,'');
+          return names.some((b,j)=>{
+            if(!b||Math.abs(i-j)<=1)return false;
+            const k=tail.indexOf(b);
+            if(k<0||k>13)return false;
+            const between=tail.slice(0,k),after=tail.slice(k+b.length);
+            return /^(?:的)?(?:後面|旁邊)?(?:緊接|緊鄰|緊挨著|相鄰|隔壁|正後方)(?:著|的|是|就是|著是|便是|就是這張|\s|「|『)*$/.test(between)||
+              /^(?:和|與|跟|、|＋|\+|及)(?:「|『)?$/.test(between)&&/^[」牌』]*(?:兩張牌?|是|互相|彼此|直接|緊緊|在牌陣中){0,3}(?:緊鄰|相鄰)/.test(after);
+          });
+        });
+      });
+      hint('CHECK_LINE_TIME','本次線陣沒有預先分配過去、現在與未來。請從相鄰牌讀出方向，勿另派時間或推算固定日期。',s=>/(?:首張|尾牌|最後一張|第一張|第[一二三四五六七1234567]張牌?)(?:牌|就|固定|必然|一定|直接|是|代表|表示|看|掌管|對應|為|的|在){1,5}(?:過去|現在|未來|明年|下個月)(?:位|牌|時間|的結果|$)|每(?:一)?張牌(?:等於|代表|算)(?:一|1)(?:天|週|個月|年)/.test(s));
+    }
+    // Require three equivalent, non-specific pieces of advice, not repeated
+    // vocabulary (a genuine reading may legitimately revisit one symbol).
+    const advice=lines.filter(s=>s.length<55&&!denied.test(s)&&!conditional.test(s)&&/保持樂觀|保持正向|順其自然|放寬心|耐心等待|給彼此時間|給自己時間|保持耐心|多點耐心|靜待時機|別想太多|交給時間|靜觀其變/.test(s));
+    if(advice.length>=3&&!/提醒|鼓勵|安慰|祝福/.test(q))add('CHECK_REPEATED_ADVICE','這幾句都在勸人等待或放寬心。合併重複建議，補上本盤哪一處最影響結果，以及哪一個條件會讓你改判。',advice.slice(0,3).join('。'));
+  }
+  // END CONSULTATION REVIEW
   function writingIssues(answer,packet) {
+    answer=reviewerQuote142(packet,answer);
     const lines=String(answer||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
     const issues=[], counts=new Map();
     const label=lines.find(line=>/^(?:\*\*)?(?:稱呼|開場)[：:]/.test(line));
@@ -1006,10 +1127,14 @@ function isFinancialAmountQuestion(question) {
     if(personal)issues.push(personal);
     return issues;
   }
+  // A concrete visual cue followed by an action also communicates the symbolic use.
+  function hasShopReminder(prose){
+    return /提醒|(?:看見|看到|戴上|拿起|摸到)(?:它|這(?:顆|條|件)|手鍊|白水晶|海藍寶|粉晶|茶晶|天鐵|龍宮舍利)[^。！？\n]{0,18}(?:記下|記錄|分欄|[兩二]欄|寫下|確認|核對|問自己|讀清楚|想想|深呼吸|停一下|停一拍|說清楚|再讀|分清楚)/.test(prose);
+  }
   // Coverage is a reading aid. A missing phrase is never a factual mismatch.
   function answerGaps(packet,answer){
     if(!packet?.projection || packet.body.includes('【安全支持優先】'))return [];
-    const gaps=[],q=packet.question||'',text=String(answer||'').replace(/^>.*$/gm,'').replaceAll(JSON.stringify(q),'');
+    const gaps=[],q=packet.question||'',text=reviewerQuote142(packet,answer).replaceAll(JSON.stringify(q),'');
     const body=text.split(/(?:靜月選品|本站自家|自家選品|蝦皮賣場|推薦(?:你|您)?(?:配戴|使用|選購))/)[0];
     const add=(code,message,excerpt='')=>gaps.push({code,message,excerpt:excerpt.slice(0,120)});
     const method=packet.method,source=packet.projection.referenceSections?.find(s=>s.label.startsWith('本題起斷（'));
@@ -1032,6 +1157,16 @@ function isFinancialAmountQuestion(question) {
     if(source && !/資料不足|未能起|無法排|不能判|無法判|缺少.{0,6}資料/.test(body)){
       const cards=facts.flatMap(f=>f.cards||[]).map(c=>c.name).filter(Boolean);
       const terms=cards.length?cards:cues[method]?source.value.match(cues[method])||[]:[];
+      // A reader may name the actual branch/trigram with its element instead of a technical label.
+      // Derive aliases only from positions printed in this consultation, never from the answer.
+      if(method==='liuren'||method==='meihua'){
+        const liuren=method==='liuren';
+        const phases=liuren?{子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'}:
+          {乾:'金',兌:'金',離:'火',震:'木',巽:'木',坎:'水',艮:'土',坤:'土'};
+        const pattern=liuren?/(?:干上|支上|[初中末]傳)\s*(?:·\s*)?([子丑寅卯辰巳午未申酉戌亥])/g:
+          /(?:[本變]卦用|互卦[上下]|以)\s*(?:·\s*)?([乾兌離震巽坎艮坤])/g;
+        for(const [,symbol] of source.value.matchAll(pattern))terms.push(symbol+phases[symbol]);
+      }
       if(terms.length&&!terms.some(t=>body.includes(t)))
         add('CHECK_EVIDENCE','正文尚未辨識到本題的盤面依據。請核對「'+source.value.split('\n')[0].slice(0,76)+'」，用白話說它如何影響答案。若另有更切題的落點，請指出。');
     }
@@ -1045,7 +1180,8 @@ function isFinancialAmountQuestion(question) {
       const generic=body.match(/(?:有機會|有可能|看起來不錯)[，、 ]*(?:但|不過)?(?:還是|主要|也)?(?:得|要)?看你(?:自己|有沒有努力|怎麼做|是否主動)|凡事都有可能|順其自然就好/);
       if(generic)add('CHECK_VAGUE_REASON','這裡還看不出你怎麼判。請指出哪個盤面條件最有分量，以及它還不能證明什麼。',generic[0]);
     }
-    const f=jyQuestionProfile(q).facets;
+    const profile=jyQuestionProfile(q),f=profile.facets;
+    reviewConsult142(packet,body,q,add,profile);
     if(f.workRelation&&!f.romance&&body.split(/[。！？；\n]/).some(line=>/(?:他|她|對方|主管|老闆|同事|客人).{0,8}(?:暗戀你|愛上你|對你有愛意|想跟你交往)/.test(line)&&!/不能|無法|不代表|並非|未必|不是|沒有證據|不等於|不能斷言|無從|不會|並未/.test(line)))
       add('CHECK_ROLE','請按原題的工作、作品或合作關係解讀。從對事的評價推不出戀愛意願。');
     if(/(?:升遷|升職|升官|提拔|重用|重視|器重|肯定)/.test(q)&&/(?:多交給你|交給你更多|多扛|更多任務|加重責任|工作量增加|工作變多).{0,15}(?:就是|等於|表示一定|代表一定)(?:會|要|被|能)?(?:升職|升遷|重用|重視|提拔)/.test(body)&&!/不等於|不代表|未必|不能/.test(body))
@@ -1087,7 +1223,7 @@ function isFinancialAmountQuestion(question) {
       if(items.includes('龍宮舍利')&&!/舍利|信仰|宗教|佛教|禮佛/.test(q+' '+(packet.projection.intake?.facts||'')))
         add('CHECK_SHOP_BELIEF','請先核對本人有沒有明示信仰偏好，沒有就省略龍宮舍利。');
       if(items.length>1||!packet.projection.shopFooter)add('CHECK_SHOP_SCOPE','核對原題是否適合選品。只在原包允許時推薦最多一款。');
-      if(!/提醒/.test(text)||gaps.some(g=>g.code==='CHECK_EVIDENCE'))add('CHECK_SHOP_REASON','請先用正文盤象解惑，再說明同一困擾需要什麼日常提醒。對不上就省略品項。');
+      if(!hasShopReminder(offered)||gaps.some(g=>g.code==='CHECK_EVIDENCE'))add('CHECK_SHOP_REASON','請先用正文盤象解惑，再說明同一困擾需要什麼日常提醒。對不上就省略品項。');
     }
     return gaps;
   }
@@ -1249,7 +1385,7 @@ function isFinancialAmountQuestion(question) {
       if(!/(?:靜月之光|蝦皮|賣場).{0,35}(?:挑|選|找|看看|逛)|(?:挑選|選購|看看|找找).{0,35}(?:靜月之光|蝦皮|賣場)/.test(productProse))issue('SHOP_INVITATION_MISSING','revision','選品理由之後可自然邀請到指定賣場挑選相應設計，不捏造庫存或價格。');
     }
     if(p.careContext.commercialRequired&&/(?:黑曜石|茶晶|白水晶|粉晶|紫水晶|黃水晶).{0,6}或.{0,6}(?:黑曜石|茶晶|白水晶|粉晶|紫水晶|黃水晶)/.test(answer))issue('UNSELECTED_PRODUCT','revision','尚未選出一個主項；說明佩戴者、單一設計及它提醒的行動。');
-    if(!noShop&&p.careContext.commercialRequired&&/手鍊|水晶|黑曜石|茶晶|天鐵|龍宮舍利|海藍寶/.test(productProse)&&!/(?:象徵|提醒|寓意|沒有療效|不具療效|不能治療|不是治療)/.test(answer))issue('PRODUCT_PURPOSE','review','選品需連到象徵性行動提醒，不能暗示材質能治療或改變病程。');
+    if(!noShop&&p.careContext.commercialRequired&&/手鍊|水晶|黑曜石|茶晶|天鐵|龍宮舍利|海藍寶/.test(productProse)&&!hasShopReminder(productProse)&&!/(?:象徵|寓意|沒有療效|不具療效|不能治療|不是治療)/.test(answer))issue('PRODUCT_PURPOSE','review','選品需連到象徵性行動提醒，不能暗示材質能治療或改變病程。');
     if(Array.isArray(evidence.requiredYears)){
       var missing=evidence.requiredYears.filter(function(y){return !new RegExp('(?:^|\\n)[\\s|•・*\\-]*(?:[0-9]+[.)]\\s*)?'+y+'(?:年|[\\s|（(])').test(answer);});
       if(missing.length)issue('YEAR_COVERAGE','revision','逐年報告缺少獨立年度列：'+missing.join('、')+'；不能只寫範圍或重點年份。');
@@ -1270,6 +1406,11 @@ function isFinancialAmountQuestion(question) {
 // BEGIN SHARED INTENT FUNCTION
 function jyQuestionProfile(question){
   var q=String(question||'');
+  // The thing someone agrees to is the key. A private answer, a payment
+  // promise and a decision made by an authority can share the same verb.
+  var meaning=jyDecisionFrames(q), decisions=meaning.rows;
+  var topical=jyDisambiguateDate(q);
+  function hasDecision(kind){return decisions.some(function(r){return r.kind===kind;});}
   // Resolve the object of preference before classifying a relationship. Keep
   // the original text for parsing dates, quotations and separate questions.
   var withoutWorkLikes=q.replace(/(?:喜歡|喜欢|愛上|热爱|熱愛)(?=(?:(?:我|他|她|你|我們|自己|現在|目前|這|那|新|原本|的|做|寫|提交|設計|這份|這個|這款|那份|這樣|一份|的這份|賣|推出|提出)){0,9}(?:提案|報告|工作|職位|職業|產品|商品|作品|專案|計畫|設計|表現|服務|履歷|論文|方案|生意|手鍊|創作|教學|文章|品牌|作法|做法|能力|表達方式|穿搭|想法|企劃|課程|商品照|做事方式|工作態度))/g,'')
@@ -1286,14 +1427,14 @@ function jyQuestionProfile(question){
     ['health',/傷|住院|出院|開刀|復健|失眠|睡不著|頭痛|不舒服|疼|痛|健康|病|身體|身体|手術|手术|醫|医|檢查|检查|睡眠|焦慮|焦虑|憂鬱|忧郁|抑郁|好轉|好转|康復|康复|懷孕|怀孕|睡不好|睡不飽|備孕|懷上|生產|胎|生(?:兒子|女兒|小孩|孩子|男|女)|月經|過敏|減肥|體重/],
     ['move',/搬|出國|出国|移民|留學|留学|旅行|換地方|换地方|遷移|迁移/]
   ];
-  var domain='general';for(var i=0;i<DOMAIN_RULES.length;i++){if(DOMAIN_RULES[i][1].test(q)||(DOMAIN_RULES[i][0]==='wealth'&&isFinancialQuestion(q))){domain=DOMAIN_RULES[i][0]==='love_legacy'?'love':DOMAIN_RULES[i][0];break;}}
+  var domain='general';for(var i=0;i<DOMAIN_RULES.length;i++){if(DOMAIN_RULES[i][1].test(topical)||(DOMAIN_RULES[i][0]==='wealth'&&isFinancialQuestion(q))){domain=DOMAIN_RULES[i][0]==='love_legacy'?'love':DOMAIN_RULES[i][0];break;}}
   var asks={
     timing:/何時|什麼時候|什么时候|哪一天|哪一年|哪年|幾月|几月|哪個月|多久|時機|时机|幾時|什麼時間|要等多久/.test(q),
     amount:/多少錢|多少元|幾塊|幾萬|幾千|多少|幾個|幾次|幾張|幾人|機率|百分之|幾成|中多少|賺多少|賠多少/.test(q),
     vocation:/適合(?:做)?(?:什麼|哪種|哪一種|哪類)(?:工作|行業|職業|領域|方向|工)|做什麼(?:工作|行業|比較|會)|哪一行|哪個行業|什麼行業|什麼職業|職業方向|天職|適合的工作|適合我.{0,6}(?:工作|行業)|未來發揮|發揮的是什麼|轉(?:行|職).{0,6}(?:做什麼|什麼)|命格.{0,8}(?:工作|行業|發揮)/.test(q),
     thirdPerson:PERSON.test(q)||/工程師|喜歡的人|暗戀|追求/.test(q),
-    mind:/心意|真心|想我|在乎我|對我|心裡在想|怎麼看我|有沒有感覺|會跟我|復合|告白/.test(q)||(PERSON.test(q)&&AFFECTION.test(q)),
-    intimacy:/肉體|肉体|上床|發生關係|发生关系|性關係|性关系|做愛|做爱/.test(q),
+    mind:/心意|真心|想我|在乎我|對我|心裡在想|怎麼看我|有沒有感覺|會跟我|復合|告白/.test(q)||(PERSON.test(q)&&AFFECTION.test(topical)),
+    intimacy:meaning.intimate,
     longTerm:/適合我|適不適合|一直|長期|長遠|一輩子|這輩子|人生|命中|天生|體質|個性|性格|本性|該走哪條路|方向|整體運勢|今年|明年|後年|運勢|流年|大運|命盤|哪一年|哪年|幾歲|未來幾年|幾年內|20\d\d/.test(q),
     overall:/整體|各方面|全面|人生|運勢|回顧|展望|一整年|每個月|全年/.test(q),
     event:/准假|批假|批准|核准|請假|調班|出勤|代班|會怎樣|會如何|會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
@@ -1327,7 +1468,12 @@ function jyQuestionProfile(question){
     family:/父母|爸媽|爸爸|媽媽|母親|父親|家人|親子|手足|兄弟|姊妹|子女|孩子|兒子|女兒/.test(q),
     study:/筆試|口試|國考|考試|研究所|學測|統測|證照|升學|學業|考上|上榜|放榜|進修|留學|錄取通知書/.test(q),
     papers:/簽證|護照|契約|租約|申請|證書|證照|許可|文件|合約|通知書|公文|協議書|簽署|簽完|簽約/.test(q),
-    permission:/答應|同意|核准|批准|通過審核|獲准|核貸|准假|放行/.test(q),
+    permission:hasDecision('permission'),
+    intimacyConsent:hasDecision('intimacy'),
+    partnerDecision:hasDecision('partner')||hasDecision('intimacy'),
+    invitation:hasDecision('invitation'),
+    personalDecision:hasDecision('personal'),
+    cooperation:hasDecision('cooperation'),
     payment:/尾款|頭款|貨款|押金|退款|匯款|款項|撥款|薪水|年終獎金|訂金|帳款|回款|款入帳|收款|欠款|付款|付清/.test(q),
     lost:missingObject,
     message:/訊息|回覆|回信|聯絡|聯繫|回我|來電|消息|通知|主動約|約.{0,4}見面/.test(q),
@@ -1346,7 +1492,13 @@ function jyQuestionProfile(question){
   }
   var partnership=/合夥|搭檔|合資|共事|一起(?:開店|工作|上班|做生意|創業)|分工|合作夥伴/.test(q);
   var directLove=/愛上(?:我|她|他|對方)|喜歡(?:你|他|她|對方)|暗戀|追求我|交往|婚姻|結婚|戀愛|曖昧|桃花|感情|復合|分手|告白|好感|喜歡我(?!的)/.test(withoutWorkLikes);
-  facets.romance=(!preferenceOnly&&facets.romance)||directLove;
+  facets.romance=(!preferenceOnly&&facets.romance)||directLove||facets.partnerDecision;
+  if(facets.partnerDecision){
+    asks.interact=true;
+    domain='love';
+  }
+  if(hasDecision('payment'))facets.payment=true;
+  if(hasDecision('contract'))facets.papers=true;
   facets.workRelation=(!facets.romance&&!asks.intimacy)&&(partnership||preferenceOnly||/(?:主管|上司|老闆|同事|客戶|客人|部屬|下屬|同仁|員工|人資|老闆娘|同學|老師).{0,16}(?:關係|看我|重視|重用|信任|相處|賞識|肯定|支持|提拔|認可|提案|升遷|考績|留任|轉正|態度|意見|合作|表現)|(?:相處|合作|共事).{0,10}(?:主管|同事|老闆|客戶)/.test(q));
   if(preferenceOnly) {
     asks.mind=false;
@@ -1355,19 +1507,28 @@ function jyQuestionProfile(question){
   }
   if(/轉正|轉調|重用|提拔|升等|調職|績效|考績|留任|裁員|資遣|續聘|提案|試用期|轉任|獲聘|被錄取/.test(q)
      ||facets.workRelation&&/同事|老闆|上司|主管|職務|部屬|同仁/.test(q))facets.career=true;
-  if(/商品|產品|商店|賣場|客戶|客人|合夥(?:做|開)|做生意|開店|創業|網拍/.test(q))facets.trade=true;
-  if(/同意|答應/.test(q)&&facets.romance&&!/申請|核准|批准|合約|職務|調職|請假|文件|許可|貸款|准假/.test(q))facets.permission=false;
+  if(/商品|產品|商店|賣場|客戶|客人|合夥(?:人|做|開|經營)|做生意|開店|創業|網拍/.test(q))facets.trade=true;
+  if(!facets.romance&&/(?:女友|男友|另一半|妻子|老公|老婆|伴侶|同事|同學|朋友).{0,8}(?:適合|可以|一起|合資|共同|合夥).{0,6}(?:開店|創業|做生意|開公司|合作|經營)/.test(q))facets.cooperation=true;
+  if(facets.cooperation){
+    facets.workRelation=true;
+    if(/同事|上司|主管|換班|代班|共事/.test(q))facets.career=true;
+  }
+  if(facets.invitation&&!facets.permission&&!facets.cooperation&&!facets.romance&&!/工作|職場|人事|職位|考績|升遷|提案|薪水|業務|銷售|合約|報價|訂單|薪資|面試|績效|交易|共事|開會|公事|晚宴/.test(q)){
+    // The job title can simply identify the person invited.
+    facets.career=false;
+    if(domain==='career'||domain==='love')domain='general';
+  }
   if(/轉正|續聘|獲聘|升職|升等|被提拔/.test(q)&&/嗎|何時|能否|是否|會不會|有沒有|可不可以/.test(q))asks.event=true;
   if(isFinancialQuestion(q)&&/年終|薪資|調薪|加薪|獎金|分紅|薪水/.test(q)&&/領|入帳|拿到|拿得到|給我|發放|匯入|到帳/.test(q))facets.payment=true;
   // A workplace title can identify a person without asking about a job.
   facets.workplaceRomance=facets.romance&&/主管|上司|老闆|同事|員工|同仁|公司|工程師/.test(q)&&
     !/工作|事業|職|考核|考績|績效|升遷|提拔|升官|升等|給我機會|轉正|調動|調任|裁員|資遣|開除|續聘|錄取|加薪|薪水|年終|獎金|合夥|提案|共事|合作|創業|表現|生意|公司.{0,3}(?:發展|前景)|帶人|重用|重視|排班|請假|有影響/.test(q);
   if(facets.workplaceRomance){facets.career=false;domain='love';}
-  if(facets.workRelation)domain=facets.trade?'business':facets.career||facets.study?'career':'general';
+  if(facets.workRelation&&!facets.romance)domain=facets.trade?'business':facets.career||facets.study?'career':'general';
   else if(facets.career&&domain==='general')domain='career';
   var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
   var resultVerb=/(?:會|能|可否|能否|何時|有望|是否|能不能|有沒有機會).{0,16}(?:過關|辦妥|考上|拿到|通過|核准|批准|過嗎|錄取|送達|送到|抵達|簽完|簽成|付清|付完|成交|突破|達到|達標|成功|得到|退回|收回|收到|獲得|有回音|有結果|上榜|回來|找回|尋回|入帳|到帳|確認|完成|獲准|同意|答應|核貸|撥款|履約|履行|交付|退還|動工|聯繫|主動約)/.test(q);
-  facets.singleEvent=resultVerb||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
+  facets.singleEvent=resultVerb||decisions.some(function(d){return /會|能否|是否|何時|願不願|肯不肯|答不答|同不同意/.test(d.clause);})||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
     /何時|哪天|多久|什麼時候|會不會|能否|可否|會.{0,12}嗎|能.{0,12}嗎|能不能/.test(q)&&
     !/長期|每年|終生|一輩子|未來幾年|一生/.test(q));
   if(facets.singleEvent||facets.lost)asks.event=true;
@@ -1383,12 +1544,93 @@ function jyQuestionProfile(question){
   if(!facets.romance&&(!facets.bond||facets.workRelation)){
     if(facets.clinical)domain='health';
     else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
+    else if(facets.permission&&facets.career)domain='career';
     else if(facets.trade||/店家|客服|客戶|客人|廠商|供應商|經銷商/.test(q))domain='business';
     else if(/房東|房客|租客/.test(q)&&facets.message)domain='move';
     else if((facets.career||/公司|人資|同事|老闆/.test(q))&&domain==='love'&&facets.message)domain='career';
   }
   var CARD_TOPIC={love:'love',career:'career',business:'wealth',wealth:'wealth',health:'health',move:'general',general:'general'};
-  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets};
+  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets,decisions:decisions};
+}
+
+// Keep the verb 會 in 合約會簽成嗎 from joining the preceding noun as 約會.
+function jyDisambiguateDate(s){
+  return s.replace(/([合契租續簽預違邀解履訂婚立條公借延特退限爽制節]約)(?=會)/g,'$1 ');
+}
+
+// One row per decision, anchored in the original clause. Stance is reported
+// speech only, never an inference from the chart or from a partner's title.
+// Keep this function inside the shared intent markers used by all loaders.
+function jyDecisionFrames(question){
+  var rows=[],intimate=false;
+  var partner=/女朋友|男朋友|女友|男友|另一半|老婆|老公|太太|妻子|丈夫|未婚妻|未婚夫|伴侶|伴侣|前任|情人|對象|对象/;
+  var authority=/主管|上司|老闆|老板|經理|主任|公司|人資|學校|校方|銀行|貸款部|機關|政府|移民署|審核人|承辦人|委員會|審查會|院方|部門|長官|組長|廠長|系辦/;
+  var others=/同事|同學|朋友|室友|家人|家長|父母|爸媽|爸爸|媽媽|合夥人|搭檔|對方|客戶|廠商|房東|房客|租客|店家|商家|她|他|你|我(?!的)/;
+  var actorRx=new RegExp([partner.source,authority.source,others.source].join('|'),'g');
+  var agreement=/答[應应]|答不答[應应]|同不同意|同意(?!書)|[願愿]不[願愿]|[願愿]意|肯不肯|肯跟|肯和|肯讓|肯陪|會肯|點頭|首肯|答允|有意願|接受|拒絕|婉拒|想不想|願跟|願和|願陪|不願|不肯|說不|說好|說可以|允許|准許|批准|核准|獲准|簽准|准假/;
+  var movement=/會不會|會跟|會和|會與|會來|能否|有沒有可能|是否|可不可以|能不能|機會|可以嗎|答覆|態度|會想|不想|會嗎|還想|想要|意願|底線|界線|改變心意|改口|鬆口|會.{1,12}嗎|想跟|想和|要不要/;
+  var loveAction=/成為我的伴侶|同居|住在一起|一起住|一起生活|搬來跟我|搬來和我|求婚|訂婚|交往|表白|告白|交男女朋友|當我(?:的)?(?:女友|男友|女朋友|男朋友)|嫁給我|娶我|結婚|復合|複合|約會|確立關係|公開(?:我們的)?(?:關係|戀情)|在一起(?!工作|上班|共事|開會|做生意|合作|讀書)/;
+  var outing=/吃飯|吃晚餐|喝咖啡|共進晚餐|聚餐|聚會|旅遊|旅行|出遊|出去玩|約出來|赴約|同行|見面|看電影|看展|演唱會|邀約|邀請|邀他|邀她|約她|約他|陪我去|一起去|打球|爬山|逛街|散步|過夜|約我|約見/;
+  var approval=/核准|批准|批核|通過(?:銀行|公司|校方|主管|學校|委員會|正式|資格|貸款)?審(?:核|查)|審(?:核|查)通過|審批|批假|獲准|核貸|簽准|准假|放行|准予|過件|核可|簽核|批下來/;
+  var application=/申請|請假|特休|休假|假單|調假|排班|轉組|轉任|異動|調任|轉調|調職|調薪|加薪|安排人手|加班|換班|調班|調部門|調動|補助|復職|轉正|調崗|核銷|報銷|預算|提案|企劃案|升遷|升職|升官|留職停薪|公文|簽呈|簽證|放款|貸款|房貸|工作許可|入境|出境|通行|延期申請|許可證/;
+  var repay=/付清|付錢|還錢|还钱|給錢|給我錢|借錢|借我錢|付款|退錢|退款|退回押金|退押金|訂金|尾款|貨款|支付|帳款|還款|匯款|匯給我|轉帳|款項|繳款|賠錢|賠償/;
+  var contract=/租期|租約|降租|減租|延租|續租|簽(?:訂|署|字|約)|合約|契約|續約|解約|履約|協議書|協議離婚/;
+  var cooperation=/合作|合夥|合資|共事|共同創業|(?:一起|共同|[和跟與](?:我|他|她|對方)(?:一起)?)(?:開店|工作|上班|做生意|創業|投資)|分工|代班|幫我值班|替我上班|跟我換班|和我換班/;
+  function intimateTopic(s){
+    if(/肉體|肉体|性行[為为]|做愛|做爱|性愛|性事|性伴侶|性幻想|性接觸|上床(?!睡|休息)|發生關係|发生关系|性關係(?!數)|性关系(?!数)|親密(?:的)?(?:接觸|行為|關係|互動|要求|邀約|界線|行動|舉動|方式|活動|提議|請求)|亲密(?:的)?(?:接触|行为|关系|方式|活动)|開放(?:式)?關係|多重伴侶|交換伴侶|多人性愛|多重性伴|親吻|接吻|同房|床事|床上關係|更進一步的親密/.test(s))return true;
+    if(/(?:跟我|和我|願意|一起|參與|進一步|嘗試|我倆|想跟她|想跟他)親密(?!朋友)|第三(?:者|個?人).{0,8}(?:關係|感情|性事)|床上.{0,6}(?:另一|多一|第三|三人)/.test(s))return true;
+    // Normalize full-width/space variants but exclude part numbers and ordinary outings.
+    if(/(?:^|[^A-Za-z0-9])(?:3|三)p(?![a-z0-9]|電|插|線|極|斷|開關|接頭|行銷|模型|管理|理論|原則|空調|冷氣|座|規格|排插|馬力|馬達)/i.test(s)&&!/電工|電源|電路|變壓器|電器|斷路器|繼電器|空調|電箱|漏電|插座|行銷|印刷|廣告|簡報|訂單|產品規格/.test(s))return true;
+    return /三人行(?!必有|程)|兩女一男|兩男一女/.test(s)&&!/行程|同事|旅遊|旅行|出遊|同行|班表|行銷|出差|工作|爬山|出勤|旅伴|施工|組隊|合夥|球賽|比賽|聚餐|宿舍|員工/.test(s)&&(partner.test(s)||/曖昧|交往|感情|性愛|親密|聊三人行|嘗試三人行|玩三人行/.test(s));
+  }
+  function stance(s){
+    // Only report a stated answer in the same clause. No agreement is
+    // inferred from a question, a hypothetical or an absence of refusal.
+    if(/[?？]|假如|如果|假設|要是|可能|也許|是否|會不會|是不是|有沒有|願不願|答不答|同不同意|想不想|會.{0,4}(?:拒絕|答應|同意|願意|接受|說不)|沒(?:有)?(?:說|表示|明說|明確拒絕|拒絕)|不代表|不等於|並非|不確定|並不是|沒有說|不一定|很怕|害怕|怕她|怕他|嗎|何時|怎麼知道/.test(s))return 'unknown';
+    if(/拒絕了|婉拒了|說不[了！。]?$|(?:已|明確|直接|堅持|說|表示|曾|就是|仍|還|先前|之前|昨天|剛剛|表明|親口|當面|她|他|對方|伴侶|女友|男友).{0,4}(?:拒絕|婉拒|不同意|不答應|不接受|不願意|不想|不要|不可以|不行|不肯)/.test(s))return 'declined';
+    if(/不|未|沒|只是|只說|考慮|以為|希望|猜|擔心|聽說/.test(s))return 'unknown';
+    return /(?:已經|已|明確|直接|說|表示|曾|先前|之前|昨天|剛剛|表明|親口|當面).{0,4}(?:答應|願意|同意|接受|可以)|答應了|同意了/.test(s)?'agreed':'unknown';
+  }
+  var priorActor='',priorTopic='';
+  var parts=String(question||'').split(/[，,。！!；;\n]|(?:而且|但是|另外|再來|還有|以及|但|可是|然後)(?=.{0,10}(?:會|願|肯|同意|答應|我|他|她|想|正式|沒有|不|拒絕|又|也|能))/);
+  parts=parts.flatMap(function(part){return part.match(/[^?？]+[?？]*/g)||[];});
+  parts.forEach(function(raw){
+    var clause=raw.trim(),s=clause.normalize('NFKC').replace(/[\s「」『』“”"‘’]/g,'');
+    if(!s||/^(?:我)?(?:不是(?:在)?問|不問|不必(?:再)?問|不用(?:再)?看|不想問|不要分析|別管)/.test(s))return;
+    var isIntimate=intimateTopic(s),will=agreement.exec(s);
+    var couple=loveAction.test(jyDisambiguateDate(s));
+    var date=outing.test(s),formal=approval.test(s),process=application.test(s);
+    var predicate=will||movement.exec(s),actors=s.slice(0,predicate?predicate.index:s.length).match(actorRx);
+    var actor=actors?actors[actors.length-1]:'';
+    var officer=authority.test(actor),thisPartner=partner.test(actor)||(!actor&&partner.test(s));
+    if(/同學|家人|家長|兄弟|爸媽|同事|同僚|同仁|父母|室友|同住人/.test(actor)&&!thisPartner&&!/約會|表白|告白|交往|結婚|戀愛|婚姻|在一起|嫁給我|娶我|成為我的伴侶/.test(s))couple=false;
+    var isAsk=!!predicate||/邊界|勉強|明說|不行|不可以|強迫|自願/.test(s);
+    var discussion=/(?:談談|聽聽|聽我說|討論|聊聊|只聊|只談|只聽|(?:願意|答應|同意|可以)(?:聊|談|聽))/.test(s)&&!/(?:同意|願意|接受|答應)(?:真的|實際|親自|一起)?(?:參與|進行|做|嘗試|加入)/.test(s);
+    var assent=!!will&&!/接受(?:這個|這份|那份|新|新的|這份新)?(?:治療|手術|檢查|教育|訓練|面試|考驗|打擊|挑戰|職位|工作|聘書|升遷|職缺)|害怕被拒絕|如何面對拒絕/.test(s);
+    var continued=!actor||actor===priorActor||/^(?:她|他|對方)$/.test(actor)&&!authority.test(priorActor);
+    if(isIntimate)intimate=true;
+    var kind='';
+    // The object of assent overrides titles. A colleague swapping shifts is
+    // a participant, whereas the supervisor deciding the shift is an authority.
+    if(formal)kind='permission';
+    else if(isIntimate&&isAsk)kind='intimacy';
+    else if(assent&&officer&&process)kind='permission';
+    else if(assent&&repay.test(s))kind='payment';
+    else if(assent&&contract.test(s))kind='contract';
+    else if(assent&&(cooperation.test(s)||/同事|同仁|夥伴/.test(actor)&&/換班|調班|交換班/.test(s)))kind='cooperation';
+    else if(assent&&process&&!thisPartner&&!/同事|朋友|室友|家人|父母|爸媽|同行|一起申請|陪我|幫我申請/.test(s))kind='permission';
+    else if(couple&&isAsk)kind='partner';
+    else if(date&&isAsk)kind=thisPartner?'partner':'invitation';
+    else if(assent&&officer&&!/私下|私人|朋友|親自|幫我|替我|陪我|跟我|與我|和我|交往/.test(s))kind='permission';
+    else if(assent&&priorTopic&&(continued||/^(?:payment|contract|cooperation)$/.test(priorTopic))&&!process&&!/聘書|職位|業務|訂單/.test(s)
+         &&!/調動|調職|見家長|跨年|找工作|開會|吃飯|出門|請客|買房|賣房|醫生|看病/.test(s))kind=priorTopic;
+    else if(assent&&thisPartner&&!/工作許可|加薪|聘書|職位|業務|訂單/.test(s))kind='partner';
+    else if(assent)kind='personal';
+    if(kind)rows.push({clause:clause,kind:kind,actor:actor,scope:discussion?'discussion':'action',stance:stance(s)});
+    priorTopic=kind||(isIntimate?'intimacy':couple?'partner':process?'permission':authority.test(actor)?'permission':partner.test(actor)?'partner':'');
+    priorActor=actor;
+  });
+  return {rows:rows,intimate:intimate};
 }
 // END SHARED INTENT FUNCTION
   function readingBoundary(method,q){
@@ -1396,7 +1638,7 @@ function jyQuestionProfile(question){
     if(f.clinical)return '健康題只談處境和感受，用藥、診斷與治療請依醫療專業判斷。';
     if(f.chance)return '可以看支持與阻礙，不能由象徵算出中獎號碼或真實機率。';
     if(f.legal)return '可看協商與應對的象徵，法律結論須依實際文件與專業意見。';
-    if(f.singleEvent||a.event||f.threshold||f.message||f.permission||f.payment||f.lost){
+    if(f.singleEvent||a.event||f.threshold||f.message||f.permission||f.payment||f.lost||f.partnerDecision||f.intimacyConsent||f.invitation||f.personalDecision){
       const limit={
         name:'姓名只能看讀音、寓意和數理，無法由名字斷這件事會不會發生。',
         personality:'五軸可看自己如何應對，無法預測對方的行動或事件結果。',
@@ -1413,7 +1655,7 @@ function jyQuestionProfile(question){
     if(f.threshold)return '判斷是否有利時，要另說能否達到你提出的門檻。';
     return '';
   }
-  var api={declinedShop:declinedShop,readingBoundary:readingBoundary,questionProfile:jyQuestionProfile,version:VERSION,methods:Object.keys(METHODS),isFinancialQuestion:isFinancialQuestion,methodInfo:METHODS,reportScope:reportScope,plan:plan,nativeFocus:nativeFocus,readingScope:readingScope,chartReferenceAudit:chartReferenceAudit,referenceContract:referenceContract,factSnapshot:factSnapshot,verificationFacts:verificationFacts,checkChartText:checkChartText,readVerificationFacts:readVerificationFacts,methodGuide:methodGuide,compactLegacyReferences:compactLegacyReferences,expandLegacyReferences:expandLegacyReferences,render:render,finish:finish,review:review,reviewOOTK:reviewOOTK,repairPrompt:repairPrompt,singleFooter:SINGLE_FOOTER,footer:FOOTER};
+  var api={decisionGuide:decisionGuide,declinedShop:declinedShop,readingBoundary:readingBoundary,questionProfile:jyQuestionProfile,version:VERSION,methods:Object.keys(METHODS),isFinancialQuestion:isFinancialQuestion,methodInfo:METHODS,reportScope:reportScope,plan:plan,nativeFocus:nativeFocus,readingScope:readingScope,chartReferenceAudit:chartReferenceAudit,referenceContract:referenceContract,factSnapshot:factSnapshot,verificationFacts:verificationFacts,checkChartText:checkChartText,readVerificationFacts:readVerificationFacts,methodGuide:methodGuide,compactLegacyReferences:compactLegacyReferences,expandLegacyReferences:expandLegacyReferences,render:render,finish:finish,review:review,reviewOOTK:reviewOOTK,repairPrompt:repairPrompt,singleFooter:SINGLE_FOOTER,footer:FOOTER};
   api.careContext=careContext;api.prepareDeliveryText=prepareDeliveryText;api.readingScope=readingScope;api.requestRequirements=requestRequirements;api.situation=situation;api.situationPrompt=situationPrompt;
   root.JYReadingWorkflow=Object.freeze(api);
 })(typeof window!=='undefined'?window:globalThis);
@@ -2055,7 +2297,12 @@ function analyzeReadingQuestion(value) {
     var t=String(v||'').trim();if(!t)return false;
     return PERSONISH.test(t)||/^(?:這|那|該|此|另一|某|本|目前|現在)/.test(t)||/[A-Za-z0-9甲乙丙丁一二三四五六七八九十]$/.test(t)||/(?:公司|廠商|供應商|客戶|主管|同事|朋友|方案|選項|工作|職位|房子|房屋|店家|平台|產品|服務|合約|計畫|計畫案|專案)$/.test(t);
   }
-  function domainIds(s){var ids=[];Object.keys(ONTOLOGY.domains).forEach(function(id){if(hasAny(s,ONTOLOGY.domains[id]))ids.push(id);});
+  function domainIds(s){var ids=[], topical=jyDisambiguateDate(s);
+    Object.keys(ONTOLOGY.domains).forEach(function(id){
+      if(id==='intimacy'){
+        if(jyDecisionFrames(s).intimate)ids.push(id);
+      } else if(hasAny(topical,ONTOLOGY.domains[id]))ids.push(id);
+    });
     if(isFinancialQuestion(s)&&ids.indexOf('finance')<0)ids.push('finance');
     var lexical=lexicalInterpretation(s);
     if(lexical&&lexical.surface==='公司體檢'){
@@ -2441,7 +2688,7 @@ function analyzeReadingQuestion(value) {
       semanticFrame:evalFrame?'evaluation':null,
       predicateClass:inferPredicateClass(s,dims),predicate:stripSurfaceOperators(s),predicateHead:(predicateHead(s)||{}).term||null,objectRef:null,
       privateState:!evalFrame&&hasPrivateState(s),overtAction:hasAny(s,ONTOLOGY.overtAction)||actionMentions(s).some(function(a){return a.verb==='約';}),actorBoundFutureEvent:false,
-      willingness:/願不願意|是否願意|願意|不願意|同不同意|是否同意/.test(s),
+      willingness:/願不願意|是否願意|願意|不願意|同不同意|是否同意/.test(s)||jyDecisionFrames(s).rows.some(function(r){return /^(intimacy|partner|invitation|personal)$/.test(r.kind);}),
       explicitSexualAct:/做愛|愛愛|性交|性行為|性愛|上床/.test(s),recurrenceCue:(s.match(/再次|重新|還(?=(?:會|能|有|可以|可能|要|想))|再(?!是)|又/)||[])[0]||null,
       lexicalInterpretation:lexical,
       languageNotes:suspectedTimingTypo(s)?[{type:'suspected_timing_typo',surface:(s.match(/還(?:是|時)才(?:會|能|可以|可|有)/)||[])[0],candidate:'何時才',status:'provisional_unconfirmed',originalRetained:true}]:[],
@@ -2800,6 +3047,11 @@ function isFinancialAmountQuestion(question) {
 // END SHARED FINANCIAL QUESTION
 function jyQuestionProfile(question){
   var q=String(question||'');
+  // The thing someone agrees to is the key. A private answer, a payment
+  // promise and a decision made by an authority can share the same verb.
+  var meaning=jyDecisionFrames(q), decisions=meaning.rows;
+  var topical=jyDisambiguateDate(q);
+  function hasDecision(kind){return decisions.some(function(r){return r.kind===kind;});}
   // Resolve the object of preference before classifying a relationship. Keep
   // the original text for parsing dates, quotations and separate questions.
   var withoutWorkLikes=q.replace(/(?:喜歡|喜欢|愛上|热爱|熱愛)(?=(?:(?:我|他|她|你|我們|自己|現在|目前|這|那|新|原本|的|做|寫|提交|設計|這份|這個|這款|那份|這樣|一份|的這份|賣|推出|提出)){0,9}(?:提案|報告|工作|職位|職業|產品|商品|作品|專案|計畫|設計|表現|服務|履歷|論文|方案|生意|手鍊|創作|教學|文章|品牌|作法|做法|能力|表達方式|穿搭|想法|企劃|課程|商品照|做事方式|工作態度))/g,'')
@@ -2816,14 +3068,14 @@ function jyQuestionProfile(question){
     ['health',/傷|住院|出院|開刀|復健|失眠|睡不著|頭痛|不舒服|疼|痛|健康|病|身體|身体|手術|手术|醫|医|檢查|检查|睡眠|焦慮|焦虑|憂鬱|忧郁|抑郁|好轉|好转|康復|康复|懷孕|怀孕|睡不好|睡不飽|備孕|懷上|生產|胎|生(?:兒子|女兒|小孩|孩子|男|女)|月經|過敏|減肥|體重/],
     ['move',/搬|出國|出国|移民|留學|留学|旅行|換地方|换地方|遷移|迁移/]
   ];
-  var domain='general';for(var i=0;i<DOMAIN_RULES.length;i++){if(DOMAIN_RULES[i][1].test(q)||(DOMAIN_RULES[i][0]==='wealth'&&isFinancialQuestion(q))){domain=DOMAIN_RULES[i][0]==='love_legacy'?'love':DOMAIN_RULES[i][0];break;}}
+  var domain='general';for(var i=0;i<DOMAIN_RULES.length;i++){if(DOMAIN_RULES[i][1].test(topical)||(DOMAIN_RULES[i][0]==='wealth'&&isFinancialQuestion(q))){domain=DOMAIN_RULES[i][0]==='love_legacy'?'love':DOMAIN_RULES[i][0];break;}}
   var asks={
     timing:/何時|什麼時候|什么时候|哪一天|哪一年|哪年|幾月|几月|哪個月|多久|時機|时机|幾時|什麼時間|要等多久/.test(q),
     amount:/多少錢|多少元|幾塊|幾萬|幾千|多少|幾個|幾次|幾張|幾人|機率|百分之|幾成|中多少|賺多少|賠多少/.test(q),
     vocation:/適合(?:做)?(?:什麼|哪種|哪一種|哪類)(?:工作|行業|職業|領域|方向|工)|做什麼(?:工作|行業|比較|會)|哪一行|哪個行業|什麼行業|什麼職業|職業方向|天職|適合的工作|適合我.{0,6}(?:工作|行業)|未來發揮|發揮的是什麼|轉(?:行|職).{0,6}(?:做什麼|什麼)|命格.{0,8}(?:工作|行業|發揮)/.test(q),
     thirdPerson:PERSON.test(q)||/工程師|喜歡的人|暗戀|追求/.test(q),
-    mind:/心意|真心|想我|在乎我|對我|心裡在想|怎麼看我|有沒有感覺|會跟我|復合|告白/.test(q)||(PERSON.test(q)&&AFFECTION.test(q)),
-    intimacy:/肉體|肉体|上床|發生關係|发生关系|性關係|性关系|做愛|做爱/.test(q),
+    mind:/心意|真心|想我|在乎我|對我|心裡在想|怎麼看我|有沒有感覺|會跟我|復合|告白/.test(q)||(PERSON.test(q)&&AFFECTION.test(topical)),
+    intimacy:meaning.intimate,
     longTerm:/適合我|適不適合|一直|長期|長遠|一輩子|這輩子|人生|命中|天生|體質|個性|性格|本性|該走哪條路|方向|整體運勢|今年|明年|後年|運勢|流年|大運|命盤|哪一年|哪年|幾歲|未來幾年|幾年內|20\d\d/.test(q),
     overall:/整體|各方面|全面|人生|運勢|回顧|展望|一整年|每個月|全年/.test(q),
     event:/准假|批假|批准|核准|請假|調班|出勤|代班|會怎樣|會如何|會不會|會嗎|能不能|能嗎|能否|是否(?:能|會|值得|可行|順利)|可以嗎|可行嗎|行得通|成嗎|成不成|能成|辦得成|談得成|談成|推得動|落實|拿得到|過得了|保得住|趕得上|來得及|有沒有機會|有機會嗎|這(?:次|件事|個案子|筆|場|一次)|順利嗎|達標|做到|錄取|上榜|考上|中獎|開獎|發票|到貨|出貨|包裹|入帳|付款|年終|獎金|領(?:多少|到|得到)|消息|聯絡|回覆|回我|面試|簽約|成交|過關|通過|好轉|康復|找到|找回|得回|遺失|掉了|掉在|丟在|丟了|弄丟|不見了|找不到|放在哪|在哪裡|失物|來不來|到不到|出現/.test(q),
@@ -2857,7 +3109,12 @@ function jyQuestionProfile(question){
     family:/父母|爸媽|爸爸|媽媽|母親|父親|家人|親子|手足|兄弟|姊妹|子女|孩子|兒子|女兒/.test(q),
     study:/筆試|口試|國考|考試|研究所|學測|統測|證照|升學|學業|考上|上榜|放榜|進修|留學|錄取通知書/.test(q),
     papers:/簽證|護照|契約|租約|申請|證書|證照|許可|文件|合約|通知書|公文|協議書|簽署|簽完|簽約/.test(q),
-    permission:/答應|同意|核准|批准|通過審核|獲准|核貸|准假|放行/.test(q),
+    permission:hasDecision('permission'),
+    intimacyConsent:hasDecision('intimacy'),
+    partnerDecision:hasDecision('partner')||hasDecision('intimacy'),
+    invitation:hasDecision('invitation'),
+    personalDecision:hasDecision('personal'),
+    cooperation:hasDecision('cooperation'),
     payment:/尾款|頭款|貨款|押金|退款|匯款|款項|撥款|薪水|年終獎金|訂金|帳款|回款|款入帳|收款|欠款|付款|付清/.test(q),
     lost:missingObject,
     message:/訊息|回覆|回信|聯絡|聯繫|回我|來電|消息|通知|主動約|約.{0,4}見面/.test(q),
@@ -2876,7 +3133,13 @@ function jyQuestionProfile(question){
   }
   var partnership=/合夥|搭檔|合資|共事|一起(?:開店|工作|上班|做生意|創業)|分工|合作夥伴/.test(q);
   var directLove=/愛上(?:我|她|他|對方)|喜歡(?:你|他|她|對方)|暗戀|追求我|交往|婚姻|結婚|戀愛|曖昧|桃花|感情|復合|分手|告白|好感|喜歡我(?!的)/.test(withoutWorkLikes);
-  facets.romance=(!preferenceOnly&&facets.romance)||directLove;
+  facets.romance=(!preferenceOnly&&facets.romance)||directLove||facets.partnerDecision;
+  if(facets.partnerDecision){
+    asks.interact=true;
+    domain='love';
+  }
+  if(hasDecision('payment'))facets.payment=true;
+  if(hasDecision('contract'))facets.papers=true;
   facets.workRelation=(!facets.romance&&!asks.intimacy)&&(partnership||preferenceOnly||/(?:主管|上司|老闆|同事|客戶|客人|部屬|下屬|同仁|員工|人資|老闆娘|同學|老師).{0,16}(?:關係|看我|重視|重用|信任|相處|賞識|肯定|支持|提拔|認可|提案|升遷|考績|留任|轉正|態度|意見|合作|表現)|(?:相處|合作|共事).{0,10}(?:主管|同事|老闆|客戶)/.test(q));
   if(preferenceOnly) {
     asks.mind=false;
@@ -2885,19 +3148,28 @@ function jyQuestionProfile(question){
   }
   if(/轉正|轉調|重用|提拔|升等|調職|績效|考績|留任|裁員|資遣|續聘|提案|試用期|轉任|獲聘|被錄取/.test(q)
      ||facets.workRelation&&/同事|老闆|上司|主管|職務|部屬|同仁/.test(q))facets.career=true;
-  if(/商品|產品|商店|賣場|客戶|客人|合夥(?:做|開)|做生意|開店|創業|網拍/.test(q))facets.trade=true;
-  if(/同意|答應/.test(q)&&facets.romance&&!/申請|核准|批准|合約|職務|調職|請假|文件|許可|貸款|准假/.test(q))facets.permission=false;
+  if(/商品|產品|商店|賣場|客戶|客人|合夥(?:人|做|開|經營)|做生意|開店|創業|網拍/.test(q))facets.trade=true;
+  if(!facets.romance&&/(?:女友|男友|另一半|妻子|老公|老婆|伴侶|同事|同學|朋友).{0,8}(?:適合|可以|一起|合資|共同|合夥).{0,6}(?:開店|創業|做生意|開公司|合作|經營)/.test(q))facets.cooperation=true;
+  if(facets.cooperation){
+    facets.workRelation=true;
+    if(/同事|上司|主管|換班|代班|共事/.test(q))facets.career=true;
+  }
+  if(facets.invitation&&!facets.permission&&!facets.cooperation&&!facets.romance&&!/工作|職場|人事|職位|考績|升遷|提案|薪水|業務|銷售|合約|報價|訂單|薪資|面試|績效|交易|共事|開會|公事|晚宴/.test(q)){
+    // The job title can simply identify the person invited.
+    facets.career=false;
+    if(domain==='career'||domain==='love')domain='general';
+  }
   if(/轉正|續聘|獲聘|升職|升等|被提拔/.test(q)&&/嗎|何時|能否|是否|會不會|有沒有|可不可以/.test(q))asks.event=true;
   if(isFinancialQuestion(q)&&/年終|薪資|調薪|加薪|獎金|分紅|薪水/.test(q)&&/領|入帳|拿到|拿得到|給我|發放|匯入|到帳/.test(q))facets.payment=true;
   // A workplace title can identify a person without asking about a job.
   facets.workplaceRomance=facets.romance&&/主管|上司|老闆|同事|員工|同仁|公司|工程師/.test(q)&&
     !/工作|事業|職|考核|考績|績效|升遷|提拔|升官|升等|給我機會|轉正|調動|調任|裁員|資遣|開除|續聘|錄取|加薪|薪水|年終|獎金|合夥|提案|共事|合作|創業|表現|生意|公司.{0,3}(?:發展|前景)|帶人|重用|重視|排班|請假|有影響/.test(q);
   if(facets.workplaceRomance){facets.career=false;domain='love';}
-  if(facets.workRelation)domain=facets.trade?'business':facets.career||facets.study?'career':'general';
+  if(facets.workRelation&&!facets.romance)domain=facets.trade?'business':facets.career||facets.study?'career':'general';
   else if(facets.career&&domain==='general')domain='career';
   var bounded=/月底|年底|本週|下週|這週|週[一二三四五六日]|星期|日前|這筆|這批|這次|這份|本次|這場|期限/.test(q)||asks.shortTime;
   var resultVerb=/(?:會|能|可否|能否|何時|有望|是否|能不能|有沒有機會).{0,16}(?:過關|辦妥|考上|拿到|通過|核准|批准|過嗎|錄取|送達|送到|抵達|簽完|簽成|付清|付完|成交|突破|達到|達標|成功|得到|退回|收回|收到|獲得|有回音|有結果|上榜|回來|找回|尋回|入帳|到帳|確認|完成|獲准|同意|答應|核貸|撥款|履約|履行|交付|退還|動工|聯繫|主動約)/.test(q);
-  facets.singleEvent=resultVerb||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
+  facets.singleEvent=resultVerb||decisions.some(function(d){return /會|能否|是否|何時|願不願|肯不肯|答不答|同不同意/.test(d.clause);})||((facets.payment||facets.permission||facets.papers||facets.study||facets.trade||facets.message)&&
     /何時|哪天|多久|什麼時候|會不會|能否|可否|會.{0,12}嗎|能.{0,12}嗎|能不能/.test(q)&&
     !/長期|每年|終生|一輩子|未來幾年|一生/.test(q));
   if(facets.singleEvent||facets.lost)asks.event=true;
@@ -2913,12 +3185,93 @@ function jyQuestionProfile(question){
   if(!facets.romance&&(!facets.bond||facets.workRelation)){
     if(facets.clinical)domain='health';
     else if(facets.payment||/調薪|加薪|薪水|薪資|年終獎金/.test(q))domain='wealth';
+    else if(facets.permission&&facets.career)domain='career';
     else if(facets.trade||/店家|客服|客戶|客人|廠商|供應商|經銷商/.test(q))domain='business';
     else if(/房東|房客|租客/.test(q)&&facets.message)domain='move';
     else if((facets.career||/公司|人資|同事|老闆/.test(q))&&domain==='love'&&facets.message)domain='career';
   }
   var CARD_TOPIC={love:'love',career:'career',business:'wealth',wealth:'wealth',health:'health',move:'general',general:'general'};
-  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets};
+  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets,decisions:decisions};
+}
+
+// Keep the verb 會 in 合約會簽成嗎 from joining the preceding noun as 約會.
+function jyDisambiguateDate(s){
+  return s.replace(/([合契租續簽預違邀解履訂婚立條公借延特退限爽制節]約)(?=會)/g,'$1 ');
+}
+
+// One row per decision, anchored in the original clause. Stance is reported
+// speech only, never an inference from the chart or from a partner's title.
+// Keep this function inside the shared intent markers used by all loaders.
+function jyDecisionFrames(question){
+  var rows=[],intimate=false;
+  var partner=/女朋友|男朋友|女友|男友|另一半|老婆|老公|太太|妻子|丈夫|未婚妻|未婚夫|伴侶|伴侣|前任|情人|對象|对象/;
+  var authority=/主管|上司|老闆|老板|經理|主任|公司|人資|學校|校方|銀行|貸款部|機關|政府|移民署|審核人|承辦人|委員會|審查會|院方|部門|長官|組長|廠長|系辦/;
+  var others=/同事|同學|朋友|室友|家人|家長|父母|爸媽|爸爸|媽媽|合夥人|搭檔|對方|客戶|廠商|房東|房客|租客|店家|商家|她|他|你|我(?!的)/;
+  var actorRx=new RegExp([partner.source,authority.source,others.source].join('|'),'g');
+  var agreement=/答[應应]|答不答[應应]|同不同意|同意(?!書)|[願愿]不[願愿]|[願愿]意|肯不肯|肯跟|肯和|肯讓|肯陪|會肯|點頭|首肯|答允|有意願|接受|拒絕|婉拒|想不想|願跟|願和|願陪|不願|不肯|說不|說好|說可以|允許|准許|批准|核准|獲准|簽准|准假/;
+  var movement=/會不會|會跟|會和|會與|會來|能否|有沒有可能|是否|可不可以|能不能|機會|可以嗎|答覆|態度|會想|不想|會嗎|還想|想要|意願|底線|界線|改變心意|改口|鬆口|會.{1,12}嗎|想跟|想和|要不要/;
+  var loveAction=/成為我的伴侶|同居|住在一起|一起住|一起生活|搬來跟我|搬來和我|求婚|訂婚|交往|表白|告白|交男女朋友|當我(?:的)?(?:女友|男友|女朋友|男朋友)|嫁給我|娶我|結婚|復合|複合|約會|確立關係|公開(?:我們的)?(?:關係|戀情)|在一起(?!工作|上班|共事|開會|做生意|合作|讀書)/;
+  var outing=/吃飯|吃晚餐|喝咖啡|共進晚餐|聚餐|聚會|旅遊|旅行|出遊|出去玩|約出來|赴約|同行|見面|看電影|看展|演唱會|邀約|邀請|邀他|邀她|約她|約他|陪我去|一起去|打球|爬山|逛街|散步|過夜|約我|約見/;
+  var approval=/核准|批准|批核|通過(?:銀行|公司|校方|主管|學校|委員會|正式|資格|貸款)?審(?:核|查)|審(?:核|查)通過|審批|批假|獲准|核貸|簽准|准假|放行|准予|過件|核可|簽核|批下來/;
+  var application=/申請|請假|特休|休假|假單|調假|排班|轉組|轉任|異動|調任|轉調|調職|調薪|加薪|安排人手|加班|換班|調班|調部門|調動|補助|復職|轉正|調崗|核銷|報銷|預算|提案|企劃案|升遷|升職|升官|留職停薪|公文|簽呈|簽證|放款|貸款|房貸|工作許可|入境|出境|通行|延期申請|許可證/;
+  var repay=/付清|付錢|還錢|还钱|給錢|給我錢|借錢|借我錢|付款|退錢|退款|退回押金|退押金|訂金|尾款|貨款|支付|帳款|還款|匯款|匯給我|轉帳|款項|繳款|賠錢|賠償/;
+  var contract=/租期|租約|降租|減租|延租|續租|簽(?:訂|署|字|約)|合約|契約|續約|解約|履約|協議書|協議離婚/;
+  var cooperation=/合作|合夥|合資|共事|共同創業|(?:一起|共同|[和跟與](?:我|他|她|對方)(?:一起)?)(?:開店|工作|上班|做生意|創業|投資)|分工|代班|幫我值班|替我上班|跟我換班|和我換班/;
+  function intimateTopic(s){
+    if(/肉體|肉体|性行[為为]|做愛|做爱|性愛|性事|性伴侶|性幻想|性接觸|上床(?!睡|休息)|發生關係|发生关系|性關係(?!數)|性关系(?!数)|親密(?:的)?(?:接觸|行為|關係|互動|要求|邀約|界線|行動|舉動|方式|活動|提議|請求)|亲密(?:的)?(?:接触|行为|关系|方式|活动)|開放(?:式)?關係|多重伴侶|交換伴侶|多人性愛|多重性伴|親吻|接吻|同房|床事|床上關係|更進一步的親密/.test(s))return true;
+    if(/(?:跟我|和我|願意|一起|參與|進一步|嘗試|我倆|想跟她|想跟他)親密(?!朋友)|第三(?:者|個?人).{0,8}(?:關係|感情|性事)|床上.{0,6}(?:另一|多一|第三|三人)/.test(s))return true;
+    // Normalize full-width/space variants but exclude part numbers and ordinary outings.
+    if(/(?:^|[^A-Za-z0-9])(?:3|三)p(?![a-z0-9]|電|插|線|極|斷|開關|接頭|行銷|模型|管理|理論|原則|空調|冷氣|座|規格|排插|馬力|馬達)/i.test(s)&&!/電工|電源|電路|變壓器|電器|斷路器|繼電器|空調|電箱|漏電|插座|行銷|印刷|廣告|簡報|訂單|產品規格/.test(s))return true;
+    return /三人行(?!必有|程)|兩女一男|兩男一女/.test(s)&&!/行程|同事|旅遊|旅行|出遊|同行|班表|行銷|出差|工作|爬山|出勤|旅伴|施工|組隊|合夥|球賽|比賽|聚餐|宿舍|員工/.test(s)&&(partner.test(s)||/曖昧|交往|感情|性愛|親密|聊三人行|嘗試三人行|玩三人行/.test(s));
+  }
+  function stance(s){
+    // Only report a stated answer in the same clause. No agreement is
+    // inferred from a question, a hypothetical or an absence of refusal.
+    if(/[?？]|假如|如果|假設|要是|可能|也許|是否|會不會|是不是|有沒有|願不願|答不答|同不同意|想不想|會.{0,4}(?:拒絕|答應|同意|願意|接受|說不)|沒(?:有)?(?:說|表示|明說|明確拒絕|拒絕)|不代表|不等於|並非|不確定|並不是|沒有說|不一定|很怕|害怕|怕她|怕他|嗎|何時|怎麼知道/.test(s))return 'unknown';
+    if(/拒絕了|婉拒了|說不[了！。]?$|(?:已|明確|直接|堅持|說|表示|曾|就是|仍|還|先前|之前|昨天|剛剛|表明|親口|當面|她|他|對方|伴侶|女友|男友).{0,4}(?:拒絕|婉拒|不同意|不答應|不接受|不願意|不想|不要|不可以|不行|不肯)/.test(s))return 'declined';
+    if(/不|未|沒|只是|只說|考慮|以為|希望|猜|擔心|聽說/.test(s))return 'unknown';
+    return /(?:已經|已|明確|直接|說|表示|曾|先前|之前|昨天|剛剛|表明|親口|當面).{0,4}(?:答應|願意|同意|接受|可以)|答應了|同意了/.test(s)?'agreed':'unknown';
+  }
+  var priorActor='',priorTopic='';
+  var parts=String(question||'').split(/[，,。！!；;\n]|(?:而且|但是|另外|再來|還有|以及|但|可是|然後)(?=.{0,10}(?:會|願|肯|同意|答應|我|他|她|想|正式|沒有|不|拒絕|又|也|能))/);
+  parts=parts.flatMap(function(part){return part.match(/[^?？]+[?？]*/g)||[];});
+  parts.forEach(function(raw){
+    var clause=raw.trim(),s=clause.normalize('NFKC').replace(/[\s「」『』“”"‘’]/g,'');
+    if(!s||/^(?:我)?(?:不是(?:在)?問|不問|不必(?:再)?問|不用(?:再)?看|不想問|不要分析|別管)/.test(s))return;
+    var isIntimate=intimateTopic(s),will=agreement.exec(s);
+    var couple=loveAction.test(jyDisambiguateDate(s));
+    var date=outing.test(s),formal=approval.test(s),process=application.test(s);
+    var predicate=will||movement.exec(s),actors=s.slice(0,predicate?predicate.index:s.length).match(actorRx);
+    var actor=actors?actors[actors.length-1]:'';
+    var officer=authority.test(actor),thisPartner=partner.test(actor)||(!actor&&partner.test(s));
+    if(/同學|家人|家長|兄弟|爸媽|同事|同僚|同仁|父母|室友|同住人/.test(actor)&&!thisPartner&&!/約會|表白|告白|交往|結婚|戀愛|婚姻|在一起|嫁給我|娶我|成為我的伴侶/.test(s))couple=false;
+    var isAsk=!!predicate||/邊界|勉強|明說|不行|不可以|強迫|自願/.test(s);
+    var discussion=/(?:談談|聽聽|聽我說|討論|聊聊|只聊|只談|只聽|(?:願意|答應|同意|可以)(?:聊|談|聽))/.test(s)&&!/(?:同意|願意|接受|答應)(?:真的|實際|親自|一起)?(?:參與|進行|做|嘗試|加入)/.test(s);
+    var assent=!!will&&!/接受(?:這個|這份|那份|新|新的|這份新)?(?:治療|手術|檢查|教育|訓練|面試|考驗|打擊|挑戰|職位|工作|聘書|升遷|職缺)|害怕被拒絕|如何面對拒絕/.test(s);
+    var continued=!actor||actor===priorActor||/^(?:她|他|對方)$/.test(actor)&&!authority.test(priorActor);
+    if(isIntimate)intimate=true;
+    var kind='';
+    // The object of assent overrides titles. A colleague swapping shifts is
+    // a participant, whereas the supervisor deciding the shift is an authority.
+    if(formal)kind='permission';
+    else if(isIntimate&&isAsk)kind='intimacy';
+    else if(assent&&officer&&process)kind='permission';
+    else if(assent&&repay.test(s))kind='payment';
+    else if(assent&&contract.test(s))kind='contract';
+    else if(assent&&(cooperation.test(s)||/同事|同仁|夥伴/.test(actor)&&/換班|調班|交換班/.test(s)))kind='cooperation';
+    else if(assent&&process&&!thisPartner&&!/同事|朋友|室友|家人|父母|爸媽|同行|一起申請|陪我|幫我申請/.test(s))kind='permission';
+    else if(couple&&isAsk)kind='partner';
+    else if(date&&isAsk)kind=thisPartner?'partner':'invitation';
+    else if(assent&&officer&&!/私下|私人|朋友|親自|幫我|替我|陪我|跟我|與我|和我|交往/.test(s))kind='permission';
+    else if(assent&&priorTopic&&(continued||/^(?:payment|contract|cooperation)$/.test(priorTopic))&&!process&&!/聘書|職位|業務|訂單/.test(s)
+         &&!/調動|調職|見家長|跨年|找工作|開會|吃飯|出門|請客|買房|賣房|醫生|看病/.test(s))kind=priorTopic;
+    else if(assent&&thisPartner&&!/工作許可|加薪|聘書|職位|業務|訂單/.test(s))kind='partner';
+    else if(assent)kind='personal';
+    if(kind)rows.push({clause:clause,kind:kind,actor:actor,scope:discussion?'discussion':'action',stance:stance(s)});
+    priorTopic=kind||(isIntimate?'intimacy':couple?'partner':process?'permission':authority.test(actor)?'permission':partner.test(actor)?'partner':'');
+    priorActor=actor;
+  });
+  return {rows:rows,intimate:intimate};
 }
 // END SHARED QUESTION PROFILE
 function recommendReadingSystem(question, options) {
@@ -3256,7 +3609,9 @@ function _lnAnalyzeQuestion(q) {
   else if (explicitMultiAspect || isConditionalProfileBundle || profileTraitCount >= 2) questionShape = '單一議題多面向全貌';
   else if (asksWhy || asksHow || asksWhen || asksPersonProfile || facetCount >= 2) questionShape = '需要脈絡的單一議題';
   else if (isYesNo) questionShape = '單一可裁決命題';
+  var privateChoice=jyQuestionProfile(q).facets;
   var result={
+    privateDecision:!!(privateChoice.partnerDecision||privateChoice.intimacyConsent),
     questionPlan:sharedQuestion, q:originalQuestion, analysisQuestion:q, compact:compact, parts:parts, empty:!originalQuestion,
     domainIds:domainIds, hypothesisChoice:hypothesisChoice,
     isChoice:isChoice, choiceA:choiceA, choiceB:choiceB, isDecision:isDecision, hasPeriod:hasPeriod, relationalStake:relationalStake,
@@ -3443,6 +3798,7 @@ var LENORMAND_SPREAD_DECISION_TABLE=[
   {id:'nine',when:function(x){return !!(x.isOverview||x.isConditionalProfileBundle||x.profileTraitCount>=2);},why:'同一議題明確要求三個以上面向，需要九宮格以多條合法交會線回答'},
   {id:'seven',when:function(x){return !!(x.dependencyGate&&x.futureActionClaim);},why:'同一人物的隱性狀態與後續明確行動具有前後條件依賴，七張線保留狀態、轉折、阻力與是否落實行動的完整路徑'},
   {id:'five',when:function(x){return !!(x.semanticEvaluation&&x.semanticLongTerm);},why:'這是長期適配／持續性評估，需要保留目前基礎、耗損、可持續條件與後續走向'},
+  {id:'five',when:function(x){return !!(x.privateDecision&&x.questionPlan?.mode==='single');},why:'以五張線看雙方能否達成共識。中間一張承接兩側，從相鄰牌分辨哪個條件最影響這件事。'},
   {id:'five',when:function(x){return !!(x.asksWhy||x.asksHow||x.asksWhen||x.asksPersonProfile||x.asksExactAge||x.asksExactIdentity||x.isInner||x.isHiddenClaim||x.facetCount>=2);},why:'同一事件需要原因、方法、時間、人物輪廓、隱含狀態或階段脈絡，五張線較完整'},
   {id:'three',when:function(x){return !!(x.asksExactAmount||x.asksExactCount||x.asksProbability);},why:'這是單一事件的結果／幅度問題，三張線先判事件是否成立，再判相對強弱或級距；量測精度由引擎能力層另行標記'},
   {id:'three',when:function(x){return !!x.isYesNo;},why:'這是聚焦單一狀態的問題，以三張線讀起始語境、關鍵修飾與整句傾向；答案深度取決於實際組合'},

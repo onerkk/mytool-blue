@@ -75,9 +75,9 @@
       const wanted=[Number(data.customFocus?.id),
         f.payment&&34, f.shipping&&3, (f.message||f.papers||f.permission)&&27,
         (f.career||f.hire||/請假|上班|出勤/.test(question))&&35,
-        /結婚|婚約|簽約|續約/.test(question)&&25, f.romance&&24,
+        /結婚|婚約|簽約|續約/.test(question)&&25, (f.romance||f.partnerDecision)&&24,
         /收入|金錢|財運/.test(question)&&34, /搬家|住所|定居/.test(question)&&4,
-        f.clinical&&5, (f.message||f.shipping)&&1, f.payment&&15, f.career&&14
+        f.clinical&&5, (f.message||f.shipping)&&1, f.payment&&15, f.career&&14, ...(root.JYNativeCards?.lenormandTopics?.(question)||[])
       ].filter(id=>id&&rows.some(r=>Number(r.id)===id));
       const rank = p => {
         const cross=spread==='nine'&&p.length===3&&p[1]===5&&(p[0]===4||p[0]===2);
@@ -93,7 +93,7 @@
     if(d.tableau){
       const f=root.JYReadingWorkflow?.questionProfile?.(question)?.facets||{};
       const focus=[data.customFocus?.id,data.personRep?.id,f.payment&&34,f.shipping&&3,f.career&&35,
-        (f.message||f.papers)&&27,f.romance&&24,f.relocation&&4,f.clinical&&5].filter(Boolean);
+        (f.message||f.papers)&&27,(f.romance||f.partnerDecision)&&24,f.relocation&&4,f.clinical&&5,...(root.JYNativeCards?.lenormandTopics?.(question)||[])].filter(Boolean);
       route.forEach((p,i)=>{
         const id=focus.find(id=>p.some(k=>rows[k-1]?.id===id));
         if(id&&p.length>3){
@@ -226,7 +226,8 @@
     const out = [];
     if (c.dayMasters?.aToB?.label && c.dayMasters?.bToA?.label) out.push(make('雙方日主', '甲方對乙方：' + c.dayMasters.aToB.label + '；乙方對甲方：' + c.dayMasters.bToA.label, '這是兩個方向的關係，可以對照誰先帶動、誰承接。對方的實際意願仍要由對方表達。', { mark: [c.personA?.dayMaster, c.personB?.dayMaster].filter(Boolean).join('／') }));
     const rs = list(c.branchRelations);
-    const relevant = rs.filter(r => r.aPillar === 'day' || r.bPillar === 'day');
+    const relevant = [...rs.filter(r => r.aPillar === 'day' && r.bPillar === 'day'),
+      ...rs.filter(r => r.aPillar === 'day' || r.bPillar === 'day')];
     return out.concat(distinct([...relevant, ...rs]).slice(0, 3).map(r => make(r.type, r.description, '要看它落在雙方哪一柱。若日支同時有其他作用，也要一併考慮。', { mark: r.aBranch + '／' + r.bBranch })));
   }
 
@@ -341,6 +342,7 @@
         break;
       case 'lenormand': {
         const names=detail.split(' → ');
+        if(names.length===5&&visit.points.length===1)return '中間的「'+names[2]+'」要跟前面的「'+names[1]+'」和後面的「'+names[3]+'」連著讀。再看兩端的「'+names[0]+'」和「'+names[4]+'」是否讓同一個意思更明顯。';
         if(names.length>1)return '這一組從「'+names[0]+'」讀到「'+names.at(-1)+'」。我會把這幾張連成同一件事來看，抽出一張就斷好壞，很容易漏掉轉折。';
         break;
       }
@@ -399,7 +401,8 @@
     else if (method === 'name') points = names(chart, question);
     else if (method === 'compat') points = pairs(chart, analysis);
     else if (method === 'personality') {
-      const axis=/壓力|負擔|承擔|焦慮|抗壓/.test(question)?'pressure':/團隊|合作|人際|關係|感情|相處/.test(question)?'relation':/變化|適應|轉換/.test(question)?'rhythm':/計畫|規劃|紀律|管理/.test(question)?'order':null;
+      const focus=root.JYReadingWorkflow?.questionProfile?.(question)?.facets||{};
+      const axis=/壓力|負擔|承擔|焦慮|抗壓/.test(question)?'pressure':(focus.intimacyConsent||focus.partnerDecision||/團隊|合作|人際|關係|感情|相處|伴侶|同居|親密|男友|女友/.test(question))?'relation':/變化|適應|轉換/.test(question)?'rhythm':/計畫|規劃|紀律|管理/.test(question)?'order':null;
       const weight=i=>axis&&i.evidence[0]?.key===axis?1:0;
       points = analysis.coverage.provisional ? [gap('時辰待確認', '本次未能計出完整五軸。', '先保留不確定的部分。')] : list(analysis.items).slice().sort((a,b)=>weight(b)-weight(a)).map(i => fromItem(i, i.evidence[0].tie||i.evidence[0].uncertain?'想想看，事情很趕和時間充裕時，你的做法有何不同？這一軸先留給你的經驗判斷。':'想一件你真的做過的事來對照這個傾向。生活經驗可以和這個模型不一樣。', { mark: i.evidence[0].tie?'持平':i.evidence[0].uncertain?'待核對':i.evidence[0][i.evidence[0].rightSelected ? 'right' : 'left'] }));
     }

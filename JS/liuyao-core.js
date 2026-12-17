@@ -179,8 +179,22 @@ function isFinancialAmountQuestion(question) {
   });
 }
 // END SHARED FINANCIAL QUESTION
+  // The old standalone interface may load before the shared planner. Qualify
+  // an interaction locally as well, without inferring extra people from gender.
+  function interactionContext(q){
+    var shared=root.JYReadingWorkflow?.questionProfile?.(q),f=shared?.facets||{};
+    var intimate=!!(shared?.asks?.intimacy||f.intimacyConsent||
+      /親密(?:行為|接觸|關係|邀請|互動|邀約|界線)|做愛|性愛|性行為|性交|性關係(?!數)|肉體(?:關係|桃花)|約炮|群交|上床(?!睡|休息)/.test(q)||
+      !shared?.decisions&&/(?:^|[^A-Za-z0-9])(?:3|三)\s*p(?![a-z0-9]|電|插|線|極|斷|開關|接頭|行銷|模型|馬達)|三人行(?!必有|程)/i.test(q)&&!/行程|出差|工作|電工|電源|電路|電箱|電器|行銷|爬山|旅遊/.test(q));
+    var extra=intimate&&/(?:(?:3|三)\s*p|群交|(?:再|另|另外|多)?(?:約|找|邀請|邀).{0,25}(?:一個|一位|一名|女性|女生|朋友|第三)|另一個|另一位|第三(?:人|者|位|個人)|多一人|多人|三人|兩女一男|兩男一女)/i.test(q);
+    var workObject=!!f.occupationPreference||/喜歡(?:我|你|他|她|我們)?(?:的|這份|提出的|做的|寫的|交的|設計的|提交的){0,3}(?:報告|提案|服務|工作|作品|企劃|產品|設計|方案)/.test(q);
+    var contractOnly=/(?:合|契|租|續|簽|預)約會/.test(q)&&!/同居|交往|感情|曖昧|戀愛|結婚/.test(q)&&!intimate;
+    var workplaceRomance=!!f.workplaceRomance||(!workObject&&/主管|同事|工程師|老闆/.test(q)&&/戀愛|愛上|交往|暗戀|曖昧|告白|喜歡我|感情/.test(q)&&!/升職|升官|提拔|升主管|考核|晉升|主管職|調職|報告|提案/.test(q));
+    return {intimate:intimate,extra:extra,workObject:workObject,workplaceRomance:workplaceRomance,privateInvitation:f.invitation&&!f.permission,
+      personal:!!(intimate||f.partnerDecision&&!contractOnly||f.invitation||/同居|(?<![合契租續解預邀簽])約會|交往|在一起(?!上班|工作|共事)/.test(q))};
+  }
   function resolveQuestionIntent(question){
-    var q=normalizeQuestion(question),frames=[];
+    var q=normalizeQuestion(question),frames=[],context=interactionContext(q);
     function add(id,domain,relative,role,evidence){if(evidence.length)frames.push({id:id,domain:domain,relative:relative,role:role,score:scoreEvidence(evidence),evidence:evidence});}
     var draw=/(?:統一)?發票.{0,8}(?:開獎|對獎|中獎|中多少)|(?:開獎|對獎).{0,8}(?:發票|彩券|彩票|樂透)|中獎|彩金|頭獎|特獎|特別獎|大樂透|威力彩|今彩|樂透|彩券|彩票|刮刮樂|抽獎/;
     var money=/(?:三節獎金|績效獎金|加薪|調薪|津貼|補助|退稅|錢(?!包)|金錢|現金|營業額|營收|收入|獲利|利潤|毛利|淨利|貨款|回款|收款|款項|薪資|薪水|工資|報酬|佣金|分紅|賠償金|租金|財運|求財|資金|回本|收益|賺錢|賺到|拿到.*錢|收到.*錢|討債|還錢|欠款|投資|股票|基金|股利|股息)/;
@@ -193,19 +207,31 @@ function isFinancialAmountQuestion(question) {
     add('financial-gain','wealth','妻財','事情用神',wealth);
 
     var career=[],careerOutcome=/(?:上班|值班|輪班|交接|代班|調班|出勤|求職|調職|應聘|應徵|調任|轉調|找工作|錄取|面試|升遷|升職|職位|主管|考公職|轉職|換工作|失業|裁員|辭職|聘用|offer|官司|訴訟|工作.{0,8}(?:找到|保住|穩定|去留|發展)|事業.{0,8}(?:發展|升遷|去留)|副業.{0,8}(?:發展|去留|做下去|擴大))/i;
-    evidenceHit([careerOutcome],q,120,'職位／功名結果',career);
+    evidenceHit([careerOutcome],context.workplaceRomance||context.privateInvitation?q.replace(/主管/g,''):q,120,'職位／功名結果',career);
     if(!career.length)evidenceHit([/請假|休假|准假|核假|排班|換班|加班(?!費)|被(?:公司)?(?:解雇|解僱|開除|資遣|裁掉)|丟(?:掉)?工作|留任|晉升|升官|升等|考上|及第|上榜/],q,120,'職位／出勤結果',career);
     if(/(?:工作(?!簽證|許可|證明)|職場|事業)/.test(q)&&!career.length)career.push({label:'職業事項',weight:95,match:(q.match(/(?:工作|職場|事業)/)||[''])[0]});
     else if(/副業/.test(q)&&!career.length)career.push({label:'副業情境',weight:60,match:'副業'});
     add('career-status','career','官鬼','事情用神',career);
 
-    var document=[],documentOutcome=/(?:簽證|護照|協議書?|租期|續租|租屋申請|工作許可|公文書|學測|統測|筆試|合約|簽約|契約|租約|證照|證書|文書|文件|申請|核准|許可|房屋|房子|住宅|不動產|考試|成績單|通知書|公文)/;
+    var document=[],documentOutcome=/(?:簽證|護照|協議書?|租期|續租|租屋申請|買房|賣房|購屋|工作許可|公文書|學測|統測|筆試|合約|簽約|契約|租約|證照|證書|文書|文件|申請|核准|許可|房屋|房子|住宅|不動產|考試|成績單|通知書|公文)/;
     evidenceHit([documentOutcome],q,110,'文書／房屋事項',document);
     if(!document.length)evidenceHit([/錄取通知(?!書)|成績通知|論文|准考證/],q,110,'文書／房屋事項',document);
     add('document-property','document','父母','事情用神',document);
 
-    var relationship=[],relationshipOutcome=/(?:交往|在一起|感情|現任|女友|男友|伴侶|另一半|對象|喜歡我|愛我|愛上|曖昧|告白|結婚|婚姻|復合|分手|正緣|桃花|對方.{0,8}(?:想|願意|態度)|我們.{0,8}(?:關係|發展)|合作.{0,8}(?:成|順利|意願))/;
-    evidenceHit([relationshipOutcome],q,125,'雙方互動／關係結果',relationship);add('counterparty-relationship','relationship','世應','雙方對接',relationship);
+    var relationship=[],relationshipOutcome=/(?:交往|在一起(?!工作|做生意|共事|上班|開會)|感情|現任|女友|男友|女朋友|男朋友|伴侶|另一半|對象|喜歡我|愛我|愛上|曖昧|告白|結婚|婚姻|復合|分手|正緣|桃花|對方.{0,8}(?:想|願意|態度)|我們.{0,8}(?:關係|發展)|合作.{0,8}(?:成|順利|意願))/;
+    var peopleText=context.workObject?q.replace(/喜歡我|愛上/g,''):q;
+    // Treat an utterance about paying, signing or obtaining a position as
+    // interaction plus a request for that concrete result. Retain both.
+    var concrete=(wealth.length||document.length||career.length)&&!context.personal&&!/感情|交往|曖昧|告白|婚姻|復合|分手|愛上|喜歡我|合作/.test(peopleText);
+    evidenceHit([relationshipOutcome],peopleText,concrete?92:125,'雙方互動／關係結果',relationship);
+    if(!relationship.length&&context.personal)relationship.push({label:'對方參與意願或雙方互動',weight:125,match:(q.match(/同居|邀約|約會|親密|願意|答應|同意|上床|3\s*p/i)||['雙方'])[0]});
+    var collaboration=peopleText.match(/合作|合夥|合資|共事|分工|一起(?:工作|開店|做生意|創業)/);
+    if(collaboration&&!relationship.length)relationship.push({label:'雙方合作與分工',weight:concrete?92:125,match:collaboration[0]});
+    add('counterparty-relationship','relationship','世應','雙方對接',relationship);
+    if(context.workObject&&!relationship.length&&/他|她|主管|同事|老闆|客戶|客人|同學|老師|對方|廠商/.test(q)){
+      var reaction=q.match(/喜歡|愛上|熱愛/);
+      if(reaction)add('evaluation','interaction','世應','對方對作品的評價',[{label:'對事物的態度',weight:125,match:reaction[0]}]);
+    }
 
     // Communication concerns two parties. A pending message is not proof of consent.
     if(!relationship.length&&/(?:他|她|對方|前任|同學|朋友|房東|客戶|客服|廠商|店家|同事|我).{0,16}(?:主動約|約我|邀約|聯絡|聯繫|聯絡我|回覆|回信|回我|找我|見面|答應|同意)/.test(q)){
@@ -227,10 +253,10 @@ function isFinancialAmountQuestion(question) {
     var parent=[],parentOutcome=/(?:父母|爸爸|媽媽|父親|母親|爸媽|長輩|(?:我|家|幫|替|問|陪|^)[爸媽](?!咪)|爺爺|奶奶|外公|外婆|祖父|祖母|岳父|岳母)/;
     evidenceHit([parentOutcome],q,125,'父母／長輩人物',parent);add('parents','kin','父母','明示親屬',parent);
 
-    var intimacy=/3\s*p|做愛|性愛|性行為|性交|性關係|肉體(?:關係|桃花)|約炮|群交/i.test(q),
-      additionalParticipant=intimacy&&(/(?:再|另|另外|多)?(?:約|找|邀請|邀).{0,25}(?:一個|一位|一名|女性|女生|朋友|第三)|(?:另一個|另一位|第三人|第三者|多一人|多人|三人)|(?:一起|共同).{0,10}(?:做愛|性愛|性行為|性交)/i.test(q)),
+    var intimacy=context.intimate,
+      additionalParticipant=context.extra,
       intimacyFacet={present:intimacy,kind:intimacy?(additionalParticipant?'multi-participant-sexual-activity':'sexual-activity'):null,
-        askedWillingness:intimacy&&/(?:願意|同意|肯不肯|要不要|可不可以|會不會)/.test(q),
+        askedWillingness:intimacy&&/(?:願意|同意|答應|接受|願不願|肯不肯|要不要|可不可以|會不會|拒絕)/.test(q),
         additionalParticipantMentioned:!!additionalParticipant,
         additionalParticipantRole:additionalParticipant?'unassigned':'not-mentioned',
         additionalParticipantDescription:additionalParticipant&&/(?:女性|女生|女人)/.test(q)?'question-describes-female':'unspecified',
@@ -272,9 +298,15 @@ function isFinancialAmountQuestion(question) {
       ['子孫',/女婿|姪子|姪女|侄子|侄女|外甥|門生|醫藥|藥物|藥品|僧人|和尚|道士|兵卒|忠臣|良將|六畜|禽獸|寵物|狗|貓/,'晚輩／醫藥／六畜']
     ],out=[];
     // Workplace titles don't establish a romantic role. Keep explicit relationship questions.
-    var roleQuestion=/感情|曖昧|戀|交往|喜歡|愛我|愛上|追求|告白|在一起|對象|結婚|心意|單身|桃花|約會|親密|復合|分手|好感/.test(q)
+    var context=interactionContext(q);
+    var roleQuestion=!context.workObject&&/感情|曖昧|戀|交往|喜歡|愛我|愛上|追求|告白|在一起(?!工作|做生意|共事|上班|開會)|對象|結婚|心意|單身|桃花|(?<![合契租續解預邀簽])約會|親密|復合|分手|好感/.test(q)
       ?q:q.replace(/[男女](?:同事|工程師|主管|老闆)/g,'');
-    rules.forEach(function(r){var m=roleQuestion.match(r[1]);if(m)out.push({relative:r[0],role:r[2],match:m[0],source:TARGET_SOURCE});});
+    rules.forEach(function(r){
+      // An unspecified extra participant has no assigned line; a job title
+      // or a preference for a proposal does not create a spouse either.
+      if(/方人物候選/.test(r[2])&&(context.extra||context.workObject||context.privateInvitation))return;
+      var m=roleQuestion.match(r[1]);if(m)out.push({relative:r[0],role:r[2],match:m[0],source:TARGET_SOURCE});
+    });
     if(/單身|有沒有(?:男|女)?(?:朋友|對象|伴侶|另一半)|有(?:男|女)友|有對象|死會|已婚|結婚了|名花有主|心有所屬/.test(q))out=out.map(function(x){return /方人物/.test(x.role)?Object.assign({},x,{role:x.role+'。合或獨靜僅供辨別牽繫，不能據此確認婚姻狀態或第三人'}):x;});
     if(/姑姨|我的姑姑|我的阿姨/.test(q))['父母','兄弟'].forEach(function(k){out.push({relative:k,role:'姑姨：章內兩處列法不同，需明示輩分',match:'姑姨',source:TARGET_SOURCE,ambiguous:true});});
     if(/姊丈|姐夫|妹夫/.test(q)){out=out.filter(function(x){return x.relative!=='兄弟';});out.push({relative:'世',role:'姊丈妹夫：作者案語以世爻取用',match:(q.match(/姊丈|姐夫|妹夫/)||[])[0],source:TARGET_SOURCE,variant:'章末作者驗例；前段兄弟通則另保留',alternative:'兄弟'});}
