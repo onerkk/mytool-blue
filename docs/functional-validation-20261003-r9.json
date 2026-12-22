@@ -1,6 +1,6 @@
 {
-  "testedAt": "2026-12-22T20:43:07.905Z",
-  "version": "20261016native28",
+  "testedAt": "2026-10-04T01:45:52.196Z",
+  "version": "20261004native11",
   "passed": 32,
   "results": [
     {
@@ -135,106 +135,106 @@
   "prompts": [
     {
       "method": "bazi",
-      "characters": 9821,
-      "utf8Bytes": 24817,
-      "parts": 1,
+      "characters": 30488,
+      "utf8Bytes": 48916,
+      "parts": 5,
       "requiresAttachment": false
     },
     {
       "method": "ziwei",
-      "characters": 8413,
-      "utf8Bytes": 21736,
-      "parts": 1,
+      "characters": 13824,
+      "utf8Bytes": 30232,
+      "parts": 2,
       "requiresAttachment": false
     },
     {
       "method": "astro",
-      "characters": 9967,
-      "utf8Bytes": 23211,
-      "parts": 1,
+      "characters": 12483,
+      "utf8Bytes": 19607,
+      "parts": 2,
       "requiresAttachment": false
     },
     {
       "method": "vedic",
-      "characters": 11962,
-      "utf8Bytes": 22675,
-      "parts": 1,
+      "characters": 134641,
+      "utf8Bytes": 166989,
+      "parts": 20,
       "requiresAttachment": false
     },
     {
       "method": "liuren",
-      "characters": 7489,
-      "utf8Bytes": 19110,
-      "parts": 1,
+      "characters": 46842,
+      "utf8Bytes": 66622,
+      "parts": 7,
       "requiresAttachment": false
     },
     {
       "method": "liuyao",
-      "characters": 4781,
-      "utf8Bytes": 12887,
+      "characters": 7134,
+      "utf8Bytes": 11352,
       "parts": 1,
       "requiresAttachment": false
     },
     {
       "method": "yijing",
-      "characters": 3590,
-      "utf8Bytes": 9634,
-      "parts": 1,
+      "characters": 8038,
+      "utf8Bytes": 14376,
+      "parts": 2,
       "requiresAttachment": false
     },
     {
       "method": "meihua",
-      "characters": 3981,
-      "utf8Bytes": 11148,
+      "characters": 5699,
+      "utf8Bytes": 11627,
       "parts": 1,
       "requiresAttachment": false
     },
     {
       "method": "name",
-      "characters": 7114,
-      "utf8Bytes": 18752,
-      "parts": 1,
+      "characters": 12056,
+      "utf8Bytes": 20723,
+      "parts": 2,
       "requiresAttachment": false
     },
     {
       "method": "compat",
-      "characters": 6502,
-      "utf8Bytes": 16162,
-      "parts": 1,
+      "characters": 17489,
+      "utf8Bytes": 27889,
+      "parts": 3,
       "requiresAttachment": false
     },
     {
       "method": "personality",
-      "characters": 3459,
-      "utf8Bytes": 9649,
+      "characters": 2647,
+      "utf8Bytes": 5181,
       "parts": 1,
       "requiresAttachment": false
     },
     {
       "method": "tarot",
-      "characters": 3156,
-      "utf8Bytes": 8586,
+      "characters": 1543,
+      "utf8Bytes": 3505,
       "parts": 1,
       "requiresAttachment": false
     },
     {
       "method": "lenormand",
-      "characters": 3460,
-      "utf8Bytes": 9274,
+      "characters": 3566,
+      "utf8Bytes": 6005,
       "parts": 1,
       "requiresAttachment": false
     },
     {
       "method": "ootk",
-      "characters": 2804,
-      "utf8Bytes": 7732,
+      "characters": 1508,
+      "utf8Bytes": 3434,
       "parts": 1,
       "requiresAttachment": false
     },
     {
       "method": "oracle",
-      "characters": 3320,
-      "utf8Bytes": 9127,
+      "characters": 5775,
+      "utf8Bytes": 8666,
       "parts": 1,
       "requiresAttachment": false
     }
