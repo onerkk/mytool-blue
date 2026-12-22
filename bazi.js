@@ -4610,6 +4610,33 @@ function assessBaziFuyi(facts, strong, neutral) {
     policyNote:'這是明示的扶抑基準與通路排序，不是古籍統一喜忌表；元素有作用與現實需要購買該元素象徵物是兩回事。'};
 }
 
+/* 2026-12-23 兩端盤的順勢判定。
+ * 《滴天髓》：旺之極者宜順其勢，衰之極者宜從其勢；尋常盤才談扶抑。先前只有極嚴格的從格才改取用，
+ * 其餘一律扶抑，拿《滴天髓闡微》五百多個命例的大運實際遭遇核對，兩端的喜忌大多相反
+ * （力量低於一成半：走印比運而好的只有兩成多；高於七成半：走印比運而好的有八成）。
+ * 只處理兩端，中間的盤不動；界線與核對方法見 docs/classics-benchmark.md。 */
+function assessBaziMomentum(pillars){
+  var order=['year','month','day','hour'],dm=pillars&&pillars.day&&pillars.day.gan,dmEl=WX_G[dm];
+  if(!dmEl||order.some(function(k){return !pillars[k]||!pillars[k].gan||!pillars[k].zhi;}))return null;
+  var els=['木','火','土','金','水'],P={木:0,火:0,土:0,金:0,水:0},month=pillars.month.zhi,ling=WX_G[(CG[month]||[])[0]];
+  var rooted={};order.forEach(function(k){(CG[pillars[k].zhi]||[]).forEach(function(g){rooted[WX_G[g]]=true;});});
+  order.forEach(function(k){
+    if(k!=='day'){var ge=WX_G[pillars[k].gan];P[ge]+=rooted[ge]?1:.6;}
+    (CG[pillars[k].zhi]||[]).forEach(function(g,i){P[WX_G[g]]+=[1,.45,.25][i]*(k==='month'?2:1);});
+  });
+  var bs=order.map(function(k){return pillars[k].zhi;});
+  [['申子辰','水'],['巳酉丑','金'],['寅午戌','火'],['亥卯未','木'],['亥子丑','水'],['寅卯辰','木'],['巳午未','火'],['申酉戌','金']].forEach(function(x){if(x[0].split('').every(function(b){return bs.indexOf(b)>=0;}))P[x[1]]+=1.5;});
+  var total=0;els.forEach(function(e){P[e]*=e===ling?1.5:SHENG[ling]===e?1.2:SHENG[e]===ling?1:KE[e]===ling?.8:.6;total+=P[e];});
+  var yin=BE_SHENG[dmEl],out=SHENG[dmEl],wealth=KE[dmEl],officer=BE_KE[dmEl],share=(P[dmEl]+P[yin])/total;
+  var by=function(a,b){return P[b]-P[a];},band=share<.15?'follow-weak':share>=.75?'follow-strong':'ordinary';
+  return {model:'DITIANSUI_MOMENTUM_V1',share:Math.round(share*1000)/1000,band:band,borderline:share>=.12&&share<.18||share>=.71&&share<.79,label:band==='follow-weak'?'極弱，順勢看':band==='follow-strong'?'極強，順勢看':'一般盤，以扶抑與格局看',
+    fav:band==='follow-weak'?[out,wealth,officer].sort(by):band==='follow-strong'?[dmEl,yin].sort(by).concat(out):[],
+    unfav:band==='follow-weak'?[yin,dmEl]:band==='follow-strong'?[wealth,officer].sort(by):[],
+    // 各家運勢的順逆傾向，供「拿走過的運來核對」使用：比劫、食傷、財、官殺、印。
+    luckTable:share<.15?[-1,.5,1,1,-1]:share<.35?[1,0,-.5,-.5,1]:share<.5?[0,.5,1,.5,0]:share<.75?[-.3,1,.5,-1,-.5]:[1,1,-1,-1,1],
+    policy:'兩端順勢、中間扶抑。各家對從弱是否容許微根看法不同，須拿走過的大運核對；相反時改回扶抑。'};
+}
+
 function assessBaziSeasonal(facts, reference) {
   if(!facts||!reference)return null;
   var rows=reference.candidateStems.map(function(g){
@@ -5095,6 +5122,19 @@ function computeBazi(year,month,day,hour,minute,gender,options){
     fuyiAssessment.scope='特殊順勢支線已命中；普通扶抑僅供對照';
     fuyiAssessment.conclusion='原局命中'+specialRuleAssessment.matched.filter(function(r){return /^follow-/.test(r.id)&&r.status==='structural';}).map(function(r){return r.name;}).join('、')+'的表列條件；取用須按順勢、逆神及救應合判，普通扶抑的補身或洩身方向不作最終喜忌。';
   }
+  const momentum=assessBaziMomentum(pillars),strictFollow=!fuyiAssessment.appliesAsFinalUse;
+  if(momentum&&momentum.band!=='ordinary'&&!(strictFollow&&momentum.band==='follow-strong')){
+    if(!fuyiAssessment.ordinaryComparison)fuyiAssessment.ordinaryComparison={fav:fav.slice(),unfav:unfav.slice(),map:Object.assign({},fuyiAssessment.map),conclusion:fuyiAssessment.conclusion,items:fuyiAssessment.items,mechanisms:fuyiAssessment.mechanisms};
+    fav=momentum.fav.slice();unfav=momentum.unfav.slice();
+    fuyiAssessment.fav=fav.slice();fuyiAssessment.unfav=unfav.slice();fuyiAssessment.appliesAsFinalUse=false;fuyiAssessment.momentumApplied=momentum.band;
+    fuyiAssessment.map={};['木','火','土','金','水'].forEach(function(el){fuyiAssessment.map[el]=fav.indexOf(el)>=0?'喜':unfav.indexOf(el)>=0?'忌':'平';});
+    fuyiAssessment.items=fuyiAssessment.items.map(function(i){return Object.assign({},i,{stance:fuyiAssessment.map[i.element]});});
+    fuyiAssessment.scope='兩端盤順勢取用；普通扶抑僅供對照';
+    fuyiAssessment.conclusion='日主與印星合計約占全盤'+Math.round(momentum.share*100)+'%，屬'+(momentum.band==='follow-weak'?'極弱，順著食傷、財、官殺的勢看，喜':'極強，順著自身的勢看，喜')+fav.join('、')+'，忌'+unfav.join('、')+'。普通扶抑的方向相反，只留作對照；最後要拿走過的大運核對。';
+  }else if(strong&&!isNeutral&&fav.indexOf(BE_KE[dmEl])>=0){
+    // 偏強盤先找出口：食傷、財在前，官殺在後（書例裡偏強盤走官殺運而好的只有兩成）。
+    fav=fav.filter(function(el){return el!==BE_KE[dmEl];}).concat(BE_KE[dmEl]);fuyiAssessment.fav=fav.slice();
+  }
   const woSheng=SHENG[dmEl], woKe=KE[dmEl], keWo=BE_KE[dmEl];
   // A numeric maximum is not sufficient to diagnose a "disease" or an absent remedy.
   // Concrete support and control mechanisms are carried by fuyiAssessment instead.
@@ -5378,7 +5418,7 @@ function computeBazi(year,month,day,hour,minute,gender,options){
   const zodiac = getZodiac(month, day);
   const xingxiu = getXingXiu(year, month, day);
 
-  const classicalResult={_birthYear:year,_birthTimestamp:birthTimestamp,_referenceInstantTimestamp:referenceResolved.instantTimestamp,_referenceTimestamp:referenceMs,_referenceBasis:referenceResolved.basis,pillars,structureFacts,fuyiAssessment,seasonalAssessment,sittingRoot,dm,dmEl,strong,strongLevel,strengthConflict,strengthConflictReason,isNeutral,structType,bearingCapacity,energyFlow,verification,weightedEC,capacity,proximityNotes,deLing,deXiang,deDi,deShi,dmMonthState,monthSupportClass,selfRatio:Math.min(100,Math.round(selfRatio*100)),selfPts,ec,ep,fav,unfav,medicineGod,relayGod,gods,cs,shensha,nayin,nayinAll,tianYunEl,dayun,qiyun,cangGan:{year:CG[yZ],month:CG[mZ],day:CG[dZ],hour:CG[hZ]},tiaohou:tiaohou,jqInfo:jqInfo,calendarBoundary:calendarFact?{previousJie:calendarFact.previousJie||null,nextJie:calendarFact.nextJie||null,precision:calendarFact.precision||null,engine:calendarFact.engine||null}:null,renyuan:renyuan,kongwang:kongwang,mingGong:mingGong,taiYuan:taiYuan,taiXi:taiXi,shenGong:shenGong,chenggu:chenggu,godBreakdown:godBreakdown,zodiac:zodiac,xingxiu:xingxiu,specialRuleAssessment:specialRuleAssessment,specialStructure:specialStructure,specialStructureCandidates:specialStructureCandidates,huaQiAssessments:huaQiAssessments,strengthAssessment:strengthAssessment,gender:gender,branchInteractions:branchInteractions,branchInteractionAssessment:branchInteractionAssessment,branchInteractionPolicy:branchInteractionPolicy,branchInterpretationPolicy:branchInterpretationPolicy,calculationPolicy:{termTimeBasis:'出生瞬間轉UTC+8核對節氣；日與時柱用指定牆鐘',birthInstant:new Date(termInstant).toISOString(),civilTimeStatus:options.civilTimeStatus||null,qiyunMethod:'分鐘折算：三日一年',mingGongMethod:'八字中氣換月變體；非紫微安命法',taiYuanMethod:'月干進一、月支進三之常用法',dayBoundaryMode:dayBoundaryMode,dayBoundaryLabel:dayBoundaryMode==='ZI_HOUR_23'?'23:00子初換日':'00:00午夜換日',annualBoundary:'立春',daYunInterval:'[start,end)',trueSolarTimeApplied:!!(options&&options.trueSolarTimeApplied),timezoneId:options.timezoneId||null,timezoneOffset:options.timezoneOffset!=null?Number(options.timezoneOffset):null,longitude:options.longitude!=null?options.longitude:null,referenceTimeBasis:referenceResolved.basis,referenceInstant:new Date(referenceResolved.instantTimestamp).toISOString(),referenceChartWall:_baziFormatDateTime(referenceMs),calendarEngine:calendarFact?calendarFact.engine:'LOCAL_JIEQI_FALLBACK',calendarEngineVersion:calendarFact?calendarFact.engineVersion:null,calendarPrecision:calendarFact?calendarFact.precision:'minute-or-approximate',calendarFallback:!calendarFact,interpretationModel:BAZI_DEFAULT_POLICY.interpretationModel,relativeWeightDisclaimer:'五行分數與吉凶分數是本系統相對權重模型，不是古籍固定百分比、科學測量或事件機率。',interactionDisclaimer:'刑沖合害先列配對事實；是否成化、力量及吉凶須再審月令、透干、位置、沖破與喜忌。',forecastInteractionScoring:false,forecastClimateScoring:false,rootScope:'FOUR_BRANCHES'}};
+  const classicalResult={_birthYear:year,_birthTimestamp:birthTimestamp,_referenceInstantTimestamp:referenceResolved.instantTimestamp,_referenceTimestamp:referenceMs,_referenceBasis:referenceResolved.basis,pillars,structureFacts,fuyiAssessment,seasonalAssessment,sittingRoot,dm,dmEl,strong,strongLevel,strengthConflict,strengthConflictReason,isNeutral,structType,bearingCapacity,energyFlow,verification,weightedEC,capacity,proximityNotes,deLing,deXiang,deDi,deShi,dmMonthState,monthSupportClass,selfRatio:Math.min(100,Math.round(selfRatio*100)),selfPts,ec,ep,fav,unfav,momentum,medicineGod,relayGod,gods,cs,shensha,nayin,nayinAll,tianYunEl,dayun,qiyun,cangGan:{year:CG[yZ],month:CG[mZ],day:CG[dZ],hour:CG[hZ]},tiaohou:tiaohou,jqInfo:jqInfo,calendarBoundary:calendarFact?{previousJie:calendarFact.previousJie||null,nextJie:calendarFact.nextJie||null,precision:calendarFact.precision||null,engine:calendarFact.engine||null}:null,renyuan:renyuan,kongwang:kongwang,mingGong:mingGong,taiYuan:taiYuan,taiXi:taiXi,shenGong:shenGong,chenggu:chenggu,godBreakdown:godBreakdown,zodiac:zodiac,xingxiu:xingxiu,specialRuleAssessment:specialRuleAssessment,specialStructure:specialStructure,specialStructureCandidates:specialStructureCandidates,huaQiAssessments:huaQiAssessments,strengthAssessment:strengthAssessment,gender:gender,branchInteractions:branchInteractions,branchInteractionAssessment:branchInteractionAssessment,branchInteractionPolicy:branchInteractionPolicy,branchInterpretationPolicy:branchInterpretationPolicy,calculationPolicy:{termTimeBasis:'出生瞬間轉UTC+8核對節氣；日與時柱用指定牆鐘',birthInstant:new Date(termInstant).toISOString(),civilTimeStatus:options.civilTimeStatus||null,qiyunMethod:'分鐘折算：三日一年',mingGongMethod:'八字中氣換月變體；非紫微安命法',taiYuanMethod:'月干進一、月支進三之常用法',dayBoundaryMode:dayBoundaryMode,dayBoundaryLabel:dayBoundaryMode==='ZI_HOUR_23'?'23:00子初換日':'00:00午夜換日',annualBoundary:'立春',daYunInterval:'[start,end)',trueSolarTimeApplied:!!(options&&options.trueSolarTimeApplied),timezoneId:options.timezoneId||null,timezoneOffset:options.timezoneOffset!=null?Number(options.timezoneOffset):null,longitude:options.longitude!=null?options.longitude:null,referenceTimeBasis:referenceResolved.basis,referenceInstant:new Date(referenceResolved.instantTimestamp).toISOString(),referenceChartWall:_baziFormatDateTime(referenceMs),calendarEngine:calendarFact?calendarFact.engine:'LOCAL_JIEQI_FALLBACK',calendarEngineVersion:calendarFact?calendarFact.engineVersion:null,calendarPrecision:calendarFact?calendarFact.precision:'minute-or-approximate',calendarFallback:!calendarFact,interpretationModel:BAZI_DEFAULT_POLICY.interpretationModel,relativeWeightDisclaimer:'五行分數與吉凶分數是本系統相對權重模型，不是古籍固定百分比、科學測量或事件機率。',interactionDisclaimer:'刑沖合害先列配對事實；是否成化、力量及吉凶須再審月令、透干、位置、沖破與喜忌。',forecastInteractionScoring:false,forecastClimateScoring:false,rootScope:'FOUR_BRANCHES'}};
   if(typeof window!=='undefined'&&window.JYBaziClassical)classicalResult.classicalAssessment=window.JYBaziClassical.compute(classicalResult);
   if(typeof window!=='undefined'&&window.JYBaziFunctional)classicalResult.functionalAssessment=window.JYBaziFunctional.compute(classicalResult);
   if(typeof window!=='undefined'&&window.JYBaziXiaoyun)classicalResult.xiaoyun=window.JYBaziXiaoyun.compute(classicalResult);

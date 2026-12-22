@@ -334,6 +334,7 @@ function isFinancialAmountQuestion(question) {
   }
   // Zeng Shan Bu Yi rule profile. Conditions are retained; no additive fortune score.
   var RULE_SOURCE='https://zh.wikisource.org/zh-hant/增刪卜易';
+  var PALACE_RELATIVES=['父母','兄弟','子孫','妻財','官鬼'];
   var LIFE_START={木:11,火:2,土:8,金:5,水:8}; // 土隨水；不混用八字陰干逆行。
   var LIFE_NAMES=['長生','沐浴','冠帶','臨官','帝旺','衰','病','死','墓','絕','胎','養'];
   function lifeStage(element,branch){return LIFE_NAMES[mod(ZHI.indexOf(branch)-LIFE_START[element],12)];}
@@ -507,6 +508,79 @@ function isFinancialAmountQuestion(question) {
       combinations:combinations,transformations:transformed,independentChanges:{soleMoving:result.movingPositions.length===1?result.movingPositions[0]:null,soleStill:result.movingPositions.length===5?lines.find(function(l){return !l.moving;}).position:null},timing:timing,
       decisionPolicy:'結構及作用資料供整體判讀；先取事情／角色，再看元忌作用與解除條件。不把規則命中數當成成功機率。'};
   }
+  /* 2026-12-23 成敗傾向與應期候選。
+   * 每一項都是《增刪卜易》明文通則；分量用該書附有應驗結果的 142 個卦例校準，並以逐例留出驗證。
+   * 驗證結果與限制見 docs/classics-benchmark.md。這是「合乎書例的程度」，不是現實事件的準確率。 */
+  var VERDICT_WEIGHTS={month:.3,day:.65,yuan:.1,ji:.65,backGen:1.1,backKe:1.2,adv:1.1,ret:1.15,voidWeak:.6,dayBreak:.85,onShi:1.05,genShi:.9,calU:.3,calHelp:1.6,foe:1.05,toGui:1.15,weakShi:.75,hidden:.5,move:.3,guiHurt:.55,sixBad:.6,ziShi:1,guiKe:.7};
+  var TIMING_WEIGHTS={'靜爻逢值':1.3,'合住逢沖':1.25,'旬空出空逢值':1.15,'化空填實':1.1,'動爻逢值':1.1,'沖去回頭克':1,'變爻逢值':.95,'獨發之爻逢值':.9,'動爻逢合':.9,'合住忌神':.8,'旬空逢沖':.75,'沖開墓庫':.7,'月破逢合':.65,'沖去忌神':.65,'月破逢值':.55,'原神填實':.5,'獨發之爻逢合':.45,'用神長生':.4,'靜爻逢沖':.35,'原神逢值':.25};
+  var TOMB_OF={木:'未',火:'戌',金:'丑',水:'辰',土:'辰'},BIRTH_OF={木:'亥',火:'寅',金:'巳',水:'申',土:'申'};
+  function zhiEl(b){return ELEMENT[ZHI.indexOf(b)];}
+  function zhiClash(b){return ZHI[(ZHI.indexOf(b)+6)%12];}
+  function zhiJoin(b){return ZHI[(13-ZHI.indexOf(b))%12];}
+  function verdict(chart,relativeName){
+    var L=chart.lines,A=chart.interpretation.lines,mo=chart.calendar.monthBranch,day=chart.calendar.day[1],vo=chart.calendar.voidBranches,shi=L.find(function(l){return l.role==='世';}),own=chart.original.palace.element,rel=relativeName;
+    if(!shi||!(rel==='世'||PALACE_RELATIVES.indexOf(rel)>=0))return null;
+    function help(src,b){var x=zhiEl(src),e=zhiEl(b);return src===b?2:x===e||GENERATES[x]===e?1:CONTROLS[x]===e?-1:0;}
+    function stir(l){return A[l.position-1].dayEffect==='hidden-movement';}
+    function active(l){return l.moving||stir(l);}
+    function broken(b){return zhiClash(b)===mo;}
+    function base(b){return help(mo,b)+help(day,b)-(broken(b)?2:0);}
+    function effect(l){var b=l.branch;if(l.moving&&l.transition.returnRelation==='克')return .25;if((broken(b)||vo.indexOf(b)>=0)&&base(b)<=0)return .5;if(l.moving&&l.transition.retreat&&base(b)<=0)return .5;return 1;}
+    function power(line,b){var e=zhiEl(b),y=0,j=0;L.forEach(function(x){if(x===line||!active(x))return;var xe=zhiEl(x.branch);if(GENERATES[xe]===e)y+=effect(x);else if(CONTROLS[xe]===e)j+=effect(x);});if(y>=.5&&j){y+=j*.5;j=0;}return [Math.min(y,2),Math.min(j,2)];}
+    // 用神多現：先取動爻，再取持世、日月、暗動、空破。
+    var u=shi,b=shi.branch,mode='line';
+    if(rel!=='世'){
+      var seen=L.filter(function(l){return l.relative===rel;}),rank=function(l){return (l.moving?8:0)+(l.role==='世'?5:0)+(l.branch===mo||l.branch===day?3:0)+(stir(l)?3:0)+(vo.indexOf(l.branch)>=0||broken(l.branch)?1:0)+base(l.branch)*.5;};
+      if(seen.length){u=seen.sort(function(x,y){return rank(y)-rank(x);})[0];b=u.branch;}
+      else{var born=L.find(function(l){return l.moving&&l.changed.relative===rel;}),hid=L.find(function(l){return l.hidden&&l.hidden.relative===rel;});
+        if(born){u=born;b=born.changed.branch;mode='changed';}else if(hid){u=hid;b=hid.hidden.branch;mode='hidden';}else return null;}
+    }
+    var real=mode==='line',pw=power(u,b),t=real&&u.moving?u.transition:null,isVoid=vo.indexOf(b)>=0,se=zhiEl(shi.branch),ue=zhiEl(b),spw=power(shi,shi.branch);
+    var shiState=base(shi.branch)+spw[0]-spw[1]-(shi.moving&&shi.transition.returnRelation==='克'?1.5:0);
+    var child=L.filter(function(l){return l.relative==='子孫'&&active(l)&&effect(l)>=.5;}),ghost=L.filter(function(l){return l!==shi&&l.relative==='官鬼'&&active(l)&&effect(l)>=.5&&CONTROLS[zhiEl(l.branch)]===se;});
+    var cal=rel==='世'?[]:[['月建',mo],['日辰',day]].filter(function(x){return relative(own,zhiEl(x[1]))===rel;}),reach=cal.filter(function(x){return GENERATES[zhiEl(x[1])]===se||zhiClash(x[1])===shi.branch||CONTROLS[zhiEl(x[1])]===se;});
+    var name=rel==='世'?'世爻'+b:rel+b,m=help(mo,b),d=help(day,b),wealthMoves=L.some(function(l){return l.relative==='妻財'&&active(l);}),near=t&&(broken(u.changed.branch)||zhiClash(u.changed.branch)===day)?.5:1,items=[];
+    function put(key,value,text){if(value)items.push({key:key,value:value,points:Math.round(value*VERDICT_WEIGHTS[key]*100)/100,text:text});}
+    put('month',m-(broken(b)?1.5:0),broken(b)?name+'逢月破':m===2?name+'臨月建':m===1?'月建'+mo+'生扶'+name:'月建'+mo+'克'+name);
+    put('day',d,d===2?name+'臨日辰':d===1?'日辰'+day+'生扶'+name:'日辰'+day+'克'+name);
+    put('yuan',pw[0],'原神發動來生');put('ji',-pw[1],'忌神發動來克');
+    put('backGen',t&&t.returnRelation==='生'?1:0,'動而化回頭生');put('backKe',t&&t.returnRelation==='克'?-near:0,'動而化回頭克');
+    put('adv',t&&t.advance?1:0,'化進神');put('ret',t&&t.retreat?-(base(b)>0?.3:1):0,'化退神');
+    put('voidWeak',isVoid&&base(b)+pw[0]<=0?-1:0,name+'旬空又無生扶');put('dayBreak',real&&!u.moving&&zhiClash(b)===day&&base(b)<=0?-1:0,name+'衰而逢日沖，為日破');
+    put('onShi',rel!=='世'&&real&&u===shi?1:0,'用神持世，事情就在他手邊');put('genShi',rel!=='世'&&u!==shi&&GENERATES[ue]===se?1:0,'用神生世，事情向著他來');
+    put('calU',cal.length?1:0,cal.map(function(x){return x[0]+x[1];}).join('、')+'本身就是'+rel);put('calHelp',reach.length?1:0,reach.map(function(x){return x[0]+x[1]+rel;}).join('、')+'直接作用到世爻');
+    put('foe',rel==='妻財'&&shi.relative==='兄弟'||rel==='官鬼'&&shi.relative==='子孫'?-1:0,shi.relative+'持世，正好克制用神');
+    put('toGui',real&&u.moving&&u.changed.relative==='官鬼'&&(rel==='子孫'||rel==='世')||rel==='子孫'&&L.some(function(l){return l.moving&&l.relative==='官鬼'&&l.changed.relative==='子孫';})?-1:0,rel==='世'?'世爻化出官鬼':'子孫與官鬼互化');
+    put('ziShi',rel==='世'&&(shi.relative==='子孫'||child.length)?1:0,shi.relative==='子孫'?'子孫持世，憂慮有解':'子孫發動，克去官鬼');put('guiKe',rel==='世'&&ghost.length?-1:0,'官鬼發動來克世');
+    put('weakShi',rel!=='世'&&shiState<=-2?-1:0,'世爻太弱，來了也難承接');put('hidden',mode==='hidden'?-1:0,'用神伏藏，不在檯面上');put('move',real&&active(u)?1:0,u.moving?'用神發動，事情有動靜':'用神暗動');
+    put('guiHurt',rel==='官鬼'&&child.length&&shi.relative!=='子孫'&&!wealthMoves?-1:0,'子孫發動傷官');put('sixBad',chart.structures.sixClash?-1:0,'本卦六沖，容易散或反覆');
+    var score=Math.round((items.reduce(function(n,x){return n+x.points;},0)-.2)*100)/100,size=Math.abs(score),level=size>=2?'明顯':size>=1.2?'略偏':'拉鋸',good=score>0;
+    var order=items.slice().sort(function(x,y){return Math.abs(y.points)-Math.abs(x.points);});
+    return {relative:rel,branch:b,position:u.position,mode:mode,score:score,level:level,direction:level==='拉鋸'?'open':good?'up':'down',
+      support:order.filter(function(x){return x.points>0;}).map(function(x){return x.text;}),against:order.filter(function(x){return x.points<0;}).map(function(x){return x.text;}),
+      timing:level!=='拉鋸'&&!good?[]:timingCandidates(chart,rel,u,b,mode,active),source:RULE_SOURCE};
+  }
+  // 應期：靜逢值沖、動逢值合、空待出空、破待實合、克待沖去。依書例排出最可能的三個支。
+  function timingCandidates(chart,rel,line,branch,mode,active){
+    var L=chart.lines,mo=chart.calendar.monthBranch,day=chart.calendar.day[1],vo=chart.calendar.voidBranches,u=line,b=branch,real=mode==='line',F={};
+    if(real&&rel!=='世'){ // 取應期時，書例多捨不空而用旬空、捨不破而用月破。
+      var many=L.filter(function(l){return l.relative===rel;}),rank=function(l){return (l.moving?8:0)+(vo.indexOf(l.branch)>=0||zhiClash(l.branch)===mo?4:0)+(l.role==='世'?3:0)+(l.branch===mo||l.branch===day?2:0)+(chart.interpretation.lines[l.position-1].dayEffect==='hidden-movement'?2:0);};
+      u=many.sort(function(x,y){return rank(y)-rank(x);})[0];b=u.branch;
+    }
+    var e=zhiEl(b),cb=real&&u.moving?u.changed.branch:null;
+    function add(z,key){if(!z)return;(F[z]=F[z]||[]).indexOf(key)<0&&F[z].push(key);}
+    if(vo.indexOf(b)>=0){add(b,'旬空出空逢值');add(zhiClash(b),'旬空逢沖');}
+    if(zhiClash(b)===mo){add(b,'月破逢值');add(zhiJoin(b),'月破逢合');}
+    if(real&&u.moving){add(b,'動爻逢值');add(zhiJoin(b),'動爻逢合');add(cb,'變爻逢值');}else{add(b,'靜爻逢值');add(zhiClash(b),'靜爻逢沖');}
+    if(cb&&CONTROLS[zhiEl(cb)]===e)add(zhiClash(cb),'沖去回頭克');
+    if(cb&&vo.indexOf(cb)>=0)add(cb,'化空填實');
+    if([day,mo,cb].indexOf(zhiJoin(b))>=0)add(zhiClash(b),'合住逢沖');
+    L.forEach(function(l){if(l===u||!active(l))return;var x=zhiEl(l.branch);if(CONTROLS[x]===e){add(zhiClash(l.branch),'沖去忌神');add(zhiJoin(l.branch),'合住忌神');}if(GENERATES[x]===e){add(l.branch,'原神逢值');if(vo.indexOf(l.branch)>=0||zhiClash(l.branch)===mo)add(l.branch,'原神填實');}});
+    if([day,mo,cb].indexOf(TOMB_OF[e])>=0)add(zhiClash(TOMB_OF[e]),'沖開墓庫');
+    add(BIRTH_OF[e],'用神長生');
+    var moving=L.filter(function(l){return l.moving;});if(moving.length===1){add(moving[0].branch,'獨發之爻逢值');add(zhiJoin(moving[0].branch),'獨發之爻逢合');}
+    return Object.keys(F).map(function(z){var away=mod(ZHI.indexOf(z)-ZHI.indexOf(day),12)||12;return {branch:z,daysAway:away,reasons:F[z],weight:F[z].reduce(function(n,k){return n+TIMING_WEIGHTS[k];},0)-1.9*away/12};}).sort(function(x,y){return y.weight-x.weight;}).slice(0,3).map(function(x){return {branch:x.branch,daysAway:x.daysAway,reasons:x.reasons};});
+  }
   function calculate(input) {
     input=input||{};
     var values=input.values;
@@ -545,7 +619,7 @@ function isFinancialAmountQuestion(question) {
   }
   var api={version:'1.4.0',hexagram:hexagram,najia:najia,relative:relative,relation:relation,relationDirection:relationDirection,voidBranches:voidBranches,branchLinks:branchLinks,
     fromCoins:fromCoins,toss:toss,localTimeAt:localTimeAt,calendar:calendar,calculate:calculate,focusFor:focusFor,resolveQuestionIntent:resolveQuestionIntent,canonicalTargets:canonicalTargets,calendarSegments:calendarSegments,
-    assessLine:assessLine,lifeStage:lifeStage,parseWindow:parseWindow,interpretation:interpretation,trigramData:copy(TRIGRAMS),labels:LABELS.slice()};
+    assessLine:assessLine,lifeStage:lifeStage,parseWindow:parseWindow,interpretation:interpretation,verdict:verdict,trigramData:copy(TRIGRAMS),labels:LABELS.slice()};
   root.JYLiuyaoCore=freeze(api);
   if(typeof module!=='undefined'&&module.exports)module.exports=root.JYLiuyaoCore;
 })(typeof window!=='undefined'?window:globalThis);

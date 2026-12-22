@@ -444,7 +444,7 @@ function isFinancialAmountQuestion(question) {
   });
 }
 // END SHARED FINANCIAL QUESTION
-  const VERSION='20261222main144',LIMIT=12000,BYTES=28000;
+  const VERSION='20261223main145',LIMIT=12000,BYTES=28000;
   if(root.JYSinglePaste?.version===VERSION)return;
   const A=x=>Array.isArray(x)?x:[],P=(x,keys)=>Object.fromEntries(keys.filter(k=>x&&x[k]!==undefined).map(k=>[k,x[k]]));
   const keys=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu','Uranus','Neptune','Pluto','NorthNode','SouthNode'];
@@ -697,10 +697,11 @@ function isFinancialAmountQuestion(question) {
     const likes=line(order,/本盤即喜/).match(/本盤即喜[^。]*/)?.[0]||'';
     // 強弱取用與格局取用不同時，寫明先後，免得前後段各用一套。
     const fav=A(c.fav).join(''),bad=A(c.unfav).join(''),form=likes.replace(/^本盤即/,'');
-    const use=weak&&fav?'取用先看強弱：偏弱要先扶自己，喜'+fav+(bad?'、忌'+bad:'')+(form?'；格局上'+form+'，要自己撐得住才用得上，兩者衝突時以扶身為先':''):
+    const mo=c.momentum,edge=mo&&mo.band!=='ordinary'&&c.fuyiAssessment?.momentumApplied;
+    const use=edge?'取用：日主連同印星'+(mo.band==='follow-weak'?'只':'')+'占全盤約'+Math.round(mo.share*100)+'%，'+(mo.band==='follow-weak'?'屬極弱。這種盤《滴天髓》主張順勢：走食傷、財、官殺的運多半較順，走印比的運反而容易起伏':'屬極強。這種盤《滴天髓》主張順勢：走印比、食傷的運多半較順，財官硬碰上來反而容易起伏')+'。喜'+fav+'、忌'+bad+'。一般扶抑的說法正好相反，所以一定要用下面「定盤核對」那一行確認'+(form?'；格局上'+form+'，和這裡衝突時以順勢為先':''):weak&&fav?'取用先看強弱：偏弱要先扶自己，喜'+fav+(bad?'、忌'+bad:'')+(form?'；格局上'+form+'，要自己撐得住才用得上，兩者衝突時以扶身為先':''):
       strong&&fav?'取用：偏強要有出口，喜'+fav+(bad?'、忌'+bad:'')+(form?'；格局上'+form+'，兩者相同的那一行最有用':''):form?'取用：強弱接近中和，以格局為主，'+form:'';
     rows.push('全盤主軸｜日主'+dm+(c.dmEl||'')+'，'+(c.isNeutral?'強弱接近中和':weak?'偏弱':strong?'偏強':'強弱未定')+'；'+[line(root0,/^取格：/).replace(/^取格：/,'').split('；')[0],trio?'三支合成'+trio+'局，'+trio+'特別重':'',
-      seen.length?'格局裡已經看得到的條件：'+seen.map(x=>x.replace(/\(有[^)]*\)/,'')).join('、'):'',use].filter(Boolean).join('；')+'。');
+      seen.length?'格局裡已經看得到的條件：'+seen.map(x=>x.replace(/\(有[^)]*\)/,'')).join('、'):'',use,mo?.borderline?'這張盤靠近「順勢」和「扶抑」的分界，兩種取法得到的喜忌會相反，所以喜忌要講得保留，先請他用走過的運對照':''].filter(Boolean).join('；')+'。');
     // 傳統格局語：條件由上面的分量與強弱直接核對，不成立就不列。
     const say=[];
     if(weak&&W(2)>=3.2)say.push('財多身弱（機會與事情多，自己的底氣要先補上才接得住、留得住）');
@@ -719,6 +720,11 @@ function isFinancialAmountQuestion(question) {
     const luck=A(c.dayun).filter(d=>GANS.includes(d.gz?.[0])&&d.window?.startUtc8),ref=c._referenceInstantTimestamp||c._referenceTimestamp||Date.now(),now=luck.findIndex(d=>Date.parse(d.window.start)<=ref&&ref<Date.parse(d.window.endExclusive));
     const mean=gz=>gz+'（天干'+godName(dm,gz[0])+'、地支'+godName(dm,HIDE[gz[1]][0])+'）',stemTie=g=>seat.filter(([,x])=>Math.abs(GANS.indexOf(g)-GANS.indexOf(x.gan))===5).map(([n,x])=>'天干合住'+n+'干'+x.gan+(n==='日'?'（日主）':godName(dm,x.gan))),
       tie=gz=>stemTie(gz[0]).concat(seat.map(([n,x])=>{const t=branchTie(gz[1],x.zhi);return t?'地支'+t+n+'支':'';})).filter(Boolean).join('、');
+    // 定盤核對：取用對不對，用他走過的運最快知道。只列傾向清楚的，最多三步。
+    if(mo?.luckTable&&now>=0){
+      const age=d=>(Date.parse(d.window.start)-(c._birthTimestamp||0))/315576e5,done=luck.slice(0,now+1).filter(d=>!c._birthTimestamp||age(d)>=8).map(d=>({d,v:mo.luckTable[godFamily(dm,d.gz[0])]+mo.luckTable[godFamily(dm,HIDE[d.gz[1]][0])]})).filter(x=>Math.abs(x.v)>=.8).slice(-3);
+      if(done.length)rows.push('定盤核對｜'+(edge?'照這個取用':'單從強弱來推')+'，走過的運應該是：'+done.map(x=>x.d.window.startUtc8.slice(0,4)+' 到 '+x.d.window.endExclusiveUtc8.slice(0,4)+' '+x.d.gz+(x.v>0?'較順':'較吃力')).join('、')+'。正文裡用一兩句請他對照；'+(edge?'若他的經歷大致相反，就明說喜忌要倒過來看，前面依喜忌給的建議也要跟著換。':'若他的經歷大致相反，代表強弱要重新斟酌，喜忌就不要說死。'));
+    }
     if(now>=0)rows.push('走到哪步運｜現行'+mean(luck[now].gz)+'，'+luck[now].window.startUtc8.slice(0,7)+' 到 '+luck[now].window.endExclusiveUtc8.slice(0,7)+(tie(luck[now].gz)?'，'+tie(luck[now].gz):'')+(luck[now+1]?'；下一步'+mean(luck[now+1].gz)+'，'+luck[now+1].window.startUtc8.slice(0,7)+' 起':'')+'。');
     // 往後幾年：所問的星到位、夫妻宮或本題支被合沖、紅鸞天喜
     const first=new Date(ref+288e5).getUTCFullYear(),years=wantsYears(profile,question)?8:3,yb=ZHIS.indexOf(p.year.zhi),luan=ZHIS[(15-yb)%12],xi=ZHIS[(21-yb)%12],aim=T.length?T.slice(0,topic==='love'?2:1):[];
@@ -731,7 +737,7 @@ function isFinancialAmountQuestion(question) {
     });
     rows.push('往後幾年（以立春換年）｜'+list.map(x=>x.text).join('；')+'。');
     if(years>3&&aim.length){const best=list.filter(x=>x.n>=2).sort((a,b)=>b.n-a.n||a.y-b.y).slice(0,3),high=best[0]?.n;
-      rows.push(best.length?'引動較集中的年份｜'+best.sort((a,b)=>a.y-b.y).map(x=>x.y+(x.n===high&&high>2?'（條件最多）':'')+(x.y===first&&new Date(ref+288e5).getUTCMonth()>=9?'（到隔年立春前，所剩不多）':'')).join('、')+'。這是傳統應期的候選，講的時候說明是哪些條件碰在一起，不說成一定發生。':'引動較集中的年份｜這幾年沒有哪一年特別集中，照實說，不硬挑。');}
+      rows.push(best.length?'引動較集中的年份｜'+best.sort((a,b)=>a.y-b.y).map(x=>x.y+(x.n===high&&high>2?'（條件最多）':'')+(x.y===first&&new Date(ref+288e5).getUTCMonth()>=9?'（到隔年立春前，所剩不多）':'')).join('、')+'。'+(topic==='love'?'這套推法拿兩萬多人的真實結婚年核對過，並沒有比隨便猜準，所以只能說成傳統上適合主動、多留意的年份；不可說成那一年會遇到或結婚，也不要讓他乾等到那一年，要告訴他現在就能做的事。':'這是傳統應期的候選，講的時候說明是哪些條件碰在一起，不說成一定發生。'):'引動較集中的年份｜這幾年沒有哪一年特別集中，照實說，不硬挑。');}
     return rows;
   }
   function ziweiMain(e,question,profile){
@@ -781,8 +787,26 @@ function isFinancialAmountQuestion(question) {
         rows.push('往後幾年（年度小限碰到這一題的年份）｜'+(hit.length?hit.map(x=>x.text+(x.n===h?'，正好走到這一宮':'，年主就是這一宮的宮主')).join('；')+'。這是傳統應期的候選，不說成一定發生。':'這幾年的小限都沒有直接碰到'+(later?'，下一次是'+later.text:'')+'。小限只是其中一層，要和資料裡的行運、次限合看，不能只憑這一層說沒有。')+(past?'剛過去的一次是'+past.text+'，可以拿來讓他對照。':''));}}
     return rows;
   }
+  /* 2026-12-23 六爻主判線。先前只列「誰生誰克誰」，從來不說偏成還是偏不成，成敗全看外部 AI 當次怎麼想。
+     傾向與應期由 JYLiuyaoCore.verdict 依《增刪卜易》通則推得，並拿書中附結果的卦例核對過；沒把握的盤就寫拉鋸。
+     健康、官司、機率題不給成敗傾向，維持本站界線。 */
+  function liuyaoMain(e,question,profile){
+    const c=e.chart,core=root.JYLiuyaoCore,f=profile?.facets||{};if(!core?.verdict||f.clinical||profile?.domain==='health'||f.legal||f.chance)return [];
+    const t=A(c.interpretation?.targets).find(x=>x.priority==='primary'&&(x.selector==='relative'||x.value==='世'));if(!t)return [];
+    const v=core.verdict(c,t.relative);if(!v)return [];
+    const rows=[],who=v.relative==='世'?'世爻':'用神'+v.relative+v.branch+(v.mode==='hidden'?'（伏藏）':v.mode==='changed'?'（由動爻化出）':'');
+    rows.push('成敗傾向｜'+(v.direction==='open'?'拉鋸，支持和牽制差不多，成敗還沒定。不要硬說成或不成，說清楚哪一件事會讓它倒向哪一邊。':who+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力、能落到本人身上，所問的事偏成。':'偏無力或落不到本人身上，所問的事偏不成。')+'原題若是在問壞事會不會發生，方向要反過來讀。'));
+    if(v.support.length)rows.push('撐住它的｜'+v.support.slice(0,3).join('；')+'。');
+    if(v.against.length)rows.push('拖住它的｜'+v.against.slice(0,3).join('；')+'。');
+    if(v.timing.length){
+      const cast=Date.parse(c.calendar?.instant||''),date=n=>{const d=new Date(cast+288e5+n*864e5);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();},JIE={寅:'二月',卯:'三月',辰:'四月',巳:'五月',午:'六月',未:'七月',申:'八月',酉:'九月',戌:'十月',亥:'十一月',子:'十二月',丑:'一月'};
+      rows.push('應期候選（由前到後）｜'+v.timing.map(x=>x.branch+'（'+x.reasons.slice(0,2).join('、')+(Number.isFinite(cast)?'；近事看 '+date(x.daysAway)+' 的'+x.branch+'日':'')+'，稍遠看國曆'+JIE[x.branch]+'上旬交節起的'+x.branch+'月）').join('；')+'。日、月、年要照他這件事本來的步調選一種，不要三種都報；他沒問時間就一句帶過。');
+    }else if(v.direction==='down'&&profile?.asks?.timing)rows.push('應期｜用神無力，這一卦看不到成事的時點，照實說，不要硬給日期。');
+    rows.push('照這個傾向定方向，再用其他爻說明過程；若你認為該反過來，要指得出是哪一爻推翻它。');
+    return rows;
+  }
   function mainLines(e,question,profile,ctx){
-    const run={bazi:baziMain,ziwei:ziweiMain,vedic:vedicMain,astro:westernMain}[e.method];
+    const run={bazi:baziMain,ziwei:ziweiMain,vedic:vedicMain,astro:westernMain,liuyao:liuyaoMain}[e.method];
     return run?run(e,question,profile,ctx):[];
   }
   function pickStone(entries,data){

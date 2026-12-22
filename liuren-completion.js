@@ -4,7 +4,7 @@
  */
 (function(root){
  'use strict';
- const VERSION='20261222main144',DAY=86400000,G=Array.from('甲乙丙丁戊己庚辛壬癸'),B=Array.from('子丑寅卯辰巳午未申酉戌亥'),E=['木','火','土','金','水'],BE=[4,2,0,0,2,1,1,2,3,3,2,4],GE=[0,0,1,1,2,2,3,3,4,4],HE=[1,0,11,10,9,8,7,6,5,4,3,2],MUB=[7,10,4,1,4];
+ const VERSION='20261223main145',DAY=86400000,G=Array.from('甲乙丙丁戊己庚辛壬癸'),B=Array.from('子丑寅卯辰巳午未申酉戌亥'),E=['木','火','土','金','水'],BE=[4,2,0,0,2,1,1,2,3,3,2,4],GE=[0,0,1,1,2,2,3,3,4,4],HE=[1,0,11,10,9,8,7,6,5,4,3,2],MUB=[7,10,4,1,4];
  const mod=(n,m=12)=>(n%m+m)%m,pad=n=>String(n).padStart(2,'0'),iso=n=>new Date(n).toISOString(),seasonState=(a,m)=>a===m?'旺':mod(m+1,5)===a?'相':mod(a+1,5)===m?'休':mod(a+2,5)===m?'囚':'死';
  const SOURCES={earth18:'https://zh.wikisource.org/wiki/選擇紀要/上編',liuren:'https://zh.wikisource.org/zh-hant/六壬大全_(四庫全書本)/全覽',astronomy:'https://github.com/cosinekitty/astronomy'};
  function finiteCoordinate(value,bound,label){if(value==null||value==='')return null;const n=Number(value);if(!Number.isFinite(n)||Math.abs(n)>bound)throw Error(label+'無效');return n;}
