@@ -17,9 +17,13 @@ else:
         sv(o.point(lambda v:int(v*.44)),'dim.webp',72)
 if ex('gateA.png'):
     a=Image.open(R+'gateA.png').convert('RGBA');w,h=a.size
-    c=a.crop((round(w*.2757),0,round(w*.7243),h));s=1700/h;sv(sharp(c.resize((round(c.width*s),1700),Image.LANCZOS)),'gate-m.webp',80,alpha_quality=88);s=2300/w;sv(sharp(a.resize((2300,round(h*s)),Image.LANCZOS)),'gate-w.webp',78,alpha_quality=86)
+    c=a.crop((round(w*.2757),0,round(w*.7243),h));s=1700/h;sv(sharp(c.resize((round(c.width*s),1700),Image.LANCZOS)),'gate-m.webp',90,alpha_quality=88);s=2300/w;sv(sharp(a.resize((2300,round(h*s)),Image.LANCZOS)),'gate-w.webp',78,alpha_quality=86)
 if ex('gateB.png'):b=Image.open(R+'gateB.png').convert('RGBA');sv(sharp(b.resize((600,round(b.height*600/b.width)),Image.LANCZOS)),'gate-open.webp',82,alpha_quality=95)
 for f in sorted(glob.glob(R+'bay-*.png')):sv(sharp(Image.open(f).convert('RGB'),35),os.path.basename(f)[:-4]+'.webp',80)
+NM={1:'name',2:'personality',3:'vedic',4:'western',5:'compat',6:'ziwei',7:'bazi',8:'tarot',9:'ootk',10:'lenormand',11:'oracle',12:'liuyao',13:'yijing',14:'meihua',15:'liuren'}
+for k,n in NM.items():
+    f=R+f'bay-{k}.png'
+    if ex(f'bay-{k}.png'):i=Image.open(f).convert('RGB');w,h=i.size;s0=int(w*.86);y=int(h*(.10 if k in(9,14,4,1) else .16));x=(w-s0)//2;sv(sharp(i.crop((x,y,x+s0,y+s0)).resize((420,420),Image.LANCZOS),30),f'card-{n}.webp',80)
 def H(p):
     h=hashlib.sha1()
     for f in sorted(glob.glob(p)):h.update(open(f,'rb').read())

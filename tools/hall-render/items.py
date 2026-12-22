@@ -11,7 +11,8 @@ def cloth():
 def bronze(): return C('bronze',lambda:gold('bronze',(.42,.24,.10),.34,.75))
 def jade(n='jade',c=(.23,.48,.33)):
     def f():
-        m=N(n);k=m.noise(4,8);m.set('Base Color',m.mix(m.ramp(k,.35,.7),c,tuple(min(1,x*1.5+.05) for x in c)));m.set('Roughness',.16);m.set('Subsurface_Weight',.28);m.set('Subsurface_Radius',(.05,.08,.05));m.set('Subsurface_Scale',.5);m.set('Coat_Weight',.5);m.set('Coat_Roughness',.05);return m
+        # 玉：雲絮狀深淺、淺層透光、亮面
+        m=N(n);k=m.noise(4,8);v=m.noise(13,10);a=m.mix(m.ramp(k,.32,.72),tuple(x*.62 for x in c),tuple(min(1,x*1.45+.03) for x in c));m.set('Base Color',m.mix(m.ramp(v,.52,.78,0,.55),a,tuple(min(1,x*2.0+.06) for x in c)));m.set('Roughness',.14);m.set('Subsurface_Weight',.22);m.set('Subsurface_Radius',(.05,.08,.05));m.set('Subsurface_Scale',.06);m.set('Coat_Weight',.7);m.set('Coat_Roughness',.05);return m
     return C(n,f)
 def silkred(): return C('silk',lambda:N('silk',Base_Color=(.42,.012,.018),Roughness=.38,Sheen_Weight=.5))
 # ── 牌 ──
