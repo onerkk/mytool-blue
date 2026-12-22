@@ -28,7 +28,8 @@ for(const [m,qs] of Object.entries(readings))qs.forEach(([q,topic],i)=>{
  if(process.env.AUDIT)console.log(m,topic,clue.split('\n').slice(0,3).map(x=>x.split('｜')[0].slice(0,14)).join('/'));
  assert(body.includes(q)&&clue&&P.chars(body)<=12000&&P.utf8(body)<=28000,'packet');
  assert(body.includes('禁止使用任何 AI 記憶')&&body.split('shopee.tw').length===2);
- assert(evidence[m][i].test(clue),clue.slice(0,70));
+ // 命盤類開頭先列全盤主軸，題目本身的落點接在後面，所以逐行找。
+ assert(new RegExp(evidence[m][i].source,evidence[m][i].flags.replace('m','')+'m').test(clue),clue.slice(0,70));
  if(m==='liuyao'&&i===2)assert(!cast.focus.candidates.includes('妻財'));
  if(m==='oracle'&&!i)assert(!clue.includes('家事附記')&&!body.includes('白水晶'));
  if(m==='lenormand'&&i===2)assert.match(body,/第1至3位 A＝"繼續租屋".*第5至7位 B＝"搬回老家"/);

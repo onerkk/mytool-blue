@@ -10,12 +10,12 @@ var reportScope=function reportScope(question,method){
       policy:'範圍來自原問句；資料仍須實算，深度字樣不自動擴成全盤或逐年題。'};
   };
 return function timeScope(question,referenceYear){
-    var q=String(question||''),y=Number(referenceYear);if(!Number.isInteger(y))throw new Error('缺少有效參考年度');
+    var q=String(question||'').replace(/(?:我|他|她|今年)?(?:今年)(?:已經|剛好|剛|都|也|快|要|就要|才)?\s*[0-9０-９一二三四五六七八九十]{1,4}\s*(?:歲|了|多|好幾)/g,'年齡自述'),y=Number(referenceYear);if(!Number.isInteger(y))throw new Error('缺少有效參考年度');
     var report=reportScope(q),years=(q.match(/(?:18|19|20|21|22)\d{2}/g)||[]).map(Number);
     if(/去年/.test(q))years.push(y-1);if(/今年|目前|現在|當前/.test(q))years.push(y);if(/明年/.test(q))years.push(y+1);if(/後年/.test(q))years.push(y+2);
     var n=q.match(/(?:未來|接下來|往後|近)\s*([一二兩三四五六七八九十\d]+)\s*年/);if(n){var count=numeral(n[1]);if(Number.isInteger(count)&&count>0)years.push(y,y+count-1);}
     if(report.requestedDecades||report.allDecades)return {mode:'all',start:null,end:null,requestedDecades:report.requestedDecades};
-    if(years.length){if(!n&&years.every(function(v){return v===y;})&&/未來|往後|長期/.test(q))years.push(y+3);return {mode:'range',start:Math.min.apply(null,years),end:Math.max.apply(null,years)};}
+    if(years.length){if(!n&&years.every(function(v){return v===y;})&&/未來|往後|長期|何時|什麼時候|幾時|哪一?年/.test(q))years.push(y+3);return {mode:'range',start:Math.min.apply(null,years),end:Math.max.apply(null,years)};}
     if((report.fullChart&&q.trim())||/一生|終身|全生涯|歷年|出生到現在/.test(q))return {mode:'all',start:null,end:null};
     if(!q.trim()||/未來|何時|什麼時候|幾年|時機|長期走向|近年|整體運勢/.test(q))return {mode:'range',start:y,end:y+3};
     return {mode:'current',start:y,end:y};
