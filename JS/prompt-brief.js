@@ -444,7 +444,7 @@ function isFinancialAmountQuestion(question) {
   });
 }
 // END SHARED FINANCIAL QUESTION
-  const VERSION='20261223main145',LIMIT=12000,BYTES=28000;
+  const VERSION='20261223main149',LIMIT=12000,BYTES=28000;
   if(root.JYSinglePaste?.version===VERSION)return;
   const A=x=>Array.isArray(x)?x:[],P=(x,keys)=>Object.fromEntries(keys.filter(k=>x&&x[k]!==undefined).map(k=>[k,x[k]]));
   const keys=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu','Uranus','Neptune','Pluto','NorthNode','SouthNode'];
@@ -501,7 +501,7 @@ function isFinancialAmountQuestion(question) {
     const at=visits.map(v=>A(v.opening?.anchors).slice(0,2).map(p=>p.label).join('、')).filter(Boolean).join('；'),from=at?'從'+at+'讀起。':'';
     if(visits.length===1&&visits[0].method==='yijing')return '先說中眼前：用本卦和所取的那句主辭，說事情現在走到哪一步、該進還是該等。原題沒有互動經過，不增寫聊天、回訊、約見，也不用身心狀態解釋卦辭。';
     if(visits.some(v=>v.method==='name'))return '先說中眼前：'+from+'這個名字叫起來、寫出來、被人看見時，最突出的一個特點是什麼。姓名看不出近況和心情，不往那裡寫。';
-    if(visits.some(v=>NATAL.includes(v.method)))return '先說中他：'+from+'從本命挑一處他做事、待人或做選擇的習慣，資料裡有走過的運期時再挑一段過去偏順或偏卡的年份，直接說出來讓他拿自己的經歷對照。每一句都要換一張盤就不成立；只講性質和領域，不編具體事件；資料沒有過去運期就不配年份。講完順帶說，跟他經歷不合的地方以他的經歷為準。';
+    if(visits.some(v=>NATAL.includes(v.method)))return '先說中他：'+from+'從本命挑一處他做事、待人或做選擇的習慣，直接說出來讓他對照。資料裡有走過的運期時，再挑一段過去的年份用問的（那幾年是不是比較費力、比較順），不用肯定句說他經歷過什麼。每一句都要換一張盤就不成立；只講性質和領域，不編具體事件；資料沒有過去運期就不配年份。講完順帶說，跟他經歷不合的地方以他的經歷為準。';
     return '先說中眼前：'+from+'事情現在走到哪一步、卡在哪個條件、主動權偏向哪一邊，都要指得出是哪個牌位、爻或課傳。只說局勢，不替任何人編心情和經過。';
   }
   // 整篇的走法依原題和這次的盤抽一種，避免每次都是同一副骨架。
@@ -522,14 +522,15 @@ function isFinancialAmountQuestion(question) {
       (many?'原題不只一問，每一問都要各自有答案，分量照他在意的程度分。':'')+
       (a.vocation?'他問適合什麼，就要叫得出名稱：兩到三個具體的職務或行業（他指定了數目就照他的），排出先後，再說一個不適合的，各講盤上憑什麼。只講性質不算回答。':'')+
       (a.dilemma||a.decision||f.choiceAction?'他在拿主意，就要說你會建議他偏向哪一邊、代價是什麼、什麼情況出現就該改變決定。':'')+
-      (a.timing?'他問時間，資料有實算的時段就講出年月或先後，並說那時候會有什麼跡象；沒有就直說看不出，改講要先具備什麼條件。':'')+
+      (a.timing?'他問時間，資料有實算的時段就講出年月或先後，並教他看什麼跡象知道時候到了沒有，不預告那時會發生什麼；沒有就直說看不出，改講要先具備什麼條件。':'')+
       (a.statement&&!a.dilemma?'他沒有明確發問，是心裡悶著：先接住他寫出來的那件事，再告訴他現在卡住的真正原因，和眼前最值得先動的一步。':''));
+    if(root.JYReadingWorkflow?.careContext?.(data.question,data.notes)?.level==='support-first')lines.push('先照顧人：他現在很難受，第一段先接住他，明白告訴他這不是命不好、也不是他沒用；盤面只拿來幫他把心裡卡住的地方說清楚，不加重、不催他振作。事情拆到今天就做得到的一小步，並請他找一個信得過的人說說。再溫和補一句：如果連著兩週睡不好、吃不下，去找身心科或心理師；如果冒出不想活的念頭，馬上找身邊的人陪，台灣可打 1925 安心專線，二十四小時免付費。');
     lines.push(verifyFor(visits));
     lines.push('為什麼：只講那一兩處關鍵，每一處說成有因有果的一句話，讓他聽完能自己轉述給別人聽。方向相反的那一處也要講，並說清楚它改變的是成敗、時間還是代價。');
     lines.push('解開想岔的地方：他在原題裡已經認定、害怕或責怪自己的那件事，拿盤面替他對一次。撐得住就說撐得住，撐不住就替他鬆開，說清楚是哪裡想岔了。原題沒有這種認定就不寫。');
     // 本人說不要建議、只看盤時，這一步整段不給。
     const noAdvice=/(?:不要|不用|不必|別|請勿)[^，,。？?]{0,8}建議|只(?:依|看|問|想知道)[^，,。？?]{0,4}(?:卦|盤|牌|結果|成敗)/.test([data.question,data.notes].join(' '));
-    lines.push(noAdvice?'他說了只看盤、不要建議：講完結論和原因就收，不另給做法。':'怎麼做：'+(steps?'他也問了行動，照他要的份數答，保留他的時限、費用和其他限制；':'給一到兩件他自己做得到的事，先後講清楚；')+'做法要從前面那個關鍵推出來，換一個人就不適用，並說看到什麼變化代表走對了。不寫成做了就會改運。'+(steps&&situation?.checks?.length?'若與此題相符，優先核對：'+situation.checks[0].question:''));
+    lines.push(noAdvice?'他說了只看盤、不要建議：講完結論和原因就收，不另給做法。':'怎麼做：'+(steps?'他也問了行動，照他要的份數答，保留他的時限、費用和其他限制；':'給一到兩件他自己做得到的事，先後講清楚；')+'做法要從前面那個關鍵推出來，換一個人就不適用，而且就算盤看得不準，做了對他也有好處，並說看到什麼變化代表走對了。不寫成做了就會改運。'+(steps&&situation?.checks?.length?'若與此題相符，優先核對：'+situation.checks[0].question:''));
     lines.push('篇幅：'+(many?'正文八百到一千二百字':'正文五百到八百字')+'，寧可把關鍵講透，不要每樣都沾一點。同一個判斷只講一次，結尾不要重新總結，也不要把決定原封不動推回給他就收掉。');
     return '【這則回覆怎麼寫（順序和要點給你看，回覆裡不出現這些名目）】\n'+lines.filter(Boolean).join('\n');
   }
@@ -676,6 +677,14 @@ function isFinancialAmountQuestion(question) {
     if(d==='career'||f.career||f.hire)return 'career';
     return d==='general'&&(a.longTerm||a.overall||f.inner)?'self':'other';
   }
+  // 一題問了兩件以上（事業和感情一起問）時，其餘主題也要各有落點，不能只答第一個。
+  function moreTopics(profile,question,first){
+    const f=profile?.facets||{},q=String(question||'');if(first==='self'||first==='other')return [];
+    return [['love',f.romance||f.partnerDecision||/感情|婚姻|桃花|姻緣|伴侶|另一半/.test(q)],['career',f.career||f.hire||/事業|工作|職場|職業/.test(q)],['money',f.payment||/財運|錢財|收入|存錢|賺錢/.test(q)],['study',f.study]].filter(x=>x[1]&&x[0]!==first&&!(first==='vocation'&&x[0]==='career')).map(x=>x[0]).slice(0,2);
+  }
+  // 2026-12-23：八字、紫微拿 11,506 位有出生時間的名人和他們的死亡、得獎就職、結婚、離婚年核對，二十題沒有一題通過；
+  // 西洋、印度另有公開研究以七萬多筆名人事件核對，同樣沒有通過。見 docs/celebrity-check.md。
+  const TIMING_NOTE='這類年份推法拿上萬位名人的真實事件核對過，並沒有比隨便猜準，所以只能說成傳統上適合主動、多留意的時段；不可說成那時會發生什麼，也不要讓他乾等，要告訴他現在就能做的事。';
   const wantsYears=(profile,q)=>!!(profile?.asks?.timing||/哪一?年|幾歲|未來|往後|接下來|這幾年|明年|後年/.test(q));
   function baziMain(e,question,profile,ctx){
     const c=e.chart,p=c.pillars,dm=c.dm;if(!dm||!p?.hour?.gan||e.analysis?.coverage?.provisional)return [];
@@ -699,7 +708,7 @@ function isFinancialAmountQuestion(question) {
     const fav=A(c.fav).join(''),bad=A(c.unfav).join(''),form=likes.replace(/^本盤即/,'');
     const mo=c.momentum,edge=mo&&mo.band!=='ordinary'&&c.fuyiAssessment?.momentumApplied;
     const use=edge?'取用：日主連同印星'+(mo.band==='follow-weak'?'只':'')+'占全盤約'+Math.round(mo.share*100)+'%，'+(mo.band==='follow-weak'?'屬極弱。這種盤《滴天髓》主張順勢：走食傷、財、官殺的運多半較順，走印比的運反而容易起伏':'屬極強。這種盤《滴天髓》主張順勢：走印比、食傷的運多半較順，財官硬碰上來反而容易起伏')+'。喜'+fav+'、忌'+bad+'。一般扶抑的說法正好相反，所以一定要用下面「定盤核對」那一行確認'+(form?'；格局上'+form+'，和這裡衝突時以順勢為先':''):weak&&fav?'取用先看強弱：偏弱要先扶自己，喜'+fav+(bad?'、忌'+bad:'')+(form?'；格局上'+form+'，要自己撐得住才用得上，兩者衝突時以扶身為先':''):
-      strong&&fav?'取用：偏強要有出口，喜'+fav+(bad?'、忌'+bad:'')+(form?'；格局上'+form+'，兩者相同的那一行最有用':''):form?'取用：強弱接近中和，以格局為主，'+form:'';
+      strong&&fav?'取用：偏強要有出口，喜'+fav+(bad?'、忌'+bad:'')+(form?'；格局上'+form+'，扶抑和格局都喜的那一行最有用':''):form?'取用：強弱接近中和，以格局為主，'+form:'';
     rows.push('全盤主軸｜日主'+dm+(c.dmEl||'')+'，'+(c.isNeutral?'強弱接近中和':weak?'偏弱':strong?'偏強':'強弱未定')+'；'+[line(root0,/^取格：/).replace(/^取格：/,'').split('；')[0],trio?'三支合成'+trio+'局，'+trio+'特別重':'',
       seen.length?'格局裡已經看得到的條件：'+seen.map(x=>x.replace(/\(有[^)]*\)/,'')).join('、'):'',use,mo?.borderline?'這張盤靠近「順勢」和「扶抑」的分界，兩種取法得到的喜忌會相反，所以喜忌要講得保留，先請他用走過的運對照':''].filter(Boolean).join('；')+'。');
     // 傳統格局語：條件由上面的分量與強弱直接核對，不成立就不列。
@@ -716,14 +725,15 @@ function isFinancialAmountQuestion(question) {
     const T={love:sex==='男'?[2]:sex==='女'?[3]:[2,3],money:[2,1,0],career:[3,4,1],vocation:[1,2,3],study:[4,3],self:[...Array(5).keys()].sort((a,b)=>W(b)-W(a)).slice(0,2),other:[]}[topic];
     const day=p.day.zhi;
     if(T.length)rows.push('題目落點（'+TOPIC_TEXT[topic]+'）｜'+T.map(g=>stock[g].text).join('；')+(topic==='love'?'；夫妻宮是日支'+day+'，'+(seat.filter(x=>x[0]!=='日').map(([n,x])=>{const t=branchTie(day,x.zhi);return t?'和'+n+'支'+x.zhi+t:'';}).filter(Boolean).join('、')||'沒有被合或被沖')+(sex?'。傳統以'+(sex==='男'?'財星看女方':'官殺看男方')+'，他若說明對象是同性，就只用夫妻宮與互動來看':''):'')+'。');
+    moreTopics(profile,question,topic).forEach(k=>rows.push('題目落點（'+TOPIC_TEXT[k]+'，他也問了這件，要另外答）｜'+({love:sex==='男'?[2]:sex==='女'?[3]:[2,3],money:[2,1],career:[3,4,1],study:[4]}[k]).map(g=>stock[g].text).join('；')+(k==='love'?'；夫妻宮是日支'+day:'')+'。'));
     // 運：現行與下一步
     const luck=A(c.dayun).filter(d=>GANS.includes(d.gz?.[0])&&d.window?.startUtc8),ref=c._referenceInstantTimestamp||c._referenceTimestamp||Date.now(),now=luck.findIndex(d=>Date.parse(d.window.start)<=ref&&ref<Date.parse(d.window.endExclusive));
     const mean=gz=>gz+'（天干'+godName(dm,gz[0])+'、地支'+godName(dm,HIDE[gz[1]][0])+'）',stemTie=g=>seat.filter(([,x])=>Math.abs(GANS.indexOf(g)-GANS.indexOf(x.gan))===5).map(([n,x])=>'天干合住'+n+'干'+x.gan+(n==='日'?'（日主）':godName(dm,x.gan))),
       tie=gz=>stemTie(gz[0]).concat(seat.map(([n,x])=>{const t=branchTie(gz[1],x.zhi);return t?'地支'+t+n+'支':'';})).filter(Boolean).join('、');
     // 定盤核對：取用對不對，用他走過的運最快知道。只列傾向清楚的，最多三步。
     if(mo?.luckTable&&now>=0){
-      const age=d=>(Date.parse(d.window.start)-(c._birthTimestamp||0))/315576e5,done=luck.slice(0,now+1).filter(d=>!c._birthTimestamp||age(d)>=8).map(d=>({d,v:mo.luckTable[godFamily(dm,d.gz[0])]+mo.luckTable[godFamily(dm,HIDE[d.gz[1]][0])]})).filter(x=>Math.abs(x.v)>=.8).slice(-3);
-      if(done.length)rows.push('定盤核對｜'+(edge?'照這個取用':'單從強弱來推')+'，走過的運應該是：'+done.map(x=>x.d.window.startUtc8.slice(0,4)+' 到 '+x.d.window.endExclusiveUtc8.slice(0,4)+' '+x.d.gz+(x.v>0?'較順':'較吃力')).join('、')+'。正文裡用一兩句請他對照；'+(edge?'若他的經歷大致相反，就明說喜忌要倒過來看，前面依喜忌給的建議也要跟著換。':'若他的經歷大致相反，代表強弱要重新斟酌，喜忌就不要說死。'));
+      const age=d=>(Date.parse(d.window.start)-(c._birthTimestamp||0))/315576e5,done=luck.slice(0,now+1).filter(d=>!c._birthTimestamp||age(d)>=8).map(d=>({d,v:[d.gz[0],HIDE[d.gz[1]][0]].reduce((n,g)=>{const el=FIVE5[Math.floor(GANS.indexOf(g)/2)];return n+(A(c.fav).includes(el)?1:A(c.unfav).includes(el)?-1:0);},0)})).filter(x=>x.v).slice(-3);
+      if(done.length)rows.push('定盤核對｜'+'照上面的喜忌，走過的運應該是：'+done.map(x=>x.d.window.startUtc8.slice(0,4)+' 到 '+x.d.window.endExclusiveUtc8.slice(0,4)+' '+x.d.gz+(x.v>0?'較順':'較吃力')).join('、')+'。名人的實際生平核對過，這種推法對過去並不可靠，所以只能用問句請他對照（例如那幾年是不是比較費力），不可用肯定句說他經歷過什麼；'+(edge?'若他的經歷大致相反，就明說喜忌要倒過來看，前面依喜忌給的建議也要跟著換。':'若他的經歷大致相反，代表強弱要重新斟酌，喜忌就不要說死。'));
     }
     if(now>=0)rows.push('走到哪步運｜現行'+mean(luck[now].gz)+'，'+luck[now].window.startUtc8.slice(0,7)+' 到 '+luck[now].window.endExclusiveUtc8.slice(0,7)+(tie(luck[now].gz)?'，'+tie(luck[now].gz):'')+(luck[now+1]?'；下一步'+mean(luck[now+1].gz)+'，'+luck[now+1].window.startUtc8.slice(0,7)+' 起':'')+'。');
     // 往後幾年：所問的星到位、夫妻宮或本題支被合沖、紅鸞天喜
@@ -737,7 +747,7 @@ function isFinancialAmountQuestion(question) {
     });
     rows.push('往後幾年（以立春換年）｜'+list.map(x=>x.text).join('；')+'。');
     if(years>3&&aim.length){const best=list.filter(x=>x.n>=2).sort((a,b)=>b.n-a.n||a.y-b.y).slice(0,3),high=best[0]?.n;
-      rows.push(best.length?'引動較集中的年份｜'+best.sort((a,b)=>a.y-b.y).map(x=>x.y+(x.n===high&&high>2?'（條件最多）':'')+(x.y===first&&new Date(ref+288e5).getUTCMonth()>=9?'（到隔年立春前，所剩不多）':'')).join('、')+'。'+(topic==='love'?'這套推法拿兩萬多人的真實結婚年核對過，並沒有比隨便猜準，所以只能說成傳統上適合主動、多留意的年份；不可說成那一年會遇到或結婚，也不要讓他乾等到那一年，要告訴他現在就能做的事。':'這是傳統應期的候選，講的時候說明是哪些條件碰在一起，不說成一定發生。'):'引動較集中的年份｜這幾年沒有哪一年特別集中，照實說，不硬挑。');}
+      rows.push(best.length?'引動較集中的年份｜'+best.sort((a,b)=>a.y-b.y).map(x=>x.y+(x.n===high&&high>2?'（條件最多）':'')+(x.y===first&&new Date(ref+288e5).getUTCMonth()>=9?'（到隔年立春前，所剩不多）':'')).join('、')+'。'+(topic==='love'?'這套推法拿兩萬多人的真實結婚年核對過，並沒有比隨便猜準，所以只能說成傳統上適合主動、多留意的年份；不可說成那一年會遇到或結婚，也不要讓他乾等到那一年，要告訴他現在就能做的事。':TIMING_NOTE):'引動較集中的年份｜這幾年沒有哪一年特別集中，照實說，不硬挑。');}
     return rows;
   }
   function ziweiMain(e,question,profile){
@@ -746,7 +756,8 @@ function isFinancialAmountQuestion(question) {
     const at=n=>pals.find(x=>short(x.name)===short(n)),major=x=>A(x?.stars).filter(s=>s.type==='major').map(s=>s.name+(s.hua||'')).join('、'),show=x=>x?full(x.name)+'（'+x.branch+'）'+(major(x)||'沒有主星，借對宮'+(major(pals.find(y=>y.branch===ZHIS[(ZHIS.indexOf(x.branch)+6)%12]))||'')):'';
     const rows=['全盤主軸｜'+show(at('命宮'))+'；生年四化：'+A(c.sihua).map(s=>s.star+s.hua+'入'+full(s.palace)).join('、')+'。'];
     if(want&&want!=='命宮')rows.push('題目落點（'+TOPIC_TEXT[topic]+'）｜'+show(at(want))+(A(c.sihua).some(s=>short(s.palace)===short(want))?'，生年'+A(c.sihua).filter(s=>short(s.palace)===short(want)).map(s=>s.star+s.hua).join('、')+'就落在這一宮，是這一題的關鍵':'')+(topic==='vocation'?'；另看財帛：'+show(at('財帛')):'')+'。');
-    const big=A(c.daXian).find(d=>d.isCurrent),ref=Date.parse(e.chart.birthInput?.referenceDate||e.chart.calculationPolicy?.referenceInstant||'')||Date.now(),first=new Date(ref+288e5).getUTCFullYear();
+    moreTopics(profile,question,topic).forEach(k=>{const w={love:'夫妻',money:'財帛',career:'官祿',study:'官祿'}[k],own=A(c.sihua).filter(x=>short(x.palace)===w).map(x=>x.star+x.hua);if(w!==want)rows.push('題目落點（'+TOPIC_TEXT[k]+'，他也問了這件，要另外答）｜'+show(at(w))+(own.length?'，生年'+own.join('、')+'就落在這一宮':'')+'。');});
+    const big=A(c.daXian).find(d=>d.isCurrent),ref=Date.parse(e.chart.birthInput?.referenceDate||e.chart.calculationPolicy?.referenceInstant||e.chart.calculationPolicy?.referenceDate||'')||Date.now(),first=new Date(ref+288e5).getUTCFullYear();
     const sub=d=>want&&A(d?.palaces).find(x=>short(x.name)===short(want));
     if(big)rows.push('走到哪步運｜現行大限 '+big.ageStart+' 到 '+big.ageEnd+' 歲（虛歲），大限命宮落在本命'+full(big.palaceName)+(want&&want!=='命宮'&&sub(big)?'，大限'+full(want)+'落在本命'+show(at(sub(big).natalPalace)):'')+'。');
     if(want){
@@ -756,7 +767,7 @@ function isFinancialAmountQuestion(question) {
         list.push({y:first+i,good,bad,text:(first+i)+(y.gz||'')+'：流年'+full(want)+'落本命'+full(own?.natalPalace)+(hua.length?'，'+hua.map(h=>h.star+h.hua+'入'+[short(h.natalPalace)===short(want)?'本命'+full(want):'',short(h.periodPalace)===short(want)?'流年'+full(want):''].filter(Boolean).join('與')).join('、'):'')});}
       if(list.length)rows.push('往後幾年｜'+list.map(x=>x.text).join('；')+'。');
       if(years>3&&list.length){const best=list.filter(x=>x.good>x.bad),hard=list.filter(x=>x.bad&&!x.good);
-        rows.push('引動較集中的年份｜'+(best.length?'化祿、權、科到位：'+best.slice(0,4).map(x=>x.y).join('、'):'沒有哪一年特別集中，照實說')+(hard.length?'；化忌壓到、要多小心：'+hard.slice(0,3).map(x=>x.y).join('、'):'')+'。這是傳統應期的候選，不說成一定發生。');}
+        rows.push('引動較集中的年份｜'+(best.length?'化祿、權、科到位：'+best.slice(0,4).map(x=>x.y).join('、'):'沒有哪一年特別集中，照實說')+(hard.length?'；化忌壓到、要多小心：'+hard.slice(0,3).map(x=>x.y).join('、'):'')+'。'+TIMING_NOTE);}
     }
     return rows;
   }
@@ -767,11 +778,12 @@ function isFinancialAmountQuestion(question) {
     const reason={};if(h){reason[hs[h-1].lord]='第'+h+'宮宮主';A(hs[h-1].occupants).forEach(k=>{reason[k]=(reason[k]?reason[k]+'、':'')+'坐在第'+h+'宮';});
       if(h===7)['Venus','Jupiter'].forEach(k=>{reason[k]=(reason[k]?reason[k]+'、':'')+(k==='Venus'?'婚姻的代表星':'問的人是女性時，傳統看丈夫的代表星');});if(h===2||h===10)reason.Jupiter=(reason.Jupiter?reason.Jupiter+'、':'')+'增長的代表星';
       if(h>1)rows.push('題目落點（'+TOPIC_TEXT[topic]+'）｜第'+h+'宮'+hs[h-1].signName+'，宮主'+tell(hs[h-1].lord)+(A(hs[h-1].occupants).length?'；宮內有'+hs[h-1].occupants.map(nm).join('、'):'；宮內沒有星')+'。');}
+    moreTopics(profile,question,topic).forEach(k=>{const n={love:7,money:2,career:10,study:9}[k];if(n!==h)rows.push('題目落點（'+TOPIC_TEXT[k]+'，他也問了這件，要另外答）｜第'+n+'宮'+hs[n-1].signName+'，宮主'+tell(hs[n-1].lord)+(A(hs[n-1].occupants).length?'；宮內有'+hs[n-1].occupants.map(nm).join('、'):'')+'。');});
     const ref=Number(c.dasha.reference)||Date.now(),day=t=>new Date(t+288e5).toISOString().slice(0,7),mi=all.findIndex(x=>x.start<=ref&&ref<x.end),maha=all[mi],ch=A(maha?.children).find(x=>x.start<=ref&&ref<x.end);
     if(maha)rows.push('走到哪步運｜主運'+tell(maha.lord)+'，到 '+day(maha.end)+(ch?'；副運'+tell(ch.lord)+'，'+day(ch.start)+' 到 '+day(ch.end):'')+(all[mi+1]?'；下一步主運'+tell(all[mi+1].lord):'')+'。');
     if(h&&maha){const until=ref+(wantsYears(profile,question)?8:4)*31556952e3,subs=all.slice(mi,mi+3).flatMap(m=>A(m.children).filter(x=>x.end>ref&&x.start<until).map(x=>({m,x})));
       const hit=subs.filter(z=>reason[z.x.lord]||z.m!==maha&&reason[z.m.lord]);
-      rows.push('往後幾年（副運星和這一題有關的時段）｜'+(hit.length?hit.slice(0,6).map(z=>day(Math.max(z.x.start,ref))+' 到 '+day(z.x.end)+' '+nm(z.m.lord)+'主運、'+nm(z.x.lord)+'副運（'+(reason[z.x.lord]||nm(z.m.lord)+'是'+reason[z.m.lord])+'）').join('；')+'。這是傳統應期的候選，不說成一定發生。':'這幾年的副運星都和這一題沒有直接關係，照實說，不硬挑。'));}
+      rows.push('往後幾年（副運星和這一題有關的時段）｜'+(hit.length?hit.slice(0,6).map(z=>day(Math.max(z.x.start,ref))+' 到 '+day(z.x.end)+' '+nm(z.m.lord)+'主運、'+nm(z.x.lord)+'副運（'+(reason[z.x.lord]||nm(z.m.lord)+'是'+reason[z.m.lord])+'）').join('；')+'。'+TIMING_NOTE:'這幾年的副運星都和這一題沒有直接關係，照實說，不硬挑。'));}
     return rows;
   }
   function westernMain(e,question,profile){
@@ -779,12 +791,13 @@ function isFinancialAmountQuestion(question) {
     const topic=topicOf(profile,question),h=topicHouse(question)||({vocation:10,self:1}[topic]||0),up=Math.floor(asc/30),lordOf=n=>SIGN_LORD[(up+n-1)%12],cusp=n=>SIGN_LORD[Math.floor(c.houses.cusps[n-1]/30)%12],SG=['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍','射手','摩羯','水瓶','雙魚'];
     const tell=k=>LORD_NAME[k]+'（在'+SG[Math.floor((((c.planets?.[k]?.longitude??c.planets?.[k]?.lon??0)%360)+360)%360/30)]+'第'+c.planets?.[k]?.house+'宮）',rows=['全盤主軸｜上升'+SG[up]+'，命主星'+tell(lordOf(1))+'。'];
     if(h>1)rows.push('題目落點（'+TOPIC_TEXT[topic]+'）｜第'+h+'宮宮主'+tell(cusp(h))+'。');
+    moreTopics(profile,question,topic).forEach(k=>{const n={love:7,money:2,career:10,study:9}[k];if(n!==h)rows.push('題目落點（'+TOPIC_TEXT[k]+'，他也問了這件，要另外答）｜第'+n+'宮宮主'+tell(cusp(n))+'。');});
     const pf=c.profection,s0=Number(pf.window?.start?.slice(0,4)),md=pf.window?.start?.slice(5,10);
     if(s0){const row=k=>{const age=pf.age+k,n=age%12+1,l=lordOf(n);return {n,l,text:(s0+k)+'-'+md+' 起一年（滿'+age+'歲）小限第'+n+'宮、年主'+LORD_NAME[l]};};
       rows.push('走到哪步運｜'+row(0).text+'。');
       if(h){const on=x=>x.n===h||x.l===cusp(h),hit=Array.from({length:wantsYears(profile,question)?9:4},(_,k)=>k).map(row).filter(on),
         past=pf.age>0&&[-1,-2].map(k=>pf.age+k>=0?row(k):null).find(x=>x&&on(x)),later=!hit.length&&Array.from({length:12},(_,k)=>k+1).map(row).find(on);
-        rows.push('往後幾年（年度小限碰到這一題的年份）｜'+(hit.length?hit.map(x=>x.text+(x.n===h?'，正好走到這一宮':'，年主就是這一宮的宮主')).join('；')+'。這是傳統應期的候選，不說成一定發生。':'這幾年的小限都沒有直接碰到'+(later?'，下一次是'+later.text:'')+'。小限只是其中一層，要和資料裡的行運、次限合看，不能只憑這一層說沒有。')+(past?'剛過去的一次是'+past.text+'，可以拿來讓他對照。':''));}}
+        rows.push('往後幾年（年度小限碰到這一題的年份）｜'+(hit.length?hit.map(x=>x.text+(x.n===h?'，正好走到這一宮':'，年主就是這一宮的宮主')).join('；')+'。'+TIMING_NOTE:'這幾年的小限都沒有直接碰到'+(later?'，下一次是'+later.text:'')+'。小限只是其中一層，要和資料裡的行運、次限合看，不能只憑這一層說沒有。')+(past?'剛過去的一次是'+past.text+'，可以拿來讓他對照。':''));}}
     return rows;
   }
   /* 2026-12-23 六爻主判線。先前只列「誰生誰克誰」，從來不說偏成還是偏不成，成敗全看外部 AI 當次怎麼想。
@@ -795,7 +808,7 @@ function isFinancialAmountQuestion(question) {
     const t=A(c.interpretation?.targets).find(x=>x.priority==='primary'&&(x.selector==='relative'||x.value==='世'));if(!t)return [];
     const v=core.verdict(c,t.relative);if(!v)return [];
     const rows=[],who=v.relative==='世'?'世爻':'用神'+v.relative+v.branch+(v.mode==='hidden'?'（伏藏）':v.mode==='changed'?'（由動爻化出）':'');
-    rows.push('成敗傾向｜'+(v.direction==='open'?'拉鋸，支持和牽制差不多，成敗還沒定。不要硬說成或不成，說清楚哪一件事會讓它倒向哪一邊。':who+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力、能落到本人身上，所問的事偏成。':'偏無力或落不到本人身上，所問的事偏不成。')+'原題若是在問壞事會不會發生，方向要反過來讀。'));
+    rows.push('成敗傾向｜'+(v.direction==='open'?'拉鋸，支持和牽制差不多，成敗還沒定。不要硬說成或不成，說清楚哪一件事會讓它倒向哪一邊。':v.relative==='世'?'代表他本人的世爻'+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力，他這一邊站得住，眼前的難處偏能過去。':'偏弱，他這一邊正吃力，先護住自己、不宜硬撐。'):who+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力、能落到本人身上，所問的事偏成。':'偏無力或落不到本人身上，所問的事偏不成。')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成條件夠不夠、現在做順不順，不替他作決定。':'原題若是在問壞事會不會發生，方向要反過來讀。')));
     if(v.support.length)rows.push('撐住它的｜'+v.support.slice(0,3).join('；')+'。');
     if(v.against.length)rows.push('拖住它的｜'+v.against.slice(0,3).join('；')+'。');
     if(v.timing.length){
@@ -844,6 +857,7 @@ function isFinancialAmountQuestion(question) {
         (intent==='choose'?'他問的就是該戴什麼，所以第一段就直接說出這一款和理由，這裡只補一句怎麼戴、怎麼用它提醒自己。':'寫兩到四句：先接回前面說過、他眼下最需要照顧的那一點；再用白話說為什麼替他選這一款，'+(pick.basis?'把盤上的依據和這款的象徵各講一次':'講這款的象徵怎麼對上他這件事')+'；最後說看到它的時候，提醒自己去做前面講的哪一步，並邀他到賣場看看實品。')+
         '前面判斷出來最該照顧的如果不是這個，而是「'+pick.alternativeNeed+'」，就改用'+pick.alternative+'（'+pick.alternativeSign+'）。只推一款，不從這兩款以外另選。要讓他知道這是靜月之光自家的選品。';
     }
+    if(care==='support-first')guide+='這次例外：他心情很低，這一段縮成一句，口氣放輕，不催、不邀他買，也不暗示戴了就會好。';
     if(facets.partnerDecision&&pick)guide+='涉及他人意願，只提醒本人尊重界線，不說這款能改變對方的心意。';
     guide+='五行與象徵是傳統說法，照實說是象徵和提醒；不得宣稱療效、擋災、辟邪、招財、改運或保證結果，不編價格、庫存、產地、規格或證書，不用恐懼或急迫感催他買。最後另起一行，原樣放一次自家蝦皮入口：\n'+SHOP_FOOTER;
     return {guide,pick};

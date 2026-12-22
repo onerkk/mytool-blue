@@ -193,6 +193,27 @@ function isFinancialAmountQuestion(question) {
     return {intimate:intimate,extra:extra,workObject:workObject,workplaceRomance:workplaceRomance,privateInvitation:f.invitation&&!f.permission,
       personal:!!(intimate||f.partnerDecision&&!contractOnly||f.invitation||/同居|(?<![合契租續解預邀簽])約會|交往|在一起(?!上班|工作|共事)/.test(q))};
   }
+  /* 2026-12-23：上面的字面規則認不出時，改用全站共用的題意，依用神章分類取用。
+   * 先前三百多題日常口語有一半以上停在「尚未確認用神」，例如「朋友欠我八萬會還嗎」只因沒寫「錢」字。
+   * 完全沒有主題線索的問題仍保留未定，不硬猜。 */
+  function sharedTarget(question){
+    var p=root.JYReadingWorkflow&&root.JYReadingWorkflow.questionProfile&&root.JYReadingWorkflow.questionProfile(question);if(!p)return null;
+    var f=p.facets||{},a=p.asks||{},d=p.domain,q=String(question||'');
+    function to(relativeName,role,domain){return {id:'shared-'+(domain||d),domain:domain||d,relative:relativeName,role:role,score:90,evidence:[{label:'依共用題意取用',weight:90,match:d}]};}
+    if(f.lost)return /貓|狗|鳥|鸚鵡|寵物|兔/.test(q)?to('子孫','走失的動物','lost'):/證|護照|存摺|合約|文件|書|票/.test(q)?to('父母','遺失的文件','lost'):to('妻財','遺失的財物','lost');
+    if(d==='health'||f.clinical)return to('世','本人狀態','health');
+    if(f.legal)return to('官鬼','官非與規定','legal');
+    if(f.payment||d==='wealth')return to('妻財','事情用神','wealth');
+    if(d==='love'||f.romance||f.partnerDecision||f.bond)return to('世應','雙方對接','relationship');
+    if(f.study||f.papers||f.permission&&!f.career)return to('父母','事情用神','document');
+    if(d==='career'||f.career||f.hire)return to('官鬼','事情用神','career');
+    if(d==='business'||f.trade)return to('妻財','事情用神','wealth');
+    if(f.shipping)return to('妻財','貨物','shipping');
+    if(d==='move'||f.relocation)return /房|屋|宅|套房|公寓|樓|搬家|新家|老家|住/.test(q)?to('父母','房屋與居所','property'):to('世','本人遷動','travel');
+    if(f.cooperation||f.workRelation||f.family||f.message||a.thirdPerson)return to('世應','雙方往來','interaction');
+    if(a.existential||a.statement||a.longTerm||a.overall||f.inner||/我|自己|運勢/.test(q))return to('世','本人處境','self');
+    return null;
+  }
   function resolveQuestionIntent(question){
     var q=normalizeQuestion(question),frames=[],context=interactionContext(q);
     function add(id,domain,relative,role,evidence){if(evidence.length)frames.push({id:id,domain:domain,relative:relative,role:role,score:scoreEvidence(evidence),evidence:evidence});}
@@ -280,6 +301,7 @@ function isFinancialAmountQuestion(question) {
       }
     }
     var seen={},resolved=[];frames.sort(function(a,b){return b.score-a.score;}).forEach(function(f){var key=f.relative+'|'+f.role;if(!seen[key]){seen[key]=1;resolved.push(f);}});
+    if(!resolved.length&&!canonicalTargets(question).length){var shared=sharedTarget(question);if(shared)resolved.push(shared);}
     return {question:q,status:resolved.length?'resolved':'unresolved',frames:resolved,facets:{amount:amount,timing:/何時|什麼時候|多久|哪天|哪月|哪年|期限|月底|本月|今天|明天|今年|明年/.test(q),intimacy:intimacyFacet}};
   }
   function structuredTarget(relative,role,priority,intent){

@@ -34,4 +34,4 @@ const lease=cast('這間房子租約談得成嗎',[9,7,8,7,8,8]);assert.match(le
 assert.match(cast('朋友欠我錢會還嗎',[7,8,9,7,8,6]),/成敗傾向｜拉鋸/);
 for(const q of ['我胃痛一直不好會不會好','這場官司會不會贏'])assert.doesNotMatch(cast(q,[9,7,8,7,8,8]),/成敗傾向｜/,q);
 {const b=c.computeBazi(1995,3,20,14,30,'female',o);c.enhanceBazi(b);const t=P.build('bazi',b,'我還單身，什麼時候會遇到對的人');assert.match(t,/不可說成那一年會遇到或結婚/);assert.match(t,/靠近「順勢」和「扶抑」的分界/);assert(t.length<=12000&&Buffer.byteLength(t)<=28000);}
-{const b=c.computeBazi(1968,9,2,8,0,'male',o);c.enhanceBazi(b);assert.match(P.build('bazi',b,'我適合自己創業嗎'),/定盤核對｜單從強弱來推，走過的運應該是：[^\n]+較順/);}
+{const b=c.computeBazi(1968,9,2,8,0,'male',o);c.enhanceBazi(b);assert.match(P.build('bazi',b,'我適合自己創業嗎'),/定盤核對｜照上面的喜忌，走過的運應該是：[^\n]+較順/);}
