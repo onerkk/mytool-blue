@@ -14,8 +14,8 @@
   var SCENES_V='4bc68e39a667';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
-  // 紫微與梅花改用光線追蹤的案桌（JS/rite-view.js）；六壬與不支援時仍用原本的立體場景。
-  function rite(kind){return !!(kind!=='liuren'&&window.JYRite&&window.JYRite.has(kind)&&(rite.ok==null?(rite.ok=window.JYRite.able()):rite.ok)&&!rite.bad);}
+  // 紫微、梅花、六壬改用光線追蹤的案桌（JS/rite-view.js）；不支援時仍用原本的立體場景。
+  function rite(kind){return !!(window.JYRite&&window.JYRite.has(kind)&&(rite.ok==null?(rite.ok=window.JYRite.able()):rite.ok)&&!rite.bad);}
   function load(){if(window.JYWheelSceneModule||loading||failed||!webgl())return;loading=true;jyScenes(function(ok){loading=false;if(!ok||!window.JYWheelSceneModule)failed=true;});}
   var TXT={ziwei:{title:'紫微星盤',bg:'assets/ui/ritual-celestial-observatory.webp',intro:['十二宮還暗著。','點一下，讓星落進你的宮位。'],auto:'替我排完',done:['十二宮都亮了。','命宮在紫色那一格，其餘十一宮繞著它。'],go:'看我的命盤'},
            liuren:{title:'六壬天地盤',bg:'assets/ui/ritual-celestial-observatory.webp',intro:['',''],auto:'替我轉',done:['課成了。','四課定、三傳出，可以看課了。'],go:'看這一課'},
@@ -37,7 +37,7 @@
     $('.pil3d-back').addEventListener('click',function(){close(false);});
     var cfg=kind==='ziwei'?{kind:'ziwei',palaces:opts.palaces||[]}:kind==='liuren'?{kind:'liuren',chart:opts.chart||{}}:{kind:'meihua',up:opts.nums&&opts.nums.up,lo:opts.nums&&opts.nums.lo,dong:opts.nums&&opts.nums.dong};
     var LC=opts.chart||{},LMG=(LC.monthGeneral&&LC.monthGeneral.branch)||'',LMN=(LC.monthGeneral&&LC.monthGeneral.name)||'',LHR=LC.hourBranch||'';
-    if(kind==='liuren'){cfg.onLock=function(){buzz([30,50,90]);snd('wood',.85);snd('bamboo',.5,.2);say('月將加時，天盤定住了。','「'+LMG+'」落在「'+LHR+'」上。點一下，立四課。');btn.style.display='';btn.textContent='替我排完';};cfg.onTurn=function(d){if(d<.2)buzz(8);};}
+    if(kind==='liuren'){cfg.onLock=function(){buzz([30,50,90]);snd('wood',.85);snd('bamboo',.5,.2);say('月將加時，天盤定住了。','「'+LMG+'」落在「'+LHR+'」上。點一下，立四課。');btn.style.display='';btn.textContent='替我排完';};cfg.onTurn=function(d){if(d<.2)buzz(8);};cfg.onLand=function(){snd('wood',.55);};}
     cfg.onStep=function(i,n,texts){buzz([25,40,50]);snd(kind==='ziwei'?'stems':'wood',.7);var t=(texts||[]).filter(Boolean);say(t[0]||'',t.slice(1).join('　')||(i<n?'再點一下，繼續。':''));if(i>=n)btn.style.display='none';};
     cfg.onDone=function(){S.done=true;buzz([40,60,40,60,110]);snd('bamboo',.6);say(X.done[0],X.done[1]);btn.style.display='';btn.textContent=X.go;btn.onclick=function(){close(true);};};
     try{S.scene=(rite(kind)?window.JYRite.wheel:window.JYWheelSceneModule.create)($('.pil3d-host'),cfg);
@@ -58,8 +58,8 @@
     };
   }
   // 六壬沒有用 JYRitual：由 liuren-room.js 在排好課、顯示結果之前呼叫這裡。回傳 Promise，演完或按返回都會結束，之後照常顯示結果。
-  window.JYLiurenStage={play:function(chart){return new Promise(function(res){if(!window.JYWheelSceneModule||failed||active||!webgl())return res(false);var ok=false;try{ok=open('liuren',{chart:chart,onComplete:function(){},onCancel:function(){}},function(v){res(!!(v&&v.finished));});}catch(_){ok=false;}if(!ok)res(false);});}};
+  window.JYLiurenStage={play:function(chart){return new Promise(function(res){if(active||!rite('liuren')&&(!window.JYWheelSceneModule||failed||!webgl()))return res(false);var ok=false;try{ok=open('liuren',{chart:chart,onComplete:function(){},onCancel:function(){}},function(v){res(!!(v&&v.finished));});}catch(_){ok=false;}if(!ok)res(false);});}};
   function shown(e){return !!(e&&e.getClientRects&&e.getClientRects().length&&getComputedStyle(e).display!=='none');}
   var warm={};function want(kind,id){if(!shown(document.getElementById(id)))return;if(rite(kind)){if(!warm[kind]){warm[kind]=1;window.JYRite.preload(kind);}}else load();}
-  var poll=setInterval(function(){patch();want('ziwei','zw-input');want('meihua','mhx-screen');want('liuren','lr-room');if(origPlay&&(window.JYWheelSceneModule||failed)&&warm.ziwei&&warm.meihua)clearInterval(poll);},700);
+  var poll=setInterval(function(){patch();want('ziwei','zw-input');want('meihua','mhx-screen');want('liuren','lr-room');if(origPlay&&(window.JYWheelSceneModule||failed)&&warm.ziwei&&warm.meihua&&warm.liuren)clearInterval(poll);},700);
 })();

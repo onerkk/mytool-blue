@@ -30,12 +30,18 @@ html.mh-lock,html.mh-lock body{overflow:hidden!important}
 .mh-door{position:absolute;left:28%;right:28%;top:47%;height:30%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;z-index:2}
 .mh-moon{position:absolute;z-index:3;transform:translate(-50%,-50%);left:75%;top:15%;width:90px;height:90px;border-radius:50%!important;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer;padding:0}
 .mh-moon::before,.mh-moon::after,.mh-door::before,.mh-door::after{display:none!important}
-.mh-static .mh-moon{background:radial-gradient(circle at 42% 40%,#fff6dd,#e8dcc0 55%,#b9b1a2)!important;box-shadow:0 0 60px 14px #bcd0ff55!important;width:74px;height:74px}
+.mh-smoon{display:none}.mh-static .mh-smoon{display:block;position:absolute;left:78%;top:11%;width:104px;height:104px;transform:translate(-50%,-50%);border-radius:50%;background:url('../assets/hall/moon.webp') 50% 50%/218% auto;box-shadow:0 0 70px 18px #bcd0ff4d,inset -10px -8px 24px #0007}.mh-static .mh-moon{left:78%;top:11%}
 .mh-phase{position:absolute;z-index:3;top:26%;right:18px;margin:0;max-width:62vw;font-size:14px;line-height:1.6;color:#f6ecd4;background:#0a1222d9;border:1px solid #cfdcff40;border-radius:12px;padding:8px 13px;opacity:0;pointer-events:none}
 .mh-phase.on{animation:mh-phase 5.2s ease both}
 @keyframes mh-phase{0%{opacity:0;transform:translateY(8px)}9%,82%{opacity:1;transform:none}100%{opacity:0}}
 @media(max-width:820px){.mh-still{transform:translateY(-5%)}#hook-screen .mh-hero .at-hero-meta{display:none}#hook-screen .mh-hero .at-hero-copy p br+*{display:none}}
 @media(min-width:821px){#hook-screen .mh-hero .at-hero-actions{margin:auto auto 0 0;max-width:400px}#hook-screen .mh-hero::after{height:24%}#hook-screen .mh-hero.at-hero{min-height:min(calc(100svh - var(--jy-header-height,64px)),1000px);padding:54px max(6vw,40px) 34px}#hook-screen .mh-hero h1{font-size:clamp(40px,4.3vw,64px)}#hook-screen .mh-hero .at-hero-copy p{font-size:17px}#hook-screen .mh-hero::before{height:60%;width:52%;background:radial-gradient(ellipse at 0 0,#050914c9,transparent 70%)}.mh-door{left:41%;right:41%;top:48%;height:32%}}
+
+/* 工具卡片的器物照 */
+#hook-screen .at-tool .at-art.mh-real{width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:1;margin:8px 0 12px!important;border-radius:16px;overflow:hidden;background:#0a0b12!important;position:relative;display:block!important;box-shadow:inset 0 0 0 1px #d9bd8533,0 10px 22px #0007}
+#hook-screen .at-art.mh-real>:not(.mh-photo){display:none!important}
+.mh-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#hook-screen .at-tool:is(:hover,:focus-visible,:active) .mh-photo{transform:scale(1.06)}
 
 /* 大廳 */
 .mh-hall{position:fixed;inset:0;z-index:2147480000;background:#05070d;overflow:hidden;color:#fff6e4;font-family:var(--f-body);-webkit-user-select:none;user-select:none}
@@ -87,3 +93,15 @@ html.mh-lock,html.mh-lock body{overflow:hidden!important}
 .mh-hall button:focus-visible,.mh-enter:focus-visible,.mh-moon:focus-visible{outline:3px solid #fff1c9;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.mh-hall *,.mh-hero *{animation:none!important;transition:none!important}}
 
+/* 各工具入口標題區：換成該席器物的光追畫面 */
+.jy-atelier .jc-room-header{--mh-bay:url('../assets/hall/bay-8.webp?v=9b60d784');border-color:#d9bd8552!important}
+.jy-atelier .jc-room-header[data-chapter=ootk]{--mh-bay:url('../assets/hall/bay-9.webp?v=9b60d784')}.jy-atelier .jc-room-header[data-chapter=lenormand]{--mh-bay:url('../assets/hall/bay-10.webp?v=9b60d784')}.jy-atelier .jc-room-header[data-chapter=oracle]{--mh-bay:url('../assets/hall/bay-11.webp?v=9b60d784')}.jy-atelier .jc-room-header[data-chapter=meihua]{--mh-bay:url('../assets/hall/bay-14.webp?v=9b60d784')}.jy-atelier .jc-room-header[data-chapter=bazi]{--mh-bay:url('../assets/hall/bay-7.webp?v=9b60d784')}.jy-atelier .jc-room-header[data-chapter=ziwei]{--mh-bay:url('../assets/hall/bay-6.webp?v=9b60d784')}.jy-atelier .jc-room-header[data-chapter=compat]{--mh-bay:url('../assets/hall/bay-5.webp?v=9b60d784')}.jy-atelier .jc-room-header[data-chapter=personality]{--mh-bay:url('../assets/hall/bay-2.webp?v=9b60d784')}
+.jy-atelier #bzs-screen[data-flow-view^=personality] .jc-room-header{--mh-bay:url('../assets/hall/bay-2.webp?v=9b60d784')}
+.jy-atelier .jc-room-header::before,.jy-atelier .at-input-head.jc-room-header::before{inset:0;background:linear-gradient(90deg,#0b0c14 42%,#0b0c14c4 54%,#0b0c1400 74%),linear-gradient(0deg,#0b0c1490,#0b0c1400 30%),var(--mh-bay) right -14px top 34%/64% auto no-repeat,#0b0c14!important}
+.jy-atelier .jc-room-header>div:not(.jc-guide):not(.jc-flow){max-width:none}
+.jy-atelier .jc-room-header :is(h1,h2,p){max-width:57%!important;text-wrap:balance}
+.jy-atelier .jc-room-header :is(h1,h2,p,.at-eyebrow){text-shadow:0 1px 8px #0b0c14,0 0 2px #0b0c14}
+.jy-atelier #bzs-screen[data-flow-view^=compat] .jc-room-header h1{text-wrap:wrap}
+@media(min-width:821px){.jy-atelier .jc-room-header::before,.jy-atelier .at-input-head.jc-room-header::before{background:linear-gradient(90deg,#0b0c14 50%,#0b0c1488 64%,#0b0c1400 80%),var(--mh-bay) right 0 top 38%/46% auto no-repeat,#0b0c14!important}}
+.jy-atelier .jc-room-header .jc-guide{display:none!important}
+.jy-atelier .jc-room-header{grid-template-columns:minmax(0,1fr)!important}

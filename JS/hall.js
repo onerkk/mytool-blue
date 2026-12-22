@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   if(window.JYHall)return;
-  var DIR='assets/hall/',V='9db00049',PI=Math.PI,RAD=PI/180,EYE=1.55,YG=6.78,DOOR=1.12;
+  var DIR='assets/hall/',V='9b60d784',PI=Math.PI,RAD=PI/180,EYE=1.55,YG=6.78,DOOR=1.12;
   // 門口算圖時的鏡頭：站在階前 12.2 公尺，微微仰視
   var CAM0={y:YG+12.2,z:.80,pitch:Math.atan2(2.30,12.2),tv:Math.tan(22*RAD),aspect:2600/1944};
   // 大廳十六面：0 是門，其餘順時針
@@ -127,7 +127,7 @@
   }
   function load(src){return new Promise(function(res,rej){var i=new Image();i.decoding='async';i.onload=function(){if(i.decode)i.decode().then(function(){res(i);},function(){res(i);});else res(i);};i.onerror=function(){rej(new Error('image '+src));};i.src=DIR+src+'?v='+V;});}
 
-  var hero=null,gate=null,st=null,layer=null,mode='off',raf=0,visible=false,t0=0,last=0,anims=[],bay=8,view={yaw:PI,vy:0,pitch:0,zoom:0,drag:null},tiles=[0,0,0,0],shots={},want=-1,fromHall=false,ui={},gateSrc='',slow=0,seen=0,idle=0;
+  var hero=null,gate=null,st=null,layer=null,mode='off',raf=0,visible=false,t0=0,last=0,anims=[],bay=8,view={yaw:PI,vy:0,pitch:0,zoom:0,drag:null},tiles=[0,0,0,0],held=-1,want=-1,fromHall=false,ui={},gateSrc='',slow=0,seen=0,idle=0;
   function tween(ms,fn,done){var a={t:performance.now(),ms:ms,fn:fn,done:done};anims.push(a);kick();return a;}
   function kick(){if(!raf&&(mode!=='off')&&!document.hidden)raf=requestAnimationFrame(tick);}
   function halt(){if(raf){cancelAnimationFrame(raf);raf=0;}}
@@ -159,14 +159,19 @@
     hero=document.querySelector('#hook-screen .at-hero');if(!hero||hero.classList.contains('mh-hero'))return;
     var narrow=innerWidth<=820;gateSrc=narrow?'gate-m.webp':'gate-w.webp';
     hero.classList.add('mh-hero');hero.classList.remove('jc-home-hero');gate=document.createElement('div');gate.className='mh-gate';
-    gate.innerHTML='<img class="mh-still" alt="月夜裡的命館大門：青瓦、宮燈、獅首門環與兩側石獸" fetchpriority="high" decoding="async" src="'+DIR+gateSrc+'?v='+V+'">';
+    gate.innerHTML='<span class="mh-smoon" aria-hidden="true"></span><img class="mh-still" alt="月夜裡的命館大門：青瓦、宮燈、獅首門環與兩側石獸" fetchpriority="high" decoding="async" src="'+DIR+gateSrc+'?v='+V+'">';
     hero.insertBefore(gate,hero.firstChild);
     var m=document.createElement('button');m.type='button';m.className='mh-moon';m.setAttribute('aria-label','今晚的月亮');m.addEventListener('click',moonTap);hero.appendChild(m);ui.moon=m;
     var tip=document.createElement('p');tip.className='mh-phase';tip.hidden=true;tip.setAttribute('role','status');hero.appendChild(tip);ui.tip=tip;
     var act=hero.querySelector('.at-hero-actions'),go=document.createElement('button');go.type='button';go.className='mh-enter';go.innerHTML='<span class="mh-ring" aria-hidden="true"></span><span>推門，進命館</span>';go.addEventListener('click',enter);if(act)act.insertBefore(go,act.firstChild);ui.go=go;
     var hot=document.createElement('button');hot.type='button';hot.className='mh-door';hot.tabIndex=-1;hot.setAttribute('aria-hidden','true');hot.addEventListener('click',enter);gate.appendChild(hot);
+    cards();setTimeout(cards,1500);
     var net=navigator.connection||{};if(net.saveData){hero.classList.add('mh-static');}
     else if('requestIdleCallback' in window)requestIdleCallback(boot,{timeout:1800});else setTimeout(boot,500);
+  }
+  // 十五張工具卡片：線條圖示換成該席器物的光追照片（圖片載入失敗就保留原圖示）
+  function cards(){
+    document.querySelectorAll('#hook-screen .at-tool[data-tool]').forEach(function(t){var a=t.querySelector('.at-art'),k=t.dataset.tool;if(!a||BAY.indexOf(k)<1||a.querySelector('.mh-photo'))return;var i=new Image();i.className='mh-photo';i.alt='';i.loading='lazy';i.decoding='async';i.width=i.height=420;i.onload=function(){a.classList.add('mh-real');};i.onerror=function(){i.remove();};a.appendChild(i);i.src=DIR+'card-'+k+'.webp?v='+V;});
   }
   function boot(){
     if(st||mode!=='off')return;
@@ -255,10 +260,10 @@
     // 靠近時換成這一席的高解析算圖
     if(still&&bay&&view.zoom>.25&&want!==bay){want=bay;shot(bay);}
     if(want!==bay&&s.haveC>0){s.haveC=Math.max(0,s.haveC-dt*4);}
-    else if(want===bay&&shots[bay]===2&&s.haveC<1&&s.bayC===wrap(bay*PI/8))s.haveC=Math.min(1,s.haveC+dt*2.4);
+    else if(want===bay&&held===bay&&s.haveC<1)s.haveC=Math.min(1,s.haveC+dt*2.4);
   }
   function shot(k){
-    load('bay-'+k+'.webp').then(function(i){if(!st||want!==k||mode!=='hall')return;function put(){if(!st||want!==k)return;if(st.s.haveC>0){setTimeout(put,60);return;}st.s.bayC=wrap(k*PI/8);st.put('C',i,true);shots[k]=2;}put();},function(){});
+    load('bay-'+k+'.webp').then(function(i){if(!st||want!==k||mode!=='hall')return;function put(){if(!st||want!==k)return;if(st.s.haveC>0){setTimeout(put,60);return;}st.s.bayC=wrap(k*PI/8);st.put('C',i,true);held=k;}put();},function(){});
   }
   function select(k,first){
     bay=((k%16)+16)%16;view.near=false;var tool=BAY[bay];layer.dataset.bay=String(bay);if(want!==bay)st.s.bayC=st.s.haveC>0?st.s.bayC:wrap(bay*PI/8);
@@ -323,7 +328,7 @@
   window.addEventListener('popstate',function(){if(layer&&!layer.hidden&&(mode==='hall'))leave(true);});
   window.addEventListener('deviceorientation',tilt,{passive:true});
   document.addEventListener('visibilitychange',function(){if(document.hidden)halt();else if(mode==='hall'||mode==='gate'&&visible||anims.length){last=0;kick();}});
-  window.JYHall={mount:mount,enter:enter,goto:function(tool){var k=BAY.indexOf(tool);if(k>0&&mode==='hall')goBay(k);},state:function(){return {mode:mode,bay:bay,tool:BAY[bay],tiles:tiles.slice(),have:st?st.s.have.slice():[],haveC:st?st.s.haveC:0,zoom:view.zoom,quality:st?st.quality:0};},setQuality:function(q){if(st){st.quality=clamp(+q||1,.4,1);seen=999;fit();}}};
+  window.JYHall={mount:mount,enter:enter,moon:moon,bays:BAY.slice(),goto:function(tool){var k=BAY.indexOf(tool);if(k>0&&mode==='hall')goBay(k);},state:function(){return {mode:mode,bay:bay,tool:BAY[bay],tiles:tiles.slice(),have:st?st.s.have.slice():[],haveC:st?st.s.haveC:0,zoom:view.zoom,quality:st?st.quality:0};},setQuality:function(q){if(st){st.quality=clamp(+q||1,.4,1);seen=999;fit();}}};
   // 首頁內容由 ui.js 在 DOMContentLoaded 時產生，這裡等它出現再掛上
   var tries=0;(function wait(){if(document.querySelector('#hook-screen .at-hero.jc-home-hero')||(tries>30&&document.querySelector('#hook-screen .at-hero')))mount();else if(tries++<80)setTimeout(wait,tries<20?60:200);})();
 })();

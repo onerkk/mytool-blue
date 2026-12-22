@@ -8,7 +8,7 @@
   'use strict';
   if(window.JYRite)return;
   var META=/*META*/{}/*END*/;
-  var DIR='assets/hall/rite/',V='db3cdc9e',RAD=Math.PI/180,serif='"LXGW WenKai TC","Noto Serif TC","Songti TC","PMingLiU",serif';
+  var DIR='assets/hall/rite/',V='da39a3ee',RAD=Math.PI/180,serif='"LXGW WenKai TC","Noto Serif TC","Songti TC","PMingLiU",serif';
   var GAN='甲乙丙丁戊己庚辛壬癸',GLOW=[[.45,1,.55],[1,.42,.28],[1,.78,.36],[1,.96,.86],[.42,.70,1]];
   function clamp(v,a,b){a=a==null?0:a;b=b==null?1:b;return v<a?a:v>b?b:v;}
   function mix(a,b,t){return a+(b-a)*t;}
@@ -69,7 +69,7 @@
       if(petals.length&&!rm){n=0;petals.forEach(function(p){var f=((p.z+now*p.v)%1);if(n<ND){arr.set([p.x+Math.sin(now*p.w+p.k)*.16,p.y+Math.cos(now*p.w*.7+p.k)*.10,m.table+1.75*(1-f),.042*p.s,now*p.w*1.4+p.k,now*p.w*2.1+p.k*2,0,Math.min(1,f*8)*Math.min(1,(1-f)*14)],n*8);n++;}});var u3=use('petal');gl.uniform1f(u3.uPx,cv.height*.5);gl.bindVertexArray(vd);gl.bindBuffer(gl.ARRAY_BUFFER,bd);gl.bufferSubData(gl.ARRAY_BUFFER,0,arr.subarray(0,n*8));gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.POINTS,0,n);gl.bindVertexArray(va);}
     }
     function sprite(o,off,bright,alpha,glow){var u=use('sprite');gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform4fv(u.uR,o.r);gl.uniform2f(u.uO,off[0],off[1]);gl.uniform1f(u.uL,bright);gl.uniform1f(u.uP,alpha==null?1:alpha);gl.uniform3fv(u.uG,glow||[0,0,0]);bind(o.t,0,u.A);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-    var A=kind==='ziwei'?ziwei():kind==='meihua'?meihua():pillars();
+    var A=kind==='ziwei'?ziwei():kind==='meihua'?meihua():kind==='liuren'?liuren():pillars();
     var hasDim=kind==='ziwei',need=[kind+'_lit.webp'].concat(hasDim?[kind+'_dim.webp']:[]).concat(A.need);
     var fonts=document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('600 60px "Noto Serif TC"',A.chars||'命宮')]),new Promise(function(r){setTimeout(r,1600);})]).catch(function(){}):Promise.resolve();
     Promise.all([fonts].concat(need.map(loadImg))).then(function(r){if(dead)return;r=r.slice(1);tex.lit=T(r[0]);if(hasDim)tex.dim=T(r[1]);A.init(r.slice(hasDim?2:1));ready=true;cv.style.opacity='1';q.splice(0).forEach(function(f){f();});},function(){if(!dead&&onLost)onLost();});
@@ -121,6 +121,33 @@
           if(chg>0&&now>chg){use('quad');gl.blendFunc(gl.ONE,gl.ONE);var p=m.bars[dong-1],k=ease((now-chg)/.5)*(.30+.7*Math.exp(-Math.max(0,now-chg-.6)*1.6));quad(beam([p[0]-.52,p[1]-.02,p[2]],[p[0]+.52,p[1]-.02,p[2]],.13),null,k,2,[1,.46,.58]);}
         }};
     }
+    // ── 六壬：天地盤。使用者把天盤上的月將轉到地盤的占時，卡住後四課、三傳依序立起 ──
+    function liuren(){
+      var ZHI='子丑寅卯辰巳午未申酉戌亥',Cc=opts.chart||{},mg=ZHI.indexOf((Cc.monthGeneral&&Cc.monthGeneral.branch)||''),hr=ZHI.indexOf(Cc.hourBranch||''),PI=Math.PI,Q=m.quads.disc,B=m.quads.board,sp={},disc=null,chars='';
+      if(mg<0)mg=0;if(hr<0)hr=0;var th=((hr-6+12)%12)*PI/6,target=th-mg*PI/6,rot=target+2.3+((hr+mg)%3)*.4,locked=false,autoT=-1,from=0,drag=null,flash=-1,i=0;
+      function nrm(a){a=(a+PI)%(PI*2);if(a<0)a+=PI*2;return a-PI;}
+      var CN=['一課','二課','三課','四課'],cs=(Cc.courses||[]).slice(0,4).map(function(c,k){chars+=(c.upper||'')+(c.lower||'')+(c.generalShort||c.general||'');return {k:'t0'+k,at:-1,label:CN[k]+'：'+(c.upper||'')+'加'+(c.lower||''),col:[1,.80,.46],d:function(g){g.t(CN[k],150,40,40,500);g.t(c.upper||'',150,122,104,600);g.t(c.generalShort||c.general||'',150,196,38,500);g.t(c.lower||'',150,272,104,600);}};}),
+        ts=(Cc.transmissions||[]).slice(0,3).map(function(t,k){chars+=(t.role||'')+(t.branch||'')+(t.general||'')+(t.kinship||'');return {k:'t1'+k,at:-1,label:(t.role||'')+'：'+(t.branch||'')+'（'+(t.general||'')+'）',col:[.66,.92,1],d:function(g){g.t(t.role||'',150,40,42,500);g.t(t.branch||'',150,142,136,600);g.t(t.general||'',150,236,46,500);g.t((t.kinship||'')+(t.empty?'・空':''),150,290,38,500);}};}),steps=[cs,ts].filter(function(a){return a.length;}),all=cs.concat(ts);
+      function lock(){if(locked)return;locked=true;rot=target+Math.round((rot-target)/(PI*2))*PI*2;flash=now;shake=.8;litTo=.92;burst(on(Q,.5+Math.sin(th)*.40,.5+Math.cos(th)*.40),[1,.84,.5],22,.30);zoomTo=1.0;if(opts.onLock)opts.onLock();}
+      function spin(a){var c=Math.cos(a),s=Math.sin(a);return [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(function(p){return on(Q,.5+p[0]*c+p[1]*s,.5-p[0]*s+p[1]*c);});}
+      function dir(x,y){var o=proj(on(Q,.5,.5)),px=proj(on(Q,1,.5)),py=proj(on(Q,.5,1)),ax=px[0]-o[0],ay=o[1]-py[1];return Math.atan2((x-o[0])/ax,(o[1]-y)/ay);}
+      return {need:['liuren_disc.webp'].concat(all.map(function(t){return 'liuren_'+t.k+'.webp';})),chars:chars+'一二三四課初中末傳空',total:steps.length,isLocked:function(){return locked;},
+        init:function(im){disc=T(im[0]);all.forEach(function(t,k){sp[t.k]={t:T(im[k+1]),r:m.crops[t.k]};t.t=gilt(300,312,t.d);});},
+        down:function(x,y){if(locked||autoT>=0)return;drag={a:dir(x,y),x:x};},move:function(x,y){if(!drag||locked)return;var a=dir(x,y);rot+=nrm(a-drag.a);drag.a=a;if(opts.onTurn)opts.onTurn(Math.abs(nrm(rot-target)));},up:function(){if(!drag)return false;drag=null;if(!locked&&Math.abs(nrm(rot-target))<.2)lock();return true;},
+        auto:function(){if(locked||autoT>=0)return;from=rot;autoT=now;},
+        next:function(){if(!locked||i>=steps.length)return -1;var g=steps[i++];g.forEach(function(t,k){t.at=now+k*.30;});shake=.4;litTo=1;panTo=[0,-.05];return {i:i,texts:g.map(function(t){return t.label;})};},
+        done:function(){panTo=[0,-.04];},
+        draw:function(){
+          if(autoT>=0){var u0=ease((now-autoT)/1.7);rot=from+nrm(target-from)*u0;if(u0>=1){autoT=-1;lock();}}
+          var ql=spin(rot),u=use('quad');gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);quad(ql,disc,1,0);gl.blendFunc(gl.ONE,gl.ONE);var pul=.70+.30*Math.sin(now*3.4),r=.60;
+          var mp=on(Q,.5+Math.sin(mg*PI/6+rot)*.385,.5+Math.cos(mg*PI/6+rot)*.385),hx=Math.sin(th),hy=Math.cos(th),km=.402/Math.max(Math.abs(hx),Math.abs(hy)),hp=on(B,.5+hx*km,.5+hy*km);
+          function dotq(p,s){var e=norm(sub(B[1],B[0])),n=norm(sub(B[3],B[0]));return [add(add(p,e,-s),n,-s),add(add(p,e,s),n,-s),add(add(p,e,s),n,s),add(add(p,e,-s),n,s)];}
+          quad(dotq(mp,.11),null,locked?.42:.72*pul,2,[1,.80,.36]);quad(dotq(hp,.12),null,locked?.42:.72*pul,2,[.45,.78,1]);
+          if(flash>=0){var f=now-flash;if(f<1.6){quad(dotq(on(Q,.5,.5),.36+.35*f),null,Math.exp(-f*2.4)*.9,2,[1,.76,.36]);quad(beam(on(Q,.5,.5),hp,.02),null,Math.exp(-f*1.6),3,[1,.86,.5]);}else quad(beam(on(Q,.5+hx*.1,.5+hy*.1),hp,.010),null,.28,3,[1,.82,.46]);}
+          all.forEach(function(t){if(t.at<0||now<t.at)return;var f=bounce((now-t.at)/.55);if(f>=.99&&!t.hit){t.hit=1;shake=Math.max(shake,.35);if(opts.onLand)opts.onLand();}sprite(sp[t.k],[0,(1-f)*.22],mix(.78,1.05,lit),clamp(f*3));});
+          use('quad');all.forEach(function(t){if(t.at<0)return;var k=ease((now-t.at-.5)/.6);if(k<=0)return;var q=m.quads[t.k];gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);quad(q,t.t,k,0);gl.blendFunc(gl.ONE,gl.ONE);quad(q,t.t,k*(.24+1.0*Math.exp(-Math.max(0,now-t.at-.7)*1.8)),1,t.col);});
+        }};
+    }
     // ── 八字四柱／合盤雙盤 ──
     function pillars(){
       var gs=(opts.groups&&opts.groups.length?opts.groups:[{name:'',pillars:opts.pillars||[]}]).slice(0,2),two=kind==='compat',L=[],chars='';
@@ -151,10 +178,12 @@
       return r.i;
     }
     function light(k){if(!ready){q.push(function(){light(k);});return;}if(A.light&&A.light(k)&&opts.onLight)opts.onLight(k,A.list.filter(function(l){return l.at>=0;}).length,A.list[k]);}
-    cv.addEventListener('pointerup',function(e){var b=cv.getBoundingClientRect();if(A.hit){var k=A.hit(e.clientX-b.left,e.clientY-b.top);if(k>=0)light(k);else if(A.list&&!A.list.some(function(l){return l.at>=0;}))next();}else if(!finished)next();});
+    function at(e){var b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];}
+    if(A.down){cv.addEventListener('pointerdown',function(e){var p=at(e);if(ready)A.down(p[0],p[1]);try{cv.setPointerCapture(e.pointerId);}catch(_){}});cv.addEventListener('pointermove',function(e){var p=at(e);A.move(p[0],p[1]);});cv.addEventListener('pointercancel',function(){A.up();});}
+    cv.addEventListener('pointerup',function(e){var b=cv.getBoundingClientRect();if(A.down){var was=A.isLocked();if(A.up()||!was)return;}if(A.hit){var k=A.hit(e.clientX-b.left,e.clientY-b.top);if(k>=0)light(k);else if(A.list&&!A.list.some(function(l){return l.at>=0;}))next();}else if(!finished)next();});
     function vis(){if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(!raf&&!dead)raf=requestAnimationFrame(frame);}
     var ro=window.ResizeObserver?new ResizeObserver(resize):null;if(ro)ro.observe(host);window.addEventListener('resize',resize);document.addEventListener('visibilitychange',vis);resize();raf=requestAnimationFrame(frame);
-    return {next:next,light:light,total:function(){return A.total;},litCount:function(){return A.list?A.list.filter(function(l){return l.at>=0;}).length:0;},resize:resize,start:vis,stop:function(){cancelAnimationFrame(raf);raf=0;},auto:function(){next();},locked:true,onLost:function(f){onLost=f;},tilt:function(x,y){gx=clamp(x,-1,1);gy=clamp(y,-1,1);},ready:function(){return ready;},
+    return {next:next,light:light,total:function(){return A.total;},litCount:function(){return A.list?A.list.filter(function(l){return l.at>=0;}).length:0;},resize:resize,start:vis,stop:function(){cancelAnimationFrame(raf);raf=0;},auto:function(){if(!ready){q.push(function(){if(A.auto)A.auto();});return;}if(A.auto)A.auto();else next();},get locked(){return A.isLocked?A.isLocked():true;},onLost:function(f){onLost=f;},tilt:function(x,y){gx=clamp(x,-1,1);gy=clamp(y,-1,1);},ready:function(){return ready;},
       dispose:function(){if(dead)return;dead=true;cancelAnimationFrame(raf);if(ro)ro.disconnect();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',vis);var e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext();cv.remove();}};
   }
   function able(){try{return !!document.createElement('canvas').getContext('webgl2');}catch(_){return false;}}
