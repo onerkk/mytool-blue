@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-10-04T01:46:24.723Z",
+  "testedAt": "2026-12-22T12:56:54.546Z",
   "passed": 9,
   "scope": "Simulated browser lifecycle events against actual ritual module; this is not a device rendering test",
   "results": [

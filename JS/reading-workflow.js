@@ -1128,13 +1128,13 @@ function isFinancialAmountQuestion(question) {
   }
   // A concrete visual cue followed by an action also communicates the symbolic use.
   function hasShopReminder(prose){
-    return /提醒|(?:看見|看到|戴上|拿起|摸到)(?:它|這(?:顆|條|件)|手鍊|白水晶|海藍寶|粉晶|茶晶|天鐵|龍宮舍利)[^。！？\n]{0,18}(?:記下|記錄|分欄|[兩二]欄|寫下|確認|核對|問自己|讀清楚|想想|深呼吸|停一下|停一拍|說清楚|再讀|分清楚)/.test(prose);
+    return /提醒|(?:看見|看到|戴上|拿起|摸到)(?:它|這(?:顆|條|件)|手鍊|黃龍宮舍利|血龍宮舍利|白龍宮舍利|紅花碧玉|糖果碧璽|綠幽靈|綠龍晶|東陵玉|草莓晶|摩根石|紫水晶|黃水晶|阿拉善|白水晶|月光石|海藍寶|黑曜石|粉晶|鈦晶|天鐵|茶晶|龍宮舍利)[^。！？\n]{0,18}(?:記下|記錄|分欄|[兩二]欄|寫下|確認|核對|問自己|讀清楚|想想|深呼吸|停一下|停一拍|說清楚|再讀|分清楚)/.test(prose);
   }
   // Coverage is a reading aid. A missing phrase is never a factual mismatch.
   function answerGaps(packet,answer){
     if(!packet?.projection || packet.body.includes('【安全支持優先】'))return [];
     const gaps=[],q=packet.question||'',text=reviewerQuote142(packet,answer).replaceAll(JSON.stringify(q),'');
-    const body=text.split(/(?:靜月選品|本站自家|自家選品|蝦皮賣場|推薦(?:你|您)?(?:配戴|使用|選購))/)[0];
+    const body=text.split(/(?:靜月選品|本站自家|自家選品|蝦皮賣場|推薦(?:你|您)?(?:配戴|使用|選購)|替(?:你|您)(?:配|挑|選)(?:了|的|一))/)[0];
     const add=(code,message,excerpt='')=>gaps.push({code,message,excerpt:excerpt.slice(0,120)});
     const method=packet.method,source=packet.projection.referenceSections?.find(s=>s.label.startsWith('本題起斷（'));
     const facts=packet.readingFacts?.charts||[];
@@ -1207,10 +1207,10 @@ function isFinancialAmountQuestion(question) {
     if(over)add('CHECK_CONFIDENCE','請核對是否把盤象寫成保證或精確機率。保留有依據的方向和條件。',over);
     // Don't count materials in the customer's question, a comparison of
     // existing pieces, or a shop's inventory as competing recommendations.
-    const solicitation=text.search(/(?:本站自家選品|靜月選品|自家選品|推薦(?:\s*[：:]|你|您|這|用|選|購|一|配|戴|試|[白海粉茶天龍])|建議(?:選購|購買|配戴))/);
+    const solicitation=text.search(/(?:本站自家選品|靜月選品|自家選品|推薦(?:\s*[：:]|你|您|這|用|選|購|一|配|戴|試|[白海粉茶天龍綠紫紅黃黑血草摩糖月鈦東阿])|替(?:你|您)(?:配|挑|選)|建議(?:選購|購買|配戴))/);
     const offered=solicitation<0?'':text.slice(solicitation);
-    const items=[...new Set(offered.match(/白水晶|海藍寶|粉晶|茶晶|天鐵|龍宮舍利/g)||[])];
-    const sale=clauses.find(s=>/(?:配戴|戴上|戴了|買下|購買|水晶|海藍寶|粉晶|茶晶|天鐵|舍利).{0,18}(?:改運|招財|治病|治療|擋災|辟邪|保證|復合成功)/.test(s));
+    const items=[...new Set(offered.match(/黃龍宮舍利|血龍宮舍利|白龍宮舍利|紅花碧玉|糖果碧璽|綠幽靈|綠龍晶|東陵玉|草莓晶|摩根石|紫水晶|黃水晶|阿拉善|白水晶|月光石|海藍寶|黑曜石|粉晶|鈦晶|天鐵|茶晶|龍宮舍利/g)||[])];
+    const sale=clauses.find(s=>/(?:配戴|戴上|戴了|買下|購買|水晶|海藍寶|粉晶|茶晶|碧璽|碧玉|曜石|摩根石|月光石|幽靈|東陵玉|綠龍晶|阿拉善|天鐵|舍利).{0,18}(?:改運|招財|治病|治療|擋災|辟邪|保證|復合成功)/.test(s));
     if(sale)add('CHECK_SHOP_PROMISE','移除商品效果承諾，商品只能作日常提醒。',sale);
     const shop=packet.body.split('【頁尾・靜月選品】')[1]||'';
     const links=text.match(/https?:\/\/shopee\.tw\/[^\s)）\]]+/g)||[];
@@ -1219,8 +1219,9 @@ function isFinancialAmountQuestion(question) {
     if(items.length){
       if(/醫療處置不選品|沒有可用來選材/.test(shop)||(/不再花錢|不另推新品/.test(shop)&&/購買|下單|選購/.test(text)))
         add('CHECK_SHOP_LIMIT','本題不宜引導購買，請依原題及本次選品限制移除建議。');
-      if(items.includes('龍宮舍利')&&!/舍利|信仰|宗教|佛教|禮佛/.test(q+' '+(packet.projection.intake?.facts||'')))
-        add('CHECK_SHOP_BELIEF','請先核對本人有沒有明示信仰偏好，沒有就省略龍宮舍利。');
+      const picked=packet.projection.selection;
+      if(picked&&!items.some(x=>x===picked.name||x===picked.alternative))
+        add('CHECK_SHOP_PICK','這次依盤面和原題配的是'+picked.name+'（備選'+picked.alternative+'），回答推薦了別款，請換回來並說明依據。');
       if(items.length>1||!packet.projection.shopFooter)add('CHECK_SHOP_SCOPE','核對原題是否適合選品。只在原包允許時推薦最多一款。');
       if(!hasShopReminder(offered)||gaps.some(g=>g.code==='CHECK_EVIDENCE'))add('CHECK_SHOP_REASON','請先用正文盤象解惑，再說明同一困擾需要什麼日常提醒。對不上就省略品項。');
     }

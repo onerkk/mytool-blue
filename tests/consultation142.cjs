@@ -15,7 +15,7 @@ let count=0;
 for(const m of methods)for(const [q,tags] of checks){
   const body=P.build(m,chart(m,q,0),q),packet=P.get(body),criteria=packet.projection.criteria;
   const id=m+' '+q;
-  assert.ok(body.includes('本盤取捨｜')&&body.includes('每段至多一個生詞'),id);
+  assert.ok(body.includes('本盤取捨｜')&&body.includes('一段最多一個'),id);
   assert.ok(P.chars(body)<=12000&&P.utf8(body)<=28000,id);
   assert.equal(body.split(link).length,2,id);
   const reread=P.rereadByMethod(body);

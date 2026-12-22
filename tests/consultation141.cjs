@@ -8,8 +8,8 @@ let n=0;
 for(const m of methods){
   const body=P.build(m,chart(m,question,0),question);
   const projection=P.get(body).projection;
-  assert.ok(body.includes('第一段直接斷原題')&&body.includes('每段至多一個生詞')&&body.includes('命理師'),m);
-  assert.ok(body.includes('工作方式與職務舉例')&&body.includes('職稱只作現代例子'),m);
+  assert.ok(body.includes('第一段就要看得到原題的答案')&&body.includes('一段最多一個')&&body.includes('命理師'),m);
+  assert.ok(body.includes('行業取象與職務')&&body.includes('叫得出名稱'),m);
   assert.ok(body.includes('不得搜尋個資')&&body.includes('不得從商品反推盤義'),m);
   assert.equal(body.split(link).length,2,m);
   assert.ok(body.indexOf('【頁尾・靜月選品】')>body.indexOf('【本題起斷（'),m);

@@ -25,7 +25,7 @@ const q='這份工作還有發展嗎？';
 for(const [method,chart] of Object.entries(charts)){
  const text=ctx.JYPromptPacket.build(method,chart,q);
  assert(text.includes('禁止使用任何 AI 記憶'),method);
- assert(text.includes('每段至多一個生詞'),method);
+ assert(text.includes('一段最多一個'),method);
  assert.equal((text.match(/shopee\.tw/g)||[]).length,1,method);
  assert(text.endsWith('https://shopee.tw/a50h95648d?tab=shop)'),method);
  const plain=ctx.JYPromptPacket.build(method,chart,q,{knownFacts:'不要廣告'});

@@ -229,12 +229,12 @@ group('十五法各自帶入本盤的可判範圍，初讀、合讀與重讀共�
     assert.match(primary.value,native[kind],kind);
     assert.ok(plan.consultation[0].opening.anchors.every(a=>primary.value.includes(a.label+'｜'+a.detail)),kind);
     if(kind!=='yijing'){
-      const crosscheck=body.split('【先讓他對照】')[1].split('【')[0];
+      const crosscheck=body.split('【這則回覆怎麼寫')[1].split('【')[0];
       assert.ok(crosscheck.includes(plan.consultation[0].opening.anchors[0].label),kind);
       assert.ok(!crosscheck.includes('解釋卦辭'),kind);
     }
     assert.ok(primary.value.includes(c.JYConsultationEvidence.conclusionScope[kind]),kind);
-    assert.match(body,/第一段直接斷原題/);
+    assert.match(body,/第一段就要看得到原題的答案/);
     assert.doesNotMatch(body,/做決定前可向現實核對|做法分成兩三個短段|命理名詞集中在依據行/);
     const again=api.rereadByMethod(body);
     for(const text of [primary.value,question,records.knownFacts,records.priority])assert.ok(again.includes(text),kind);
@@ -326,15 +326,15 @@ group('十五法先解盤，最後一次蝦皮入口；選品須回扣正文，�
   for(const [method,chart] of Object.entries(f.charts)){
     const {body,v}=visit(method,chart,'我在這份工作還有發展嗎？');
     assert.ok(v.opening.scope,method);
-    assert.match(body,/第一段直接斷原題/);
+    assert.match(body,/第一段就要看得到原題的答案/);
     assert.match(body,/本次確有的卦爻、牌位、星宮或原句/);
-    assert.doesNotMatch(body.slice(0,body.indexOf('【頁尾・靜月選品】')),/shopee\.tw|【原題也問行動】/,method);
-    assert.match(body,/像坐在對面解惑的命理師/);
+    assert.doesNotMatch(body.slice(0,body.indexOf('【頁尾・靜月選品】')),/shopee\.tw|他也問了行動/,method);
+    assert.match(body,/看盤多年的命理師/);
     assert.equal((body.match(/shopee\.tw/g)||[]).length,1,method);
     assert.equal(api.get(body).projection.shopFooter,true);
     const footer=body.split('【頁尾・靜月選品】')[1];
-    assert.match(footer,/先完整解惑/);
-    assert.match(footer,v.opening.usable?/回扣正文已經說過的同一個盤面落點/:/略過品項/);
+    assert.match(footer,/先把他的事解完/);
+    assert.match(footer,v.opening.usable?/這一款已經照他的盤和這一題配好/:/略過品項/);
     assert.match(footer,/不得宣稱療效、擋災、辟邪、招財、改運/);
     assert.doesNotMatch(api.rereadByMethod(body),/shopee\.tw|蝦皮賣場/,method);
   }
@@ -351,24 +351,24 @@ group('年終：換卦會換財爻，金額與去年比較各自保留，初讀�
     assert.match(p.questionLimits[0],/沒有可核對的實際數據及算法/);
     assert.match(p.questionLimits[1],/不能把本卦、變卦擅自當成兩個年度/);
     for(const line of p.questionLimits)assert.ok(body.includes(line)&&api.rereadByMethod(body).includes(line));
-    assert.doesNotMatch(body,/【原題也問行動】/);
-    assert.match(body,/沿用本題用神、世爻、月日/);
+    assert.doesNotMatch(body,/他也問了行動/);
+    assert.match(body,/他說了只看盤、不要建議/);
+    assert.match(api.get(body).projection.selection.basis,/用神妻財/);
   }
 });
 
 group('只在題目有問時附小步驟，保留原題的費用、時間與選材條件',()=>{
   const q='負債讓我不知道該先處理哪邊。請按牌面找出一件我這星期就能做、也不用再花錢的事，說明為什麼先做。';
   const {body}=visit('tarot',f.tarot,q);
-  assert.match(body,/【原題也問行動】/);
-  assert.match(body,/保留原題的時限、費用/);
+  assert.match(body,/他也問了行動/);
+  assert.match(body,/保留他的時限、費用/);
   assert.ok(body.includes(q));
   assert.match(body,/優先用已持有的飾品或身邊現成物件/);
   assert.doesNotMatch(body,/白水晶|茶晶|龍宮舍利/);
   assert.match(body,/不要求購買，賣場只當日後自願瀏覽/);
   const choice=visit('bazi',f.b,'我適合戴哪種水晶手鍊？').body;
-  assert.match(choice,/原題明問選材/);
-  assert.match(choice,/天鐵.*龍宮舍利/);
-  assert.match(choice,/龍宮舍利只在本人有此信仰偏好或題目明問時選/);
+  assert.match(choice,/他問的就是該戴什麼/);
+  assert.ok(api.get(choice).projection.selection.basis,'問該戴什麼時要說得出盤上依據');
 });
 group('急難與明示拒絕導購不顯示賣場；沒有有效盤不硬挑商品',()=>{
   for(const question of ['能不能調職？請勿推薦商品。','我想自殺，想知道這個卦怎麼說。']){

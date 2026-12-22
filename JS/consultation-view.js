@@ -184,7 +184,12 @@
     const limits=packet.projection.questionLimits||[];
     const limitPanel=limits.length?'<details class="jc-opening jc-limits" open><summary>這題能判到哪裡</summary><ul>'+
       limits.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></details>':'';
-    const shop=packet.projection.shopFooter===true?'<aside class="jc-shop" aria-label="解讀後的選品入口"><p>想把這次提醒留在身邊？水晶、天鐵與龍宮舍利可作為象徵信物，購買並非解讀的一部分。</p><a data-consult-shop href="https://shopee.tw/a50h95648d?tab=shop" target="_blank" rel="noopener noreferrer">逛靜月之光水晶能量館｜蝦皮 ↗</a></aside>':'';
+    const pick=packet.projection.selection;
+    const shop=packet.projection.shopFooter===true?'<aside class="jc-shop" aria-label="依這次的盤配的選品">'+
+      (pick?'<p class="jc-pick"><small>照這次的盤和這一題，替你配的是</small><strong>'+esc(pick.name)+'</strong></p>'+
+        '<ul>'+(pick.basis?'<li><b>盤上</b>'+esc(pick.basis)+'，配屬'+esc(pick.element)+'的材質</li>':'')+'<li><b>這一題</b>最需要'+esc(pick.need)+'</li><li><b>寓意</b>'+esc(pick.sign)+'</li></ul>'+
+        '<p class="jc-note">五行與寓意是傳統說法，當作提醒自己的信物，不是療效或保證。</p>':'<p>想把這次提醒留在身邊？水晶、天鐵與龍宮舍利可作為象徵信物，購買並非解讀的一部分。</p>')+
+      '<a data-consult-shop href="https://shopee.tw/a50h95648d?tab=shop" target="_blank" rel="noopener noreferrer">'+(pick?'到靜月之光蝦皮賣場找'+esc(pick.name):'逛靜月之光水晶能量館｜蝦皮')+' ↗</a></aside>':'';
     return '<section class="jy-consult" data-visit="' + r.id + '" data-theme="' + esc(r.steps[r.index].visit.theme) + '" aria-label="本次互動解讀">' +
       '<header><div><h2>' + esc(paired?'一起讀這幾份盤':first.title) + '</h2>' + (question ? '<p class="jc-question">' + question + '</p>':'') + '</div></header>' + (context ? '<details class="jc-context"><summary>你帶來的情況</summary><dl>'+context+'</dl></details>' : '') +
       openingPanel(visits)+limitPanel+'<div class="jc-reading" aria-live="polite" aria-atomic="true"' + (r.steps.length>1?' tabindex="0" role="group" aria-label="讀這一處，可用左右方向鍵切換" aria-keyshortcuts="ArrowLeft ArrowRight Home End"':'') + '>' + panel(r) + '</div>' +
