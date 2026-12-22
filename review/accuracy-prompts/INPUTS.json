@@ -1,6 +1,6 @@
 {
   "kind": "modified JS builders in Node VM; synthetic fixed inputs, not browser E2E",
-  "generatedAt": "2026-11-15T21:30:37.097Z",
+  "generatedAt": "2026-12-22T20:48:24.889Z",
   "entries": [
     {
       "name": "01-tarot",
@@ -25,7 +25,7 @@
         ],
         "spread": "three_card"
       },
-      "characters": 11749
+      "characters": 11721
     },
     {
       "name": "02-ootk-five-operations",
@@ -49,7 +49,7 @@
           "note": "Book T 要求第一次操作的主要線索能正確指出所問之事；程式不能代替問卜者完成這項確認。"
         },
         "operations": {
-          "castTimestamp": "2026-11-15T21:30:37.112Z",
+          "castTimestamp": "2026-12-22T20:48:24.914Z",
           "significatorId": 35,
           "significator": {
             "id": 35,
@@ -41419,7 +41419,7 @@
           }
         }
       },
-      "characters": 110335
+      "characters": 110264
     },
     {
       "name": "03-lenormand",
@@ -41452,7 +41452,7 @@
         ],
         "spread": "three"
       },
-      "characters": 9366
+      "characters": 9075
     },
     {
       "name": "04-bazi",
@@ -41641,7 +41641,7 @@
           "smallEnd": 4
         }
       },
-      "characters": 17843
+      "characters": 17830
     },
     {
       "name": "05-bazi-compatibility",
@@ -41692,7 +41692,7 @@
           "excludeUnknownHourRelations": true
         }
       },
-      "characters": 27752
+      "characters": 27843
     },
     {
       "name": "06-ziwei",
@@ -42390,7 +42390,7 @@
         ],
         "currentAge": 44
       },
-      "characters": 20040
+      "characters": 20027
     },
     {
       "name": "07-meihua",
@@ -42451,7 +42451,7 @@
           "policy": "公開網站測試所保存的當地時辰；2+3+12=17，動五爻"
         }
       },
-      "characters": 9694
+      "characters": 9403
     },
     {
       "name": "08-oracle",
@@ -42469,7 +42469,7 @@
           "editionVerified": true
         }
       },
-      "characters": 7517
+      "characters": 7504
     }
   ]
 }

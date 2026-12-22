@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-11-10T03:04:28.152Z",
+  "testedAt": "2026-12-22T20:44:24.179Z",
   "scope": "Traditional rule implementation and calculation/data agreement; not prediction validation",
   "results": [
     {
@@ -88,7 +88,8 @@
     },
     {
       "name": "Personality axis outcomes are independently reproduced from exported numeric inputs",
-      "status": "passed"
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(profile.disclaimer.includes('不是心理測驗'))\n\n    at /home/claude/mytool-blue/tests/native-analysis-20261003.cjs:107:473\n    at test (/home/claude/mytool-blue/tests/native-analysis-20261003.cjs:4:28)\n    at Object.<anonymous> (/home/claude/mytool-blue/tests/native-analysis-20261003.cjs:106:1)\n    at Module._compile (node:internal/modules/cjs/loader:1781:14)\n    at Object..js (node:internal/modules/cjs/loader:1913:10)\n    at Module.load (node:internal/modules/cjs/loader:1505:32)\n    at Function._load (node:internal/modules/cjs/loader:1309:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49"
     },
     {
       "name": "156 RWS orientations retain actual card identity, direction, meaning and unknown-direction gap",
@@ -127,6 +128,6 @@
       "status": "passed"
     }
   ],
-  "passed": 31,
+  "passed": 30,
   "total": 31
 }

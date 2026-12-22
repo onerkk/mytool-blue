@@ -32,6 +32,7 @@
     '@media (prefers-reduced-motion:reduce){.pil3d-btn::after{animation:none}.pil3d-line,.pil3d-sub{transition:none}}',
     '.pil3d-btn{pointer-events:auto;display:block;width:100%;max-width:420px;margin:14px auto 0;padding:14px;border-radius:14px;border:0;background:linear-gradient(135deg,#f1dfa6,#c79f45);color:#1b1505;font-size:1rem;font-weight:700;letter-spacing:.06em}'
   ].join('');
+  css.textContent+='.pil3d.rite{background:#07060a}.pil3d.rite .pil3d-vig{background:none}.pil3d.rite .pil3d-hud{background:linear-gradient(180deg,rgba(6,4,6,0),rgba(6,4,6,.80) 40%,rgba(6,4,6,.94))}';
   document.head.appendChild(css);
   function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
   function snd(key,vol,delay){try{if(window.JYFoley&&window.JYFoley.play)window.JYFoley.play(key,{scope:'pillar3d',volume:vol==null?.7:vol,delay:delay||0,throttle:60});}catch(_){}}
@@ -40,10 +41,12 @@
   var SCENES_V='4bc68e39a667';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
+  // 八字與合盤改用光線追蹤的玉柱案（JS/rite-view.js）；不支援時仍用原本的立體場景。
+  function rite(kind){return !!(window.JYRite&&window.JYRite.has(kind)&&(rite.ok==null?(rite.ok=window.JYRite.able()):rite.ok)&&!rite.bad);}
   function load(){if(window.JYPillarSceneModule||loading||failed||!webgl())return;loading=true;jyScenes(function(ok){loading=false;if(!ok||!window.JYPillarSceneModule)failed=true;});}
   function open(opts,settle,kind){
     opts=opts||{};var pair=kind==='compat'&&opts.pairPillars&&opts.pairPillars.length===2,vals=(opts.sealValues||[]).slice(0,4),groups=pair?[{name:'甲方',pillars:opts.pairPillars[0]},{name:'乙方',pillars:opts.pairPillars[1]}]:[{name:'',pillars:vals}],total=pair?8:4;
-    var layer=document.createElement('div');layer.className='pil3d';layer.setAttribute('role','dialog');layer.setAttribute('aria-label',pair?'雙盤殿':'四柱殿');if(pair)layer.style.backgroundImage='url(assets/ui/celestial-atlas.webp)';
+    var layer=document.createElement('div');layer.className='pil3d';layer.setAttribute('role','dialog');layer.setAttribute('aria-label',pair?'雙盤殿':'四柱殿');var RK=pair?'compat':'bazi';if(rite(RK))layer.classList.add('rite');else if(pair)layer.style.backgroundImage='url(assets/ui/celestial-atlas.webp)';
     layer.innerHTML='<div class="pil3d-host"></div><div class="pil3d-vig"></div><div class="pil3d-top"><button type="button" class="pil3d-back">← 返回</button><span class="pil3d-title">'+(pair?'雙盤殿':'四柱殿')+'</span><span style="width:64px"></span></div><div class="pil3d-hud"><div class="pil3d-line"></div><div class="pil3d-sub"></div><button type="button" class="pil3d-btn"></button></div>';
     document.body.appendChild(layer);
     var $=function(s){return layer.querySelector(s);},line=$('.pil3d-line'),sub=$('.pil3d-sub'),btn=$('.pil3d-btn'),S={closed:false,done:false,scene:null,timers:[]};
@@ -56,10 +59,10 @@
       settle({finished:!!finished});
     }
     $('.pil3d-back').addEventListener('click',function(){close(false);});
-    try{S.scene=window.JYPillarSceneModule.create($('.pil3d-host'),{groups:groups,
-      onLight:function(i,n,p){buzz([25,40,60]);snd('wood',.8);snd('stems',.5,.25);p=p||{};var k=p.pi==null?i%4:p.pi,v=p.val||'',who=pair?(p.gi?'乙方 ':'甲方 '):'';say(who+NAMES[k]+(v&&v!=='未定'?'：'+v:''),MEAN[k]+(n<total?'　還有 '+(total-n)+' 根':''));if(n>=total){btn.style.display='none';}},
+    try{S.scene=(rite(RK)?window.JYRite.pillar:window.JYPillarSceneModule.create)($('.pil3d-host'),{groups:groups,onLand:function(){buzz([34,30,70]);snd('wood',.95);},
+      onLight:function(i,n,p){if(rite(RK)){buzz(16);snd('stems',.5,.1);}else{buzz([25,40,60]);snd('wood',.8);snd('stems',.5,.25);}p=p||{};var k=p.pi==null?i%4:p.pi,v=p.val||'',who=pair?(p.gi?'乙方 ':'甲方 '):'';say(who+NAMES[k]+(v&&v!=='未定'?'：'+v:''),MEAN[k]+(n<total?'　還有 '+(total-n)+' 根':''));if(n>=total){btn.style.display='none';}},
       onAllLit:function(){S.done=true;buzz([40,60,40,60,120]);snd('bamboo',.6);later(function(){if(pair)say('兩個人的四柱都立起來了。','同一根柱連起來看：日柱對日柱，是你們兩個人本身。');else say('四柱立齊了。','年、月、日、時，合起來就是你的命盤。');btn.style.display='';btn.textContent=pair?'看我們的合盤':'看我的命盤';btn.onclick=function(){close(true);};},1500);}});
-      S.scene.onLost(function(){failed=true;S.closed=true;S.timers.forEach(clearTimeout);try{S.scene.dispose();}catch(_){}if(layer.parentNode)layer.parentNode.removeChild(layer);if(active===S)active=null;var r=origPlay.call(window.JYRitual,kind||'bazi',opts);if(r&&r.finished&&typeof r.finished.then==='function')r.finished.then(function(v){settle({finished:!!v});},function(){settle({finished:false});});else settle({finished:true});});}
+      S.scene.onLost(function(){if(rite(RK))rite.bad=true;else failed=true;S.closed=true;S.timers.forEach(clearTimeout);try{S.scene.dispose();}catch(_){}if(layer.parentNode)layer.parentNode.removeChild(layer);if(active===S)active=null;var r=origPlay.call(window.JYRitual,kind||'bazi',opts);if(r&&r.finished&&typeof r.finished.then==='function')r.finished.then(function(v){settle({finished:!!v});},function(){settle({finished:false});});else settle({finished:true});});}
     catch(e){S.closed=true;if(layer.parentNode)layer.parentNode.removeChild(layer);return false;}
     active=S;requestAnimationFrame(function(){layer.classList.add('on');});
     window.addEventListener('deviceorientation',function(e){if(S.closed||!S.scene||e.gamma==null)return;S.scene.tilt(e.gamma/30,((e.beta||45)-45)/34);});
@@ -70,10 +73,11 @@
     if(origPlay||!window.JYRitual||typeof window.JYRitual.play!=='function')return;
     origPlay=window.JYRitual.play;
     window.JYRitual.play=function(kind,opts){
-      if((kind==='bazi'||(kind==='compat'&&opts&&opts.pairPillars))&&window.JYPillarSceneModule&&!failed&&!active){/* 原本的 play 回傳一個帶 finished（Promise<布林>）的物件，呼叫端寫的是 await play(...).finished，所以這裡回傳同樣的形狀。 */var settle,fin=new Promise(function(res){settle=function(v){res(!!(v&&v.finished));};});if(open(opts,settle,kind))return {finished:fin};}
+      if((kind==='bazi'||(kind==='compat'&&opts&&opts.pairPillars))&&(rite(kind)||window.JYPillarSceneModule&&!failed)&&!active){/* 原本的 play 回傳一個帶 finished（Promise<布林>）的物件，呼叫端寫的是 await play(...).finished，所以這裡回傳同樣的形狀。 */var settle,fin=new Promise(function(res){settle=function(v){res(!!(v&&v.finished));};});if(open(opts,settle,kind))return {finished:fin};}
       return origPlay.apply(this,arguments);
     };
   }
   function shown(e){return !!(e&&e.getClientRects&&e.getClientRects().length&&getComputedStyle(e).display!=='none');}
-  var poll=setInterval(function(){patch();if(shown(document.getElementById('bzx-screen'))||shown(document.getElementById('bzs-screen')))load();if(origPlay&&(window.JYPillarSceneModule||failed))clearInterval(poll);},700);
+  var warm={};function want(kind,id){if(!shown(document.getElementById(id)))return;if(rite(kind)){if(!warm[kind]){warm[kind]=1;window.JYRite.preload(kind);}}else load();}
+  var poll=setInterval(function(){patch();want('bazi','bzx-screen');want('compat','bzs-screen');if(origPlay&&(window.JYPillarSceneModule||failed||warm.bazi&&warm.compat))clearInterval(poll);},700);
 })();

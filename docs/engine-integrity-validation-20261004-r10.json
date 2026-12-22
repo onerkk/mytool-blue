@@ -1,6 +1,6 @@
 {
-  "testedAt": "2026-10-04T01:59:20.049Z",
-  "version": "20261004native11",
+  "testedAt": "2026-12-22T20:48:16.498Z",
+  "version": "20261016native28",
   "total": 45,
   "passed": 45,
   "failed": 0,
@@ -190,7 +190,7 @@
     {
       "method": "bazi",
       "status": "verified",
-      "checks": 126,
+      "checks": 497,
       "missing": []
     },
     {
@@ -220,7 +220,7 @@
     {
       "method": "liuyao",
       "status": "verified",
-      "checks": 7,
+      "checks": 26,
       "missing": []
     },
     {
@@ -268,11 +268,47 @@
     {
       "method": "ootk",
       "status": "partial",
-      "checks": 1,
+      "checks": 2,
       "missing": [
         {
           "id": "operations",
           "reason": "本次已完成 1／5 輪；未做或放棄的輪次不補造"
+        },
+        {
+          "id": "ootk-reading-field-0",
+          "reason": "op1：activeCards缺漏"
+        },
+        {
+          "id": "ootk-reading-field-1",
+          "reason": "op1：countingPath缺漏"
+        },
+        {
+          "id": "ootk-reading-field-2",
+          "reason": "op1：keyCards缺漏"
+        },
+        {
+          "id": "ootk-reading-field-3",
+          "reason": "op1：pairs缺漏"
+        },
+        {
+          "id": "ootk-reading-field-4",
+          "reason": "op1：dignities缺漏"
+        },
+        {
+          "id": "ootk-reading-field-5",
+          "reason": "op1：Book T多數資料缺漏"
+        },
+        {
+          "id": "ootk-reading-field-6",
+          "reason": "op1：代表牌身分未記錄"
+        },
+        {
+          "id": "ootk-reading-field-7",
+          "reason": "op4：操作未記錄"
+        },
+        {
+          "id": "ootk-reading-field-8",
+          "reason": "op5：操作未記錄"
         }
       ]
     },
@@ -299,106 +335,106 @@
   "prompts": [
     {
       "method": "bazi",
-      "characters": 30488,
-      "utf8Bytes": 48916,
-      "parts": 5,
+      "characters": 9821,
+      "utf8Bytes": 24817,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "ziwei",
-      "characters": 13824,
-      "utf8Bytes": 30232,
-      "parts": 2,
+      "characters": 8413,
+      "utf8Bytes": 21736,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "astro",
-      "characters": 12483,
-      "utf8Bytes": 19607,
-      "parts": 2,
+      "characters": 9967,
+      "utf8Bytes": 23211,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "vedic",
-      "characters": 115276,
-      "utf8Bytes": 140434,
-      "parts": 17,
+      "characters": 11962,
+      "utf8Bytes": 22675,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "liuren",
-      "characters": 46842,
-      "utf8Bytes": 66622,
-      "parts": 7,
+      "characters": 7489,
+      "utf8Bytes": 19110,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "liuyao",
-      "characters": 7134,
-      "utf8Bytes": 11352,
+      "characters": 4781,
+      "utf8Bytes": 12887,
       "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "yijing",
-      "characters": 8038,
-      "utf8Bytes": 14376,
-      "parts": 2,
+      "characters": 3590,
+      "utf8Bytes": 9634,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "meihua",
-      "characters": 5699,
-      "utf8Bytes": 11627,
+      "characters": 3981,
+      "utf8Bytes": 11148,
       "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "name",
-      "characters": 12056,
-      "utf8Bytes": 20723,
-      "parts": 2,
+      "characters": 7114,
+      "utf8Bytes": 18752,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "compat",
-      "characters": 17489,
-      "utf8Bytes": 27889,
-      "parts": 3,
+      "characters": 6502,
+      "utf8Bytes": 16162,
+      "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "personality",
-      "characters": 2647,
-      "utf8Bytes": 5181,
+      "characters": 3459,
+      "utf8Bytes": 9649,
       "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "tarot",
-      "characters": 1543,
-      "utf8Bytes": 3505,
+      "characters": 3156,
+      "utf8Bytes": 8586,
       "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "lenormand",
-      "characters": 3566,
-      "utf8Bytes": 6005,
+      "characters": 3460,
+      "utf8Bytes": 9274,
       "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "ootk",
-      "characters": 1508,
-      "utf8Bytes": 3434,
+      "characters": 2804,
+      "utf8Bytes": 7732,
       "parts": 1,
       "attachmentRequired": false
     },
     {
       "method": "oracle",
-      "characters": 5775,
-      "utf8Bytes": 8666,
+      "characters": 3320,
+      "utf8Bytes": 9127,
       "parts": 1,
       "attachmentRequired": false
     }
