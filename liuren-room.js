@@ -93,7 +93,7 @@
   function prompt(){return root.JYLiurenPrompt.build(state.result,state.notes);}
   function shareCard(){var r=state.result;if(!r)return;if(!root.JYShareCard){(root.alert||function(){})('分享元件載入中，請稍候再試一次。');return;}
     var p=r.time.pillars,mg=r.monthGeneral||{};
-    root.JYShareCard.open('liuren',{question:String(r.question||''),
+    root.JYShareCard.open('liuren',{question:String(r.question||''),monthGeneral:mg.branch||'',hourBranch:r.hourBranch||p.hour.zhi,
       pillarLine:['年 '+p.year.gan+p.year.zhi,'月 '+p.month.gan+p.month.zhi,'日 '+p.day.gan+p.day.zhi,'時 '+p.hour.gan+p.hour.zhi,'月將 '+(mg.branch||'')].join(' ・ '),
       courses:r.courses.map(function(k){return {upper:k.upper,lower:k.lower,general:k.general};}),
       transmissions:r.transmissions.map(function(t){return {role:t.role,branch:t.branch,general:t.general,kinship:t.kinship,empty:!!t.empty};}),

@@ -3853,7 +3853,7 @@ enhanceTarot = function(tarot) {
     function sequenceTimeout(fn,delay){var generation=stageGeneration;var id=window.setTimeout(function(){runSequenceCallback(fn,generation);},delay);sequenceTimers.push(id);return id;}
     function sequenceFrame(fn){var generation=stageGeneration;var id=window.requestAnimationFrame(function(){runSequenceCallback(fn,generation);});sequenceFrames.push(id);return id;}
     function closeSequence(){
-      if(sequenceClosed)return;sequenceClosed=true;if(window.JYFoley)window.JYFoley.stop('ootk');releaseSequenceStage();
+      if(sequenceClosed)return;sequenceClosed=true;if(window.JYFoley)window.JYFoley.stop('ootk');releaseSequenceStage();closeOpTable();
       if(window.JYRitual)window.JYRitual.cancel('ootk');
       sequenceTimers.forEach(function(id){window.clearTimeout(id);});sequenceFrames.forEach(function(id){window.cancelAnimationFrame(id);});
       overlay.remove();
@@ -4030,6 +4030,7 @@ enhanceTarot = function(tarot) {
         });
 
         nextBtn.style.opacity = '0.3';
+        nextBtn.textContent = '進行中…';
         nextBtn.style.pointerEvents = 'none';
 
         // ════════════════════════════════════════════════
@@ -4140,6 +4141,108 @@ enhanceTarot = function(tarot) {
     }
 
     // ════════════════════════════════════════════════════════════════
+    // ★ 五次操作在真實牌桌上進行（2026-12-23）
+    //   桌子、生命之樹金繡桌布、鑰匙與天球儀是離線光線追蹤的實景，七十八張牌即時畫在上面。
+    //   堆數、張數、代表牌落點、計數路徑與配對全部讀 results，這裡只擺牌，不重算。
+    // ════════════════════════════════════════════════════════════════
+    var opTable=null,opTableFailed=false;
+    function openOpTable(){
+      if(opTable)return true;
+      if(opTableFailed||!window.JYTarotSceneModule||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return false;
+      try{
+        var hold=document.createElement('div');hold.className='ootk-table-host';
+        var scene=window.JYTarotSceneModule.create(hold,{scene:'ootk',count:78,back:'assets/cards/bright-20261011/tarot/back.webp'});
+        if(!scene||!scene.op)throw new Error('no table');
+        opTable={host:hold,scene:scene,op:scene.op,dispose:function(){try{scene.dispose();}catch(_){}hold.remove();opTable=null;}};
+        // 顯示晶片中途失效：放掉牌桌，這一輪直接進結果，下一輪改用平面演出
+        scene.onLost(function(){opTableFailed=true;if(opTable)opTable.dispose();if(recoverStage)recoverStage();});
+        return true;
+      }catch(error){opTableFailed=true;opTable=null;console.warn('[OOTK table]',error);return false;}
+    }
+    function closeOpTable(){if(opTable)opTable.dispose();}
+    function runStageOnTable(phaseIdx,box,title,onDone){
+      var T=opTable,op=results['op'+(phaseIdx+1)]||{},active=(op.activeCards||[]).slice(),sigName=results.significator?results.significator.name:'代表牌';
+      var wide=window.innerWidth>760;
+      box.style.minHeight='0';
+      var host=T.host;host.innerHTML='';box.appendChild(host);T.op.attach(host);T.scene.start();
+      title.classList.add('ootk-table-title');host.appendChild(title);
+      var cap=document.createElement('div');cap.className='ootk-table-cap';cap.setAttribute('role','status');cap.setAttribute('aria-live','polite');host.appendChild(cap);
+      var strip=document.createElement('div');strip.className='ootk-table-strip';box.appendChild(strip);
+      function say(a,b){cap.innerHTML='<b></b><span></span>';cap.firstChild.textContent=a;cap.lastChild.textContent=b||'';}
+      function snd(k,v,d){if(window.JYFoley)window.JYFoley.play(k,{scope:'ootk',volume:v,delay:d||0,throttle:40});}
+      function chip(text,sub,cls){var e=document.createElement('span');e.className='ootk-chip'+(cls?' '+cls:'');var t=document.createElement('strong');t.textContent=text;e.appendChild(t);if(sub){var i=document.createElement('i');i.textContent=sub;e.appendChild(i);}strip.appendChild(e);e.scrollIntoView&&strip.scrollTo&&strip.scrollTo({left:strip.scrollWidth,behavior:'smooth'});return e;}
+      function img(c){return c&&typeof window.getTarotCardImage==='function'?window.getTarotCardImage(c):'';}
+      var faces=active.map(function(c){return {url:img(c),inv:c.ootkInverted===true};});
+      var V={zoom:wide?1.05:1.2,y:wide?-.05:-.18},HZ=['一','二','三','四','五','六','七','八','九','十','十一','十二'],HD=['自我','財帛','兄弟','田宅','子女','奴僕','夫妻','疾厄','遷移','官祿','福德','玄秘'];
+      var SG=['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍','射手','摩羯','水瓶','雙魚'],cfg,hit=0,where='',names=[];
+      function ring(from,labels){return labels.map(function(t,i){var a=(from+i*30)*Math.PI/180;return {x:1.72*Math.cos(a),z:.72-1.62*Math.sin(a),lx:1.0*Math.cos(a),lz:.80-.94*Math.sin(a),tag:t};});}
+      if(phaseIdx===0){
+        var EL=[['fire','火','工作・事業'],['water','水','愛情・愉悅'],['air','風','衝突・損失'],['earth','土','金錢・物質']],P=op.piles||{};
+        cfg={kind:'cut',s:.8,ls:.8,sizes:EL.map(function(e){return Number(P[e[0]])||0;}),piles:EL.map(function(e,i){return {x:1.56-i*1.04,z:.85,tag:e[1]+'|'+e[2]};}),view:V};
+        hit=Math.max(0,EL.map(function(e){return e[0];}).indexOf(op.activePile));where=EL[hit][1]+'堆（'+EL[hit][2]+'）';names=EL.map(function(e){return e[1]+'堆';});
+      }else if(phaseIdx===1){
+        // 第一宮在左（上升），逆時針；第四宮在下、第十宮在上，與占星盤相同
+        cfg={kind:'round',s:.62,ls:.62,step:.036,piles:ring(195,HZ),view:V};hit=Math.max(0,(op.activeHouse||1)-1);where='第'+HZ[hit]+'宮（'+HD[hit]+'）';names=HZ.map(function(h){return '第'+h+'宮';});
+      }else if(phaseIdx===2){
+        cfg={kind:'round',s:.62,ls:.58,step:.036,piles:ring(180,SG),view:V};hit=Math.max(0,SG.indexOf(op.activeSign));where=SG[hit]+'座'+(op.signTrump?'・主牌 '+op.signTrump:'');names=SG;
+      }else if(phaseIdx===4){
+        // 桌布上金線繡的十個質點就是發牌的位置
+        var K=5.65/1200,N=[[0,-600],[230,-460],[-230,-460],[230,-160],[-230,-160],[0,0],[230,200],[-230,200],[0,360],[0,610]];
+        cfg={kind:'round',s:.5,ls:.5,step:.036,piles:N.map(function(q,i){return {x:q[0]*K,z:q[1]*K,lx:q[0]*K+(q[0]<0?-.62:.62),lz:q[1]*K+.10,tag:SEPH_ZH_5[i]};}),view:{zoom:wide?1:1.08,y:wide?0:-.04}};
+        hit=SEPH_NAMES_5.indexOf(normalizeOotkSephirahName(op.activeSephirah||''));if(hit<0)hit=9;where=SEPH_NAMES_5[hit]+'（'+SEPH_ZH_5[hit]+'）';names=SEPH_ZH_5;
+      }
+      // 一、整副重洗
+      say('重新洗牌，七十八張','這是新的一次獨立讀盤，靜心默念你的問題。');T.op.shuffle();snd('shuffle',.7);snd('shuffle',.6,.8);
+      sequenceTimeout(function(){T.op.gather();snd('card',.5,.5);},1900);
+      sequenceTimeout(phaseIdx===3?ringOut:deal,3250);
+      // 二、照實際堆數發牌
+      function deal(){
+        say(phaseIdx===0?'對切兩次，分成四堆':phaseIdx===4?'依序發成生命之樹十堆':phaseIdx===1?'一張一張，發到十二宮':'一張一張，發到十二星座',phaseIdx===0?'由右到左：火、水、風、土。':'第一張到最後一張，不挑牌。');
+        var sec=T.op.deal(cfg);if(phaseIdx===0){snd('card',.7,.2);snd('card',.7,1.4);}else for(var i=0;i<14;i++)snd('card',.42,.1+i*sec/15);
+        sequenceTimeout(function(){seek(0);},sec*1000+350);
+      }
+      // 三、逐堆找代表牌
+      function seek(i){
+        if(i===0)say('找代表牌：'+sigName,'一堆一堆翻看，牌在哪裡，問題就落在哪裡。');
+        if(i>hit)return found();T.op.spot(i);snd('card',.3);sequenceTimeout(function(){seek(i+1);},i===hit?520:cfg.piles.length>4?150:300);
+      }
+      function found(){
+        T.op.found(hit);if(navigator.vibrate)try{navigator.vibrate(35);}catch(_){}
+        say('代表牌落在'+where,'這一堆共 '+active.length+' 張，翻開來看。');
+        sequenceTimeout(function(){var sec=T.op.open(hit,faces,op.sigIndex>=0?op.sigIndex:0);snd('shuffle',.45,.3);sequenceTimeout(count,sec*1000+250);},1500);
+      }
+      // 第四次操作：代表牌取出居中，後面三十六張環成一圈
+      function ringOut(){
+        say('取出代表牌居中：'+sigName,'緊跟在後的三十六張，依序環成一圈。');var sec=T.op.ring(faces);for(var i=0;i<12;i++)snd('card',.4,.5+i*.17);sequenceTimeout(count,sec*1000+300);
+      }
+      // 四、計數
+      function count(){
+        var path=op.countingPath||[],prev=null,n=0;if(!path.length)return pairs();
+        say('計數成線',op.countingStart==='first_ring_card'?'從環上第一張開始，照牌值往下數。':'從代表牌開始，照它面向的方向數。');
+        (function step(){
+          if(n>=path.length)return sequenceTimeout(pairs,1300);
+          var s=path[n],at=s.position==='center'?0:Number(s.position);if(!(at>=0))at=0;
+          if(prev==null)T.op.lift(at,1.2);else T.op.count(prev,at);snd('card',.55);
+          chip(s.cardName||'?','數 '+(s.countValue||0)+(s.isUp===false?'・倒':''),n===0?'on':'');if(n)say(s.cardName||'?','第 '+(n+1)+' 站');
+          prev=at;n++;sequenceTimeout(step,n<9?620:380);
+        })();
+      }
+      // 五、配對
+      function pairs(){
+        var list=op.pairs||[],n=0,max=Math.min(list.length,8);T.op.settle();if(!max)return sequenceTimeout(onDone,700);
+        strip.innerHTML='';say('兩兩配對',op.pairingPolicy==='opposite_ends_including_significator'?'從兩端往內配，中間單張獨立保留。':phaseIdx===3?'環上第 1 張配第 36 張，依序往內。':'從代表牌兩側往外配。');
+        var ZH={strengthen:'同元素・加強',weaken:'相剋・抵銷',friendly:'相合・扶助',neutral:'中性',hostile:'相剋・衝突'},COL={strengthen:0xffd27a,friendly:0x9fe0b4,neutral:0xcfd6e6,weaken:0xff8f7a,hostile:0xff8f7a};
+        function where(c){for(var i=0;i<active.length;i++)if(c&&active[i]&&active[i].id===c.id)return i;return null;}
+        (function step(){
+          if(n>=max){sequenceTimeout(function(){T.op.settle();},900);return sequenceTimeout(onDone,1700);}
+          var pr=list[n],l=pr.left||pr.card1||{},r=pr.right||pr.card2||null,a=where(l),b=pr.single?null:where(r);
+          if(a!=null)T.op.pair(a,b,COL[pr.dignity]);snd('card',.4);
+          chip((l.n||l.name||'?')+(pr.single||!r?'':' × '+(r.n||r.name||'?')),pr.single||!r?'單張保留':ZH[pr.dignity]||'','pair');n++;sequenceTimeout(step,560);
+        })();
+      }
+    }
+
+    // ════════════════════════════════════════════════════════════════
     // ★ 階段儀式總控：洗牌 → 發牌 → 找 Sig → Counting → Pairing
     // ════════════════════════════════════════════════════════════════
     function runStageRitual(phaseIdx, onComplete) {
@@ -4151,7 +4254,7 @@ enhanceTarot = function(tarot) {
       }
       recoverStage=completeStage;
       // A stalled visual callback can never hold calculated data hostage.
-      watchdog=sequenceTimeout(completeStage,45000);
+      watchdog=sequenceTimeout(completeStage,60000);
       releaseSequenceStage();
       Array.from(phasesEl.children).forEach(function(node){
         if(!node.classList.contains('ootk-phase'))return;
@@ -4177,6 +4280,12 @@ enhanceTarot = function(tarot) {
           '第 ' + (phaseIdx + 1) + ' 次獨立洗牌・' + (results.method || '開鑰之法') +
         '</div>';
       ritualScene.appendChild(stageTitle);
+      if(openOpTable()){
+        ritualScene.classList.add('ootk-on-table');
+        return runStageOnTable(phaseIdx,ritualScene,stageTitle,function(){
+          ritualScene.style.opacity='0';sequenceTimeout(function(){if(opTable)opTable.scene.stop();completeStage();},500);
+        });
+      }
       if(window.JYCinema&&window.JYStory){
         var sceneHost=document.createElement('div');sceneHost.className='ootk-story-stage';ritualScene.appendChild(sceneHost);
         var voice=document.createElement('p');voice.className='ootk-story-voice';voice.textContent='月見 · 一扇門，一層新的觀察';sceneHost.appendChild(voice);
