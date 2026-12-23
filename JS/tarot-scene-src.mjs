@@ -109,7 +109,7 @@ export function create(host,opts){
   const threads=[],faceTex=[];let opPiles=[],opTop=[],opFan=[],opSpot=-1;
   const wipeThreads=()=>{while(threads.length){const g=threads.pop();scene.remove(g.m);g.m.geometry.dispose();g.m.material.dispose();}};
   const face=(url,w,cb)=>{const im=new Image();im.decoding='async';im.onload=()=>{if(disposed)return;const h=Math.round(w*CL/CW),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),k=Math.max(w/im.naturalWidth,h/im.naturalHeight);g.drawImage(im,(w-im.naturalWidth*k)/2,(h-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;faceTex.push(t);cb(t);};im.onerror=()=>cb(null);im.src=url;};
-  const aglow=(x,z,p)=>{revealGlow=p*.62;gold.position.set(x,1,z);halo.position.set(x,.012,z);};
+  const aglow=(x,z,p)=>{revealGlow=p*.62;gold.position.set(x,1,z);halo.position.set(x,.05,z);};
   // 桌面上的堆名：大字一個，小字一行（用「大|小」分開）
   const glyph=text=>{const [a,b]=String(text).split('|'),c=document.createElement('canvas');c.width=512;c.height=b?256:176;const g=c.getContext('2d'),F='"Noto Serif TC","Songti TC",serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(8,3,14,.9)';g.shadowBlur=14;g.fillStyle='#f0d596';g.font='600 128px '+F;g.fillText(a,256,88,500);if(b){g.font='500 58px '+F;g.fillStyle='rgba(240,222,186,.9)';g.fillText(b,256,204,500);}const t=keep(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(keep(new T.PlaneGeometry(1.2,1.2*c.height/512)),keep(new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:0,toneMapped:false})));m.rotation.x=-.92;m.renderOrder=8;scene.add(m);return m;};/* 字牌微微立起來，手機上才讀得清楚 */
   const tagAt=(text,x,z,sc)=>{const l=glyph(text);l.scale.setScalar(sc);l.position.set(x,.5*sc*l.geometry.parameters.height*.8+.01,z);l.userData.show=1;labels.push(l);return l;};
@@ -170,7 +170,7 @@ export function create(host,opts){
     // 翻開：掀起、沿長邊翻面、落下；逆位的牌頭朝使用者
     reveal(slot,url,upright,done){const c=cards.find(x=>x.picked===slot),s=slots[slot]||{};if(!c){if(done)done();return;}
       const fin=tex=>{if(disposed)return;if(tex){tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());keep(tex);const mats=c.m.material.slice();mats[1]=keep(new T.MeshPhysicalMaterial({map:tex,color:0xcac3ba,roughness:.56,metalness:0,clearcoat:.22,clearcoatRoughness:.35}));c.m.material=mats;}
-        const base=CT/2+.002+(s.cross?CT*1.5:0);c.k=7;c.ty=base+.62;setTimeout(()=>{c.trz=Math.PI;c.try_=(s.cross?Math.PI/2:0)+(upright?0:Math.PI);},170);setTimeout(()=>{c.k=10;c.ty=base;revealGlow=1;gold.position.set(c.x,.9,c.z);halo.position.set(c.x,.012,c.z);},560);setTimeout(()=>{if(done)done();},930);};
+        const base=CT/2+.002+(s.cross?CT*1.5:0);c.k=7;c.ty=base+.62;setTimeout(()=>{c.trz=Math.PI;c.try_=(s.cross?Math.PI/2:0)+(upright?0:Math.PI);},170);setTimeout(()=>{c.k=10;c.ty=base;revealGlow=1;gold.position.set(c.x,.9,c.z);halo.position.set(c.x,.05,c.z);},560);setTimeout(()=>{if(done)done();},930);};
       if(url)loader.load(url,fin,undefined,()=>fin(null));else fin(null);},
     tilt:stage.tilt,op,
 dispose(){disposed=true;stage.dispose();}
