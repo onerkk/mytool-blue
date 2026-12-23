@@ -44,7 +44,7 @@
   var loading=false,failed=false,origPlay=null,stage=null;
   // 開鑰之法接牌桌：2026-11-12 已用瀏覽器走完（選代表牌→確認朝向→牌桌洗牌切牌→「開始五輪」→原本的五輪畫面出現），啟用。
   var OOTK_ON_TABLE=true;
-  var SCENES_V='4bc68e39a667';
+  var SCENES_V='249cf513f9e7';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function load(){if(window.JYTarotSceneModule||loading||failed||!webgl())return;loading=true;jyScenes(function(ok){loading=false;if(!ok||!window.JYTarotSceneModule)failed=true;});}
@@ -54,7 +54,7 @@
     function drawn(){try{return (typeof drawnCards!=='undefined'&&drawnCards)?drawnCards:[];}catch(_){return [];}}
     function def(){try{return typeof getCurrentSpreadDef==='function'?getCurrentSpreadDef():null;}catch(_){return null;}}
     function deckCards(){var deck=document.getElementById('t-deck');if(!deck)return [];var seen={},out=[];deck.querySelectorAll('.tarot-deck-card:not(.picked)').forEach(function(c){var k=c.getAttribute('data-idx');if(k==null||seen[k])return;seen[k]=1;out.push(c);});return out;}
-    return {title:'月下牌桌',deck:78,back:'assets/cards/bright-20261011/tarot/back.webp',bg:'assets/ui/ritual-moon-sanctum.webp',preset:false,
+    return {title:'月下牌桌',scene:'tarot',deck:78,back:'assets/cards/bright-20261011/tarot/back.webp',bg:'assets/hall/stage/tarot_A.webp',preset:false,
       need:function(){var d=def();return (d&&d.count)||3;},spread:function(){var d=def();return {id:d&&d.id,names:(d&&d.positions||[]).map(function(p){return p&&p.name||'';})};},
       onShuffled:function(){if(opts&&typeof opts.onComplete==='function')opts.onComplete();},onCancel:function(){if(opts&&typeof opts.onCancel==='function')opts.onCancel();},onFinish:function(){},
       count:function(){return drawn().length;},
@@ -64,7 +64,7 @@
   }
   function lenormandKit(opts){
     var cards=(opts&&opts.cards)||[],n=0,id=opts&&opts.spreadId;
-    return {title:'月下牌桌・雷諾曼',deck:36,back:'assets/cards/bright-20261011/lenormand/back.webp',bg:'assets/ui/ritual-moon-garden.webp',preset:true,
+    return {title:'月下牌桌・雷諾曼',scene:'lenormand',deck:36,back:'assets/cards/bright-20261011/lenormand/back.webp',bg:'assets/hall/stage/lenormand_A.webp',preset:true,
       need:function(){return cards.length;},spread:function(){return {id:'ln-'+id,names:[],cols:cards.length===9?3:cards.length>10?9:0};},
       onShuffled:function(){},onCancel:function(){if(opts&&typeof opts.onCancel==='function')opts.onCancel();},onFinish:function(){if(opts&&typeof opts.onComplete==='function')opts.onComplete();},
       count:function(){return n;},pick:function(pos,total,done){if(n>=cards.length)return done(false);var slot=n;n++;done(true,slot);},
@@ -72,7 +72,7 @@
   }
 
   // 開鑰之法：原本的過場只是進五輪之前的洗牌儀式，抽牌與五輪由它自己的畫面處理；這裡演完洗牌與切牌就交回去。
-  function ootkKit(opts){return {title:'月下牌桌・開鑰之法',deck:78,back:'assets/cards/bright-20261011/tarot/back.webp',bg:'assets/ui/ritual-moon-sanctum.webp',preset:true,shuffleOnly:true,need:function(){return 0;},spread:function(){return {};},onShuffled:function(){},onCancel:function(){if(opts&&typeof opts.onCancel==='function')opts.onCancel();},onFinish:function(){if(opts&&typeof opts.onComplete==='function')opts.onComplete();},count:function(){return 0;},pick:function(p,t,done){done(false);},card:function(){return {};}};}
+  function ootkKit(opts){return {title:'月下牌桌・開鑰之法',scene:'ootk',deck:78,back:'assets/cards/bright-20261011/tarot/back.webp',bg:'assets/hall/stage/ootk_A.webp',preset:true,shuffleOnly:true,need:function(){return 0;},spread:function(){return {};},onShuffled:function(){},onCancel:function(){if(opts&&typeof opts.onCancel==='function')opts.onCancel();},onFinish:function(){if(opts&&typeof opts.onComplete==='function')opts.onComplete();},count:function(){return 0;},pick:function(p,t,done){done(false);},card:function(){return {};}};}
   function open(kit){
     var layer=document.createElement('div');layer.className='tar3d';layer.setAttribute('role','dialog');layer.setAttribute('aria-label',kit.title);if(kit.bg)layer.style.backgroundImage='url('+kit.bg+')';
     layer.innerHTML='<div class="tar3d-host"></div><div class="tar3d-vig"></div><div class="tar3d-top"><button type="button" class="tar3d-back">← 返回</button><span class="tar3d-title"></span><span style="width:64px"></span></div><div class="tar3d-hud"><div class="tar3d-line"></div><div class="tar3d-sub"></div><div class="tar3d-dots"></div><button type="button" class="tar3d-btn"></button></div>';
@@ -93,8 +93,8 @@
     }
     S.close=close;$('.tar3d-back').addEventListener('click',close);
     var lastStir=0;
-    try{S.scene=window.JYTarotSceneModule.create($('.tar3d-host'),{count:kit.deck,back:kit.back,onPick:onPick,onStir:function(){var t=Date.now();if(t-lastStir>850){lastStir=t;snd('shuffle',.5);}}});
-      S.scene.onLost(function(){S.closed=true;S.timers.forEach(clearTimeout);try{S.scene.dispose();}catch(_){}if(layer.parentNode)layer.parentNode.removeChild(layer);if(stage===S)stage=null;failed=true;if(S.shuffled&&!kit.preset)return;if(kit.fallback)kit.fallback();});}
+    try{S.scene=window.JYTarotSceneModule.create($('.tar3d-host'),{scene:kit.scene,count:kit.deck,back:kit.back,onPick:onPick,onStir:function(){var t=Date.now();if(t-lastStir>850){lastStir=t;snd('shuffle',.5);}}});
+      S.scene.onLost(function(){if(S.closed)return;/* 正常收場會釋放 WebGL，不是故障，不要再補播舊過場 */S.closed=true;S.timers.forEach(clearTimeout);try{S.scene.dispose();}catch(_){}if(layer.parentNode)layer.parentNode.removeChild(layer);if(stage===S)stage=null;failed=true;if(S.shuffled&&!kit.preset)return;if(kit.fallback)kit.fallback();});}
     catch(e){S.closed=true;if(layer.parentNode)layer.parentNode.removeChild(layer);return false;}
     stage=S;requestAnimationFrame(function(){layer.classList.add('on');});
     window.addEventListener('deviceorientation',function(e){if(S.closed||!S.scene||e.gamma==null)return;S.scene.tilt(e.gamma/30,((e.beta||45)-45)/34);});

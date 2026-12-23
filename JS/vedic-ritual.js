@@ -1,13 +1,11 @@
 /* Navagraha palace: one native chart, four spatial chapters, a cancellable lifecycle. */
 (function(root){
   'use strict';
-  let active=null,loading=null;
-  const D=document,VERSION='20261024hf44bced482',DURATION=14500;
+  let active=null;
+  const D=document,DURATION=14500;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function loadScene(){
-    if(root.JYVedicScene)return Promise.resolve();if(loading)return loading;
-    loading=new Promise((resolve,reject)=>{const s=D.createElement('script');let timer=setTimeout(()=>reject(Error('scene timeout')),10000);s.src='JS/vedic-scene.js?v='+VERSION;s.onload=()=>{clearTimeout(timer);resolve();};s.onerror=()=>{clearTimeout(timer);reject(Error('scene unavailable'));};D.head.appendChild(s);}).catch(e=>{loading=null;throw e;});return loading;
-  }
+  // 供盤、銅燈、九顆寶石都是離線光追的實景（JS/rite-view.js），這裡只推動時間
+  function loadScene(){return root.JYRite&&root.JYRite.has('vedic')&&root.JYRite.able()?Promise.resolve():Promise.reject(Error('scene unavailable'));}
   function fallback(chart){return '<div class="vdr-fallback" aria-hidden="true"><div class="vdr-fallback-rings"><i></i><i></i><i></i><b>✧</b></div><div class="vdr-fallback-core"><span>JANMA KUNDALI</span><b>'+esc(chart.lagna?.signName||chart.planets.Moon.signName)+'</b><small>'+esc(chart.planets.Moon.nakshatra.name)+'</small></div><div class="vdr-fallback-plinth"></div></div>';}
   function play(chart,options={}){
     const foley=root.JYFoley,scope='vedic';if(foley){foley.prepare(['bowl','paper']);foley.unlock(['bowl','paper']);}
@@ -42,7 +40,7 @@
     host.addEventListener('vedic-scene-lost',()=>{scene?.dispose();scene=null;modal.dataset.renderer='fallback';});
     host.addEventListener('pointermove',()=>{if(still)scene?.render(1,0);});
     Promise.all([loadScene(),D.fonts?.ready||Promise.resolve()]).then(async()=>{
-      if(dead)return;try{scene=root.JYVedicScene.create(host,chart);await scene.ready;if(dead)return;scene.render(still?1:0,0);modal.dataset.renderer='webgl';}catch(_){if(!dead)modal.dataset.renderer='fallback';}
+      if(dead)return;try{scene=root.JYRite.sky(host,'vedic',chart);scene.onLost=()=>host.dispatchEvent(new CustomEvent('vedic-scene-lost'));await Promise.race([scene.ready,new Promise((_,no)=>setTimeout(()=>no(Error('scene timeout')),9000))]);if(dead)return;scene.render(still?1:0,0);modal.dataset.renderer='webgl';}catch(_){scene?.dispose();scene=null;if(!dead)modal.dataset.renderer='fallback';}
     }).catch(()=>{if(!dead)modal.dataset.renderer='fallback';}).finally(()=>{if(dead)return;started=true;lastTime=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);});
     frame=requestAnimationFrame(draw);modal.querySelector('[data-vdr="cancel"]').focus({preventScroll:true});return active;
   }

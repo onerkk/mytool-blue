@@ -6,5 +6,6 @@ import {create as tarot} from './tarot-scene-src.mjs';
 import {create as pillar} from './pillar-scene-src.mjs';
 import {create as wheel} from './wheel-scene-src.mjs';
 import {create as oracle, supported} from './oracle-scene-src.mjs';
+import {create as gua} from './gua-scene-src.mjs';
 const w=window;
-w.JYTarotSceneModule={create:tarot};w.JYPillarSceneModule={create:pillar};w.JYWheelSceneModule={create:wheel};w.JYOracleSceneModule={create:oracle,supported};
+w.JYTarotSceneModule={create:tarot};w.JYPillarSceneModule={create:pillar};w.JYWheelSceneModule={create:wheel};w.JYOracleSceneModule={create:oracle,supported};w.JYGuaScene={create:gua};

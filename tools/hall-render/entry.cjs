@@ -1,0 +1,6 @@
+// 西洋、印度入口圖：用網站自己的儀式合成（完成狀態、當下的天空）
+const fs=require('fs'),lib=require('./lib.cjs');(async()=>{const {b,p,errs}=await lib({w:412,h:800,dpr:1,path:'/?st=1'});
+await p.waitForFunction(()=>window.JYRite&&window.JYVedic&&window.JYWestern,null,{timeout:60000}).catch(()=>{});
+for(const f of ['JS/vendor/astronomy-engine-2.1.19.min.js','JS/vedic-ayanamsa.js','JS/astro-time.js','JS/vedic-engine.js','JS/western-engine.js'])if(!await p.evaluate(f=>/vedic/.test(f)?!!window.JYVedic:/western/.test(f)?!!window.JYWestern:false,f))await p.addScriptTag({url:'/'+f});
+for(const k of ['western','vedic']){const u=await p.evaluate(async k=>{const c={utc:'2026-12-23T12:00:00Z',reference:'2026-12-23T12:00:00Z',latitude:22.99,longitude:120.23,location:'台南',civil:{date:'2026-12-23',time:'20:00',timezone:'Asia/Taipei'}};const ch=(k==='vedic'?JYVedic:JYWestern).compute(c);const cv=await JYRite.still(k,{chart:ch},900,1180,[1.40,-.07]);return cv.toDataURL('image/webp',.86);},k);const buf=Buffer.from(u.split(',')[1],'base64');fs.writeFileSync('/home/claude/mytool-blue/assets/hall/rite/entry-'+k+'.webp',buf);console.log(k,buf.length);}
+console.log(errs);await b.close();})().catch(e=>{console.error(e);process.exit(1);});

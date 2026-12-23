@@ -2,7 +2,7 @@
    Presentation only. The chart's twelve cells and native readings are untouched. */
 #vedic-page,.vd-modal{--vd-gold:#ebce94;--vd-line:#b58d4f66;--vd-ink:#09121c;--vd-muted:#b2c2c9;--vd-text:#f6eddb}
 #vedic-page{background:#09131d}
-#vedic-page:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#07121b2b,#08151ccc 58%,#07131cf5),url('../assets/ui/vedic-palace-20260914.webp') center top/cover no-repeat}
+#vedic-page:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#07121b2b,#08151ccc 58%,#07131cf5),url('../assets/hall/rite/vedic_lit.webp') center top/cover no-repeat}
 #vedic-page .vd-header{background:linear-gradient(110deg,#0b222cf5,#0d1520f5 50%,#142730f5);border-bottom:1px solid #caad705e;box-shadow:inset 0 -3px 0 #020810,0 3px 0 #a9874633,0 12px 25px #0005;backdrop-filter:blur(16px)}
 #vedic-page .vd-brand{color:#f3d496;text-shadow:0 2px 2px #000;letter-spacing:.15em}
 #vedic-page .vd-brand svg{width:34px;height:34px;padding:5px;border:1px solid #d3b3759c;border-radius:50%;background:radial-gradient(at 25% 20%,#798f80,#113c40 44%,#051b22);box-shadow:inset 1px 2px 3px #fff4,0 2px 0 #765432,0 5px 9px #0008;color:#ffdf9e}
@@ -102,7 +102,7 @@
 #vd-picker .vdp-calendar button[aria-pressed=true],#vd-picker .vdp-month-grid button[aria-pressed=true]{background:linear-gradient(135deg,#f3dfa8,#c29b5e);color:#142c33;border-color:#fff0b4;box-shadow:inset 0 1px 0 #fff9,0 3px 0 #6b4d29,0 5px 8px #0007}
 /* Full-height composition: geometry occupies the room, interface floats above it. */
 #vd-ceremony{display:block;overflow:hidden;background:#07131e;max-height:none;isolation:isolate}
-#vd-ceremony .vdr-room{position:absolute;inset:0;z-index:0;opacity:1;background:linear-gradient(0deg,#06111e88,#08162133),url('../assets/ui/vedic-palace-20260914.webp') center/cover no-repeat}
+#vd-ceremony .vdr-room{position:absolute;inset:0;z-index:0;opacity:1;background:linear-gradient(0deg,#06111e88,#08162133),url('../assets/hall/rite/vedic_lit.webp') center/cover no-repeat}
 #vd-ceremony .vdr-stage{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;min-height:0;aspect-ratio:auto;overflow:hidden;z-index:1}
 #vd-ceremony .vdr-canvas{inset:0;z-index:2;cursor:grab;touch-action:none}
 #vd-ceremony .vdr-canvas:active{cursor:grabbing}
@@ -151,3 +151,12 @@
 @media(max-height:730px){#vd-ceremony .vdr-copy{top:82px}#vd-ceremony .vdr-copy h2{font-size:28px}#vd-ceremony .vdr-copy p{margin-top:4px;font-size:10px}#vd-ceremony .vdr-bottom{padding-top:16px;padding-bottom:8px}#vd-ceremony #vdr-fact{margin-bottom:10px;font-size:10px}#vd-ceremony .vdr-bottom .vd-primary{min-height:47px;font-size:14px}#vd-ceremony .vdr-foot-actions{margin-top:7px}#vd-ceremony .vdr-phases{font-size:8px}}
 @media(prefers-reduced-motion:reduce){#vedic-page *,#vd-picker *,#vd-ceremony *{animation:none!important;transition:none!important}}
 #vedic-page[data-motion=still] *,#vedic-page[data-motion=still] *:after,#vd-ceremony[data-motion=still] *,#vd-ceremony[data-motion=still] *:after{animation:none!important;transition:none!important}
+
+/* 2026-12-23 九曜供盤實景 */
+#vd-ceremony .vdr-room{background:#07060a}
+#vd-ceremony .vdr-canvas canvas{display:block;width:100%;height:100%}
+#vd-ceremony .vdr-vignette{background:linear-gradient(180deg,rgba(6,5,10,.90) 0%,rgba(6,5,10,.72) 20%,rgba(6,5,10,0) 36%,rgba(6,5,10,0) 66%,rgba(6,5,10,.80) 84%)}
+#vd-ceremony[data-renderer=webgl] .vdr-fallback{opacity:0}
+#vedic-page .vd-entry-seal{display:none}
+/* 手機沒有側邊圖：標題區直接放九曜方盤的實景 */
+@media(max-width:760px){#vedic-page .vd-entry-heading{min-height:calc(92px + min(92vw,430px));align-items:flex-start;background:linear-gradient(180deg,#0a0610 0 92px,#0a0610a6 150px,transparent 230px),url('../assets/hall/rite/entry-vedic.webp') 50% 92px/100% auto no-repeat,#0a0610}}

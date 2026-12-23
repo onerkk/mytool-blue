@@ -51,24 +51,28 @@
     var message=grass?(ch?'本次 '+ch.total+' 策 · 歸餘 '+ch.removed+' 策 · 留下 '+ch.remaining+' 策':'五十策虛一，以四十九策候一卦。'):(last?'第 '+s.values.length+' 爻 · '+last.coins.map(function(c){return c==='back'?'背':'字';}).join('　')+' · '+last.value+' '+({6:'老陰',7:'少陽',8:'少陰',9:'老陽'}[last.value]):'三枚銅錢，六次落定一件心事。');
     if(grass&&last&&!ch)message='第 '+s.values.length+' 爻已成 · '+last.value+' '+({6:'老陰',7:'少陽',8:'少陰',9:'老陽'}[last.value]);
     if(s.busy)message=grass?'本次 '+s.lastChange.total+' 策 · 分二掛一，揲四歸餘。':'三錢入盤，靜候落定。';
-    var h='<div class="gw-stage-side"><div class="gw-stage-heading">'+(grass?'蓍 草 ・ 靜 心 書 齋':'銅 錢 ・ 靜 觀 六 爻')+'</div><div class="gw-scene" data-casting="'+(s.busy?'true':'false')+'" data-render="fallback" '+(handCast&&!s.busy?'data-hand-ready ':'')+'role="img" aria-label="'+(grass?'立體蓍草、古卷與漆木書案':'立體方孔銅錢與青銅卦盤')+'"><div class="gw-scene-fallback" aria-hidden="true">';
-    if(grass){h+='<div class="gw-fallback-scroll">周 易</div><div class="gw-fallback-stalks">';for(var i=0;i<31;i++)h+='<i style="--i:'+i+'"></i>';h+='</div>';}
-    else{h+='<div class="gw-fallback-tray"></div><div class="gw-fallback-coins">';for(var j=0;j<3;j++)h+='<div style="--i:'+j+'">'+coinSVG(s.id+'-fallback-'+j,!!(last&&last.coins[j]==='back'))+'</div>';h+='</div>';}
+    var h='<div class="gw-stage-side"><div class="gw-stage-heading">'+(grass?'蓍 草 ・ 靜 心 書 齋':'銅 錢 ・ 靜 觀 六 爻')+'</div><div class="gw-scene gw-scene-'+(grass?'yarrow':'coins')+'" data-casting="'+(s.busy?'true':'false')+'" data-render="fallback" '+(handCast&&!s.busy?'data-hand-ready ':'')+'role="img" aria-label="'+(grass?'立體蓍草、古卷與漆木書案':'立體方孔銅錢與青銅卦盤')+'"><div class="gw-scene-fallback" aria-hidden="true">';
+    if(!grass){h+='<div class="gw-fallback-coins">';for(var j=0;j<3;j++)h+='<div style="--i:'+j+'"><img src="assets/hall/stage/coin_lay_'+(last&&last.coins[j]==='back'?'b':'f')+'.webp" alt="" width="256" height="190"></div>';h+='</div>';}
     h+='</div></div><p class="gw-scene-instruction">'+(handCast?'按住盤面向上提起三枚銅錢，鬆手擲出；也可按下方按鈕。':'輕拖器物，換個角度看見細節')+'</p><p class="gw-stage-summary">'+message+'</p>'+(s.mode==='yarrow'&&s.phase==='casting'?yarrowProgress(s):'')+'<div class="gw-ceremony-tools">';
     if(root.JYFoley)h+=root.JYFoley.controls(grass?'stems':'coins','gua-'+s.kind);
     if(s.busy)h+='<button type="button" data-action="skip">略過動畫</button>';
     h+='</div><div class="gw-method-note"><span>'+ (grass?'大衍蓍法':s.kind==='liuyao'?'三錢納甲':'三錢取象')+'</span><p>'+(grass?'分二、掛一、揲四、歸餘。三變成一爻，以卦爻辭讀懂此刻的進退。':(s.kind==='liuyao'?'銅錢定陰陽，六爻成一卦。以世應、六親與月日，辨一件事的推進與阻力。':'三枚銅錢取六爻；解讀仍依周易卦爻辭，與六爻納甲分開。'))+'</p></div></div>';return h;
   }
+  // 實景檯面與即時器物都在 JS/jy-scenes.js；進到這個房間才載入，全站共用一份。
+  var SCENES_V='249cf513f9e7';
+  function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function syncScene(s){
     if(s.phase==='result'){if(s.scene){s.scene.dispose();s.scene=null;}return;}
     var host=s.root.querySelector('.gw-scene'),kind=isYarrow(s)?'yarrow':'coins';
-    if(!host||!root.JYGuaScene)return;
+    if(!host)return;
+    if(!root.JYGuaScene){if(!s.sceneAsked){s.sceneAsked=true;jyScenes(function(ok){if(ok&&s.root&&active===s.kind&&!s.busy)syncScene(s);});}return;}
     try{
       if(s.scene&&s.sceneKind!==kind){s.scene.dispose();s.scene=null;}
       if(!s.scene){s.scene=root.JYGuaScene.create(host,kind);s.sceneKind=kind;}else s.scene.attach(host);
       s.scene.update({kind:s.kind,values:s.values,part:s.part,record:s.records[s.records.length-1]||null,change:s.part.length?s.lastChange:null,reduced:reduced()});
     }catch(e){if(s.scene)s.scene.dispose();s.scene=null;host.dataset.render='fallback';if(s.phase!=='casting'||isYarrow(s))host.closest('.gw-stage-side').querySelector('.gw-scene-instruction').textContent='目前使用平面器物，起卦方式相同。';}
   }
+  function live(s,host){return !!(s.scene&&s.scene.grip&&host.dataset.render==='webgl');}
   function settings(s){
     var h='<details class="gw-options"><summary>起卦時間'+(s.kind==='liuyao'?'與取用設定':'設定')+'</summary><div class="gw-settings"><label class="gw-check"><input type="checkbox" data-field="custom"'+(s.custom?' checked':'')+'>使用指定起卦時間</label><label>起卦時間（所選 UTC 時差的當地時間）<input type="datetime-local" data-field="time" step="1" min="1900-01-01T00:00" max="2100-12-31T23:59:59" value="'+esc(s.time)+'"'+(!s.custom?' disabled':'')+'></label><div class="gw-time-pair"><label>UTC 時差（台灣 +8）<input type="number" data-field="offset" min="-12" max="14" step="0.25" value="'+esc(s.offset)+'"></label>';
     if(s.kind==='liuyao')h+='<label>日柱換日<select data-field="boundary"><option value="MIDNIGHT_00"'+(s.boundary==='MIDNIGHT_00'?' selected':'')+'>00:00 午夜</option><option value="ZI_HOUR_23"'+(s.boundary==='ZI_HOUR_23'?' selected':'')+'>23:00 子初</option></select></label>';h+='</div>';
@@ -182,7 +186,8 @@
       var lift=Math.max(0,Math.min(host.clientHeight*.36,grip.y-e.clientY));
       return {x:x,lift:lift};
     }
-    function cancel(){
+    function cancel(keep){
+      if(grip&&keep!==true&&live(s,host))s.scene.letGo();
       grip=null;
       delete host.dataset.grip;
       host.style.removeProperty('--hand-x');
@@ -194,18 +199,20 @@
       host.setPointerCapture(e.pointerId);
       grip={id:e.pointerId,x:e.clientX,y:e.clientY};
       host.dataset.grip='held';
+      if(live(s,host))s.scene.grip(0,0);
     },true);
     host.addEventListener('pointermove',function(e){
       if(!grip||e.pointerId!==grip.id)return;
       var point=position(e);
       host.style.setProperty('--hand-x',point.x+'px');
       host.style.setProperty('--hand-y',-point.lift+'px');
+      if(live(s,host))s.scene.grip(point.x,point.lift);
     });
     host.addEventListener('pointerup',function(e){
       if(!grip||e.pointerId!==grip.id)return;
-      var point=position(e);
-      cancel();
-      if(point.lift>=18){
+      var point=position(e),keep=point.lift>=18;
+      cancel(keep);
+      if(keep){
         try{toss(s,point);}catch(err){error(s,err);}
       }
     });
@@ -214,6 +221,7 @@
   }
   function releaseCoins(s,point){
     var host=s.root.querySelector('.gw-scene');
+    if(live(s,host)){s.scene.animate();return;}
     host.dataset.grip='released';
     host.querySelectorAll('.gw-fallback-coins>div').forEach(function(coin,i){
       var x=point.x+(1-i)*host.clientWidth*.19;

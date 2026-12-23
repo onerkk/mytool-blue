@@ -2,8 +2,8 @@
 // Independent numerical references, traditional condition fixtures, and native scene geometry.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),ctx={Date,Intl,console};ctx.globalThis=ctx;ctx.window=ctx;vm.createContext(ctx);
-for(const file of ['vendor/astronomy-engine-2.1.19.min','vedic-ayanamsa','vedic-engine','vedic-prompt','vedic-picker','vedic-scene'])vm.runInContext(fs.readFileSync(path.join(root,'JS',file+'.js'),'utf8'),ctx,{filename:file});
-const V=ctx.JYVedic,P=ctx.JYVedicPicker,S=ctx.JYVedicScene,results=[],speedErrors={};
+for(const file of ['vendor/astronomy-engine-2.1.19.min','vedic-ayanamsa','vedic-engine','vedic-prompt','vedic-picker','rite-view'])vm.runInContext(fs.readFileSync(path.join(root,'JS',file+'.js'),'utf8'),ctx,{filename:file});
+const V=ctx.JYVedic,P=ctx.JYVedicPicker,S=ctx.JYRite,results=[],speedErrors={};
 const plain=x=>JSON.parse(JSON.stringify(x)),near=(a,b,e=1e-8)=>assert(Math.abs(a-b)<=e,`${a} != ${b}`);
 const sample={utc:'1983-08-25T06:55:00Z',reference:'2026-09-14T04:00:00Z',latitude:23.31,longitude:120.31,civil:{date:'1983-08-25',time:'14:55',timezone:'Asia/Taipei'}};
 function test(name,fn){try{fn();results.push({name,status:'passed'});console.log('PASS '+name);}catch(e){results.push({name,status:'failed',error:e.message});console.error('FAIL '+name,e.stack);process.exitCode=1;}}
@@ -66,16 +66,20 @@ test('All nine selected antardashas subdivide themselves, including the first pr
  for(const ad of md.children){const pd=V.children(ad);assert.equal(pd.length,9);assert.equal(pd[0].lord,ad.lord);near(pd[0].start,ad.start,1);near(pd[8].end,ad.end,1);for(let i=1;i<9;i++)near(pd[i].start,pd[i-1].end,1);}
  const born=chart.dasha.periods[0];assert(born.start<Date.parse(sample.utc));assert(born.children.some(a=>a.start<Date.parse(sample.utc)));
 });
-test('3D scene uses nine native longitudes and twelve North Indian house destinations; no chart mutation',()=>{
- const before=JSON.stringify(chart),model=S.model(chart);assert.equal(model.planets.length,9);assert.equal(model.nakshatra,chart.planets.Moon.nakshatra.index);
- for(const p of model.planets){const native=chart.planets[p.key];near(p.longitude,native.longitude);assert.equal(p.house,native.house);const ringAngle=(90-Math.atan2(p.ring[1],p.ring[0])*180/Math.PI+360)%360;near(V.diff(ringAngle,native.longitude),0,1e-10);assert(p.target.every(Number.isFinite));}
- // All twelve houses tested independently from a one-occupant synthetic scene.
- const expected=[[0,1],[-1,1.5],[-1.5,1],[-1,0],[-1.5,-1],[-1,-1.5],[0,-1],[1,-1.5],[1.5,-1],[1,0],[1.5,1],[1,1.5]];
- for(let h=1;h<=12;h++){const c=plain(chart);c.planets.Sun.house=h;for(const k of V.KEYS.slice(1))c.planets[k].house=h===12?1:h+1;const p=S.model(c).planets[0];near(p.target[0],expected[h-1][0],.08);near(p.target[1],expected[h-1][1],.08);}
+test('Real board uses nine native longitudes and twelve North Indian house destinations; no chart mutation',()=>{
+ const before=JSON.stringify(chart),model=S.layout('vedic',chart),K=(1-2*250/2048)/4;assert.equal(model.planets.length,9);assert.equal(model.lagna,chart.lagna.sign);
+ for(const p of model.planets){const native=chart.planets[p.k];near(p.lon,native.longitude);assert.equal(p.h,native.house);assert(p.uv.every(x=>x>.1&&x<.9));}
+ // All twelve houses tested independently from a one-occupant synthetic board (board units: the square runs from -2 to 2).
+ const expected=[[0,1],[-1,1.55],[-1.55,1],[-1,0],[-1.55,-1],[-1,-1.55],[0,-1],[1,-1.55],[1.55,-1],[1,0],[1.55,1],[1,1.55]];
+ for(let h=1;h<=12;h++){const c=plain(chart);c.planets.Sun.house=h;for(const k of V.KEYS.slice(1))c.planets[k].house=h===12?1:h+1;const p=S.layout('vedic',c).planets.find(x=>x.k==='Sun');near((p.uv[0]-.5)/K,expected[h-1][0],.08);near((p.uv[1]-.5)/K,expected[h-1][1],.08);}
+ // Two planets never share one seat.
+ for(const h of [1,2,3]){const c=plain(chart);for(const k of V.KEYS)c.planets[k].house=h;const u=S.layout('vedic',c).planets.map(p=>p.uv.map(x=>x.toFixed(4)).join());assert.equal(new Set(u).size,9);}
  assert.equal(JSON.stringify(chart),before);
 });
 test('Unknown time omits lagna, house destinations and determinate dasha timing in scene and prompt',()=>{
- const unknown=V.compute({...sample,unknownTime:true}),m=S.model(unknown);assert.equal(m.lagna,null);assert(m.planets.every(p=>p.house===null));assert.equal(unknown.sensitivity.dashaTiming,null);
+ const unknown=V.compute({...sample,unknownTime:true}),m=S.layout('vedic',unknown);assert.equal(m.lagna,null);assert(m.planets.every(p=>p.h===0));assert.equal(unknown.sensitivity.dashaTiming,null);
+ // without a birth time the gems sit on the zodiac ring at their own longitude
+ for(const p of m.planets){const a=(90-Math.atan2(p.uv[1]-.5,p.uv[0]-.5)*180/Math.PI+360)%360;near(V.diff(a,p.lon),0,1e-9);}
  const payload=ctx.JYVedicPrompt.data(unknown,'general');assert.equal(payload.lagna,null);assert(payload.dasha.status.includes('時間未知'));assert(!Object.hasOwn(payload.dasha,'nextThreeYears'));
 });
 test('All eight prompt topics consume actual condition checks, solar state and date sensitivity',()=>{

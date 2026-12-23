@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   if(window._jyOracleAmbienceLoaded)return;window._jyOracleAmbienceLoaded=true;
-  var BG='img/oracle/oracle-temple-bg.jpg?v=67k_20260503';
+  var BG='assets/hall/stage/oracle_A.webp';
   var VER=(function(){try{var s=document.currentScript&&document.currentScript.src||'';var m=s.match(/[?&]v=([^&]+)/);return m?m[1]:'1';}catch(_){return '1';}})();
   var css=document.createElement('style');css.id='jy-orc-amb-style';
   css.textContent=[
@@ -21,7 +21,9 @@
     '#oracle-screen .orc-center-phase,#oracle-screen .orc-pray-phase{background:transparent!important}',
     /* 立體場景層 */
     /* 廟景直接放在場景這一層的底下：原本設在 #oracle-screen 上的背景圖看不到（被別的樣式蓋掉） */
-    '.orc3d-host{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(180deg,rgba(8,3,1,.55) 0%,rgba(8,3,1,.1) 26%,rgba(8,3,1,.35) 58%,rgba(6,2,1,.92) 100%),url('+BG+') center top/cover no-repeat}',
+    '.orc3d-host{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;background:#070302}',
+    /* 實景畫面自己有光影；只在頁首與下半頁文字區壓暗，讓字清楚 */
+    '.orc3d-host::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,2,1,.62) 0%,rgba(6,2,1,0) 13%,rgba(6,2,1,0) 40%,rgba(6,2,1,.66) 58%,rgba(6,2,1,.93) 82%)}',
     '.orc3d-host.on{opacity:1}',
     '.orc3d-canvas{display:block;width:100%;height:100%}',
     /* 立體場景啟用時：原本的平面筊、籤筒、籤隱藏，只留下它們佔的位置當作看場景的窗 */
@@ -44,7 +46,7 @@
   function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
   var wrap=null,host=null,scene=null,loading=false,failed=false,lastPhase='',seenLand=null,RITUAL={praying:1,allowAsk:1,allowThrowing:1,throwing:1,shaking:1,rising:1,drawn:1,shengjia:1};
   function webgl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(_){return false;}}
-  var SCENES_V='4bc68e39a667';
+  var SCENES_V='249cf513f9e7';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function load(cb){

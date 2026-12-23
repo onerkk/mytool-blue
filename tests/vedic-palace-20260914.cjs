@@ -1,49 +1,31 @@
 'use strict';
-// A spatial choreography contract: camera continuity, usable reveal, native-data adapter.
+// 印度與西洋儀式：真實底圖、真實落點（2026-12-23 起由 rite-view 的光追舞台負責）
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
-const root=path.resolve(__dirname,'..');
-(async()=>{
- const {motion,DURATION}=await import('../JS/vedic-cinema-motion.mjs');
- const checks=[];function test(name,fn){fn();checks.push(name);console.log('PASS '+name);}
- test('Mobile and desktop camera cross the threshold before the instrument reveal',()=>{
-  for(const aspect of [.38,.46,.75,1.44,2]){
-   const a=motion(0,aspect),b=motion(.24,aspect),z=motion(1,aspect);
-   assert(a.camera[2]>a.gateZ);assert(b.camera[2]<b.gateZ);assert.equal(b.gateOpen,1);
-   assert(a.camera[2]-z.camera[2]>5);assert(Math.abs(z.camera[0])>2);
-   assert(Math.abs(z.boardEuler[0])>.15&&Math.abs(z.boardEuler[1])>.15);
-  }
- });
- test('Camera never jumps at a chapter boundary, and always keeps a finite target',()=>{
-  for(const aspect of [.46,1.44]){
-   let prev=motion(0,aspect);for(let i=1;i<=1000;i++){
-    const m=motion(i/1000,aspect);assert(m.camera.concat(m.target).every(Number.isFinite));
-    assert(Math.hypot(...m.camera.map((x,k)=>x-prev.camera[k]))<.08);prev=m;
-   }
-  }
- });
- test('Twelve physical houses rise after the orbit chapter and settle before the open action',()=>{
-  assert(DURATION>=12000&&DURATION<=18000);assert(motion(.7).tileRise.every(x=>x===0));
-  assert.equal(motion(.85).tileRise.length,12);assert(motion(.85).tileRise[0]>motion(.85).tileRise[11]);
-  assert(motion(1).tileRise.every(x=>x===1));assert.equal(motion(1).reveal,1);
-  assert.equal(motion(2).progress,1);assert.equal(motion(-1).progress,0);
- });
- test('Touch inspection is bounded; the final twelve-house board stays visible from both sides',()=>{
-  for(const side of [-.65,.65]){const m=motion(1,.46,side);assert(Math.abs(m.boardEuler[1])<Math.PI/2);assert(m.camera[2]>9);}
- });
- test('The browser bundle exposes the native-data model without requiring a WebGL context at load',()=>{
-  const ctx={console};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'JS/vedic-scene.js'),'utf8'),ctx);
-  const keys=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
-  const chart={lagna:{sign:8},planets:Object.fromEntries(keys.map((k,i)=>[k,{longitude:19.123+i*37,sign:i,house:i+1,nakshatra:{index:24}}]))},before=JSON.stringify(chart);
-  const model=ctx.JYVedicScene.model(chart);assert.equal(model.planets.length,9);
-  for(const p of model.planets){assert.equal(p.longitude,chart.planets[p.key].longitude);assert.equal(p.house,chart.planets[p.key].house);}
-  assert.equal(JSON.stringify(chart),before);assert.equal(ctx.JYVedicScene.duration,DURATION);
-  chart.lagna=null;for(const p of Object.values(chart.planets))p.house=null;assert.equal(ctx.JYVedicScene.model(chart).lagna,null);
- });
- test('Palace materials and cache are wired into the delivered entry page',()=>{
-  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(html.includes('CSS/vedic-palace.css?v='));
-  assert(html.indexOf('CSS/vedic-palace.css')>html.indexOf('CSS/vedic.css'));require('postcss').parse(fs.readFileSync(path.join(root,'CSS/vedic-palace.css'),'utf8'));
-  assert(fs.statSync(path.join(root,'assets/ui/vedic-palace-20260914.webp')).size>100000);
-  assert.equal(fs.readFileSync(path.join(root,'sw.js'),'utf8'),fs.readFileSync(path.join(root,'JS/sw.js'),'utf8'));
- });
- console.log(JSON.stringify({passed:checks.length,checks}));
-})().catch(e=>{console.error(e.stack);process.exitCode=1;});
+const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+let n=0;const test=(name,fn)=>{fn();n++;console.log('PASS '+name);};
+const ctx={console};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(read('JS/rite-view.js'),ctx);
+const R=ctx.JYRite;
+test('舞台模組載入時不需要 WebGL',()=>{assert(R&&typeof R.sky==='function'&&typeof R.still==='function'&&typeof R.layout==='function');});
+test('印度九曜：落點只讀命盤，不改資料；沒有時辰就不擺宮位',()=>{
+ const keys=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
+ const chart={lagna:{sign:8},planets:Object.fromEntries(keys.map((k,i)=>[k,{longitude:19.123+i*37,sign:i,house:i+1}]))},before=JSON.stringify(chart),m=R.layout('vedic',chart);
+ assert.equal(m.planets.length,9);for(const p of m.planets){assert.equal(p.lon,chart.planets[p.k].longitude);assert.equal(p.h,chart.planets[p.k].house);}
+ assert.equal(JSON.stringify(chart),before);chart.lagna=null;assert.equal(R.layout('vedic',chart).lagna,null);assert(R.layout('vedic',chart).planets.every(p=>p.h===0));
+});
+test('西洋黃道儀：上升點在左、黃經逆時針；沒有時辰以牡羊 0° 為左；相近行星分層不重疊',()=>{
+ const keys=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+ const lon=[10,12,14,100,150,200,220,280,300,330],chart={planets:Object.fromEntries(keys.map((k,i)=>[k,{longitude:lon[i]}])),houses:{angles:{ASC:10}}},m=R.layout('western',chart);
+ assert.equal(m.timed,true);const sun=m.planets.find(p=>p.k==='Sun');assert(sun.uv[0]<.5&&Math.abs(sun.uv[1]-.5)<1e-9,'與上升點同度的行星要在正左');
+ const at=p=>(Math.atan2(p.uv[1]-.5,p.uv[0]-.5)*180/Math.PI+360)%360;for(const p of m.planets)assert(Math.abs(((at(p)-(180+p.lon-10)+540+720)%360)-180)<1e-9);
+ assert.equal(new Set(m.planets.filter(p=>p.lon<20).map(p=>p.lane)).size,3);
+ delete chart.houses;const u=R.layout('western',chart);assert.equal(u.timed,false);assert.equal(u.asc,0);
+});
+test('光追底圖與快取接在實際入口頁',()=>{
+ const html=read('index.html');assert(html.includes('CSS/vedic-palace.css?v='));assert(html.indexOf('CSS/vedic-palace.css')>html.indexOf('CSS/vedic.css'));
+ require('postcss').parse(read('CSS/vedic-palace.css'));require('postcss').parse(read('CSS/western.css'));
+ for(const f of ['vedic_lit','western_lit','name_lit'])assert(fs.statSync(path.join(root,'assets/hall/rite/'+f+'.webp')).size>40000,f);
+ for(const f of ['entry-vedic','entry-western'])assert(fs.statSync(path.join(root,'assets/hall/rite/'+f+'.webp')).size>30000,f);
+ for(const f of ['JS/vedic-scene.js','JS/western-scene.js','JS/name-scene.js','JS/gua-scene.js'])assert(!fs.existsSync(path.join(root,f)),f+' 已退役');
+ assert.equal(read('sw.js'),read('JS/sw.js'));
+});
+console.log(JSON.stringify({passed:n}));

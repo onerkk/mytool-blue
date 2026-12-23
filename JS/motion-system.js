@@ -22,20 +22,20 @@
   // Each doorway carries its instrument into the room. Marks are scenery only.
   var doors = {
     personality: ['orbit', 5, '#a1cddc', 'celestial-observatory'],
-    tarot: ['fan', 5, '#d8ae75', 'moon-sanctum'],
-    ootk: ['gate', 5, '#e0c58d', 'moon-sanctum'],
-    lenormand: ['spread', 9, '#91c5ae', 'moon-garden'],
-    bazi: ['pillar', 4, '#dfa774', 'celestial-observatory'],
-    compat: ['pair', 2, '#e2a9b7', 'celestial-observatory'],
-    ziwei: ['orbit', 12, '#bda6ed', 'celestial-observatory'],
-    meihua: ['petal', 5, '#e9a5b1', 'moon-garden'],
-    oracle: ['stick', 7, '#e0a778', 'moon-garden'],
-    vedic: ['orbit', 9, '#f2c36c', 'vedic-palace-20260914'],
-    western: ['dial', 12, '#a2ccea', 'western-observatory-20260914'],
-    liuyao: ['coin', 3, '#d1b574', 'moon-garden'],
-    yijing: ['stalk', 12, '#c0b68e', 'moon-garden'],
-    name: ['scroll', 2, '#cec3a3', 'moon-sanctum'],
-    liuren: ['plate', 4, '#9ccabf', 'celestial-observatory']
+    tarot: ['fan', 5, '#d8ae75', 'bay-8'],
+    ootk: ['gate', 5, '#e0c58d', 'bay-9'],
+    lenormand: ['spread', 9, '#91c5ae', 'bay-10'],
+    bazi: ['pillar', 4, '#dfa774', 'bay-7'],
+    compat: ['pair', 2, '#e2a9b7', 'bay-5'],
+    ziwei: ['orbit', 12, '#bda6ed', 'bay-6'],
+    meihua: ['petal', 5, '#e9a5b1', 'bay-14'],
+    oracle: ['stick', 7, '#e0a778', 'bay-11'],
+    vedic: ['orbit', 9, '#f2c36c', 'bay-3'],
+    western: ['dial', 12, '#a2ccea', 'bay-4'],
+    liuyao: ['coin', 3, '#d1b574', 'bay-12'],
+    yijing: ['stalk', 12, '#c0b68e', 'bay-13'],
+    name: ['scroll', 2, '#cec3a3', 'bay-1'],
+    liuren: ['plate', 4, '#9ccabf', 'bay-15']
   };
   var currentVeil;
   function bloom(el) {
@@ -50,8 +50,7 @@
     veil.className = 'jy-veil jy-portal';
     veil.dataset.instrument = profile[0];
     veil.setAttribute('aria-hidden', 'true');
-    var file = profile[3].includes('20260914') ? profile[3] : 'ritual-' + profile[3];
-    veil.style.setProperty('--room-art', 'url("assets/ui/' + file + '.webp")');
+    veil.style.setProperty('--room-art', 'url("assets/hall/' + profile[3] + '.webp")');
     veil.style.setProperty('--metal', profile[2]);
     veil.style.setProperty('--origin', (r.left + r.width / 2) + 'px ' + (r.top + r.height / 2) + 'px');
     veil.innerHTML = '<div class="jy-room-landscape"></div><div class="jy-instrument"><div class="jy-marks"></div><span class="at-art jy-room-icon"></span></div><div class="jy-room-title"></div>';

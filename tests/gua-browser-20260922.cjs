@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require('playwright'),root=path.resolve(__dirname,'..');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const styles=[...index.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)].map(m=>m[0]).filter(s=>!s.includes('https:'));
-const scripts=['reading-quality','tarot-foundation','method-catalog','reading-recommender','atelier-ui','share-card','vendor/lunar','bazi-calendar-core','liuyao-core','yijing-data','yarrow-core','yijing-core','gua-prompt','gua-scene','gua-audio','gua-room'];
+const scripts=['reading-quality','tarot-foundation','method-catalog','reading-recommender','atelier-ui','share-card','vendor/lunar','bazi-calendar-core','liuyao-core','yijing-data','yarrow-core','yijing-core','gua-prompt','gua-audio','gua-room'];
 const source=fs.readFileSync(path.join(root,'JS/ui.js'),'utf8');let home;
 function walk(node){if(!node||typeof node!=='object')return;if(node.type==='FunctionDeclaration'&&node.id?.name==='_redesignHomepage')home=source.slice(node.start,node.end);for(const v of Object.values(node)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v);}}
 walk(acorn.parse(source,{ecmaVersion:'latest'}));assert(home);

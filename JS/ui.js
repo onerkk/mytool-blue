@@ -6925,7 +6925,12 @@ window._tarotShare = function () {
             return c.n || c.name || '';
           }).filter(Boolean).join('、')
         : '';
-      layers.push({ label: pr[1], cards: names || '\u2014' });
+      // 牌面圖一起帶過去：分享卡會把這幾張真的牌擺回桌上
+      var faces = (o && o.keyCards || []).slice(0, 3).map(function (kc) {
+        var c = (kc && kc.card) || kc || {};
+        return c.id != null && typeof getTarotCardImage === 'function' ? getTarotCardImage(c) : '';
+      }).filter(Boolean);
+      layers.push({ label: pr[1], cards: names || '\u2014', faces: faces });
     });
     JYShareCard.open('ootk', {
       question: (S.form && S.form.question) || '',

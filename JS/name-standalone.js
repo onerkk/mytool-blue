@@ -1,7 +1,7 @@
 /* 靜月之光 · 姓名書房。獨立輸入、筆畫覆核、六法原生結果、完整提示詞。 */
 (function(root){
   'use strict';
-  var REV='20261217h1d86fa808c',state={mode:'single',step:0,input:{surname:'',given:'',candidates:[],birthDate:'',birthTime:'',timezoneOffset:8,strokeBasis:'kangxi',sancaiProfile:'CDI_125',numericPolicy:'value',purpose:'personal',question:'',baselineName:'',overrides:{}},result:null,active:0},room=null,scene=null,entrance=null,previousOverflow='',busy=false,epoch=0,ready=null,background=[];
+  var REV='20261223h7694a16a6e',state={mode:'single',step:0,input:{surname:'',given:'',candidates:[],birthDate:'',birthTime:'',timezoneOffset:8,strokeBasis:'kangxi',sancaiProfile:'CDI_125',numericPolicy:'value',purpose:'personal',question:'',baselineName:'',overrides:{}},result:null,active:0},room=null,scene=null,entrance=null,previousOverflow='',busy=false,epoch=0,ready=null,background=[];
   var h=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var el=function(id){return room&&room.querySelector('#'+id);};
   function load(file,check){if(check&&check())return Promise.resolve();return new Promise(function(resolve,reject){if(typeof root._jyLazyScript!=='function'){reject(new Error('載入工具尚未完成，請稍後重試。'));return;}root._jyLazyScript(file,function(ok){if(ok&&(!check||check()))resolve();else reject(new Error('姓名學資料載入失敗，請重新整理或檢查網路後重試。'));});});}
@@ -12,7 +12,7 @@
   function stageName(){return state.result?(state.result.names?state.result.names[state.active].name:state.result.name):(state.input.surname+state.input.given)||'名字';}
   function initScene(){
     var host=el('nm-stage');if(!host)return;
-    load('JS/name-scene.js?v='+REV,function(){return !!root.JYNameScene;}).then(function(){if(room&&host.isConnected){if(scene)scene.dispose();scene=root.JYNameScene.mount(host,stageName());}}).catch(function(){/* The illustrated book remains a complete fallback. */});
+    if(root.JYRite&&root.JYRite.has('name')&&root.JYRite.able())try{if(scene)scene.dispose();scene=root.JYRite.name(host,stageName());}catch(_){scene=null;/* 照片底圖仍在，名字以網頁文字顯示。 */}
   }
   function frame(){
     room=document.createElement('section');room.id='nm-room';room.className='nm-room';room.setAttribute('role','dialog');room.setAttribute('aria-modal','true');room.setAttribute('aria-labelledby','nm-room-title');
