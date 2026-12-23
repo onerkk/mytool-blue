@@ -39,7 +39,7 @@ export function realStage(host,kind,o={}){
   scene.environmentIntensity=M.env==null?1:M.env;scene.environmentRotation.y=(M.bay||0)*Math.PI/8;
   let envOk=false;new HDRLoader().load(BASE+'env.hdr?v='+V,t=>{if(dead){t.dispose();return;}t.mapping=T.EquirectangularReflectionMapping;const pm=new T.PMREMGenerator(renderer),e=pm.fromEquirectangular(t);scene.environment=keep(e.texture);t.dispose();pm.dispose();envOk=true;wake();},undefined,()=>{});
   // ── 主燈（投影子）與燭光 ──
-  const K=M.key,key=new T.SpotLight(new T.Color(...K.col),K.power/(4*Math.PI)/(M.u*M.u),0,K.angle||.5,1,2);key.position.set(...K.pos);key.target.position.set(...K.to);key.castShadow=true;key.shadow.mapSize.set(o.shadow||1024,o.shadow||1024);key.shadow.bias=-.0005;key.shadow.normalBias=.012;key.shadow.radius=o.soft||4;key.shadow.camera.near=2;key.shadow.camera.far=30;scene.add(key,key.target);
+  const K=M.key,key=new T.SpotLight(new T.Color(...K.col),K.power/(4*Math.PI)/(M.u*M.u),0,K.angle||.5,1,2);key.position.set(...K.pos);key.target.position.set(...K.to);key.castShadow=true;key.shadow.mapSize.set(o.shadow||1024,o.shadow||1024);key.shadow.bias=-.0005;key.shadow.normalBias=(o.shadow||1024)>1500?.012:.020;key.shadow.radius=o.soft||4;key.shadow.camera.near=2;key.shadow.camera.far=30;scene.add(key,key.target);
   const candles=(M.lights||[]).map(l=>{const p=new T.PointLight(new T.Color(...l.col),l.power/(4*Math.PI)/(M.u*M.u),0,2);p.position.set(...l.pos);p.userData.i=p.intensity;scene.add(p);return p;});
   const shadowMat=keep(new T.ShadowMaterial({opacity:o.shadowOpacity||.62,color:0x04030a})),floor=new T.Mesh(keep(new T.PlaneGeometry(40,40)),shadowMat);floor.rotation.x=-Math.PI/2;floor.position.y=.002;floor.receiveShadow=true;scene.add(floor);
   // ── 底圖 ──
@@ -73,7 +73,7 @@ export function realStage(host,kind,o={}){
   }
   let raf=0,now=0,running=false,slow=0,frames=0,degraded=false;
   function frame(ms){raf=0;if(dead||!running)return;const t=ms/1000,dt=Math.min(.05,Math.max(.001,t-(now||t)));const gap=now?t-now:0;now=t;
-    if(!degraded&&frames<160){frames++;if(frames>30&&gap>.036)slow++;if(frames===160&&slow>70){degraded=true;pr=Math.min(pr,1.15);renderer.setPixelRatio(pr);key.shadow.mapSize.set(512,512);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}resize();}}
+    if(!degraded&&frames<160){frames++;if(frames>30&&gap>.036)slow++;if(frames===160&&slow>70){degraded=true;pr=Math.min(pr,1.15);renderer.setPixelRatio(pr);key.shadow.mapSize.set(512,512);key.shadow.normalBias=.040;key.shadow.bias=-.0012;/* 影子圖變粗，偏移要跟著放大，不然牌面會出現條紋 */if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}resize();}}
     U.uT.value=t;candles.forEach((c,i)=>{c.intensity=c.userData.i*(reduced?1:.9+.1*Math.sin(t*8.7+i*2)+.05*Math.sin(t*21+i));});
     setCamera(dt,t);const more=rafCb?rafCb(t,dt):true;renderer.render(scene,camera);if(more!==false||cur.k<1)raf=requestAnimationFrame(frame);}
   function wake(){if(running&&!raf&&!dead)raf=requestAnimationFrame(frame);}

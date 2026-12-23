@@ -169,7 +169,7 @@ export function create(host,opts){
       const ox=c.x,oz=c.z;c.x=ox;c.z=oz;arcTo(c,ox,c.y+.05,oz+.75,.08,.22);setTimeout(()=>{if(disposed)return;c.delay=0;arcTo(c,s.x,CT/2+.002+(s.cross?CT*1.5:0),s.z,.75,.62);const l=labels.find(x=>x.userData.slot===slot);if(l)l.userData.show=1;},230);return ci;},
     // 翻開：掀起、沿長邊翻面、落下；逆位的牌頭朝使用者
     reveal(slot,url,upright,done){const c=cards.find(x=>x.picked===slot),s=slots[slot]||{};if(!c){if(done)done();return;}
-      const fin=tex=>{if(disposed)return;if(tex){tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());keep(tex);const mats=c.m.material.slice();mats[1]=keep(new T.MeshPhysicalMaterial({map:tex,roughness:.5,metalness:0,clearcoat:.4,clearcoatRoughness:.3}));c.m.material=mats;}
+      const fin=tex=>{if(disposed)return;if(tex){tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());keep(tex);const mats=c.m.material.slice();mats[1]=keep(new T.MeshPhysicalMaterial({map:tex,color:0xcac3ba,roughness:.56,metalness:0,clearcoat:.22,clearcoatRoughness:.35}));c.m.material=mats;}
         const base=CT/2+.002+(s.cross?CT*1.5:0);c.k=7;c.ty=base+.62;setTimeout(()=>{c.trz=Math.PI;c.try_=(s.cross?Math.PI/2:0)+(upright?0:Math.PI);},170);setTimeout(()=>{c.k=10;c.ty=base;revealGlow=1;gold.position.set(c.x,.9,c.z);halo.position.set(c.x,.012,c.z);},560);setTimeout(()=>{if(done)done();},930);};
       if(url)loader.load(url,fin,undefined,()=>fin(null));else fin(null);},
     tilt:stage.tilt,op,

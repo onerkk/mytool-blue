@@ -25,6 +25,7 @@
     /* 實景畫面自己有光影；只在頁首與下半頁文字區壓暗，讓字清楚 */
     '.orc3d-host::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,2,1,.62) 0%,rgba(6,2,1,0) 13%,rgba(6,2,1,0) 40%,rgba(6,2,1,.66) 58%,rgba(6,2,1,.93) 82%)}',
     '.orc3d-host.on{opacity:1}',
+    '.orc-3d .orc-dragon-phase .orc-banner-row-mini{order:1;margin:.2rem auto .5rem}.orc-3d .orc-dragon-phase #orc-throw-label{order:2}.orc-3d .orc-dragon-phase #orc-throw-ui{order:3}',/* 籤號牌放到筊的下方，不蓋住桌上的籤與筊 */
     '.orc3d-canvas{display:block;width:100%;height:100%}',
     /* 立體場景啟用時：原本的平面筊、籤筒、籤隱藏，只留下它們佔的位置當作看場景的窗 */
     '#oracle-screen.orc-3d #orc-jiao-zone{min-height:44vh!important}',
@@ -46,7 +47,7 @@
   function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
   var wrap=null,host=null,scene=null,loading=false,failed=false,lastPhase='',seenLand=null,RITUAL={praying:1,allowAsk:1,allowThrowing:1,throwing:1,shaking:1,rising:1,drawn:1,shengjia:1};
   function webgl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(_){return false;}}
-  var SCENES_V='249cf513f9e7';
+  var SCENES_V='018df5a4ec36';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function load(cb){

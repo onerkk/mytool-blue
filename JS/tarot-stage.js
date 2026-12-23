@@ -44,7 +44,7 @@
   var loading=false,failed=false,origPlay=null,stage=null;
   // 開鑰之法接牌桌：2026-11-12 已用瀏覽器走完（選代表牌→確認朝向→牌桌洗牌切牌→「開始五輪」→原本的五輪畫面出現），啟用。
   var OOTK_ON_TABLE=true;
-  var SCENES_V='249cf513f9e7';
+  var SCENES_V='018df5a4ec36';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function load(){if(window.JYTarotSceneModule||loading||failed||!webgl())return;loading=true;jyScenes(function(ok){loading=false;if(!ok||!window.JYTarotSceneModule)failed=true;});}
@@ -93,7 +93,7 @@
     }
     S.close=close;$('.tar3d-back').addEventListener('click',close);
     var lastStir=0;
-    try{S.scene=window.JYTarotSceneModule.create($('.tar3d-host'),{scene:kit.scene,count:kit.deck,back:kit.back,onPick:onPick,onStir:function(){var t=Date.now();if(t-lastStir>850){lastStir=t;snd('shuffle',.5);}}});
+    try{S.scene=window.JYTarotSceneModule.create($('.tar3d-host'),{scene:kit.scene,count:kit.deck,back:kit.back,onPick:function(p,c){if(!S.auto)onPick(p,c);},onStir:function(){var t=Date.now();if(t-lastStir>850){lastStir=t;snd('shuffle',.5);}}});
       S.scene.onLost(function(){if(S.closed)return;/* 正常收場會釋放 WebGL，不是故障，不要再補播舊過場 */S.closed=true;S.timers.forEach(clearTimeout);try{S.scene.dispose();}catch(_){}if(layer.parentNode)layer.parentNode.removeChild(layer);if(stage===S)stage=null;failed=true;if(S.shuffled&&!kit.preset)return;if(kit.fallback)kit.fallback();});}
     catch(e){S.closed=true;if(layer.parentNode)layer.parentNode.removeChild(layer);return false;}
     stage=S;requestAnimationFrame(function(){layer.classList.add('on');});
@@ -117,7 +117,7 @@
         later(function(){S.busy=false;if(kit.count()>=S.count)revealAll();},kit.preset?(S.count>10?140:380):520);
       },alive);
     }
-    function quick(){if(S.closed)return;button(null);var gap=kit.preset?(S.count>10?230:520):760;(function next(){if(S.closed||kit.count()>=S.count)return;var total=S.scene.remainingCount(),pos=Math.floor(((Date.now()%997)/997)*total);S.busy=false;onPick(pos,null);later(next,gap);})();}
+    function quick(){if(S.closed)return;S.auto=true;button(null);/* 代抽時不再收手點的牌，也要等上一張真的放好，否則兩張會疊在同一格 */var gap=kit.preset?(S.count>10?230:520):760;(function next(){if(S.closed||kit.count()>=S.count)return;if(S.busy)return later(next,90);var total=S.scene.remainingCount(),pos=Math.floor(((Date.now()%997)/997)*total);onPick(pos,null);later(next,gap);})();}
     // 三、翻開
     var revealing=false;
     function revealAll(){if(revealing||S.closed)return;revealing=true;button(null);S.scene.mode('reveal');say('牌陣擺好了。',S.count>10?'整個牌陣翻開。':'照順序，一張一張翻開。');

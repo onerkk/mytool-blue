@@ -29,6 +29,8 @@ for(const k in SM){assert.ok(SM[k].files.A,k+' 主機位');for(const n in SM[k].
 for(const f of ['env.hdr','coin_f.webp','coin_b.webp','coin_fn.webp','coin_bn.webp','coin_top_f.webp','coin_top_b.webp','coin_lay_f.webp','coin_lay_b.webp','share-oracle.webp','share-yarrow.webp'])assert.ok(fs.existsSync(path.join(root,'assets/hall/stage',f)),f);
 // 4c. 收場時主動釋放 WebGL 不算故障：否則雷諾曼、開鑰演完會再補播舊過場
 assert.ok(/webglcontextlost',e=>\{if\(dead\)return;/.test(R('JS/real-stage.mjs')));assert.ok(/onLost\(function\(\)\{if\(S\.closed\)return;/.test(R('JS/tarot-stage.js')));
+// 代抽與手點不能把兩張牌放到同一格
+{const ts=R('JS/tarot-stage.js');assert.ok(/onPick:function\(p,c\)\{if\(!S\.auto\)onPick/.test(ts)&&/if\(S\.busy\)return later\(next,90\)/.test(ts)&&!/S\.busy=false;onPick/.test(ts));}
 // 4d. 開鑰五次操作：牌桌只讀引擎算好的結果；十二宮第一宮在左、第四宮在下、第十宮在上
 const tu=R('JS/tarot_upgrade.js'),ot=tu.slice(tu.indexOf('function runStageOnTable'),tu.indexOf('★ 階段儀式總控'));assert.ok(ot.length>4000);for(const k of ['op.piles','op.activeHouse','op.activeSign','op.activeSephirah','op.countingPath','op.pairs','op.activeCards'])assert.ok(ot.includes(k),k);assert.ok(!/Math\.random|shuffleDeck/.test(ot));
 {const at=i=>{const a=(195+i*30)*Math.PI/180;return [Math.cos(a),.72-1.62*Math.sin(a)];};assert.ok(/ring\(195,HZ\)/.test(ot)&&/from\+i\*30/.test(ot));assert.ok(at(0)[0]<-.9);assert.ok(at(3)[1]>2);assert.ok(at(6)[0]>.9);assert.ok(at(9)[1]<-.7);}

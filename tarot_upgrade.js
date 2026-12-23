@@ -3936,7 +3936,7 @@ enhanceTarot = function(tarot) {
 
     // 頂部標題
     html += '  <div style="font-size:.85rem;color:var(--c-gold);font-weight:700;margin-bottom:.2rem;letter-spacing:2px">✦ 開鑰之法 ✦</div>';
-    html += '  <div style="font-size:.62rem;color:var(--c-text-dim);margin-bottom:.6rem;letter-spacing:3px">OPENING · OF · THE · KEY</div>';
+    html += '  <div class="ootk-head-en" style="font-size:.62rem;color:var(--c-text-dim);margin-bottom:.6rem;letter-spacing:3px">OPENING · OF · THE · KEY</div>';
 
     // 進度點
     html += '  <div class="ootk-progress" id="ootk-dots">';
