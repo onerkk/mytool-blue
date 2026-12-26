@@ -20,7 +20,8 @@ test('Reported chart: year/hour roots reach the classifier; neutral is not silen
   assert.equal(b.strengthAssessment.components.root.allFourBranches,false);assert.equal(b.strengthAssessment.components.root.rootedPillarCount,2);
   assert.equal(b.strengthAssessment.components.root.sittingRoot,false);
   assert.equal(b.isNeutral,true);assert.equal(b.fuyiAssessment.strengthInput,'中和附近');
-  assert.deepEqual(plain(b.wuxingStance.map),{木:'平',火:'平',土:'平',金:'平',水:'平'});
+  // 這個環境沒有載入《子平真詮》取格，只剩強弱分段：自身占 39%，財最好，再扶反而多餘。單純扶抑仍留作對照，全部是平。
+  assert.deepEqual(plain(b.wuxingStance.map),{木:'忌',火:'平',土:'喜',金:'平',水:'忌'});assert.deepEqual(plain(b.fuyiAssessment.ordinaryComparison.map),{木:'平',火:'平',土:'平',金:'平',水:'平'});
   assert.equal(b.strengthPattern.length,0);assert.equal(b.medicineGod,null);
   assert(b.relayGod.evidence.includes('年干癸'));assert(!b.energyFlow.mainFlow.includes('金→水→木'));
   evidence.reported={pillars:b.pillars,strength:b.strengthAssessment,fuyi:b.fuyiAssessment,seasonal:b.seasonalAssessment,structure:b.zhengGe,huaqi:b.huaQiAssessments};

@@ -32,14 +32,17 @@ assert.ok(block(single, '原句子題核對').includes('我的 Etsy 副業什麼
 assert.ok(block(single, '原句子題核對').includes('每月淨賺達到10萬'));
 
 const transfer = '我該留在原部門還是申請轉調？';
-const relevant = { bazi: /月柱天干 庚正官/, ziwei: /官祿.*天相/, astro: /10宮.*宮主金星/, vedic: /10宮.*水星掌7、10宮/ };
+const relevant = {  astro: /10宮.*宮主金星/, vedic: /10宮.*水星掌7、10宮/ };
 for (const [method, expected] of Object.entries(relevant)) {
   const body = packet.build(method, fixtures.charts[method], transfer);
   assert.match(block(body, '原題對應的本命依據'), expected);
   assert.ok(!body.includes('【行業取象表'), method);
 }
-assert.notEqual(block(packet.build('bazi', fixtures.bb, transfer), '原題對應的本命依據'),
-  block(packet.build('bazi', fixtures.b, transfer), '原題對應的本命依據'));
+// 八字、紫微的本命依據寫在起斷段，不再另抄一塊。
+const start = (method, chart) => packet.build(method, chart, transfer).split('【本題起斷（')[1].split('【資料結束】')[0];
+assert.match(start('bazi', fixtures.charts.bazi), /跟這一題有關的星（工作）｜官殺[^；]*透在月干正官/);
+assert.match(start('ziwei', fixtures.charts.ziwei), /跟這一題有關的宮位（工作）｜官祿宮（巳）天相/);
+assert.notEqual(start('bazi', fixtures.bb), start('bazi', fixtures.b));
 for (const [question, expected, excluded] of [[transfer, 10, 7], ['我的子女緣如何？', 7, 10]]) {
   const body = packet.build('vedic', fixtures.v, question);
   const declared = packet.get(body).readingData.sections.find(s => s.label === '分盤分析範圍').data.detailedDivisions;

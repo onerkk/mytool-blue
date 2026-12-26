@@ -45,7 +45,7 @@ test('ming-gong zhongqi now follows the calendar engine and keeps the fallback-t
 test('neutral charts carry an explicit, reasoned lean and monthly rows carry ten gods',()=>{
   const b=c.computeBazi(1983,8,25,14,55,'male',{timezoneOffset:8});c.enhanceBazi(b);
   assert.equal(b.isNeutral,true);assert.equal(b.strengthAssessment.lean.direction,'中和偏弱');assert(b.strengthAssessment.lean.basis.some(x=>x.startsWith('失令')));
-  assert.deepEqual(JSON.parse(JSON.stringify(b.wuxingStance.map)),{木:'平',火:'平',土:'平',金:'平',水:'平'});
+  assert.deepEqual(JSON.parse(JSON.stringify(b.wuxingStance.map)),{木:'平',火:'平',土:'喜',金:'平',水:'平'});assert.equal(b.fuyiAssessment.luckRule.rule.name,'正官佩印');assert.equal(b.fuyiAssessment.luckRule.borderline.length,2);
   const strong=c.computeBazi(1990,5,15,14,30,'male',{timezoneOffset:8});assert.equal(strong.strengthAssessment.lean,null);
   assert.equal(b.liuYue[0].god,'正官');assert.equal(b.liuYue[0].zGod,'劫財');
 });

@@ -3,8 +3,8 @@ const {assert,c,chart,P,W}=require("./chart-fixture140.cjs");
 const readings=require('./fixtures/readings138.cjs');
 // Assert actual opening evidence, separately from the interpretation instructions.
 const evidence={
- bazi:[/^工作與責任/,/^財務與資源/,/^伴侶與相處/],
- ziwei:[/^田宅/,/^父母/,/^官祿/],
+ bazi:[/^跟這一題有關的星（工作）/,/^跟這一題有關的星（錢財）/,/^跟這一題有關的星（感情）/],
+ ziwei:[/^跟這一題有關的宮位（[^）]+）｜田宅宮|^旁邊要一起看的｜田宅宮/,/^跟這一題有關的宮位（[^）]+）｜父母宮/,/^跟這一題有關的宮位（[^）]+）｜官祿宮/],
  astro:[/7宮/,/10宮/,/9宮/],
  vedic:[/D24・/,/D2・/,/^7宮/],
  liuyao:[/妻財/,/父母/,/官鬼/],

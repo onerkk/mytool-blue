@@ -16,8 +16,6 @@ function visit(method,question=q,chart=x.charts[method],options={}){
   return {body,line:body.split('\n').find(row=>row.includes('本盤取捨｜'))||''};
 }
 for(const [method,expect] of Object.entries({
-  bazi:/乙日主逢申月.*庚（正官）在月柱透出.*日支酉/,
-  ziwei:/夫妻宮的武曲、破軍.*官祿宮的天相.*破軍化祿和陀羅/,
   astro:/第7宮主月亮落第3宮/,
   vedic:/第7宮主水星落第10宮/,
   compat:/日主間木剋土.*甲方年支與乙方日支的六合、相破只涉及一方日支/,
@@ -27,12 +25,16 @@ for(const [method,expect] of Object.entries({
   assert.match(line,expect,method+' '+line);
   assert.match(line,/不代答|不能代替任何一方表態|分數不衡量對方意願/,method);
   assert.doesNotMatch(body,/〔核准〕|口頭答應與正式核准/);
-  if(method==='ziwei')assert.match(body,/田宅/);
   if(method==='astro'||method==='vedic')assert.match(body,/4宮 · /);
 }
+// 八字、紫微改成一段一件事：對方的意思不能從本人的盤替他說，要另起一行講明。
+for(const [method,expects] of Object.entries({bazi:[/跟這一題有關的星（感情）｜財星（另一半那顆星）[^\n]*夫妻宮是日支酉/],ziwei:[/跟這一題有關的宮位（感情）｜夫妻宮（亥）武曲[^\n]*破軍[^\n]*陀羅/,/旁邊要一起看的｜田宅宮/]})){
+  const {body}=visit(method);for(const expect of expects)assert.match(body,expect,method);
+  assert.match(body,/對方那一邊｜[^\n]*不能代替對方表態/,method);assert.doesNotMatch(body,/〔核准〕|口頭答應與正式核准/);
+}
 const work='我會升遷嗎？';
-assert.match(visit('bazi',work).line,/職責加重/);
-assert.match(visit('ziwei',work).line,/官祿宮的天相/);
+assert.match(visit('bazi',work).body,/問工作要分清責任變重和真的拿到職位/);assert.doesNotMatch(visit('bazi',work).body,/對方那一邊｜/);
+assert.match(visit('ziwei',work).body,/跟這一題有關的宮位（工作）｜官祿宮（巳）天相/);
 for(const m of ['astro','vedic'])assert.match(visit(m,work).line,/第10宮主/);
 assert.equal(visit('bazi',q,x.b,{unknown:true}).line,'');
 assert.equal(visit('astro',q,c.JYWestern.compute({...x.input,unknownTime:true})).line,'');

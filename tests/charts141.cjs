@@ -26,32 +26,33 @@ for (const m of branches) for (const y of branches) {
   assert.equal(r.xing,edges.includes(m+y)||edges.includes(y+m),m+y);
 }
 const annual = P.build('bazi',b,question);
-for (const needle of ['工作與責任','合作與人際','合去與成化尚待判斷','2027/丙辰/丁未']) assert.ok(annual.includes(needle),needle);
-assert.doesNotMatch(annual,/【流月（2026年/);
-assert.match(P.build('bazi',b,'今年每月財運如何？'),/【流月（2026年/);
+for (const needle of ['官殺（工作、職位、壓力）','庚乙相合（貼著）','2027丁未（','丙辰，2019-05']) assert.ok(annual.includes(needle),needle);
+assert.match(P.build('bazi',b,'今年每月財運如何？'),/往後十二個月（節氣換月，日期是起點）｜9\/[78] /);
+assert.doesNotMatch(P.build('bazi',b,'我這輩子適合做生意嗎？'),/往後十二個月/);
 const partial = P.build('bazi',b,'我沒時辰，可以看我的工作嗎？',{unknown:true});
-assert.match(partial,/三柱參考/);
+assert.match(partial,/時辰未知能看到哪裡/);assert.match(partial,/只排年、月、日三柱/);assert.doesNotMatch(partial,/時柱 [甲乙丙丁戊己庚辛壬癸]/);
 assert.doesNotMatch(partial,/出生時刻：|人元司令：|時柱\/|1983-08-25T06:55/);
 function elapsed(date) {
   const chart = cast(1983,8,25,14,55,'male',date+'T04:00:00Z');
-  const line = P.build('bazi',chart,'之前的大運如何？').split('\n').find(x=>x.startsWith('走過的大運（含現行）：'));
+  const line = P.build('bazi',chart,'之前的大運如何？').split('\n').find(x=>x.startsWith('現在這步大運｜'));
   assert.ok(line);
   return line;
 }
-assert.doesNotMatch(elapsed('2029-01-15'),/乙卯：天干/);
-assert.match(elapsed('2029-06-01'),/乙卯：天干/);
+// 交運日前後要換到正確的那一步大運。
+assert.match(elapsed('2029-01-15'),/^現在這步大運｜丙辰/);
+assert.match(elapsed('2029-06-01'),/^現在這步大運｜乙卯/);
 
 function ziwei(algorithm) {
   return c.computeZiwei(1983,8,25,14,'male',{minute:55,referenceDate:instant,algorithm});
 }
 const z = ziwei('default'), work = P.build('ziwei',z,question);
-assert.match(work,/本命官祿宮在巳（天相）；當前大限官祿宮在丑，疊本命命宮（天府）；當年官祿宮在戌，疊本命子女宮（天同），此層天同化祿；2027年官祿宮在亥，疊本命夫妻宮（武曲、破軍）/);
-assert.match(work,/本命交友宮在午/);
-assert.match(work,/本盤採用預設法/);
-assert.match(P.build('ziwei',ziwei('zhongzhou'),question),/本盤採用中州法/);
+assert.match(work,/官祿宮（巳）天相/);assert.match(work,/這十年的官祿宮走到本命命宮的位置，天府/);assert.match(work,/2026丙午（[^）]+）流年官祿宮走到本命子女宮，天同[^\n]*天同化祿進流年官祿宮/);assert.match(work,/2027丁未（[^）]+）流年官祿宮走到本命夫妻宮，武曲[^、]*、破軍/);
+assert.match(work,/旁邊要一起看的｜交友宮（午）/);
+assert.doesNotMatch(work,/中州派/);
+assert.match(P.build('ziwei',ziwei('zhongzhou'),question),/安星用中州派/);
 const home = P.build('ziwei',z,'搬去外縣市定居會比較順嗎？');
-assert.match(home,/本命田宅宮在/);
-assert.match(home,/本命遷移宮在/);
+assert.match(home,/旁邊要一起看的｜田宅宮（/);
+assert.match(home,/跟這一題有關的宮位（搬遷和安家）｜遷移宮（/);
 
 const u = {...b,birthTimeUnknown:true};
 assert.equal(core.verifiedBirthFacts(u).pillars.length,3);

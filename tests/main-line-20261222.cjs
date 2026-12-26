@@ -11,27 +11,28 @@ const love='我今年三十一了還單身，什麼時候會遇到對的人？',
 let checked=0;
 for(let i=0;i<50;i++){
   const sex=i%2?'male':'female',b=c.computeBazi(1955+rnd(50),1+rnd(12),1+rnd(28),rnd(24),rnd(60),sex,o);c.enhanceBazi(b);
-  const body=cut(P.build('bazi',b,love)),luck=b.dayun.find(d=>d.isCurrent),run=line(body,'走到哪步運'),years=line(body,'往後幾年');
-  assert(line(body,'題目落點').includes(sex==='female'?'官殺':'財星')&&!new RegExp(sex==='female'?'財星':'官殺(?!看)').test(line(body,'題目落點').split('夫妻宮')[0]),'伴侶星取錯 '+sex);
-  if(luck&&luck.gz!=='小運'){assert(run.includes(luck.gz+'（天干'+luck.god+'、地支'+luck.zGod+'）'),run+' ≠ '+luck.god+luck.zGod);checked++;}
-  const day=b.pillars.day.zhi,rows=[...years.matchAll(/(20\d\d)(..)：([^，；。]+)(?:，([^；。]+))?/g)];assert.equal(rows.length,8,years);
-  for(const [,y,gz,,hit=''] of rows){
+  const body=cut(P.build('bazi',b,love)),luck=b.dayun.find(d=>d.isCurrent),run=line(body,'現在這步大運'),years=body.slice(body.indexOf('往後幾年')).split('\n引動較集中')[0],star=line(body,'跟這一題有關的星（感情）');
+  assert(star.includes(sex==='female'?'官殺（另一半那顆星）':'財星（另一半那顆星）'),'伴侶星取錯 '+sex);
+  if(luck&&luck.gz!=='小運'){assert(run.startsWith('現在這步大運｜'+luck.gz+'，')&&run.includes('天干'+luck.god)&&run.includes('地支'+luck.zGod),run+' ≠ '+luck.god+luck.zGod);checked++;}
+  const day=b.pillars.day.zhi,rows=[...years.matchAll(/(20\d\d)(..)（(?:順|偏順|平平|偏吃力|吃力)）([^\n]*)/g)];assert.equal(rows.length,8,years);
+  for(const [,y,gz,hit] of rows){
     assert.equal(gz,G[(y-4)%10]+Z[(y-4)%12]);
     assert.equal(hit.includes('六合夫妻宮'),HE[day]===gz[1]);assert.equal(hit.includes('六沖夫妻宮'),CHONG[day]===gz[1]);
     assert.equal(hit.includes('紅鸞'),LUAN[b.pillars.year.zhi]===gz[1]);checked+=4;
   }
   // 引擎自己的流年表：十神要一致
-  const own=luck?.liuNian?.find(x=>Number(x.year)===2026);if(own?.god){assert(years.includes('2026丙午：'+own.god+'、'),years+' '+own.god);checked++;}
+  const own=luck?.liuNian?.find(x=>Number(x.year)===2026);if(own?.god){assert(new RegExp('2026丙午（[^）]+）(?:天干)?'+own.god).test(years),years+' '+own.god);checked++;}
   const m=cut(P.build('bazi',b,money)),v=cut(P.build('bazi',b,side));
-  assert.notEqual(line(m,'題目落點'),line(v,'題目落點'));assert(line(m,'全盤主軸')&&line(m,'全盤主軸')===line(v,'全盤主軸'),'同一張盤的底子不能換題就變');
+  assert.notEqual(line(m,'跟這一題有關的星'),line(v,'跟這一題有關的星'));assert(line(m,'他這個人的底子')&&line(m,'他這個人的底子')===line(v,'他這個人的底子'),'同一張盤的底子不能換題就變');
 }
 for(let i=0;i<24;i++){
   const y=1955+rnd(50),mo=1+rnd(12),d=1+rnd(28),h=rnd(24),z=c.computeZiwei(y,mo,d,h,i%2?'male':'female',{minute:10,referenceDate:ref});
-  const body=cut(P.build('ziwei',z,love)),years=line(body,'往後幾年'),sp=z.palaces.find(p=>/^夫妻/.test(p.name));
-  assert(line(body,'題目落點').includes('夫妻宮（'+sp.branch+'）'));
-  for(const [,yr,own] of years.matchAll(/(20\d\d)..：流年夫妻宮落本命([^宮]+)宮/g)){
-    const at=Z[(Z.indexOf(Z[(yr-4)%12])+10)%12];assert(new RegExp('^'+own).test(z.palaces.find(p=>p.branch===at).name),yr+' '+own+' '+at);checked++;
+  const body=cut(P.build('ziwei',z,love)),years=body.slice(body.indexOf('往後幾年')),sp=z.palaces.find(p=>/^夫妻/.test(p.name));
+  assert(line(body,'跟這一題有關的宮位（感情）').includes('夫妻宮（'+sp.branch+'）'));let rows=0;
+  for(const [,yr,own] of years.matchAll(/(20\d\d)..（[^）]+）流年夫妻宮走到本命([^，]+)宮，/g)){
+    const at=Z[(Z.indexOf(Z[(yr-4)%12])+10)%12];assert(new RegExp('^'+own).test(z.palaces.find(p=>p.branch===at).name),yr+' '+own+' '+at);checked++;rows++;
   }
+  assert(rows>=1,years);
 }
 for(let i=0;i<16;i++){
   const t=new Date(Date.UTC(1955+rnd(50),rnd(12),1+rnd(28),rnd(24),rnd(60))),l=new Date(+t+288e5).toISOString();
@@ -42,5 +43,5 @@ for(let i=0;i<16;i++){
   const pf=w.profection;assert(line(wb,'走到哪步運').includes('滿'+pf.age+'歲）小限第'+pf.house+'宮'),line(wb,'走到哪步運')+pf.house);
   assert(line(wb,'往後幾年'));checked+=4;
 }
-for(const [q,n] of [[love,4],['我今年會升遷嗎',1]]){const b=c.computeBazi(1990,5,5,5,5,'male',o);c.enhanceBazi(b);const t=P.build('bazi',b,q).split('【所問流年')[1].split('\n\n')[0];assert(t.split('\n').filter(x=>/^20\d\d\//.test(x)).length>=n,q);}
+for(const [q,n] of [[love,8],['我今年會升遷嗎',3]]){const b=c.computeBazi(1990,5,5,5,5,'male',o);c.enhanceBazi(b);const t=cut(P.build('bazi',b,q));assert.equal((t.slice(t.indexOf('往後幾年')).match(/20\d\d[甲乙丙丁戊己庚辛壬癸]./g)||[]).length,n,q);}
 console.log('主判線核對 '+checked+' 處，全部一致');
