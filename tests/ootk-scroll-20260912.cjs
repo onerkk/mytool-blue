@@ -5,7 +5,7 @@ const {tarotFixture,load}=require('./ritual-lifecycle-20260911.cjs');
 function setup(){
  const e=tarotFixture();load(e,'ritual-story');e.ctx.goStep=()=>{};e.ctx.console={log(){},warn(){},error(){}};
  e.doc.body.style.overflow='auto';e.ctx.startOOTK();
- e.doc.querySelector('.ootk-manual-sig').click();e.doc.querySelector('#ootk-confirm').click();
+ e.doc.querySelector('.ootk-manual-sig').click();e.doc.querySelector('#ootk-advanced').click();
  for(const [name,value] of Object.entries({direction:'left',pile:'water','house-primary':'7','house-cognate':'',sign:'6',seph:'6'}))e.doc.querySelector('#ootk-bind-'+name).value=value;
  return e;
 }

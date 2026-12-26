@@ -1,10 +1,17 @@
 # 進度檔（每次接手先讀這份，不用重新調查）
 
-目標：十五種方法的引擎都算對 → 解讀正確深入 → 口吻像命理師 → 推上 main 即上線（GitHub Pages，無 workflow）。
+目標：十五種方法的引擎都算對 → 解讀正確深入 → 口吻像命理師 → 推上 **master** 即上線（Cloudflare Pages 部署到 jingyue.uk，約 30 秒；不要推 main。GitHub Pages 的失敗通知可忽略）。
 
 ## 做法
 每個引擎用「與本站程式無關的獨立來源」大量隨機對盤，有差異才改引擎；對盤腳本留在 tests/crosscheck/。
 執行前：`mkdir -p /tmp/ref && cd /tmp/ref && npm init -y && npm i iztro astronomy-engine`（不裝進專案）。
+
+## 2026-12-26 第一段：題目分析與當下起卦類提示詞重寫
+- 題目分析：`JS/question-model.js`（字元 n-gram 線性模型，訓練檔 tools/question-model/）＋規則保底。自出題盲測 120 題：主題 119 對、問法 117 對。分法與牌陣在 `JS/shared/question-planner.js`，回歸題庫 tests/question-method-20261226.cjs（289 項）。
+- 提示詞：去掉頁首「一次貼上・完整…」，從【原問題】開始；每個事實只寫一次；不放網址（賣場除外）、版本戳記、世界時。六爻、六壬、梅花、易經、塔羅、雷諾曼、籤詩、開鑰已改寫，字數約 8k→3–4.5k。
+- 文獻：易經 64 卦逐字對《周易》改 12 處；六爻依《增刪卜易》專章；六壬依《大全》逐類；塔羅對偉特 1910 原書；開鑰對 Regardie《The Golden Dawn》全文；籤詩 60 首對廟方頁面並補 18 項解曰。
+- 開鑰引擎錯誤：宮廷牌朝向表原抄偉特原圖，和本站牌圖有 8 張不合，已逐張看圖重訂；換牌面時一定要重看。方向自動帶入，選牌一步開始。
+- 工具：每段結束前跑 `node scripts/stamp-asset-versions.cjs`；JS/prompt-single-paste.js 改完要跑 `scripts/sync-recommendation-guides.cjs` 才會嵌進 prompt-packet／prompt-brief。
 
 ## 引擎對盤狀態
 | 引擎 | 獨立來源 | 結果 | 日期 |
