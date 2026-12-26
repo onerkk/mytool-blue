@@ -64,11 +64,12 @@ group('凱爾特十字保留全部十位、希望與結果、RWS 方向與並列
   assert.match(end.detail,/星星（逆位）/);assert.match(hope.reading,/擔心/);
   // Keep the two equal counts. Waite's result position is not a rule for
   // converting air to metal or choosing an accessory.
-  assert.match(body,/權杖\(火\)2 聖杯\(水\)5 寶劍\(風\)1 錢幣\(土\)1/);
+  assert.match(body,/小牌集中在聖杯（感情）/);
+  for(const [i,label] of positions.entries())assert.equal(body.split((i+1)+' '+label+'｜').length,2,label+' 只寫一次');
   assert.doesNotMatch(body,/按本站規則取金|缺風補金/);
   assert.match(body,/逆位8張/);
   const opening=api.get(body).projection.referenceSections.find(s=>s.label.includes('本題起斷')).value;
-  assert.match(opening,/^第10位・最終將至｜星星（逆位）/);assert.match(opening,/第6位・短期走向｜金幣皇后（逆位）/);assert.doesNotMatch(opening,/第9位/);
+  assert.match(opening,/第10位「最終將至」的星星逆位/);assert.match(opening,/第6位金幣皇后逆位/);assert.doesNotMatch(opening,/第9位/);
 });
 
 group('三爻變依實際主參兩卦畫線，梅花標出本次動爻，六壬保留三傳順序',()=>{

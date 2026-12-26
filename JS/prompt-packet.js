@@ -457,7 +457,11 @@ function isFinancialAmountQuestion(question) {
   const bytes=x=>typeof TextEncoder==='function'?new TextEncoder().encode(String(x)).length:unescape(encodeURIComponent(String(x))).length;
   const json=x=>JSON.stringify(x,(_,v)=>typeof v==='number'?num(v):v);
   function txt(v){if(v==null)return '未定';if(v===true)return '是';if(v===false)return '否';if(typeof v==='number')return String(num(v));if(typeof v==='string')return v;if(Array.isArray(v))return v.map(txt).join('、');return typeof readable==='function'?'（'+readable(v,2)+'）':json(v);}
-  function stamp(x){if(x==null)return '未定';const d=new Date(x);return Number.isFinite(+d)?d.toISOString().replace(/\.\d{3}Z$/,'Z'):String(x);}
+  // 時間一律換成使用者看得懂的當地時間（預設台灣）。先前印世界時，還要 AI 自己加八小時，跨日就容易講錯一天。
+  let zone=8;
+  const zoneName=()=>zone===8?'台灣時間':'UTC'+(zone<0?'':'+')+zone+' 當地時間';
+  function setZone(chart){const c=chart&&(chart.liurenData||chart.liuyaoData||chart)||{},z=Number(c.calendar?.timezoneOffset??c.time?.timezoneOffset??c.input?.timezoneOffset??NaN);zone=Number.isFinite(z)&&Math.abs(z)<=14?z:8;}
+  function stamp(x){if(x==null)return '未定';const d=new Date(x);return Number.isFinite(+d)?new Date(+d+zone*36e5).toISOString().slice(0,16).replace('T',' '):String(x);}
   const interval=x=>x?stamp(x.start??x.startsAt)+'→'+stamp(x.endExclusive??x.end??x.endsAt):'未定';
   const state=x=>x==null?'?':x?1:0;
   const hasData=x=>x!==null&&x!==undefined&&x!==''&&(!Array.isArray(x)||x.length>0)&&(!(typeof x==='object'&&!Array.isArray(x))||Object.keys(x).length>0);
@@ -474,7 +478,7 @@ function isFinancialAmountQuestion(question) {
     name:'依你要怎麼用這個名字起斷。問好不好念，先念出全名，分清本人填的讀音和字典候選讀音。多音字未定就分情況說，聲調起伏無法證明別人會不會念錯。問書寫看現代字表與辨識，問寓意看具體用字。比較時沿用同一筆畫規則，先說哪個更合本題、換來什麼代價；候選中較合用，未必值得取代原名。只解釋會改變取捨的部分。問數理才細看五格與三才，人格是姓末字與名首字的接合，外格看對外、總格看整體；同姓不靠天格分高下。兩套筆畫結論若不同，指出哪個字改了哪一格。姓名卦、五格和三才同源，不重複投票。生肖與八字只讀已算部分，字根只供聯想。不能從名字斷健康、心意、發生日期或保證改運。',
     compat:'依兩張八字各自的日主、月令、日支與本題角色看相處。先看日支彼此，再分辨哪個作用只牽動一方的年月時柱。甲看乙與乙看甲各用自己的日主取十神。回到本題，說清一方的做法可能如何被另一方接住，在哪裡容易卡住。跨盤合沖是相處線索，不能把兩張盤合成一局，或由相生相剋指定誰付出、誰控制、誰是命定配偶。問何時才比較兩人都有資料的共同時段，不預設承諾或婚期。',
     personality:'依靜月自訂的五軸模型挑一條和原題最近的線索，說清該軸採用哪項輸入，哪些訊號讓你這麼看。用一個可由本人核對的具體情境，說明同一做法何時有幫助、何時會吃力。兩邊持平或待核對，就說明兩種可能，不用類型代碼硬選一邊。這份生辰分類沒有心理量表的測量效度。',
-    tarot:'依偉特（RWS）本次正逆位和已列牌義，先辨哪個位置能回答原題。逆位已按該版取義，不再翻轉一次。沿著相連牌位把局面說清楚，指出最能改變走向的阻力或助力。舊書中的人物外貌、性別、道德評語或極端字眼不直接套給本人與他人。宮廷牌先看扮演的角色。時間只依已指定的時間位與單位。花色分布不決定成敗。',
+    tarot:'依偉特（RWS）牌和本次牌陣的位置取義。先看位置再看牌：位置問什麼，那張牌就只回答什麼。每張牌有原典和今用兩種講法，方向一樣就合成一句；方向相反時，看這個位置和前後的牌，挑講得通的那一個講，不要兩個都講。逆位的意思已經寫好，不再翻轉一次。牌名後面的順或難，是這張牌本身的方向；好牌落在卡住的位置，多半是太過頭或用錯地方。先講結果位，再用前面的牌說明怎麼走到那裡，最後落到他能做的那一張。人物牌先看他扮演的角色，不硬指年齡、性別和外貌。時間只照牌位寫明的期限講。',
     lenormand:'依本次小雷諾曼牌陣，把實際相鄰的牌連成一句話，交代後一張如何改變前一張，回到提問者想知道的結果。代表牌要有事前指定。主題牌須本次抽到且符合語境，如心談好感，戒指談約定，信談通知，三者不能互相替代。主題牌未抽到就回到實際牌路。蛇與狐狸不單憑圖案指控背叛或詐騙。只有大牌陣論落宮，鏡像與騎士步只補充近鄰，距離沒有固定時間單位。',
     ootk:'依本次金色黎明開鑰版本，代表牌落點說明所處領域，計數讀事情怎麼走，配對補充轉折。實際相鄰的牌才增強或牽制本義，兩側抵銷就回到該牌本義。倒置只影響面向，不讀偉特逆位。從第一輪的當下處境看後續怎麼發展，第四輪牌環看收束前的轉折，不換算日期。第五輪有效時合看整條路徑與配對來答結果，不能只抓最後一張。停下或待確認的部分說清楚，無須逐輪報數。',
     mathers:'依 Mathers《The Tarot》(1888) 原書推演：依該書的發牌與配對程序（第一法馬蹄依 A、C、E 組讀組內故事與首尾配對；第三法 66 張依大圓與代表牌），每張牌依本次正逆位取原書牌義，把組內與配對串成完整敘事，判吉凶、程度與建議。',
@@ -846,6 +850,81 @@ function isFinancialAmountQuestion(question) {
         rows.push('往後幾年（年度小限碰到這一題的年份）｜'+(hit.length?hit.map(x=>x.text+(x.n===h?'，正好走到這一宮':'，年主就是這一宮的宮主')).join('；')+'。'+TIMING_NOTE:'這幾年的小限都沒有直接碰到'+(later?'，下一次是'+later.text:'')+'。小限只是其中一層，要和資料裡的行運、次限合看，不能只憑這一層說沒有。')+(past?'剛過去的一次是'+past.text+'，可以拿來讓他對照。':''));}}
     return rows;
   }
+  /* 2026-12-26 塔羅資料改寫：每張牌只寫一次。
+     原本同一張牌在牌序、牌義、結構、起斷四個地方各出現一次，佔掉一半額度，也看不出該聽哪一段。
+     原典＝偉特《塔羅圖解》（1910）原文；今用＝現在占卜師通行、配合這一類題目的講法，和使用者在畫面上看到的同一套。 */
+  const TONE_WORD={'-2':'很難','-1':'偏難','0':'兩面都有','1':'偏順','2':'很順'};
+  // 原書裡指膚色、性別、婚嫁身分的字句，對現在的人沒有用，也容易被直接套到人身上，送出前拿掉。
+  function trimOld(x){return String(x||'').replace(/（男問[^）]*）/g,'').replace(/；對男性是[^；]*$/,'').replace(/（有時即主持婚禮的神父）/,'').replace(/膚色(?:深|較深|白皙)的?(?:、友善)?的?(?=(?:青年|女子|男子|男人|婦人))/g,'').replace(/、鄉間女子|、鄉間人|、通常已婚|、貞潔/g,'').replace(/（Waite[^）]*）/g,'').replace(/^[、；，\s]+/,'');}
+  function tarotPlan(c){return c.methodPlan||c.tarotData?.methodPlan||null;}
+  function tarotPlain(ctx,d,c){
+    const R=A(d.records),plan=tarotPlan(c),slots=A(plan?.slots),add=ctx.add,gd=d.sourceProfile==='gd_book_t';
+    const cn=['三','四','五','六','七'],id=String(plan?.id||c.spreadType||c.tarotData?.spreadType||'');
+    add('牌陣',(plan?.label||c.tarotData?.spreadZh||'自訂牌陣')+'，'+R.length+'張。'+(gd?'依金色黎明《Book T》讀牌，不分正逆，看兩側的牌是幫它還是壓它。':d.sourceProfile==='rws_reversals'?'偉特牌，照正逆位讀。':'牌義版本未記錄，只照牌位和牌名讀，不硬套正逆義。')+(d.commonContext?'共同背景：'+(typeof d.commonContext==='string'?d.commonContext:JSON.stringify(d.commonContext)):''));
+    const label=(r,i)=>slots[i]?.label||r.position||('第'+(i+1)+'張'),bind=i=>slots[i]?.binding||R[i]?.binding||{};
+    const cards=R.map((r,i)=>{
+      const b=bind(i),extra=[b.entity&&!label(r,i).includes(b.entity)?b.entity:'',b.scope&&!/^(?:目前|現在|未來|近期|短期|長期|過去|期限終點)$/.test(b.scope)&&!label(r,i).includes(b.scope)?b.scope:''].filter(Boolean).join('，');
+      const head=(i+1)+' '+label(r,i)+(extra?'（'+extra+'）':'')+'｜'+r.name+(gd?'':'・'+r.direction)+(r.tone==null?'':'〔'+(r.split?'兩種講法方向相反':TONE_WORD[r.tone])+'〕');
+      const old=trimOld(r.meaningTopic==='偉特原義'||gd?r.meaning:''),now=r.modern&&r.modern!==r.meaning?r.modern:(!old?r.meaning:'');
+      return head+'　'+[old?(gd?'本義：':'原典：')+old:'',now?'今用'+(r.modernTopic&&!/一般/.test(r.modernTopic)?'（'+r.modernTopic+'）':'')+'：'+now:''].filter(Boolean).map(x=>x.replace(/[。；]?$/,'。')).join('');
+    }).join('\n');
+    add('每個位置的牌（位置｜牌〔這張牌本身的方向〕　原典＝偉特原書，今用＝現在通行的講法）'.replace(gd?'原典＝偉特原書，今用＝現在通行的講法':'','').replace('〔這張牌本身的方向〕　',gd?'':'〔這張牌本身的方向〕　'),cards);
+    const SU=[['wand','權杖','行動'],['cup','聖杯','感情'],['sword','寶劍','想法和壓力'],['pent','錢幣','錢和實際的事']],majors=R.filter(r=>r.suit==='major'),rev=R.filter(r=>r.direction==='逆位'),at=ix=>A(ix).map(i=>i+'').join('、');
+    const whole=[];
+    if(R.length>=3)whole.push('大牌'+majors.length+'張、小牌'+(R.length-majors.length)+'張'+(majors.length*2>R.length?'（大牌多，這件事的分量重，不是小波折）':!majors.length?'（沒有大牌，還在日常細節裡，調得動）':''));
+    if(R.length>=5){const have=SU.map(([k,n,w])=>[n,w,R.filter(r=>r.suit===k).length]),top=have.slice().sort((a,b)=>b[2]-a[2])[0],miss=have.filter(x=>!x[2]);if(top[2]>=2&&top[2]*2>=R.length-majors.length)whole.push('小牌集中在'+top[0]+'（'+top[1]+'）');if(miss.length&&miss.length<4&&R.length-majors.length>=3)whole.push('沒有'+miss.map(x=>x[0]).join('、')+'（'+miss.map(x=>x[1]).join('、')+'這一塊沒有出現）');}
+    if(!gd&&rev.length&&R.length>=3)whole.push('逆位'+rev.length+'張');
+    if(A(d.courtPositions).length)whole.push('人物牌在第'+at(d.courtPositions)+'位（先看他扮演的角色，不硬指是誰、幾歲）');
+    if(A(d.rankEchoes).length)whole.push('重複的數字：'+d.rankEchoes.map(x=>(({ace:'王牌',page:'侍者',knight:'騎士',queen:'皇后',king:'國王'})[x.rank]||x.rank)+'在第'+at(x.positions)+'位').join('、')+'（同一個課題出現不只一次）');
+    if(whole.length)add('整組看（只作背景，不拿張數斷成敗）',whole.join('；')+'。');
+    if(gd&&A(d.flanks).length)add('左右兩張牌怎麼影響它（左／中／右）',d.flanks.map(f=>f.positions.map(i=>i+' '+(R[i-1]?.name||'')).join('／')+'：'+f.effect).join('。'));
+    // 牌位之間的關係來自牌陣本身的登記，不靠位置名稱猜。
+    const NOTE={celtic_cross:['核心被什麼壓著','根基→核心→最好能走到哪，由底到頂','過去→核心→接下來，時間的流向','本人、環境、希望或恐懼、結果，由下往上收成結論','希望或恐懼對著結果看：想的和會發生的是不是同一件'],cross:['核心被阻礙牽制','過去到未來','建議要對著阻礙講'],five_card:['為什麼會卡','怎麼解開'],three_card:['來由、現在、走向'],timeline:['由前到後五段，中間是轉折'],relationship:['你、對方、兩人之間','卡住的地方怎麼影響兩人','怎麼解開'],horseshoe:['由過去走到結果'],either_or:[]}[id]||[];
+    const deps=A(plan?.dependencies).filter(g=>g.length>1);
+    if(deps.length&&id!=='either_or'&&R.length<=15)add('牌和牌怎麼接（號碼是牌位）',deps.map((g,k)=>g.map(i=>i+1).join('→')+(NOTE[k]?'：'+NOTE[k]:'')).join('；')+'。');
+  }
+  // 整體傾向：由結果位、助力位和卡住的地方推出來；沒有結果位的牌陣就不斷成敗。
+  function tarotMain(d,c,question,profile){
+    const R=A(d.records),plan=tarotPlan(c),slots=A(plan?.slots),id=String(plan?.id||'');if(!R.length||R.some(r=>r.tone==null)||profile?.facets?.clinical)return [];
+    const auth=i=>String(slots[i]?.authority||''),t=i=>R[i].tone,lab=i=>slots[i]?.label||R[i].position||'第'+(i+1)+'張',card=i=>R[i].name+R[i].direction,find=re=>slots.map((x,i)=>re.test(auth(i))&&R[i]?i:-1).filter(i=>i>=0);
+    const outs=find(/outcome/),W=v=>v>=2?'偏成，看得到好結果':v===1?'偏有望':v===0?'還沒定，兩邊都有可能':v===-1?'偏難':'照現在走下去難成';
+    const rows=[];
+    if(id==='either_or'&&R.length>=5){
+      const a=t(3)*2+t(1),b=t(4)*2+t(2),A1=slots[1]?.binding?.entity||'前一條路',B1=slots[2]?.binding?.entity||'後一條路';
+      rows.push('整體傾向｜'+(a-b>=2?'牌面偏向「'+A1+'」':b-a>=2?'牌面偏向「'+B1+'」':'兩條路差不多，牌面沒有替他選，要看他最在意的是哪一件事')+'。「'+A1+'」走下去是'+card(3)+'（'+TONE_WORD[t(3)]+'），「'+B1+'」走下去是'+card(4)+'（'+TONE_WORD[t(4)]+'）。');
+      rows.push('兩條路各要付出什麼｜「'+A1+'」現在的條件是'+card(1)+'（'+TONE_WORD[t(1)]+'），「'+B1+'」是'+card(2)+'（'+TONE_WORD[t(2)]+'）。說清楚各自的代價，再說出現什麼情況就該改選另一邊。');
+      return rows;
+    }
+    if(id==='multi_option'||id==='multi_question'){
+      const group={};outs.forEach(i=>{const e=slots[i].binding?.entity||slots[i].binding?.eventId||lab(i);(group[e]=group[e]||[]).push(i);});
+      const each=Object.entries(group).map(([e,ix])=>({e,v:Math.max(...ix.map(t)),i:ix[0]}));if(!each.length)return [];
+      rows.push('整體傾向｜'+each.map(x=>'「'+x.e+'」'+W(x.v)+'（結果位'+card(x.i)+'）').join('；')+'。');
+      if(id==='multi_option'){const best=each.slice().sort((x,y)=>y.v-x.v);if(best.length>1&&best[0].v>best[1].v)rows.push('排出先後｜'+best.map(x=>x.e).join('＞')+'。先後只看各自的走向，代價要照各自的限制位講。');}
+      return rows;
+    }
+    if(id==='timeline'){const w=R.map((r,i)=>TONE_WORD[t(i)]);rows.push('整體傾向｜一路看下來是：'+R.map((r,i)=>lab(i)+'（'+w[i]+'）').join('→')+'。'+(t(R.length-1)>t(0)?'後段比前段好，中間那一張是轉折。':t(R.length-1)<t(0)?'後段比前段吃力，要趁前面先準備。':'前後差不多，沒有大起大落。')+(profile?.asks?.timing?'這副牌看的是先後，不是日期；要說看到什麼變化代表走到哪一段。':''));return rows;}
+    if(/^(?:zodiac|monthly|astrological|mind_body_spirit)/.test(id)||R.length>=12&&!outs.length){
+      const want=id==='zodiac'?[[/感情|愛情|桃花|婚姻/,[4,6],'感情'],[/工作|事業|職場/,[5,9],'工作'],[/財|錢|收入/,[1,7],'錢'],[/健康|身體/,[5],'身體'],[/家/,[3],'家裡']].filter(x=>x[0].test(question)):[];
+      if(want.length)rows.push('他點名要問的幾塊｜'+want.map(([,ix,n])=>n+'看'+ix.map(i=>'第'+(i+1)+'位'+card(i)+'（'+TONE_WORD[t(i)]+'）').join('、')).join('；')+'。先把這幾塊各自答清楚，其他的順帶提。');
+      const s0=R.map((r,i)=>i),good=s0.filter(i=>t(i)>=1).sort((a,b)=>t(b)-t(a)).slice(0,3),hard=s0.filter(i=>t(i)<=-1).sort((a,b)=>t(a)-t(b)).slice(0,3);
+      if(good.length||hard.length)rows.push('整體傾向｜'+(good.length?'比較順的是'+good.map(i=>lab(i)+'（'+card(i)+'）').join('、'):'沒有特別順的一塊')+'；'+(hard.length?'要多顧的是'+hard.map(i=>lab(i)+'（'+card(i)+'）').join('、'):'沒有特別吃力的一塊')+'。照這個輕重講，不必每一格平均帶過。');
+      return rows;
+    }
+    // 十字牌陣沒有結果位，用「接下來的發展」看走向。
+    const o=outs.length?outs[outs.length-1]:find(/development/).pop();
+    // 他問什麼，就先答那一個位置：問心意看對方那一張，問原因看成因和卡住的那一張，問怎麼做看建議那一張。
+    const ask=profile?.ask||'',say=i=>'第'+(i+1)+'位「'+lab(i)+'」的'+card(i)+'（'+(R[i].split?'兩種講法方向相反，挑講得通的那個':TONE_WORD[t(i)])+'）',lead=(name,ix)=>{if(ix.length)rows.push(name+'｜'+ix.slice(0,2).map(say).join('、')+'。先把這裡講清楚，再說會走到哪裡。');};
+    if(ask==='mind')lead('他心裡怎麼想，先看',find(/^person|environment/).concat(find(/^state$/).filter(i=>/之間/.test(lab(i)))));
+    else if(ask==='why')lead('為什麼，先看',id==='tree_of_life'?[2,8].filter(i=>R[i]):find(/cause|antecedent/).concat(find(/obstacle/)));
+    else if(ask==='how')lead('怎麼做，先看',find(/advice/));
+    if(o==null)return rows;
+    const help=find(/^(?:enabler|state)$/),block=find(/obstacle|interaction_force/),adv=find(/advice/),front=help.reduce((n,i)=>n+t(i),0);
+    rows.push('整體傾向｜'+W(t(o))+'。依據是第'+(o+1)+'位「'+lab(o)+'」的'+card(o)+(R[o].split?'（這張的原典和今用方向相反，照這件事選講得通的那一個，並說明理由）':'')+(help.length?front>=2&&t(o)<0?'；前面的條件其實不差，問題出在後面接不住':front<=-2&&t(o)>0?'；眼前看起來吃力，後面反而有轉機':'':'')+'。'+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成現在做順不順，不替他作決定。':''));
+    const soon=id==='celtic_cross'?find(/^timeline$/):[];if(soon.length)rows.push('眼前很快會看到的｜第'+(soon[0]+1)+'位'+card(soon[0])+'（'+TONE_WORD[t(soon[0])]+'），這是短期，不是最後的結果。');
+    if(block.length)rows.push('卡在哪裡｜'+block.slice(0,2).map(i=>'第'+(i+1)+'位'+card(i)+'（'+(t(i)>=1?'本來是好事，太過頭或用錯地方才變成阻力':TONE_WORD[t(i)])+'）').join('、')+'。');
+    if(adv.length)rows.push('轉得動的地方｜第'+(adv[0]+1)+'位'+card(adv[0])+'，做法就從這一張推出來'+(R[adv[0]].direction==='逆位'?'；逆位在這裡是提醒他別再用原來的方式':t(adv[0])<0?'；這張本身偏難，當成先要處理或避開的那件事':'')+'。');
+    return rows;
+  }
   /* 2026-12-23 六爻主判線。先前只列「誰生誰克誰」，從來不說偏成還是偏不成，成敗全看外部 AI 當次怎麼想。
      傾向與應期由 JYLiuyaoCore.verdict 依《增刪卜易》通則推得，並拿書中附結果的卦例核對過；沒把握的盤就寫拉鋸。
      健康、官司、機率題不給成敗傾向，維持本站界線。 */
@@ -869,12 +948,13 @@ function isFinancialAmountQuestion(question) {
       // 他自己給了期限，就只列期限內的日子；期限內沒有就照實說。
       const limit=c.interpretation?.timing?.window?.end?Date.parse(c.interpretation.timing.window.end+'T15:59:59Z'):NaN,within=Number.isFinite(limit)&&Number.isFinite(cast)?v.timing.filter(x=>cast+x.daysAway*864e5<=limit):v.timing;
       if(within.length<v.timing.length&&!within.length)rows.push('應期｜他問的期限內，沒有一天是這一卦的應期。最近的一個是 '+date(v.timing[0].daysAway)+' 的'+v.timing[0].branch+'日（'+v.timing[0].reasons[0]+'），要照實說期限內看不到，會落在後面。');
-      else rows.push('應期候選（由前到後'+(within.length<v.timing.length?'，只列他問的期限內的':'')+'）｜'+within.map(x=>x.branch+'（'+x.reasons.slice(0,2).join('、')+(Number.isFinite(cast)?'；近事看 '+date(x.daysAway)+' 的'+x.branch+'日':'')+(within.length<v.timing.length?'':'，稍遠看國曆'+JIE[x.branch]+'上旬交節起的'+x.branch+'月')+'）').join('；')+(within.length<v.timing.length?'。挑條件最重的一天講，當成多留意的日子，不是保證。':'。日、月、年要照他這件事本來的步調選一種，不要三種都報；他沒問時間就一句帶過。'));
+      else rows.push('應期候選（由前到後'+(within.length<v.timing.length?'，只列他問的期限內的':'')+'）｜'+within.map(x=>x.branch+'（'+x.reasons.slice(0,2).join('、')+(Number.isFinite(cast)?'；近事看 '+date(x.daysAway)+' 的'+x.branch+'日':'')+(within.length<v.timing.length?'':'，稍遠看國曆'+JIE[x.branch]+'上旬交節起的'+x.branch+'月')+'）').join('；')+(within.length<v.timing.length?'。挑條件最重的一天講，當成多留意的日子，不是保證。':'。日、月、年照他這件事本來的步調選一種，不要三種都報'+(profile?.asks?.timing?'':'，順帶一句就好')+'。'));
     }else if(v.direction==='down'&&profile?.asks?.timing)rows.push('應期｜用神無力，這一卦看不到成事的時點，照實說，不要硬給日期。');
     rows.push('方向照這個傾向，原因從上面兩三行裡挑最重的講；若你認為該反過來，要指得出是哪一爻推翻它。');
     return rows;
   }
   function mainLines(e,question,profile,ctx){
+    if(e.method==='tarot')return tarotMain(ctx.section('本次完整操作與牌籤作用')||e.analysis?.methodData||{},e.chart||{},question,profile);
     const run={bazi:baziMain,ziwei:ziweiMain,vedic:vedicMain,astro:westernMain,liuyao:liuyaoMain,liuren:liurenMain,meihua:meihuaMain}[e.method];
     return run?run(e,question,profile,ctx):[];
   }
@@ -1231,7 +1311,7 @@ function isFinancialAmountQuestion(question) {
       return;
     }
     if(c.dasha?.firstLord&&Number.isFinite(c.dasha.balanceYears))add('維姆紹塔里起運依據',
-      '依未四捨五入的出生月亮黃經定位月宿。出生時'+zh(c.dasha.firstLord)+'主運餘'+num(c.dasha.balanceYears)+'運年，每運年'+c.dasha.yearDays+'日；以下主副運日期採世界時。');
+      '依未四捨五入的出生月亮黃經定位月宿。出生時'+zh(c.dasha.firstLord)+'主運餘'+num(c.dasha.balanceYears)+'運年，每運年'+c.dasha.yearDays+'日；以下主副運日期採'+zoneName()+'。');
     /* 2026-11-12：吠陀原本九張代碼表、沒有任何句子段，是最容易被讀錯的一種。本命九曜與十二宮改用句子寫（內容與原表相同：星座、度、宮、順逆、尊貴、近日、星宿、掌宮、同宮；宮主落點、宮內星、受照、SAV）。 */
     {const PL=core.planets||c.planets||{},nm=k=>PL[k]?.name||zh(k),HS=A(core.houses),D=n=>Number.isFinite(n)?(Math.round(n*10)/10)+'°':'',dasha=c.dasha?.current||{};
       const rules=k=>HS.filter(h=>h.lord===k).map(h=>h.house),sgn=p=>p?.signName||signs[p?.sign]||'';
@@ -1283,7 +1363,7 @@ function isFinancialAmountQuestion(question) {
       if(prev&&prev.state===state&&prev.month+1===month){prev.end=ym;prev.month=month;}
       else spans.push({month,start:ym,end:ym,state});
     }
-    if(spans.length)add('行運月初取樣（每月一日世界時12時，相同落點合併）',
+    if(spans.length)add('行運月初取樣（每月一日，相同落點合併）',
       spans.map(r=>r.start+(r.end===r.start?'':' 至 '+r.end)+' '+r.state).join('\n')+
       '\n只確認所列月初的星座，不能當成換座日，也不能把未列月份補齊。',1);
     const sat=ts.find(p=>p.planet==='Saturn'),jup=ts.find(p=>p.planet==='Jupiter');
@@ -1304,10 +1384,10 @@ function isFinancialAmountQuestion(question) {
       add('本次歲時核算範圍',[taras.length+'Tara（月宿）',A(t.sixtyHours).length+'段',divisions.length+'分盤',A(t.sahams?.points).length+'Sahams（歲時敏感點）'].join('、')+'。核算項數不作吉凶票數。');
       if(/年度副運|歲時條件/.test(question)){
         const periods={Patyayini:t.dashas?.patyayini,Mudda:t.dashas?.mudda,...(t.dashas?.varshaNarayana||{})};
-        add('當期年度副運（起迄為世界時，末端不含）',Object.entries(periods).flatMap(([k,d])=>{
+        add('當期年度副運（起迄日，末端不含）',Object.entries(periods).flatMap(([k,d])=>{
           const sub=d?.current?.antar;
           if(!Number.isFinite(sub?.start)||!Number.isFinite(sub?.end))return [];
-          return [(isNaN(Number(k))?k:'D'+k)+' '+zh(sub.lord||'')+' '+new Date(sub.start).toISOString()+'～'+new Date(sub.end).toISOString()];
+          return [(isNaN(Number(k))?k:'D'+k)+' '+zh(sub.lord||'')+' '+stamp(sub.start).slice(0,10)+'～'+stamp(sub.end).slice(0,10)];
         }).join('\n'));
       }
     }
@@ -1376,7 +1456,7 @@ function isFinancialAmountQuestion(question) {
       return;
     }
     const person=h.querent?.lord,target=h.quesited?.lord,focus=new Set([person,target,'Moon'].filter(Boolean));
-    const pair=p=>zh(p.a)+'與'+zh(p.b),point=e=>e?stamp(e.utc).slice(0,16)+'Z':'未定';
+    const pair=p=>zh(p.a)+'與'+zh(p.b),point=e=>e?stamp(e.utc):'未定';
     const topic=!target?'未指定問事宮。先依原題說明所取宮位，若有歧義分開說。':
       '所問第'+h.selectedHouse+'宮由'+zh(target)+'掌管。'+(target===person?'雙方同一宮主，不能把它和自己當作兩星成相。':'');
     const profile=h.orbPolicy?.planetaryOrbs||{},t=h.timeline||{},moon=h.moon||{},pairs=A(h.traditionalAspects);
@@ -1429,7 +1509,7 @@ function isFinancialAmountQuestion(question) {
       ...A(t.ingresses).map(e=>point(e)+' '+zh(e.planet)+'從'+signs[e.from]+'進入'+signs[e.to]),
       ...A(t.stations).map(e=>point(e)+' '+zh(e.planet)+(e.after==='retrograde'?'轉逆行':'轉順行'))
     ].sort();
-    add('卜卦實際時序（世界時，與上文同一批接觸）',chronology.join('\n'),3);
+    add('卜卦實際時序（'+zoneName()+'，與上文同一批接觸）',chronology.join('\n'),3);
   }
   function astro(ctx){const{c,a,section:s,add}=ctx,core=s('本次用途、完整星位與宮位')||{};
     const purpose=core.input?.chartPurpose||'natal',natal=purpose==='natal',scope=s('問事及搬遷')||{},h=scope.horary;
@@ -1479,7 +1559,7 @@ function isFinancialAmountQuestion(question) {
       const angles=relocated.houses?.angles||{};
       const changes=Object.entries(relocated.planets||{}).filter(([k,p])=>core.planets?.[k]?.house!==p.house);
       add('遷居參照地與原地比較',[
-        '同一世界時 '+stamp(relocated.utc)+'，參照地緯度 '+relocated.latitude+'、經度 '+relocated.longitude+'，宮制 '+relocated.houses?.name+'。地心星位不變，比較四角與落宮。',
+        '同一時刻（'+zoneName()+' '+stamp(relocated.utc)+'）'+'，參照地緯度 '+relocated.latitude+'、經度 '+relocated.longitude+'，宮制 '+relocated.houses?.name+'。地心星位不變，比較四角與落宮。',
         ['ASC','MC','DSC','IC'].map((k,i)=>['上升','天頂','下降','天底'][i]+num(angles[k])+'°').join('、'),
         '遷居十二宮宮頭黃經 '+A(relocated.houses?.cusps).map(num).join('、'),
         '落宮有變（原地→參照地） '+(changes.map(([k,p])=>zh(k)+core.planets[k].house+'→'+p.house).join('、')||'無'),
@@ -1935,6 +2015,7 @@ function isFinancialAmountQuestion(question) {
       if(recur.length)add('跨輪重現的牌（出現兩輪以上）',recur.join('\n'));
       return;
     }
+    if(e.method==='tarot'&&d.sourceProfile!=='mathers_1888'&&A(d.records).length&&A(d.records).length<=15){tarotPlain(ctx,d,c);return;}
     add('牌陣與程序',{method:c.methodPlan?.method||c.methodPlan?.id||c.tarotData?.methodPlan?.id,sourceProfile:d.sourceProfile||c.sourceProfile||c.tarotData?.sourceProfile,spread:c.spreadType||c.spread||c.lenormandData?.spreadType||c.tarotData?.spreadZh||c.tarotData?.spreadType,drawProcedure:d.drawProcedure,eventGroups:d.eventGroups,commonContext:d.commonContext});
     const ln=e.method==='lenormand',mathers=d.sourceProfile==='mathers_1888';// 雷諾曼沒有逆位，不印「方向?」讓AI誤以為缺資料
     add(ln?'全部牌序：位置/牌號/牌名/含義/人物事件綁定（雷諾曼不分正逆）':'全部牌序：位置/牌號/牌名/方向/含義/人物事件綁定',A(d.records).map(p=>row(ln?[p.position||p.index,p.id,p.name,p.keywords||p.meaning,p.binding??'—']:[p.position||p.index,p.id,p.name,p.direction,mathers?(p.meaning?'見同序原義':'原義未載'):p.keywords||p.meaning,p.binding??'—'])).join('\n'));
@@ -2502,6 +2583,7 @@ function isFinancialAmountQuestion(question) {
     if(w)add('傳統卜卦定義分流',w.status==='not-horary'?'本次不是問事盤，不套用問事盤空亡規則。':({true:'各定義皆判月亮空亡。',false:'各定義皆判月亮未空亡。','definition-dependent':'空亡定義不同會改判，各自分述。'})[w.voidOfCourse?.consensus]||'月亮空亡條件未能確定。');
   }
   function compile(entries,data){
+    setZone(/^(?:liuyao|liuren|meihua|yijing)$/.test(entries[0]?.method||'')?entries[0].chart:null);
     if(!Object.hasOwn(data,'knownFacts'))data={...data,knownFacts:root.JYKnownFacts?.get?.(entries.map(e=>e.method),data.question)||''};
     const caseNotes=[data.notes,data.knownFacts,data.priority,data.followUp?.note].filter(Boolean).join('\n');
     const care=root.JYReadingWorkflow?.careContext?.(data.question,caseNotes)?.level;
@@ -2567,7 +2649,7 @@ function isFinancialAmountQuestion(question) {
         visit.opening={method:procedure.name,anchors,usable,restricted,lead:usable&&!restricted&&!yi?.verdict&&!(data.sourceCoverage?.requestedRecords>1)?native.plainLead(visit,picked,data.question):'',verdict:yi?.verdict||'',scope:usable?native.conclusionScope[e.method]:'程序未成立或資料未定，只能讀已確認的部分。'};
         const main=usable&&!restricted?mainLines(e,data.question,profile,ctx):[];
         // 六爻、六壬、梅花、易經的盤面已經在前面寫完，這裡不再重抄。
-        const plain=/^(?:liuyao|liuren|meihua)$/.test(e.method)&&main.length||e.method==='yijing';
+        const plain=/^(?:liuyao|liuren|meihua|tarot)$/.test(e.method)&&main.length||e.method==='yijing';
         const cues=plain?main.slice():main.concat(anchors.map(p=>p.label+'｜'+p.detail));
         if(!usable)cues.push('程序未成立或資料未定，只說清這次能讀到哪一步。');
         else {

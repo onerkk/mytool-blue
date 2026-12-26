@@ -390,6 +390,12 @@ function jyDecisionFrames(question){
 }
 // END SHARED QUESTION PROFILE
   const arr=x=>Array.isArray(x)?x:[],copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
+  /* 2026-12-26 每張牌正逆位的順逆，逐張對過偉特《塔羅圖解》原文和現在占卜師通行的講法後訂的。
+     每張兩碼（正位、逆位）：a 很難 b 偏難 c 兩面都有 d 偏順 e 很順。兩種講法方向相反的，另列在 TAROT_SPLIT，
+     提示詞會提醒照牌位挑一個講得通的，不要兩個都講。這是方向，不是分數，也不拿來相加。 */
+  const TAROT_TONE='cbdbcbecdcdcebdaebcbecdbcbabdbbcabdbbceddbebebcbececbbebdbebcbbcdbcbdcdcebebecbdbcdcbdbcecebdbdbdbdbdbcbacccacdcbcbcacadcbcbcbdbeccbdbdbacdbcbdbebebdbdbebeb';
+  const TAROT_SPLIT=new Set(['3r','4r','5r','10r','15r','18r','24r','25r','31r','41r','43r','52r','53r','54r','57r','58r','62u','68r']);
+  const toneOf=(id,up)=>'abcde'.indexOf(TAROT_TONE[id*2+(up?0:1)])-2;
   function tarot(raw){
     const d=raw.tarotData||raw,cards=arr(d.cards);
     const spread=d.spreadType||d.methodPlan?.id||'';
@@ -403,7 +409,10 @@ function jyDecisionFrames(question){
     const ftTopic=/love|感情/.test(ft)?'love':/career|事業|工作/.test(ft)?'career':/wealth|財/.test(ft)?'wealth':/health|健康/.test(ft)?'health':/spirit|靈性/.test(ft)?'spiritual':null;
     const topic=ftTopic||(/靈性|灵性|修行|冥想/.test(q)?'spiritual':jyQuestionProfile(q).cardTopic);
     const topicLabel={love:'感情',career:'事業',wealth:'財務',health:'健康',spiritual:'靈性',general:'一般'}[topic];
-    const records=cards.map((c,i)=>{const p=register.find(x=>x.id===c.id),slot=arr(d.methodPlan?.slots)[i]||{};if(rws&&!p)throw Error('RWS牌義表沒有此牌。');const up=c.isUp===true,dir=typeof c.isUp==='boolean',pos=c.position||c.pos||slot.label||'位置'+(i+1),advice=/建議|建议|行動|行动|該怎麼|怎麼做/.test(pos);
+    // 一副牌問兩件事（工作、感情各一組），或十二宮各管一塊：每個位置取自己那一塊的講法，不能整副套同一個主題。
+    const HOUSE=['general','wealth','general','general','love','career','love','wealth','general','career','general','general','general'],spreadId=d.methodPlan?.id||spread;
+    const topicAt=(slot,i)=>{if(spreadId==='zodiac')return HOUSE[i]||'general';const own=String(slot.binding?.entity||'');if(!own||!/^(?:multi_question|multi_option)$/.test(spreadId))return topic;const t=/感情|愛情|桃花|婚姻|姻緣/.test(own)?'love':/工作|事業|職場|職涯/.test(own)?'career':/財|錢|收入/.test(own)?'wealth':/健康|身體/.test(own)?'health':/家庭|家人|學業|課業/.test(own)?'general':jyQuestionProfile(slot.binding?.question||own).cardTopic;return t||topic;};
+    const records=cards.map((c,i)=>{const p=register.find(x=>x.id===c.id),slot=arr(d.methodPlan?.slots)[i]||{};if(rws&&!p)throw Error('RWS牌義表沒有此牌。');const topic=topicAt(slot,i),up=c.isUp===true,dir=typeof c.isUp==='boolean',pos=c.position||c.pos||slot.label||'位置'+(i+1),advice=slot.authority==='advice'||/建議|建议|行動|行动|該怎麼|怎麼做|你能做的|下一步/.test(pos);
       const edition=mathers?root.jyMathers1888Meanings:root.jyWaitePKTMeanings;
       const editionMeaning=dir?edition?.[p?.n||c.name||c.n]?.[up?'up':'rv']:null;
       const book=sourceProfile==='gd_book_t'&&p?root.JYGoldenDawn?.profile?.(p):null;
@@ -414,7 +423,8 @@ function jyDecisionFrames(question){
       const meaning=book?.sourceCore||(rws&&editionMeaning)||curated||null;
       const meaningTopic=book?'金色黎明本義':rws&&editionMeaning?(mathers?'Mathers原義':'偉特原義'):curated?(advice&&p[up?'adviceUp':'adviceRv']?'建議':topicLabel):null;
       const keywords=rws&&editionMeaning?editionMeaning.split('、').slice(0,3):curated?String(up?original.kwUp:original.kwRv).split('·'):[];
-      return {index:i+1,id:c.id,name:c.name||c.n||p?.n,position:pos,direction:rws?(c.isUp===true?'正位':c.isUp===false?'逆位':'方向未記錄'):sourceProfile==='gd_book_t'?'Book T，不套RWS逆位':'牌義版本未記錄',keywords,meaning,meaningTopic,element:book?.element||p?.el||null,binding:copy(c.binding||c.slotBinding||slot.binding),suit:c.suit||p?.suit,rank:c.rank||p?.rank,number:p?.num};});
+      const now=sourceProfile==='rws_reversals'&&dir&&p?((advice&&p[up?'adviceUp':'adviceRv'])||(topic!=='general'&&p[topic+(up?'Up':'Rv')])||original[up?'up':'rv']):null;
+      return {index:i+1,id:c.id,name:c.name||c.n||p?.n,position:pos,modern:now||null,modernTopic:now?(advice&&p[up?'adviceUp':'adviceRv']?'建議':({love:'感情',career:'事業',wealth:'財務',health:'健康',spiritual:'靈性',general:'一般'})[topic]):null,tone:sourceProfile==='rws_reversals'&&dir?toneOf(c.id,up):null,split:sourceProfile==='rws_reversals'&&dir&&TAROT_SPLIT.has(c.id+(up?'u':'r')),direction:rws?(c.isUp===true?'正位':c.isUp===false?'逆位':'方向未記錄'):sourceProfile==='gd_book_t'?'Book T，不套RWS逆位':'牌義版本未記錄',keywords,meaning,meaningTopic,element:book?.element||p?.el||null,binding:copy(c.binding||c.slotBinding||slot.binding),suit:c.suit||p?.suit,rank:c.rank||p?.rank,number:p?.num};});
     const groups={},ranks={};for(const r of records){const k=r.binding?.eventId||'QUERY_EVENT';(groups[k]||(groups[k]=[])).push(r.index);if(r.suit!=='major')(ranks[r.rank]||(ranks[r.rank]=[])).push(r.index);}
     // Read the physical layout, never the semantic arrows between positions.
     const flanks=[];

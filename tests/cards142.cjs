@@ -55,7 +55,7 @@ assert.match(grid.cue,/房屋→大樹→雲.*幸運草→大樹→棺材/);
 const bound=draw('three',[12,29,25]);bound.cards[1].binding={person:'原先指定的提議者'};
 assert.equal(nc.lenormand(bound).records[1].binding.person,'原先指定的提議者');
 const mt=packet('tarot',chart('tarot',q,0),q);
-assert.match(mt.cue,/第2位.*第4位.*第6位.*承諾/);
+assert.match(mt.s,/整體傾向｜[^\n]*第6位/);assert.match(mt.s,/卡在哪裡｜第4位/);
 const partial={spreadType:'mathers_21',sourceProfile:'gd_book_t',cards:[0,1,2].map(id=>({id}))};
 const md=nc.tarot(partial);assert.equal(md.records.length,3);
 assert.ok(md.flanks.every(g=>g.positions.every(i=>i>=1&&i<=md.records.length)));

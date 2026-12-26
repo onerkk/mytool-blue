@@ -88,17 +88,19 @@ const dated = c.JYLiuyaoCore.calculate({
   calendar: c.JYLiuyaoCore.calendar({ year: 2026, month: 10, day: 1, hour: 12, minute: 0, timezoneOffset: 8 }),
   timeWindow: { start: '2026-10-01', end: '2026-10-08' }
 });
-const yaoDays = block(packet.build('liuyao', dated, '何時收到款項？'), '應期候選日');
+// 起斷段只列期限內的應期；要逐日挑日子時才把每一天的條件攤開，時間用當地日期。
+assert.match(packet.build('liuyao', dated, '何時收到款項？'), /應期(?:候選（由前到後|｜)/);
+const yaoDays = block(packet.build('liuyao', dated, '這段期間哪一天收到款項？'), '期限內逐日的條件');
 assert.match(yaoDays, /全列2日/);
 assert.match(yaoDays, /2026-10-01｜[^\n]*伏妻財2爻：靜爻逢沖/);
 assert.match(yaoDays, /2026-10-07｜[^\n]*首次出原旬候選、靜爻逢值/);
 const meet = '想約人談合作。有哪些候選日？';
 const ren = c.JYLiurenCore.calculate({ question: meet, date: '2026-10-01', time: '22:06', timeWindow: { startDate: '2026-10-08', endDate: '2026-10-15' } });
 const meeting = packet.build('liuren', ren, meet);
-const renDays = block(meeting, '應期候選日');
+const renDays = block(meeting, '期限內逐日的條件');
 assert.deepEqual([...renDays.matchAll(/^(\d{4}-\d\d-\d\d)｜/gm)].map(m => m[1]),
   ['2026-10-08', '2026-10-09', '2026-10-12', '2026-10-15']);
-assert.match(renDays, /10-08｜[^\n]*日合用神[^\n]*06:29:17Z[^\n]*酉月[^\n]*戌月/);
+assert.match(renDays, /10-08｜[^\n]*日合用神[^\n]*14:29[^\n]*酉月[^\n]*戌月/);
 assert.match(renDays, /10-09｜[^\n]*沖用神、用神五行逢日墓/);
 assert.match(renDays, /10-12｜[^\n]*沖用神/);
 assert.match(renDays, /10-15｜[^\n]*用神值日/);
@@ -109,13 +111,13 @@ const tarot = sourceProfile => ({ ...fixtures.tarot, spreadType: 'mathers_21', s
 const book = packet.build('tarot', tarot('gd_book_t'), '眼前該怎麼做？');
 assert.ok(block(book, '本法正統取法').includes('Book T'));
 assert.ok(block(book, '本法正統取法').includes('Mathers 牌陣'));
-assert.ok(block(book, '金色黎明 Book T 牌義'));
+assert.match(block(book, '每個位置的牌'), /本義：/);
 assert.ok(!book.includes('【RWS牌義'));
 const waite = packet.build('tarot', tarot('rws_reversals'), '眼前該怎麼做？');
 assert.ok(block(waite, '本法正統取法').includes('偉特系正逆位'));
-assert.ok(block(waite, '全部牌序').includes('逆位'));
+assert.match(block(waite, '每個位置的牌'), /・逆位/);
 const noEdition = packet.build('tarot', { cards: fixtures.tarot.cards.map(({ id, n, position, isUp }) => ({id, n, position, isUp})) }, '眼前該怎麼做？');
-assert.match(block(noEdition, '全部牌序'), /牌義版本未記錄/);
+assert.match(block(noEdition, '每個位置的牌'), /牌義版本未記錄/);
 assert.ok(!noEdition.includes('【RWS牌義'));
 const missingBook = packet.build('tarot', { ...tarot('mathers_1888'), spreadType: 'three_card' }, '眼前該怎麼做？');
 assert.doesNotMatch(block(missingBook, '本法正統取法'), /馬蹄|大圓/);

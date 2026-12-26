@@ -1450,8 +1450,8 @@
 <!-- 題意模型：看得懂「真正在問的那一句」屬於哪類事、想知道什麼。要在下面各解讀模組之前載入。 -->
 <script src="JS/question-model.js?v=20261226h3b293cb293" defer></script>
 <script src="JS/reading-workflow.js?v=20261226h7ed40bd1b0" defer></script>
-<script src="JS/prompt-brief.js?v=20261226h79fec16e74" defer></script>
-<script src="JS/prompt-packet.js?v=20261226h40c33f7823" defer></script>
+<script src="JS/prompt-brief.js?v=20261226h57672c0b41" defer></script>
+<script src="JS/prompt-packet.js?v=20261226hd05f42ba22" defer></script>
 <!-- v29(2026/10/21)：共用提示詞交接導引——攔 JYPromptPacket.copy 單一出口，複製成功後給「打開AI→貼上送出→追問」三步底部卡；十五種工具一次到位，不逐一改各房間。 -->
 <script src="JS/reading-handoff.js?v=20261212h7996c3b67d" defer></script>
 <!-- walk30：全螢幕房間開啟時，背景首頁設為 inert，避免鍵盤／讀屏操作到看不見的首頁。 -->
@@ -1479,7 +1479,7 @@
 <script src="JS/native-rule-sources.js?v=20261217h92e4ad7ee4" defer></script>
 <script src="JS/native-depth-contract.js?v=20261217h945f0d0471" defer></script>
 <script src="JS/oracle-register.js?v=20261024hf859a0bf45" defer></script>
-<script src="JS/native-card-analysis.js?v=20261226ha1e2cac33f" defer></script>
+<script src="JS/native-card-analysis.js?v=20261226h6cd96a801b" defer></script>
 <script src="JS/bazi-classical.js?v=20261217hb52c30d9a8"></script>
 <script src="JS/bazi-functional.js?v=20261024h24972b0c12"></script>
 <script src="JS/bazi-xiaoyun.js?v=20261024h88c92729f5"></script>
@@ -1488,15 +1488,15 @@
 <script src="JS/native-chart-analysis.js?v=20261222hc0630ec618" defer></script>
 <script src="JS/native-analysis-view.js?v=20261024hcadd3cb3d4" defer></script>
 <script src="JS/forecast-review.js?v=20261024h99094351d5" defer></script>
-<script src="JS/tarot-foundation.js?v=20261226h4dafb86590" defer></script>
+<script src="JS/tarot-foundation.js?v=20261226h13b6f5e23e" defer></script>
 <script src="JS/golden-dawn-tarot.js?v=20261024hae57b58027" defer></script>
 <script src="JS/cinematic-stage.js?v=20261024h89ac194654" defer></script>
 <script src="JS/ritual-story.js?v=20261024hea1beed90e" defer></script>
 <script src="JS/relationship-ui.js?v=20261024h09995790da" defer></script>
 <script src="JS/ritual-ateliers.js?v=20261118hbbba537433" defer></script>
-<script src="JS/tarot.js?v=20261226ha65dac7d44" defer></script>
+<script src="JS/tarot.js?v=20261226hf0ba7c4df9" defer></script>
 <script src="JS/tarot-reading.js?v=20261121hd8aa222a9d" defer></script>
-<script src="JS/tarot_upgrade.js?v=20261223hb7e2ff145f" defer></script>
+<script src="JS/tarot_upgrade.js?v=20261226hb68a3bbafa" defer></script>
 <!-- v95：先載入 Golden Dawn Book T 單一來源、方法觀測模型與證據契約，再由 ai-analysis 建立牌陣資料。 -->
 <script src="JS/tarot-semantic-engine.js?v=20261024hfe5d35e1d7" defer></script>
 <script src="JS/tarot-inventory.js?v=20261024h0d213f0362" defer></script>
@@ -1614,7 +1614,7 @@
 <!-- v100_0(2026/7/18)：Golden Dawn 解牌方法根治——提示詞先注入各牌陣原生牌位、閱讀順序、合法相鄰線與綜合結構；開鑰改按五次操作原生流程；查詢圖降為漏答核對；選品改自然承接原問句。只動 prompt-export.js / index.html -->
 <!-- v101_0(2026/7/18)：Golden Dawn 原生方法協議根治——所有已登錄牌陣分別註冊單張模式、原生閱讀階段、合法結構、結果／時間權限與衝突優先序；Mathers 21／54改為序列成員而非假性獨立牌位，首尾配對與元素相鄰徹底分離；開鑰之法維持獨立五操作程序；AI資料與提示詞只讀方法計畫。動 tarot-foundation.js / tarot-semantic-engine.js / tarot_upgrade.js / ai-analysis.js / prompt-export.js / tests / package.json / index.html -->
 <!-- v102_0(2026/7/18)：塔羅提示詞根治為方法資料包——AI自行分析；移除ROOT-SPEC查詢圖、能力閘門、命題帳本等對外推理控制；非線性牌陣改輸出具名互動關係而非假性直線；語義引擎降為可選診斷，不再阻斷抽牌與匯出。動 tarot-foundation.js / ai-analysis.js / prompt-export.js / tests / package.json / index.html -->
-<script src="JS/prompt-export.js?v=20261226h4e6849191e" defer></script>
+<script src="JS/prompt-export.js?v=20261226h01f69c6acf" defer></script>
 <!-- ★ v80.14：精準農曆轉換庫；紫微與梅花時間起卦未載入時會停止，不用粗估。 -->
 <script src="JS/vendor/lunar.js?v=20261024hf83873549e" defer></script>
 <script src="JS/bazi-calendar-core.js?v=20261217h129d54d33d" defer></script>
@@ -1740,7 +1740,7 @@
     <div class="jy-footer-colophon">
       <p>© 2025–2026 靜月之光</p>
       <p>命理分析僅供參考，不構成醫療、法律或財務建議。</p>
-      <p id="jy-build" data-build="jy-main-07f7d7e0b0" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build 07f7d7e0b0</p>
+      <p id="jy-build" data-build="jy-main-8f7ea5e892" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build 8f7ea5e892</p>
     </div>
   </div>
 </footer>

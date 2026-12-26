@@ -470,6 +470,9 @@
   function detectScopes(q, referenceDate, timezone) {
     var d=dateParts(referenceDate), out=[], n=0;
     function add(surface,kind,resolved,bounded){if(!surface)return;var key=surface+'|'+kind;if(out.some(function(x){return x._key===key;}))return;out.push({id:'S'+pad(++n,2),surface:surface,source:surface,type:'time_scope',kind:kind,resolved:resolved||null,bounded:!!bounded,timezone:timezone||'local',_key:key});}
+    // 「明年6月前」「三月底前」：明講的月份期限最準，排在年份前面。
+    var byMonth=q.match(/(?:(今年|明年|後年|20\d{2}年)\s*)?(1[0-2]|[1-9]|十[一二]?|[一二三四五六七八九])月(底|初|中旬?)?(?:之前|以前|前)/);
+    if(byMonth){var mo=parseChineseNumber(byMonth[2])||Number(byMonth[2]),yy0=byMonth[1]==='明年'?d.year+1:byMonth[1]==='後年'?d.year+2:/^20/.test(byMonth[1]||'')?Number(byMonth[1].slice(0,4)):mo<d.month?d.year+1:d.year,mb=monthBounds(yy0,mo);mb.label=yy0+'年'+mo+'月'+(byMonth[3]||'')+'前';mb.anchor=d.iso;add(byMonth[0],'calendar_month',mb,true);}
     [{re:/今年/g,off:0},{re:/明年/g,off:1},{re:/去年/g,off:-1}].forEach(function(x){var m;while((m=x.re.exec(q))){var y=d.year+x.off;add(m[0],'calendar_year',{label:y+'年',start:y+'-01-01',end:y+'-12-31',anchor:d.iso},true);}});
     var ym,yre=/(20\d{2})\s*年/g;while((ym=yre.exec(q))){var yy=Number(ym[1]);add(ym[0],'calendar_year',{label:yy+'年',start:yy+'-01-01',end:yy+'-12-31',anchor:d.iso},true);}
     var monthDefs=[{re:/(?:本月|這月|這個月)/g,off:0},{re:/下個月/g,off:1},{re:/上個月/g,off:-1}];
@@ -480,9 +483,18 @@
       // A written calendar year was already bound above as calendar_year.
       // Do not also add the same surface as an unbounded relative duration.
       if(/^20\d{2}年$/.test(compact))return;
-      var bounded=/(?:前|內|月底|年底|年內)/.test(compact)||/^(?:未來|接下來|之後|往後)(?:半年|一季|幾個月|幾週|幾年|[0-9零〇一二兩三四五六七八九十百]+(?:天|週|個月|月|年|季))$/.test(compact)||/^(?:這半年|這幾個月)$/.test(compact);
+      var bounded=/(?:前|內|月底|年底|年內)/.test(compact)&&!/^(?:目前|眼前|之前|以前)$/.test(compact)||/^(?:未來|接下來|之後|往後)(?:半年|一季|幾個月|幾週|幾年|[0-9零〇一二兩三四五六七八九十百]+(?:天|週|個月|月|年|季))$/.test(compact)||/^(?:這半年|這幾個月)$/.test(compact);
       add(surface,'relative_scope',{label:surface,anchor:d.iso},bounded);
     });
+    // 「上個月借的錢」「在一起七年」「待了六年」講的是已經過去的時間，不是他問的期限；
+    // 先前會把它當成期限，牌位寫成「到上個月會不會成」。過去的時間排在後面，也不算有期限。
+    out.forEach(function(x){
+      var at=q.indexOf(x.surface),before=q.slice(Math.max(0,at-6),at),after=q.slice(at+x.surface.length,at+x.surface.length+4);
+      x.past=/^(?:去年|前年|上個月|上月|過去|之前)/.test(x.surface)||
+        /[0-9零〇一二兩三四五六七八九十百半幾]\s*(?:天|週|個月|月|年|季)$/.test(x.surface)&&!/^(?:未來|接下來|之後|往後|這)/.test(x.surface)&&(/(?:在一起|交往|結婚|認識|待|做|等|拖|過|走|分手|離開|失聯|單身|上班|工作|當|住|養|陪了?我|陪|讀|存|已經|都|快|將近|超過)了?$/.test(before)||/^(?:了|來|以來|沒|都|多了|前(?!後))/.test(after));
+      if(x.past){x.bounded=false;if(x.kind==='calendar_year')x.kind='past_calendar_year';}
+    });
+    out.sort(function(a,b){return (a.past?1:0)-(b.past?1:0);});
     return out.map(function(x){delete x._key;return x;});
   }
 
@@ -2729,19 +2741,21 @@ function recommendReadingSystem(question, options) {
   function candidateRank(m,shape,required){var surplus=difference(m.provides,required).length;return affinity(m,shape)*100+(m.count==null?80:m.count)+surplus*2;}
 
   function bindSlots(base,compiled){
-    var slots=clone(base.slots),f=compiled.features||{},shape=f.shape,scope=(compiled.explicitScopes||[])[0],scopeLabel=scope&&scope.resolved&&scope.resolved.label?scope.resolved.label:(scope?scope.surface:'期限終點'),rel=(compiled.relations||[])[0];
+    var slots=clone(base.slots),f=compiled.features||{},shape=f.shape,scope=(compiled.explicitScopes||[]).find(function(x){return !x.past;}),scopeLabel=scope&&scope.resolved&&scope.resolved.label?scope.resolved.label:(scope?scope.surface:'期限終點'),
+      // 牌位名稱要像人講話：今年→2026年底前、下個月→2027年1月底前、三個月內→三個月內。
+      until=/[前內]$/.test(scopeLabel)?scopeLabel:/(?:^|[^個半])\d+年$|[今明後]年$/.test(scopeLabel)?scopeLabel+'底前':/\d月$/.test(scopeLabel)?scopeLabel+'底前':/^這/.test(scopeLabel)?scopeLabel+'內':scopeLabel==='期限終點'?'期限前':scopeLabel,rel=(compiled.relations||[])[0];
     function s(i,authority,role,label,bind){slots[i]=Object.assign({},slots[i]||{},{authority:authority,role:role,label:label,binding:bind||{eventId:'QUERY_EVENT'}});}
     if(base.id==='three_card'){
       s(0,'antecedent','basis','事情是怎麼來的');s(1,'state','current_state','現在的處境');s(2,'outcome','conditional_outcome','照現在走下去');
     }else if(base.id==='five_card'&&shape==='threshold'){
       var threshold=rel&&rel.type==='fixed_numeric_threshold'?(rel.metric+rel.operatorText+rel.thresholdSurface):'原問句成立門檻';
-      s(0,'state','current_baseline','現在累積到哪裡',{eventId:'QUERY_EVENT',metric:rel&&rel.metric});s(1,'enabler','threshold_enabler','幫你往前推的力量',{eventId:'QUERY_EVENT',threshold:threshold});s(2,'obstacle','threshold_obstacle','擋在前面的事',{eventId:'QUERY_EVENT',threshold:threshold});s(3,'advice','intervention','你能做的',{eventId:'QUERY_EVENT'});s(4,'bounded_outcome','threshold_result','到'+scopeLabel+'能不能達到',{eventId:'QUERY_EVENT',scope:scopeLabel,threshold:threshold});
+      s(0,'state','current_baseline','現在累積到哪裡',{eventId:'QUERY_EVENT',metric:rel&&rel.metric});s(1,'enabler','threshold_enabler','幫你往前推的力量',{eventId:'QUERY_EVENT',threshold:threshold});s(2,'obstacle','threshold_obstacle','擋在前面的事',{eventId:'QUERY_EVENT',threshold:threshold});s(3,'advice','intervention','你能做的',{eventId:'QUERY_EVENT'});s(4,'bounded_outcome','threshold_result',until+'能不能達到',{eventId:'QUERY_EVENT',scope:scopeLabel,threshold:threshold});
     }else if(base.id==='five_card'&&shape==='bounded_yes_no'){
-      s(0,'state','current_state','現在的處境',{eventId:'QUERY_EVENT'});s(1,'enabler','event_enabler','幫得上忙的力量',{eventId:'QUERY_EVENT'});s(2,'obstacle','event_obstacle','卡住的地方',{eventId:'QUERY_EVENT'});s(3,'advice','intervention','你能做的',{eventId:'QUERY_EVENT'});s(4,'bounded_outcome','event_result','到'+scopeLabel+'會不會成',{eventId:'QUERY_EVENT',scope:scopeLabel});
+      s(0,'state','current_state','現在的處境',{eventId:'QUERY_EVENT'});s(1,'enabler','event_enabler','幫得上忙的力量',{eventId:'QUERY_EVENT'});s(2,'obstacle','event_obstacle','卡住的地方',{eventId:'QUERY_EVENT'});s(3,'advice','intervention','你能做的',{eventId:'QUERY_EVENT'});s(4,'bounded_outcome','event_result',until+'會不會成',{eventId:'QUERY_EVENT',scope:scopeLabel});
     }else if(base.id==='five_card'&&f.annualSingleDomain){
-      s(0,'state','current_state','現在的處境');s(1,'cause','year_driver','今年這件事的成因');s(2,'obstacle','year_constraint','今年卡住的地方');s(3,'advice','intervention','今年你能做的');s(4,'bounded_outcome','scope_end_outcome','到'+scopeLabel+'會走到哪裡',{eventId:'QUERY_EVENT',scope:scopeLabel});
+      s(0,'state','current_state','現在的處境');s(1,'cause','year_driver','今年這件事的成因');s(2,'obstacle','year_constraint','今年卡住的地方');s(3,'advice','intervention','今年你能做的');s(4,'bounded_outcome','scope_end_outcome',until+'會走到哪裡',{eventId:'QUERY_EVENT',scope:scopeLabel});
     }else if(base.id==='five_card'){
-      s(0,'state','current_state','現在的處境');s(1,'cause','cause','事情的成因');s(2,'obstacle','constraint','卡住的地方');s(3,'advice','intervention','你能做的');s(4,(scope&&scope.bounded)?'bounded_outcome':'outcome','conditional_outcome',scope&&scope.bounded?'到'+scopeLabel+'會走到哪裡':'照現在走下去',{eventId:'QUERY_EVENT',scope:scopeLabel});
+      s(0,'state','current_state','現在的處境');s(1,'cause','cause','事情的成因');s(2,'obstacle','constraint','卡住的地方');s(3,'advice','intervention','你能做的');s(4,(scope&&scope.bounded)?'bounded_outcome':'outcome','conditional_outcome',scope&&scope.bounded?until+'會走到哪裡':'照現在走下去',{eventId:'QUERY_EVENT',scope:scopeLabel});
     }else if(base.id==='either_or'){
       var left=rel&&(rel.left||rel.subject)||'A路徑',right=rel&&rel.right||'B路徑';s(0,'state','comparison_context','你現在的處境');s(1,'comparison','branch_A_state',left+'：現在的條件',{eventId:'BRANCH_A_EVENT',entity:left});s(2,'comparison','branch_B_state',right+'：現在的條件',{eventId:'BRANCH_B_EVENT',entity:right});s(3,'outcome','branch_A_outcome',left+'：走下去會怎樣',{eventId:'BRANCH_A_EVENT',entity:left});s(4,'outcome','branch_B_outcome',right+'：走下去會怎樣',{eventId:'BRANCH_B_EVENT',entity:right});
     }else if(base.id==='relationship'){
@@ -2749,6 +2763,16 @@ function recommendReadingSystem(question, options) {
     }else if(base.id==='timeline'){
       ['之前的底子','最近這一段','轉折的地方','再來的一段','最後走到哪裡'].forEach(function(l,i){s(i,i===0?'antecedent':(i===4?'development':'timeline'),['prior_stage','near_stage','turning_point','later_stage','terminal_tendency'][i],l);});
     }
+    // 大牌陣原本沒有自己的牌位名稱，畫面和提示詞各取各的，字又長。統一成一套短而明白的說法。
+    var NAMES={
+      celtic_cross:['現在的核心','橫在前面的力量','最好能走到哪裡','事情的根基','剛過去的影響','接下來很快會出現的','你自己的立場','周圍的人和環境','你的期待或害怕','最後走到哪裡'],
+      cross:['問題的核心','擋住你的力量','過去的影響','接下來的發展','你能做的'],
+      horseshoe:['過去的影響','現在的處境','看不見的影響','你能做的','周圍的人和環境','擋在前面的事','最後走到哪裡'],
+      minor_arcana:['現在的處境','造成它的原因','要克服的障礙','相關的人和態度','手上能用的東西','最適合的下一步','照這樣做會怎樣'],
+      tree_of_life:['你最終想去的方向','推動你的力量','必須面對的限制','幫你展開的機會','該割捨的','真正的你','你想要的','你怎麼想','沒察覺的影響','落到現實的結果'],
+      zodiac:['你自己','錢和你擁有的','溝通、學習、手足','家和根基','戀愛、子女、開心的事','每天的工作和健康','伴侶和合作的人','共用的錢、很深的牽絆','遠行、進修、信念','事業和名聲','朋友和目標','看不見的心事','整年的總課題']
+    }[base.id];
+    if(NAMES)slots=slots.map(function(slot,i){return NAMES[i]&&!slot.label?Object.assign({},slot,{label:NAMES[i]}):slot;});
     if(base.id==='either_or'){var qb=(compiled.readingQuestion||analyzeReadingQuestion(compiled.originalQuestion)).branches;slots.forEach(function(slot){var b=slot.binding&&slot.binding.eventId==='BRANCH_A_EVENT'?qb[0]:slot.binding&&slot.binding.eventId==='BRANCH_B_EVENT'?qb[1]:null;if(b)slot.binding.scope=b.scope;});}
     // 通用截止範圍綁定：只有原本已具 outcome 權限的位置才可升為 bounded_outcome。
     // 不因「未來／發展」字樣把 development 或 timeline 位置冒充最終結果。
@@ -2757,7 +2781,7 @@ function recommendReadingSystem(question, options) {
         if(!slot||slot.authority!=='outcome')return slot;
         if(slot.binding&&Object.prototype.hasOwnProperty.call(slot.binding,'scope')&&!slot.binding.scope)return slot;
         var ownScope=slot.binding&&slot.binding.scope||scopeLabel;var bound=Object.assign({},slot.binding||{eventId:'QUERY_EVENT'},{scope:ownScope});
-        return Object.assign({},slot,{authority:'bounded_outcome',label:/^(?:到|截至)/.test(slot.label||'')?slot.label:(slot.label||'照現在走下去')+'（到'+ownScope+'）',binding:bound});
+        return Object.assign({},slot,{authority:'bounded_outcome',label:/^(?:到|截至)/.test(slot.label||'')||/(?:前|內)會/.test(slot.label||'')?slot.label:(slot.label||'照現在走下去')+'（'+(ownScope===scopeLabel?until:ownScope)+'）',binding:bound});
       });
     }
     return slots;
