@@ -82,7 +82,7 @@ async function go(page,kind,variant){
     }else{
       await reachable(page,'.ootk-manual-sig[data-id="35"]');
       await page.locator('.ootk-manual-sig[data-id="35"]').click();
-      await page.locator('#ootk-confirm').click();
+      await page.locator('#ootk-advanced').click();
       await page.locator('#ootk-bind-direction').selectOption('left');
       if(variant==='stop'){
         await page.locator('#ootk-procedure-profile').selectOption('liber78_validation');

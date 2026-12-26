@@ -1966,21 +1966,21 @@ enhanceTarot = function(tarot) {
     'pent-page':   {signs:['土'],          primary:'土'}
   };
 
-  // ═══ v55：宮廷牌面向表（Directional Dignity）═══
-  // 依 RWS 圖像實測分類（Parsifal's Wheel Tarot 2018 實測 + TarotPugs 三分法）
-  // 'left'=圖像主要方向面左；'right'=面右；'forward'=正面/中性
-  // 本站不抽固定逆位；本表只記錄實際牌圖人物的固有朝向，供 Book T 計數方向使用。
-  var _ootkSessionCountDirection = null; // 發牌前由使用者依實際牌圖確認，禁止用 RWS 固定表替代。
+  // ═══ 宮廷牌面向表 ═══
+  // 2026-12-26 依本站現行牌面（assets/cards/bright-20261011/tarot）逐張看圖重訂。
+  // 舊表抄自偉特原圖，權杖皇后、權杖侍者、聖杯侍者、寶劍騎士等八張和本站實際牌圖相反或標成正面，計數方向與設定頁的提示都會跟著錯。
+  // 換牌面時要重新看圖，不可沿用。
+  var _ootkSessionCountDirection = null; // 發牌前依實際牌圖決定。
 
   var COURT_FACING = {
-    'wand-king':   'left',     'wand-queen':  'right',
-    'wand-knight': 'left',     'wand-page':   'right',
-    'cup-king':    'forward',  'cup-queen':   'left',
-    'cup-knight':  'right',    'cup-page':    'left',
-    'sword-king':  'forward',  'sword-queen': 'right',
-    'sword-knight':'left',     'sword-page':  'right',
-    'pent-king':   'forward',  'pent-queen':  'left',
-    'pent-knight': 'right',    'pent-page':   'forward'
+    'wand-king':   'left',     'wand-queen':  'left',
+    'wand-knight': 'left',     'wand-page':   'left',
+    'cup-king':    'left',     'cup-queen':   'left',
+    'cup-knight':  'right',    'cup-page':    'right',
+    'sword-king':  'left',     'sword-queen': 'left',
+    'sword-knight':'right',    'sword-page':  'right',
+    'pent-king':   'left',     'pent-queen':  'left',
+    'pent-knight': 'right',    'pent-page':   'right'
   };
 
   // 取得代表牌在網站牌面圖像中的固有面向。
@@ -3751,30 +3751,30 @@ enhanceTarot = function(tarot) {
     var houses=houseLabels.map(function(x,i){return [i+1,'第'+(i+1)+'宮・'+x];});
     var sephLabels=['起心動念','形成方向','理解與結構','擴展資源','界線與取捨','整合與平衡','情感與欲望','思考與溝通','醞釀成形','實際落實'];
     var panel=document.createElement('dialog');panel.id='ootk-sig-overlay';panel.className='ootk-setup';
-    var html='<section class="ootk-setup-panel" aria-label="開鑰之法設定"><header><h2>開鑰之法</h2><p id="ootk-setup-progress" aria-live="polite">1／2　選擇代表牌</p></header><div id="ootk-setup-body"><p class="ootk-setup-question">'+esc(questionText)+'</p>';
-    html+='<div id="ootk-setup-step1"><p>選一張最接近你面對這個問題時的性格與行動方式的牌。</p><div class="ootk-court-grid" role="group" aria-label="選擇代表牌">';
+    var html='<section class="ootk-setup-panel" aria-label="開鑰之法設定"><header><h2>開鑰之法</h2><p id="ootk-setup-progress" aria-live="polite">選一張代表你的牌</p></header><div id="ootk-setup-body"><p class="ootk-setup-question">'+esc(questionText)+'</p>';
+    html+='<div id="ootk-setup-step1"><p>憑直覺選一張最像你的牌。五輪裡，師傅都從這張牌找起。</p><div class="ootk-court-grid" role="group" aria-label="選擇代表牌">';
     var rankDescription={king:'主導與推進',queen:'感受與承接',knight:'思考與行動',page:'學習與落實'};
     var suitDescription={wand:'意志',cup:'情感',sword:'思辨',pent:'務實'};
     courts.forEach(function(c){
       var img=typeof getTarotCardImage==='function'?getTarotCardImage(c):'';
       html+='<button type="button" class="ootk-manual-sig" data-id="'+c.id+'" aria-pressed="false">'+(img?'<img src="'+esc(img)+'" alt="'+esc(c.n)+'" width="64" height="102" loading="eager">':'')+'<b>'+esc(c.n)+'</b><small>'+esc(suitDescription[c.suit]+'・'+rankDescription[c.rank])+'</small></button>';
     });
-    html+='</div><p class="ootk-setup-note">依性格選牌；這裡的牌階對應 Book T 的 Knight、Queen、Prince、Princess。</p></div>';
-    html+='<div id="ootk-setup-step2" style="display:none"><div class="ootk-selected"><img id="ootk-selected-img" alt="代表牌" width="90" height="144"><div><b id="ootk-selected-name"></b><p>預設依金色黎明原稿完成五次操作。先確認牌中人物的朝向，即可開始。</p></div></div><div class="ootk-binding-fields">';
+    html+='</div><button type="button" id="ootk-advanced" class="ootk-text-button">進階設定（一般不用改）</button></div>';
+    html+='<div id="ootk-setup-step2" style="display:none"><div class="ootk-selected"><img id="ootk-selected-img" alt="代表牌" width="90" height="144"><div><b id="ootk-selected-name"></b><p>平常不用動這裡。牌裡的人看向哪一邊，就往哪一邊數，已經照這張牌的圖選好了。</p></div></div><div class="ootk-binding-fields">';
     html+=select('ootk-procedure-profile','操作版本',[['mathers_continuous','金色黎明原稿・完整五次操作'],['liber78_validation','Liber LXXVIII 驗題版・可能中止']],'mathers_continuous');
     html+='<p id="ootk-profile-note" class="ootk-setup-note">原稿版依實際落堆解讀，不需猜中元素、宮位或星座。每輪只洗牌一次，完整保留五層。</p>';
-    html+=select('ootk-bind-direction','牌中主要人物朝向／本次計數方向（請看牌圖）',[['left','朝左，向左計數'],['right','朝右，向右計數']],'');
+    html+=select('ootk-bind-direction','數牌的方向',[['left','朝左，向左計數'],['right','朝右，向右計數']],'');
     html+='<div id="ootk-validation-fields" class="ootk-binding-fields" style="display:none">';
     html+=select('ootk-bind-pile','第一操作・問題領域',[['fire','火・意志／競爭／事業'],['water','水・感情／婚姻／愉悅'],['air','風・爭執／損失／麻煩'],['earth','土・金錢／物質']],suggestion.expectedPile);
     html+=select('ootk-bind-house-primary','第二操作・主要生活領域',houses,suggestion.primaryHouse);
     html+=select('ootk-bind-house-cognate','第二操作・相關領域（可不指定）',houses,suggestion.cognateHouse);
     html+=select('ootk-bind-sign','第三操作・黃道領域',setup.signs.map(function(x,i){return [i,x+'・'+houseLabels[i]];}),suggestion.expectedSign);
     html+=select('ootk-bind-seph','第五操作・關注的實現層次',SEPH_NAMES_5.map(function(x,i){return [i,sephLabels[i]+'（'+SEPH_ZH_5[i]+'）'];}),'');
-    html+='</div></div><p class="ootk-setup-note">驗題版的黃道領域是本網站的問題映射建議，並非你的出生星座；請依本題確認。牌面正對前方或朝向不清楚時，請先約定計數方向。第四操作沿用代表牌的位置與既定程序，無須另填。</p></div></div><p id="ootk-setup-error" role="alert"></p><footer><button type="button" id="ootk-cancel">取消</button><button type="button" id="ootk-back" style="display:none">上一步</button><button type="button" id="ootk-confirm">下一步：確認領域</button></footer></section>';
+    html+='</div></div><p class="ootk-setup-note">驗題版的黃道領域是本網站的問題映射建議，並非你的出生星座；請依本題確認。第四操作沿用代表牌的位置與既定程序，無須另填。</p></div></div><p id="ootk-setup-error" role="alert"></p><footer><button type="button" id="ootk-cancel">取消</button><button type="button" id="ootk-back" style="display:none">上一步</button><button type="button" id="ootk-confirm">就用這張，開始</button></footer></section>';
     panel.innerHTML=html;
     if(!document.getElementById('ootk-setup-style')){
       var style=document.createElement('style');style.id='ootk-setup-style';
-      style.textContent='.ootk-setup-panel{background:#14121b;border:1px solid #645432;border-radius:18px 18px 0 0;padding:16px;color:#eee7d7}.ootk-setup-panel header{padding-bottom:12px}.ootk-setup-panel h2{font-size:20px;color:#e8d28a}.ootk-setup-panel p{font-size:14px;line-height:1.65;margin:6px 0}.ootk-setup-panel header p,.ootk-setup-note{color:#c2b69f}.ootk-setup-question{padding:12px;border-left:3px solid #c9a84c;background:#201c28;overflow-wrap:anywhere}.ootk-court-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.ootk-setup-panel button{color:#e8d28a;background:#211c29;border:1px solid #635433;border-radius:10px;min-height:44px;padding:8px;cursor:pointer}.ootk-manual-sig{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.ootk-manual-sig img{width:100%;max-width:64px;height:auto;aspect-ratio:64/102;object-fit:cover;content-visibility:visible}.ootk-manual-sig b{font-size:12px}.ootk-manual-sig small{font-size:11px;line-height:1.4}.ootk-manual-sig[aria-pressed=true]{outline:2px solid #e8d28a;background:#3a2d22}.ootk-selected{display:flex;align-items:center;gap:16px;margin:16px 0}.ootk-selected img{object-fit:cover;flex:0 0 90px;content-visibility:visible}.ootk-binding-fields{display:grid;gap:16px}.ootk-binding-fields label{font-size:14px}.ootk-binding-fields select{width:100%;display:block;margin-top:6px;min-height:48px;background:#211c29;color:#fff3d5;border:1px solid #635433;border-radius:8px;font-size:16px;padding:8px}.ootk-setup-panel footer{display:flex;gap:8px;padding-top:12px;flex-shrink:0}.ootk-setup-panel footer #ootk-confirm{flex:1;background:#c9a84c;color:#19130a;font-weight:700}.ootk-setup-panel #ootk-setup-error{color:#ffc1ab;flex-shrink:0;font-size:13px;max-height:64px;overflow:auto}';
+      style.textContent='.ootk-setup-panel{background:#14121b;border:1px solid #645432;border-radius:18px 18px 0 0;padding:16px;color:#eee7d7}.ootk-setup-panel header{padding-bottom:12px}.ootk-setup-panel h2{font-size:20px;color:#e8d28a}.ootk-setup-panel p{font-size:14px;line-height:1.65;margin:6px 0}.ootk-setup-panel header p,.ootk-setup-note{color:#c2b69f}.ootk-setup-question{padding:12px;border-left:3px solid #c9a84c;background:#201c28;overflow-wrap:anywhere}.ootk-court-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.ootk-setup-panel button{color:#e8d28a;background:#211c29;border:1px solid #635433;border-radius:10px;min-height:44px;padding:8px;cursor:pointer}.ootk-setup-panel .ootk-text-button{background:none;border:0;color:#c2b69f;text-decoration:underline;text-underline-offset:4px;font-size:14px;display:block;margin:4px auto 0}.ootk-manual-sig{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.ootk-manual-sig img{width:100%;max-width:64px;height:auto;aspect-ratio:64/102;object-fit:cover;content-visibility:visible}.ootk-manual-sig b{font-size:12px}.ootk-manual-sig small{font-size:11px;line-height:1.4}.ootk-manual-sig[aria-pressed=true]{outline:2px solid #e8d28a;background:#3a2d22}.ootk-selected{display:flex;align-items:center;gap:16px;margin:16px 0}.ootk-selected img{object-fit:cover;flex:0 0 90px;content-visibility:visible}.ootk-binding-fields{display:grid;gap:16px}.ootk-binding-fields label{font-size:14px}.ootk-binding-fields select{width:100%;display:block;margin-top:6px;min-height:48px;background:#211c29;color:#fff3d5;border:1px solid #635433;border-radius:8px;font-size:16px;padding:8px}.ootk-setup-panel footer{display:flex;gap:8px;padding-top:12px;flex-shrink:0}.ootk-setup-panel footer #ootk-confirm{flex:1;background:#c9a84c;color:#19130a;font-weight:700}.ootk-setup-panel #ootk-setup-error{color:#ffc1ab;flex-shrink:0;font-size:13px;max-height:64px;overflow:auto}';
       document.head.appendChild(style);
     }
     var selected=-1,step=1,close=window.JY_PICKER.mount(panel,'#ootk-setup-body',function(){close();});
@@ -3782,7 +3782,7 @@ enhanceTarot = function(tarot) {
     var profileSelect=panel.querySelector('#ootk-procedure-profile');
     profileSelect.value='mathers_continuous';
     profileSelect.onchange=function(){var strict=profileSelect.value==='liber78_validation';panel.querySelector('#ootk-validation-fields').style.display=strict?'':'none';panel.querySelector('#ootk-profile-note').textContent=strict?'驗題版依預選領域檢核，未命中可能在第一至第三操作停止；這是可選版本，不代表問題問錯。':'原稿版依實際落堆解讀，不需猜中元素、宮位或星座。每輪只洗牌一次，完整保留五層。';};
-    function showStep(n){step=n;error.textContent='';panel.querySelector('#ootk-setup-step1').style.display=n===1?'':'none';panel.querySelector('#ootk-setup-step2').style.display=n===2?'':'none';back.style.display=n===2?'':'none';next.textContent=n===1?'下一步：確認領域':'確認並開始五次操作';panel.querySelector('#ootk-setup-progress').textContent=n+'／2　'+(n===1?'選擇代表牌':'確認人物朝向');panel.querySelector('#ootk-setup-body').scrollTop=0;}
+    function showStep(n){step=n;error.textContent='';panel.querySelector('#ootk-setup-step1').style.display=n===1?'':'none';panel.querySelector('#ootk-setup-step2').style.display=n===2?'':'none';back.style.display=n===2?'':'none';next.textContent=n===1?'就用這張，開始':'照這樣開始';panel.querySelector('#ootk-setup-progress').textContent=n===1?'選一張代表你的牌':'進階設定';panel.querySelector('#ootk-setup-body').scrollTop=0;}
     panel.querySelector('#ootk-cancel').onclick=function(){close();};back.onclick=function(){showStep(1);};
     panel.querySelectorAll('.ootk-manual-sig').forEach(function(button){button.onclick=function(){
       selected=Number(button.dataset.id);error.textContent='';
@@ -3790,16 +3790,19 @@ enhanceTarot = function(tarot) {
       var card=courts.find(function(c){return c.id===selected;});
       panel.querySelector('#ootk-selected-name').textContent=card.n;
       panel.querySelector('#ootk-selected-img').src=getTarotCardImage(card);
+      // 牌裡的人看向哪一邊，牌圖上看得出來，不必叫使用者自己判斷。
+      panel.querySelector('#ootk-bind-direction').value=ootkFacingOf(card)==='left'?'left':'right';
     };});
-    // 第二步引導：依本站牌圖提示人物朝向，仍由使用者自己確認選擇（不代選，保留原設計）。
-    function ootkFacingHint(){var card=courts.find(function(c){return c.id===selected;}),f=null;try{var gf=typeof getCourtFacing==='function'?getCourtFacing:(typeof window!=='undefined'&&window.JYOotkCourtFacing);f=gf&&card?gf(card):null;}catch(e){f=null;}
-      var sel=panel.querySelector('#ootk-bind-direction'),el=panel.querySelector('#ootk-facing-hint');if(!sel)return;
-      if(!el){el=document.createElement('p');el.id='ootk-facing-hint';el.className='ootk-setup-note ootk-facing-hint';el.setAttribute('aria-live','polite');sel.insertAdjacentElement('afterend',el);}
-      var name=card?(card.n||card.name||'這張牌'):'這張牌';
-      el.textContent=f==='left'?'看上方的「'+name+'」：本站牌圖中人物看向左方。若你看到的也是向左，就選「朝左，向左計數」。':f==='right'?'看上方的「'+name+'」：本站牌圖中人物看向右方。若你看到的也是向右，就選「朝右，向右計數」。':f==='forward'?'看上方的「'+name+'」：本站牌圖中人物正面朝前。請自己約定一個方向（多數人約定向右），五次操作都照同一方向數。':'看上方「'+name+'」的牌圖，人物看向哪一邊就選哪一邊；正面朝前時請自己約定一個方向。';}
+    function ootkFacingOf(card){try{var gf=typeof getCourtFacing==='function'?getCourtFacing:(typeof window!=='undefined'&&window.JYOotkCourtFacing);return gf&&card?gf(card):null;}catch(e){return null;}}
+    panel.querySelector('#ootk-advanced').onclick=function(){
+      if(selected<0){error.textContent='先選一張代表你的牌。';panel.querySelector('.ootk-manual-sig').focus();return;}
+      showStep(2);ootkFacingHint();
+    };
+    function ootkFacingHint(){var card=courts.find(function(c){return c.id===selected;}),f=ootkFacingOf(card),sel=panel.querySelector('#ootk-bind-direction'),el=panel.querySelector('#ootk-facing-hint');if(!sel)return;
+      if(!el){el=document.createElement('p');el.id='ootk-facing-hint';el.className='ootk-setup-note ootk-facing-hint';el.setAttribute('aria-live','polite');(sel.parentNode||sel).insertAdjacentElement('afterend',el);}
+      el.textContent='「'+(card.n||card.name)+'」的人物看向'+(f==='left'?'左邊':'右邊')+'，已經替你選好。用自己的實體牌、人物朝向不同時才需要改。';}
     next.onclick=function(){
-      if(selected<0){error.textContent='請先選擇一張代表牌。';panel.querySelector('.ootk-manual-sig').focus();return;}
-      if(step===1){showStep(2);ootkFacingHint();panel.querySelector('#ootk-bind-direction').focus();return;}
+      if(selected<0){error.textContent='先選一張代表你的牌。';panel.querySelector('.ootk-manual-sig').focus();return;}
       var fields={countDirection:'direction',expectedPile:'pile',primaryHouse:'house-primary',cognateHouse:'house-cognate',expectedSign:'sign',expectedSephirah:'seph'},raw={confirmedBeforeDeal:true,procedureProfile:profileSelect.value};
       Object.keys(fields).forEach(function(k){raw[k]=panel.querySelector('#ootk-bind-'+fields[k]).value;});
       var missing=Object.keys(fields).find(function(k){return (k==='countDirection'||(raw.procedureProfile==='liber78_validation'&&k!=='cognateHouse')) && raw[k]==='';});

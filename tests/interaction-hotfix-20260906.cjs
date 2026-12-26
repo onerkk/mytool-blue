@@ -31,11 +31,14 @@ test('Storage refusal does not break the entry button',()=>{
  ctx._checkQuestionQuality=()=> '可以補充情境';ctx.sessionStorage={getItem(){throw Error('Storage blocked');},setItem(){throw Error('Storage blocked');}};
  ctx.submitWithTool();assert(doc.getElementById('ootk-sig-overlay'));close();ctx._checkQuestionQuality=()=>'';
 });
-test('OOTK two-step selection validates before dealing and restores scroll on cancel',()=>{
+test('OOTK selection needs one tap; the counting side follows the card art and advanced settings stay optional',()=>{
  doc.body.style.overflow='auto';ctx.startOOTK();const panel=doc.getElementById('ootk-sig-overlay'),next=panel.querySelector('#ootk-confirm');
- click(next);assert(panel.querySelector('#ootk-setup-error').textContent.includes('代表牌'));
- click(panel.querySelector('.ootk-manual-sig'));click(next);assert.equal(panel.querySelector('#ootk-setup-step1').style.display,'none');
- click(next);assert(panel.querySelector('#ootk-setup-error').textContent);assert(panel.isConnected);
+ click(next);assert(panel.querySelector('#ootk-setup-error').textContent.includes('代表'));
+ click(panel.querySelector('#ootk-advanced'));assert(panel.querySelector('#ootk-setup-error').textContent.includes('代表'));
+ // 十六張牌圖逐張看過：人物看向哪一邊就往哪一邊數，不叫使用者自己判斷。
+ const right=[47,46,61,60,75,74];
+ for(const b of panel.querySelectorAll('.ootk-manual-sig')){click(b);assert.equal(panel.querySelector('#ootk-bind-direction').value,right.includes(Number(b.dataset.id))?'right':'left',b.dataset.id);}
+ click(panel.querySelector('#ootk-advanced'));assert.equal(panel.querySelector('#ootk-setup-step1').style.display,'none');assert(panel.isConnected);
  click(panel.querySelector('#ootk-back'));assert.equal(panel.querySelector('#ootk-setup-step1').style.display,'');close();assert.equal(doc.body.style.overflow,'auto');
 });
 test('Shared setup exports accept zero-index sign and sephirah without losing them',()=>{
@@ -46,7 +49,7 @@ const env2=environment(),c2=env2.ctx;['reading-quality','picker-core','tarot-fou
 vm.runInContext(imageSource,c2);
 vm.runInContext(read('JS/tarot_upgrade.js').replace('  function _runOOTKSequence(', '  window.__setupContinue=function(sig,bindings){window.__confirmed={sig,bindings};};\n  function _runOOTKSequence(').replace('_runOOTKSequence(sigId, bindings);','window.__setupContinue(sigId, bindings);'),c2);
 test('Confirmed OOTK setup forwards all predeal bindings as an immutable snapshot',()=>{
- c2.S.form={question:'工作如何發展？'};c2.startOOTK();const p=c2.document.getElementById('ootk-sig-overlay');click(p.querySelector('.ootk-manual-sig'));click(p.querySelector('#ootk-confirm'));
+ c2.S.form={question:'工作如何發展？'};c2.startOOTK();const p=c2.document.getElementById('ootk-sig-overlay');click(p.querySelector('.ootk-manual-sig'));click(p.querySelector('#ootk-advanced'));
  for(const [id,value] of Object.entries({direction:'right',pile:'fire','house-primary':'10','house-cognate':'6',sign:'0',seph:'0'}))p.querySelector('#ootk-bind-'+id).value=value;
  click(p.querySelector('#ootk-confirm'));assert(!p.isConnected);assert(c2.__confirmed);assert(Object.isFrozen(c2.__confirmed.bindings));assert.equal(c2.__confirmed.bindings.expectedSign,0);
 });
@@ -108,7 +111,7 @@ test('Deferred engines wait for a closed picker and yield between dependent file
  vm.runInContext(src.slice(start,end),env.ctx);idle.shift()();assert.equal(loads.length,0);open=false;timers.shift()();idle.shift()();assert.equal(loads.length,1);assert.equal(idle.length,0);loads[0].done(true);assert.equal(loads.length,1);idle.shift()();assert.equal(loads.length,2);assert(loads[0].src.includes('solar-location'));assert(loads[1].src.includes('bazi.js'));assert(!src.slice(start,end).includes('ephemeris-client'));
 });
 test('Real OOTK confirmation runs the engine and exposes immediate skip/cancel controls',()=>{
- ctx.setTimeout=()=>7;const cancelled=[];ctx.clearTimeout=id=>cancelled.push(id);ctx.S.form={question:'工作如何發展？'};ctx.startOOTK();const panel=doc.getElementById('ootk-sig-overlay');click(panel.querySelector('.ootk-manual-sig'));click(panel.querySelector('#ootk-confirm'));
+ ctx.setTimeout=()=>7;const cancelled=[];ctx.clearTimeout=id=>cancelled.push(id);ctx.S.form={question:'工作如何發展？'};ctx.startOOTK();const panel=doc.getElementById('ootk-sig-overlay');click(panel.querySelector('.ootk-manual-sig'));click(panel.querySelector('#ootk-advanced'));
  for(const [id,value] of Object.entries({direction:'right',pile:'fire','house-primary':'10','house-cognate':'6',sign:'9',seph:'9'}))panel.querySelector('#ootk-bind-'+id).value=value;
  click(panel.querySelector('#ootk-confirm'));assert(!panel.isConnected);const seq=doc.getElementById('ootk-sequence-overlay');assert(seq);assert(ctx.S.tarot.ootkResults);assert.equal(ctx.S.tarot.spreadType,'ootk');assert(seq.querySelector('#ootk-fast-result'));assert(seq.querySelector('#ootk-invocation').classList.contains('show-btn'));
  const actualResult=ctx.S.tarot.ootkResults;click(seq.querySelector('#ootk-sequence-cancel'));assert(!seq.isConnected);assert(cancelled.includes(7));assert.equal(ctx.S.tarot.ootkResults,actualResult);assert.equal(alerts.length,0);
@@ -116,9 +119,9 @@ test('Real OOTK confirmation runs the engine and exposes immediate skip/cancel c
 test('Skipping the ritual hands off the same result and exports only actual OOTK operations',()=>{
  vm.runInContext(functionSource('JS/ai-analysis.js','_buildOOTKPayload'),ctx);
  const originalRenderer=ctx.JY_renderExportPrompt;let handed=null;ctx.JY_renderExportPrompt=(tool)=>{handed={tool,result:ctx._ootkResults};};ctx.goStep=()=>{};
- ctx.startOOTK();const panel=doc.getElementById('ootk-sig-overlay');click(panel.querySelector('.ootk-manual-sig'));click(panel.querySelector('#ootk-confirm'));
+ ctx.startOOTK();const panel=doc.getElementById('ootk-sig-overlay');click(panel.querySelector('.ootk-manual-sig'));click(panel.querySelector('#ootk-advanced'));
  for(const [id,value] of Object.entries({direction:'right',pile:'fire','house-primary':'10','house-cognate':'6',sign:'9',seph:'9'}))panel.querySelector('#ootk-bind-'+id).value=value;
  click(panel.querySelector('#ootk-confirm'));const actual=ctx.S.tarot.ootkResults,seq=doc.getElementById('ootk-sequence-overlay');click(seq.querySelector('#ootk-fast-result'));assert(!seq.isConnected);assert.equal(handed.tool,'ootk');assert.equal(handed.result,actual);
- const payload=ctx._buildOOTKPayload();assert(payload.ootkData);const prompt=ctx.JY_buildExportPrompt('ootk');assert(prompt.includes('Opening of the Key'));assert(prompt.includes('Book T'));assert(!prompt.includes('RWS・正逆位'));ctx.JY_renderExportPrompt=originalRenderer;
+ const payload=ctx._buildOOTKPayload();assert(payload.ootkData);const prompt=ctx.JY_buildExportPrompt('ootk');assert.match(prompt,/五輪|開鑰/);assert(prompt.includes('Book T'));assert(!prompt.includes('RWS・正逆位'));ctx.JY_renderExportPrompt=originalRenderer;
 });
 console.log('interaction-hotfix: '+passed+' groups passed (offline DOM/runtime contracts; no browser layout or live AI assertion)');

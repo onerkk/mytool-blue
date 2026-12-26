@@ -32,7 +32,7 @@ const root=path.resolve(__dirname,'..'),out=process.env.JY_OOTK_REVIEW,runtime=p
    const question='公司認識的異性會跟我交往嗎？我該怎麼自然表達自己的需要？';
    // Use the public entry and its real picker; the form is supplied as a fixed test input.
    await page.evaluate(q=>{S.form={question:q,type:'love'};startOOTK();},question);
-   await page.locator('.ootk-manual-sig[data-id="35"]').tap();await page.locator('#ootk-confirm').tap();
+   await page.locator('.ootk-manual-sig[data-id="35"]').tap();await page.locator('#ootk-advanced').tap();
    assert.equal(await page.locator('#ootk-procedure-profile').inputValue(),'mathers_continuous');
    assert.equal(await page.locator('#ootk-validation-fields').isVisible(),false);
    await page.locator('#ootk-procedure-profile').selectOption('liber78_validation');assert(await page.locator('#ootk-validation-fields').isVisible());
