@@ -53,13 +53,13 @@
     if(s.busy)message=grass?'本次 '+s.lastChange.total+' 策 · 分二掛一，揲四歸餘。':'三錢入盤，靜候落定。';
     var h='<div class="gw-stage-side"><div class="gw-stage-heading">'+(grass?'蓍 草 ・ 靜 心 書 齋':'銅 錢 ・ 靜 觀 六 爻')+'</div><div class="gw-scene gw-scene-'+(grass?'yarrow':'coins')+'" data-casting="'+(s.busy?'true':'false')+'" data-render="fallback" '+(handCast&&!s.busy?'data-hand-ready ':'')+'role="img" aria-label="'+(grass?'立體蓍草、古卷與漆木書案':'立體方孔銅錢與青銅卦盤')+'"><div class="gw-scene-fallback" aria-hidden="true">';
     if(!grass){h+='<div class="gw-fallback-coins">';for(var j=0;j<3;j++)h+='<div style="--i:'+j+'"><img src="assets/hall/stage/coin_lay_'+(last&&last.coins[j]==='back'?'b':'f')+'.webp" alt="" width="256" height="190"></div>';h+='</div>';}
-    h+='</div></div><p class="gw-scene-instruction">'+(handCast?'按住盤面向上提起三枚銅錢，鬆手擲出；也可按下方按鈕。':'輕拖器物，換個角度看見細節')+'</p><p class="gw-stage-summary">'+message+'</p>'+(s.mode==='yarrow'&&s.phase==='casting'?yarrowProgress(s):'')+'<div class="gw-ceremony-tools">';
+    h+='</div></div><p class="gw-scene-instruction">'+(handCast?'按住銅錢往上提，放手就擲出。':'輕拖器物，換個角度看見細節')+'</p><p class="gw-stage-summary">'+message+'</p>'+(s.mode==='yarrow'&&s.phase==='casting'?yarrowProgress(s):'')+'<div class="gw-ceremony-tools">';
     if(root.JYFoley)h+=root.JYFoley.controls(grass?'stems':'coins','gua-'+s.kind);
     if(s.busy)h+='<button type="button" data-action="skip">略過動畫</button>';
     h+='</div><div class="gw-method-note"><span>'+ (grass?'大衍蓍法':s.kind==='liuyao'?'三錢納甲':'三錢取象')+'</span><p>'+(grass?'分二、掛一、揲四、歸餘。三變成一爻，以卦爻辭讀懂此刻的進退。':(s.kind==='liuyao'?'銅錢定陰陽，六爻成一卦。以世應、六親與月日，辨一件事的推進與阻力。':'三枚銅錢取六爻；解讀仍依周易卦爻辭，與六爻納甲分開。'))+'</p></div></div>';return h;
   }
   // 實景檯面與即時器物都在 JS/jy-scenes.js；進到這個房間才載入，全站共用一份。
-  var SCENES_V='b103991578c3';
+  var SCENES_V='4b09a258e2bc';
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function syncScene(s){
     if(s.phase==='result'){if(s.scene){s.scene.dispose();s.scene=null;}return;}
@@ -86,9 +86,9 @@
   }
   function castingPanel(s){
     var n=s.values.length-(s.busy&&s.commit?1:0),h='<section class="gw-panel"><span class="gw-label">心中所問</span><p class="gw-cast-question">'+esc(s.question)+'</p><div class="gw-count"><span>由下而上，逐爻成卦</span><strong>'+n+' <em>/ 6</em></strong></div><div class="gw-line-list" aria-label="起卦進度">';
-    for(var i=5;i>=0;i--){var v=i<n?s.values[i]:null;h+='<div class="gw-progress-row'+(i===n-1?' is-new':'')+'" data-empty="'+!v+'" data-current="'+(i===n)+'"><span>'+core().labels[i]+'</span>'+yao(v?v%2:1,v===6||v===9,!v)+'<span>'+(v?v+' '+({6:'老陰 ×',7:'少陽',8:'少陰',9:'老陽 ○'}[v]):i===n?'即將落定':'待成爻')+'</span></div>';}
+    for(var i=5;i>=0;i--){var v=i<n?s.values[i]:null;h+='<div class="gw-progress-row'+(i===n-1?' is-new':'')+'" data-empty="'+!v+'" data-current="'+(i===n)+'"><span>'+core().labels[i]+'</span>'+yao(v?v%2:1,v===6||v===9,!v)+'<span>'+(v?v+' '+({6:'老陰 ×',7:'少陽',8:'少陰',9:'老陽 ○'}[v]):i===n?'這一爻':'未成')+'</span></div>';}
     h+='</div>';
-    h+='<div class="gw-error" role="alert" tabindex="-1">'+esc(s.error)+'</div><div class="gw-live" role="status" aria-live="polite">'+(s.busy?(s.mode==='yarrow'?'蓍草正在分策、歸餘…':'銅錢正在落下…'):n===6?'六爻齊備，準備展開。':s.mode==='yarrow'?'三變成一爻；每一步都會留下紀錄。':n?'第 '+n+' 爻已記錄，繼續擲出下一爻。':'慢慢呼吸，讓問題留在心裡。')+'</div><div class="gw-actions"><button type="button" class="gw-primary" data-action="toss"'+(s.busy?' disabled':'')+'>'+(s.busy?'靜候落定…':n===6?'展開本次卦象':s.mode==='yarrow'?'揲蓍 · '+core().labels[n]+'第'+(s.part.length+1)+'變':'擲出'+core().labels[n])+'</button><button type="button" class="gw-quiet" data-action="quick"'+(s.busy?' disabled':'')+'>快速完成剩餘爻</button></div></section>';return h;
+    h+='<div class="gw-error" role="alert" tabindex="-1">'+esc(s.error)+'</div><div class="gw-live" role="status" aria-live="polite">'+(s.busy?(s.mode==='yarrow'?'蓍草正在分策、歸餘…':'銅錢正在落下…'):n===6?'六爻齊備，準備展開。':s.mode==='yarrow'?'三變成一爻；每一步都會留下紀錄。':n?'第 '+n+' 爻已記錄，繼續擲出下一爻。':'慢慢呼吸，讓問題留在心裡。')+'</div><div class="gw-actions"><button type="button" class="gw-primary" data-action="toss"'+(s.busy?' disabled':'')+'>'+(s.busy?'靜候落定…':n===6?'展開本次卦象':s.mode==='yarrow'?'揲蓍 · '+core().labels[n]+'第'+(s.part.length+1)+'變':'擲出'+core().labels[n])+'</button><button type="button" class="gw-quiet" data-action="quick"'+(s.busy?' disabled':'')+'>一次完成</button></div></section>';return h;
   }
   function yarrowProgress(s){
     var count=Math.max(0,s.part.length-(s.busy?1:0)),steps=['第一變','第二變','第三變'],h='<div class="gw-yarrow-action"><div>'+['聚策','分二','掛一','揲四','歸餘'].map(function(t,i){return '<span class="'+(!s.busy&&count&&i===4?'is-active':'')+'">'+t+'</span>';}).join('')+'</div><p>'+(s.busy?'蓍草入案，候一變':count?'這一變已落定，依你的節奏繼續。':'四十九策入案，準備'+core().labels[s.values.length]+'。')+'</p></div><div class="gw-yarrow-progress" aria-label="每爻三變">';

@@ -294,12 +294,13 @@
       h += '<button type="button" class="bzx-field" id="bzx-fld-date" onclick="_bzxOpenDate()">' + _dateInner() + '</button>';
       h += '<span class="bzx-label" style="margin-top:.8rem">出生時間</span>';
       h += '<button type="button" class="bzx-field' + (_selUnknown ? ' dim' : '') + '" id="bzx-fld-time" onclick="_bzxOpenTime()">' + _timeInner() + '</button>';
-      h += '<span class="bzx-label" style="margin-top:.8rem">子時換日口徑</span>';
+      // 只有夜裡十一點到十二點出生的人才需要選，其他人不必看到這個問題
+      h += '<div id="bzx-zi"'+(_lateZi()?'':' hidden')+'><span class="bzx-label" style="margin-top:.8rem">夜裡十一點後出生，算哪一天？</span>';
       h += '<div class="bzx-gender">';
-      h += '<button type="button" class="bzx-dbtn' + (_dayBoundaryMode==='ZI_HOUR_23'?' active':'') + '" onclick="_baziSetDayBoundary(\'ZI_HOUR_23\')">23:00 子初換日</button>';
-      h += '<button type="button" class="bzx-dbtn' + (_dayBoundaryMode==='MIDNIGHT_00'?' active':'') + '" onclick="_baziSetDayBoundary(\'MIDNIGHT_00\')">00:00 午夜換日</button>';
+      h += '<button type="button" class="bzx-dbtn' + (_dayBoundaryMode==='ZI_HOUR_23'?' active':'') + '" onclick="_baziSetDayBoundary(\'ZI_HOUR_23\')">23:00 起算隔天</button>';
+      h += '<button type="button" class="bzx-dbtn' + (_dayBoundaryMode==='MIDNIGHT_00'?' active':'') + '" onclick="_baziSetDayBoundary(\'MIDNIGHT_00\')">過 00:00 才算</button>';
       h += '</div>';
-      h += '<div class="bzx-hint" style="margin-top:.35rem">兩派只會影響 23:00–23:59 出生者；不確定時保留預設「23:00 子初換日」，並在解讀時揭露口徑。</div>';
+      h += '<div class="bzx-hint" style="margin-top:.35rem">兩種算法都有老師在用，只影響 23:00 到 23:59 出生的人；不確定就用左邊這個。</div></div>';
       h += '<span class="bzx-label" style="margin-top:.8rem">出生地點（真太陽時校正）</span>';
       h += '<button type="button" class="bzx-field" id="bzx-fld-city" onclick="_bzxOpenCity()">' + _cityInner() + '</button>';
       // 隱藏狀態欄位：_doCast 沿用原讀取邏輯，不動引擎
@@ -397,8 +398,8 @@
       h += '<img src="ai-icons/ai-'+ai.id+'.png" alt="'+ai.name+'"><span>'+ai.name+'</span></button>';
     }
     h += '</div><div class="bzx-ai-foot">點擊 AI 按鈕 → 自動複製＋開啟 → 貼上送出</div></div>';
-    h += '<div style="text-align:center;margin-top:.2rem"><button type="button" class="at-share-button" onclick="_baziShare()" style="padding:.72rem 1.5rem;border-radius:12px;border:1px solid rgba(201,168,76,.5);background:linear-gradient(135deg,rgba(201,168,76,.18),rgba(201,168,76,.05));color:#c9a84c;font-family:inherit;font-size:.92rem;font-weight:600;letter-spacing:1px;cursor:pointer">📤 生成分享卡</button></div>';
-    h += '<div style="text-align:center"><button class="bzx-reset-btn" onclick="_baziReset()">↺ 重新排盤</button></div>';
+    h += '<div style="text-align:center;margin-top:.2rem"><button type="button" class="at-share-button" onclick="_baziShare()" style="padding:.72rem 1.5rem;border-radius:12px;border:1px solid rgba(201,168,76,.5);background:linear-gradient(135deg,rgba(201,168,76,.18),rgba(201,168,76,.05));color:#c9a84c;font-family:inherit;font-size:.92rem;font-weight:600;letter-spacing:1px;cursor:pointer">製作分享卡</button></div>';
+    h += '<div style="text-align:center"><button class="bzx-reset-btn" onclick="_baziReset()">重新排盤</button></div>';
     if(window.JYNativeAnalysis)h+=window.JYNativeAnalysis.render('bazi',b,{unknown:unknown});
     return h;
   }
@@ -845,7 +846,9 @@
     if(_selCity===''||_selCity==null) return '<span class="ph">請選擇出生地點</span><span class="chev">▾</span>';
     return '<span class="val">'+_cityShort(parseInt(_selCity,10))+'</span><span class="chev">▾</span>';
   }
+  function _lateZi(){return !_selUnknown&&/^23:/.test(_selTime||'');}
   function _bzxSyncFields(){
+    var zi=document.getElementById('bzx-zi'); if(zi) zi.hidden=!_lateZi();
     var a=document.getElementById('bzx-fld-date'); if(a) a.innerHTML=_dateInner();
     var b=document.getElementById('bzx-fld-time'); if(b){ b.innerHTML=_timeInner(); b.classList.toggle('dim',!!_selUnknown); }
     var c=document.getElementById('bzx-fld-city'); if(c) c.innerHTML=_cityInner();

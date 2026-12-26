@@ -169,6 +169,8 @@
     pill.addEventListener('click',function(){hidePill();try{b.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){b.scrollIntoView();}setTimeout(queue,700);});}
   var scanT=null;
   function scan(){scanT=null;if(wrap)return;if(target){place();return;}if(get(K_COACH)){hidePill();return;}
+    // 批語紙上的那一顆才是主要的複製鈕；已經看過、捲過頭了就不再提醒
+    var mains=document.querySelectorAll('[data-consult-prompt]');for(var m=0;m<mains.length;m++){var q=mains[m].getBoundingClientRect();if(q.width<40||q.height<20)continue;if(visible(mains[m])){hidePill();coach(mains[m]);}else if(q.top>=innerHeight-10)showPill(mains[m]);else hidePill();return;}
     var bs=document.querySelectorAll('button,a,[role=button]'),below=null;
     for(var i=0;i<bs.length;i++){if(!isCopyBtn(bs[i]))continue;var r=bs[i].getBoundingClientRect();if(r.width<40||r.height<20)continue;if(visible(bs[i])){hidePill();coach(bs[i]);return;}if(r.top>=innerHeight-10&&!below)below=bs[i];}
     if(below)showPill(below);else hidePill();}

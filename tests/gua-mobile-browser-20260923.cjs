@@ -13,13 +13,12 @@ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg
   for(const [width,height] of [[320,568],[320,480],[390,844]]){
    await p.setViewportSize({width,height});await p.evaluate(()=>JYGuaRoom.open('yijing'));
    const room=p.locator('#yijing-screen');if((await p.evaluate(()=>JYGuaRoom.snapshot('yijing'))).phase!=='input'){await room.locator('[data-action=quick]').click();await room.locator('[data-action=reset]').click();}await room.locator('#yj-q').fill('這次轉職，我應該如何進退？');await room.locator('[data-action=start]').click();await room.locator('[data-action=toss]').click();
-   const bounds=await room.evaluate(el=>{const box=q=>{const r=el.querySelector(q).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};};return {scene:box('.gw-scene'),dock:box('.gw-actions'),tools:box('.gw-ceremony-tools'),progress:box('.gw-yarrow-progress'),pageWidth:el.scrollWidth,visibleWidth:el.clientWidth};});
+   const bounds=await room.evaluate(el=>{const box=q=>{const r=el.querySelector(q).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};};return {scene:box('.gw-scene'),dock:box('.gw-actions'),tools:box('.gw-ceremony-tools'),pageWidth:el.scrollWidth,visibleWidth:el.clientWidth};});
    assert(bounds.pageWidth<=bounds.visibleWidth+1,`${width}x${height}: no horizontal overflow`);
    assert(bounds.scene.bottom>bounds.scene.top+140&&bounds.scene.top>=-30,`${width}x${height}: substantial 3D instrument visible`);
    assert(bounds.tools.top>=0&&bounds.tools.bottom<=bounds.dock.top-5,`${width}x${height}: audio and skip visible above action dock`);
-   assert(bounds.progress.bottom<=bounds.tools.top+1,`${width}x${height}: three-change progress visible`);
-   assert((await room.locator('.gw-yarrow-progress [aria-current=step]').textContent()).includes('第一變'));
-   await room.locator('[data-foley-toggle]').click();assert.equal(await p.evaluate(()=>JYFoley.enabled()),false);
+   assert((await room.locator('[data-action=toss]').textContent()).trim().length>2,`${width}x${height}: the action says which change comes next`);
+   await room.locator('.gw-topbar [data-foley-toggle]').click();assert.equal(await p.evaluate(()=>JYFoley.enabled()),false);
    await room.locator('[data-action=skip]').click();assert.equal((await p.evaluate(()=>JYGuaRoom.snapshot('yijing'))).part.length,1);
    await p.screenshot({path:path.join(out,`yarrow-${width}x${height}.png`)});
    await p.evaluate(()=>{JYGuaRoom.close();JYFoley.setEnabled(true);});

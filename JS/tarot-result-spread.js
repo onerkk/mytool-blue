@@ -36,7 +36,7 @@
     var old = doc.getElementById(ID); if (old) old.remove();
     var sec = doc.createElement('section'); sec.id = ID; sec.className = 'jy-ts' + (big ? ' is-big' : ''); sec.setAttribute('aria-label', '本次牌陣');
     var title = (def && def.zh ? def.zh : '本次牌陣') + '・' + cards.length + ' 張';
-    var h = '<div class="jy-ts-head"><span class="jy-ts-eyebrow">YOUR SPREAD · 本次牌陣</span><h2>' + esc(title) + '</h2>' +
+    var h = '<div class="jy-ts-head"><span class="jy-ts-eyebrow">本次牌陣</span><h2>' + esc(title) + '</h2>' +
       '<p>' + (big ? '牌面已全部展開。' : '牌會依序翻開。') + '輕觸任一張，看這個位置想告訴你的事。</p></div><div class="jy-ts-grid">';
     cards.forEach(function (c, i) {
       var p = posInfo(def, i, c), up = c.isUp !== false, showFace = big || reduced();

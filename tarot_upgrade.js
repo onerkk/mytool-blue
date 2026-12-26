@@ -3898,7 +3898,7 @@ enhanceTarot = function(tarot) {
     overlay.style.paddingTop = '0';
 
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','開鑰之法儀式');
-    var html = '<div class="ootk-sequence-actions" style="position:sticky;top:0;z-index:100;display:flex;gap:8px;justify-content:space-between;width:100%;padding:12px;background:#14121b"><button type="button" id="ootk-fast-result" style="min-height:44px;padding:8px 12px;border:1px solid #c9a84c;border-radius:8px;background:#c9a84c;color:#171208;font:14px system-ui">略過演出，查看資料</button><button type="button" id="ootk-sequence-cancel" style="min-height:44px;padding:8px 12px;border:1px solid #78663e;border-radius:8px;background:#211c29;color:#eee7d7;font:14px system-ui">取消儀式</button></div>';
+    var html = '<div class="ootk-sequence-actions" style="position:sticky;top:0;z-index:100;display:flex;gap:8px;justify-content:space-between;width:100%;padding:12px;background:#14121b"><button type="button" id="ootk-fast-result" style="min-height:44px;padding:8px 12px;border:1px solid #c9a84c;border-radius:8px;background:#c9a84c;color:#171208;font:14px system-ui">略過，直接看解讀</button><button type="button" id="ootk-sequence-cancel" style="min-height:44px;padding:8px 12px;border:1px solid #78663e;border-radius:8px;background:#211c29;color:#eee7d7;font:14px system-ui">取消</button></div>';
 
     // ① 召喚祝禱層（首次顯示，使用者點擊後消失進入主流程）
     html += '<div id="ootk-invocation" class="ootk-invocation-layer show-bg show-angel show-scroll show-prayer show-btn">';
@@ -3997,9 +3997,12 @@ enhanceTarot = function(tarot) {
     var nextBtn;
     var _advanceLock = false;
     var _ootkAuto = results.procedureProfile === 'mathers_continuous';
-    var autoBtn=document.createElement('button');autoBtn.type='button';autoBtn.id='ootk-auto-story';autoBtn.textContent='連續演出：'+(_ootkAuto?'開':'關');autoBtn.setAttribute('aria-pressed',String(_ootkAuto));
+    var autoBtn=document.createElement('button');autoBtn.type='button';autoBtn.id='ootk-auto-story';
+    // 連著看：五輪一口氣在牌桌上走完，每一輪的資料卡收到最後；想一輪一輪看的人按這顆
+    function showAuto(){autoBtn.textContent=_ootkAuto?'一輪一輪慢慢看':'接著連著看';autoBtn.setAttribute('aria-pressed',String(_ootkAuto));overlay.classList.toggle('is-auto',_ootkAuto);}showAuto();
+    var staleScene=null;function keepTable(){return _ootkAuto&&!!opTable&&!opTableFailed;}
     document.getElementById('ootk-actions').prepend(autoBtn);
-    autoBtn.onclick=function(){_ootkAuto=!_ootkAuto;autoBtn.textContent='連續演出：'+(_ootkAuto?'開':'關');autoBtn.setAttribute('aria-pressed',String(_ootkAuto));if(_ootkAuto&&!_advanceLock&&!_lastPhaseHadBanner&&currentPhase>=0)nextBtn.click();};
+    autoBtn.onclick=function(){_ootkAuto=!_ootkAuto;showAuto();if(_ootkAuto&&!_advanceLock&&!_lastPhaseHadBanner&&currentPhase>=0)nextBtn.click();};
     var _lastPhaseHadBanner = false;
     var maxPhases = Math.max(0, Math.min(5, Number(results.completedOperations)||0));
     document.querySelectorAll('#ootk-dots .ootk-dot').forEach(function(dot, idx){ if (idx >= maxPhases) dot.style.display = 'none'; });
@@ -4135,10 +4138,10 @@ enhanceTarot = function(tarot) {
       // ── 自動推進：本階段無警示卡才自動往下；有卡則停在此處等使用者（重抽鈕已在卡內）──
       if (_ootkAuto && !_lastPhaseHadBanner) {
         if (currentPhase < maxPhases - 1) {
-          sequenceTimeout(function(){ try{ if(_ootkAuto) advancePhase(); }catch(_e){} }, 2600);
+          sequenceTimeout(function(){ try{ if(_ootkAuto) advancePhase(); }catch(_e){} }, keepTable()?500:2600);
         } else {
           // 第五階段完成 → 自動進入解讀
-          sequenceTimeout(function(){ try{ if(_ootkAuto&&nextBtn) nextBtn.click(); }catch(_e){} }, 2600);
+          sequenceTimeout(function(){ try{ if(_ootkAuto&&nextBtn) nextBtn.click(); }catch(_e){} }, keepTable()?900:2600);
         }
       }
     }
@@ -4167,7 +4170,7 @@ enhanceTarot = function(tarot) {
       var T=opTable,op=results['op'+(phaseIdx+1)]||{},active=(op.activeCards||[]).slice(),sigName=results.significator?results.significator.name:'代表牌';
       var wide=window.innerWidth>760;
       box.style.minHeight='0';
-      var host=T.host;host.innerHTML='';box.appendChild(host);T.op.attach(host);T.scene.start();
+      var host=T.host;host.innerHTML='';box.appendChild(host);if(staleScene){staleScene.remove();staleScene=null;}T.op.attach(host);T.scene.start();
       title.classList.add('ootk-table-title');host.appendChild(title);
       var cap=document.createElement('div');cap.className='ootk-table-cap';cap.setAttribute('role','status');cap.setAttribute('aria-live','polite');host.appendChild(cap);
       var strip=document.createElement('div');strip.className='ootk-table-strip';box.appendChild(strip);
@@ -4253,7 +4256,7 @@ enhanceTarot = function(tarot) {
       var finished=false,watchdog;
       function completeStage(){
         if(finished||sequenceClosed)return;finished=true;stageGeneration++;recoverStage=null;
-        window.clearTimeout(watchdog);releaseSequenceStage();if(ritualScene)ritualScene.remove();onComplete();
+        window.clearTimeout(watchdog);releaseSequenceStage();if(ritualScene){if(keepTable())staleScene=ritualScene;else ritualScene.remove();}onComplete();
       }
       recoverStage=completeStage;
       // A stalled visual callback can never hold calculated data hostage.
@@ -4262,13 +4265,13 @@ enhanceTarot = function(tarot) {
       Array.from(phasesEl.children).forEach(function(node){
         if(!node.classList.contains('ootk-phase'))return;
         var history=document.createElement('details');history.className='ootk-phase-history';
-        var summary=document.createElement('summary');summary.textContent='回看第 '+phaseIdx+' 階段的資料';history.appendChild(summary);phasesEl.insertBefore(history,node);history.appendChild(node);
+        var summary=document.createElement('summary');summary.textContent='回看第'+['一','二','三','四','五'][phaseIdx-1]+'輪的牌';history.appendChild(summary);phasesEl.insertBefore(history,node);history.appendChild(node);
       });
       var ritualScene = document.createElement('div');
       ritualScene.className = 'ootk-ritual-scene';
-      ritualScene.style.cssText = 'opacity:0;transition:opacity .5s;min-height:340px';
+      var steady=!!staleScene;ritualScene.style.cssText = steady?'min-height:0':'opacity:0;transition:opacity .5s;min-height:340px';
       phasesEl.prepend(ritualScene);
-      sequenceFrame(function() { ritualScene.style.opacity = '1'; });
+      if(!steady)sequenceFrame(function() { ritualScene.style.opacity = '1'; });
 
       // 階段標題
       // ★ v63E 正統 Book T:加上「第 N 次獨立讀盤」副標,讓動畫上清楚顯示
@@ -4276,7 +4279,7 @@ enhanceTarot = function(tarot) {
       var stageTitle = document.createElement('div');
       stageTitle.className = 'ootk-stage-title';
       stageTitle.innerHTML =
-        '<div class="ootk-stage-num">第 ' + ['一','二','三','四','五'][phaseIdx] + ' 階段 · Operation ' + (phaseIdx + 1) + '</div>' +
+        '<div class="ootk-stage-num">第' + ['一','二','三','四','五'][phaseIdx] + '輪</div>' +
         '<div class="ootk-stage-name">' + OP_LABELS[phaseIdx].zh + '</div>' +
         '<div class="ootk-stage-en">' + OP_LABELS[phaseIdx].en + '</div>' +
         '<div style="font-size:.62rem;color:rgba(212,175,55,.65);margin-top:.4rem;letter-spacing:.05em;font-style:italic">' +
@@ -4286,6 +4289,7 @@ enhanceTarot = function(tarot) {
       if(openOpTable()){
         ritualScene.classList.add('ootk-on-table');
         return runStageOnTable(phaseIdx,ritualScene,stageTitle,function(){
+          if(keepTable()){sequenceTimeout(completeStage,700);return;}
           ritualScene.style.opacity='0';sequenceTimeout(function(){if(opTable)opTable.scene.stop();completeStage();},500);
         });
       }

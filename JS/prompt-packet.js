@@ -843,6 +843,22 @@ function isFinancialAmountQuestion(question) {
     if(sex==='男'&&W(0)>=1.5&&W(2)<1.5)tell(['love'],'財星輕而比劫有力：緣分少，或容易有競爭');
     if(sex==='男'&&W(2)>=3.2&&weak)tell(['love'],'財多身弱：喜歡的、照顧的都不少，自己先撐不住');
     if(say.length)rows.push('傳統上怎麼說這種盤（條件已核對）｜'+say.join('；')+'。');
+    // 創業還是上班：古書用財星、官星、食傷三邊的輕重來分。《滴天髓》何知章說富看「財氣通門戶」、貴看「官星有理會」；
+    // 《三命通會》「有秀而無官者但施巧於技藝，見財而無托者惟遂志於經商」；「財多身弱」先求有人分擔。
+    if(topic==='vocation'||OWN_WORK.test(q)){
+      let own=0,job=0;const a=[],b=[];
+      if(W(1)>=1.5&&W(2)>=1.5){own+=1;a.push('手藝和錢財兩邊都有力，拿作品、技術、服務換錢的路是通的');}
+      else if(W(2)>=1.5&&!weak){own+=.8;a.push('錢財那一塊有力，自己也扛得動');}
+      if(W(3)<1.5&&W(1)>=1.5){own+=.6;a.push('有才華、少職位，古書說「但施巧於技藝」，靠本事吃飯');}
+      else if(W(3)<1.5&&W(2)>=1.5){own+=.5;a.push('有錢財、少職位，古書說「惟遂志於經商」');}
+      if(W(3)>=1.5&&W(4)>=1.5){job+=1.1;b.push('職位和資歷互相撐得起來，在有制度的地方往上走最穩');}
+      else if(W(3)>=1.5&&!weak){job+=.8;b.push('扛得起職位和責任');}
+      else if(W(4)>=3.2){job+=.6;b.push('靠學歷、證照、資歷和長輩提拔比較省力');}
+      if(weak&&W(2)>=3.2){job+=.7;b.push('機會多，一個人扛不動，先有單位或夥伴分擔再擴大');}
+      if(W(0)>=3&&W(2)<1.5){job+=.5;b.push('錢容易因為人情、合夥分出去，獨資或合股都要先把帳講清楚');}
+      if(weak&&W(3)>=3.2&&W(4)<1.5){job-=.6;b.push('只是職位的壓力已經超過負荷，要挑制度清楚、有人帶的地方');}
+      const d=own-job;rows.push(OWN_LABEL+'（《滴天髓》何知章、《三命通會》的分法）｜'+(d>=.4?'偏向自己做：'+a.join('；'):d<=-.4?'偏向在單位裡做：'+b.join('；'):'兩邊差不多：'+(a.length?'自己做這邊，'+a[0]:'')+(a.length&&b.length?'；':'')+(b.length?'上班這邊，'+b[0]:'')+(!a.length&&!b.length?'錢財和職位兩邊都不突出，先累積一門本事，再決定要不要自己出來':''))+'。這是看他靠什麼吃飯比較順，不是能不能賺錢的保證。');
+    }
     if(topic==='love'&&askOther(q))rows.push(OTHER_NOTE);
     // 定盤核對：取用對不對，用他走過的運最快知道。只列傾向清楚的，最多三步。
     if(has&&now>=0){
@@ -909,6 +925,7 @@ function isFinancialAmountQuestion(question) {
   }
   const zwYearNow=(c,ref)=>{try{const d=new Date(ref+288e5);return root.Solar.fromYmd(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()).getLunar().getYear();}catch(_){const d=new Date(ref+288e5);return d.getUTCMonth()<1?d.getUTCFullYear()-1:d.getUTCFullYear();}};
   // 問的是對方肯不肯、怎麼想：本人的命盤只看得到本人，要先講清楚，不可替對方表態。
+  const OWN_WORK=/創業|開店|開公司|當老闆|自己做|自己出來|自己接案|接案|自營|自由業|做生意|頂店|加盟|獨資|合夥開/,OWN_LABEL='自己做還是領薪水';
   const askOther=q=>/(?:他|她|對方|伴侶|另一半|男友|女友|老公|老婆|先生|太太|前任|前男友|前女友|曖昧對象|喜歡的人)[^，。？！]{0,8}(?:會不會|會|願不願意|願意|肯不肯|肯|答應|同意|想不想|想|愛|喜歡|在乎|回頭|回來)/.test(String(q||''));
   const OTHER_NOTE='對方那一邊｜這是他自己的盤，只看得到他的感情傾向和時機，不能代替對方表態。先把他這邊能掌握的講清楚，再說怎麼開口、看對方什麼反應來判斷。';
   root.JYZiweiRead=(c,role,at,hua)=>zwRead(c,role,at,hua);
@@ -933,6 +950,13 @@ function isFinancialAmountQuestion(question) {
     const side=t.side.map(n=>[n,describe(n,at(n)?.branch)]);
     const full=(name,r)=>ZW_TAIL(name)+'（'+r.own.branch+'）'+r.star+'：'+(name==='疾厄'?'只看作息、壓力和恢復，不判病名':r.text)+'。'+(r.aux.length?'同宮有'+r.aux.map(r.say).join('、')+'。':'')+(r.hits.filter(h=>h.layer==='生年').length?'生年'+hitText(r,'生年')+'。':'')+(r.oppAux.length?'對面'+ZW_TAIL(r.opp.name)+'照過來的有'+r.oppAux.map(r.say).join('、')+'。':'');
     rows.push('跟這一題有關的宮位（'+t.name+'）｜'+full(want,base)+(clinical?'':'整個看下來'+ZW_WORD(natal)+'。'));
+    // 《紫微斗數全書》「機月同梁作吏人」：這四顆多在命宮、官祿、財帛，適合在單位裡做；七殺、破軍、貪狼、武曲是自己闖、自己做買賣的星。
+    if(!clinical&&(t.name==='適合做什麼'||OWN_WORK.test(q))){
+      const JOB={天機:1,太陰:1,天同:1,天梁:1,天相:.6,天府:.4},OWN={七殺:1,破軍:1,貪狼:1,武曲:.7,紫微:.3},where={命宮:'命宮',官祿:'官祿宮',財帛:'財帛宮'},hit=[];let own=0,job=0;
+      Object.keys(where).forEach(k=>{const p=at(k),mine=A(p?.stars).filter(z=>z.type==='major').map(z=>z.name),opp=mine.length?null:pals[(pals.indexOf(p)+6)%12],ms=mine.length?mine:A(opp?.stars).filter(z=>z.type==='major').map(z=>z.name),f=mine.length?1:.6;ms.forEach(m=>{own+=(OWN[m]||0)*f;job+=(JOB[m]||0)*f;if(OWN[m]>=.7||JOB[m]>=.6)hit.push([m,OWN[m]?1:0,where[k]]);});});
+      const d=own-job,names=v=>[...new Set(hit.filter(x=>x[1]===v).map(x=>x[0]))].join('、');
+      rows.push(OWN_LABEL+'（《紫微斗數全書》「機月同梁作吏人」）｜'+(d>=.8?'偏向自己做：'+(names(1)||'這幾宮的星')+'在命、事業、錢財這三宮，坐不住、敢開頭，適合自己闖、做買賣或帶案子':d<=-1.3?'偏向在單位裡做：'+(names(0)||'這幾宮的星')+'在命、事業、錢財這三宮，細心、按部就班，適合有制度、有專業分工的地方，要自己做也先從兼著做開始':'兩種星都有：'+[names(1)&&names(1)+'想自己闖',names(0)&&names(0)+'要安穩'].filter(Boolean).join('，')+'，比較適合先有一份穩的，再把自己的事養大')+'。這是看他靠什麼吃飯比較順，不是能不能賺錢的保證。');
+    }
     side.forEach(([n,r])=>rows.push('旁邊要一起看的｜'+ZW_TAIL(n)+'（'+r.own.branch+'）'+r.star+'：'+(n==='疾厄'?'只看作息和壓力':r.text)+(r.hits.filter(h=>h.layer==='生年'&&h.w===1).length?'；生年'+r.hits.filter(h=>h.layer==='生年'&&h.w===1).map(r.huaSay).join('、')+'就在這裡':'')+'。'));
     moreTopics(profile,question,topicOf(profile,question)).forEach(k=>{const w={love:'夫妻',money:'財帛',career:'官祿',study:'官祿'}[k];if(w!==want&&!t.side.includes(w))rows.push('他也問了'+TOPIC_TEXT[k]+'，要另外答｜'+full(w,describe(w,at(w)?.branch)));});
     if(want==='夫妻'&&askOther(q))rows.push(OTHER_NOTE);
@@ -1477,17 +1501,19 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
      傾向與應期由 JYLiuyaoCore.verdict 依《增刪卜易》通則推得，並拿書中附結果的卦例核對過；沒把握的盤就寫拉鋸。
      健康、官司、機率題不給成敗傾向，維持本站界線。 */
   function liuyaoMain(e,question,profile){
-    const c=e.chart,core=root.JYLiuyaoCore,f=profile?.facets||{};if(!core?.verdict||f.clinical||profile?.domain==='health'||f.chance)return [];
-    if(f.legal||profile?.topic==='legal'){const r=core.topicRules(c,question,'legal');return r.rules.length?['這類事專看的地方（《增刪卜易》專章，盤上成立的才列）｜'+r.rules.slice(0,5).map(x=>x.text+'（'+x.rule+'）').join('；')+'。只說站的位置和局勢，輸贏以證據和法律為準。']:[];}
+    const c=e.chart,core=root.JYLiuyaoCore,f=profile?.facets||{},calm=isCalm(profile);if(!core?.verdict)return [];
+    if(f.legal||profile?.topic==='legal'){const r=core.topicRules(c,question,'legal'),x=r.rules.length?r:core.topicRules(c,question,'relation');return ['這類事專看的地方（《增刪卜易》專章，盤上成立的才列）｜'+x.rules.slice(0,5).map(x=>x.text+'（'+x.rule+'）').join('；')+'。只說站的位置和局勢，輸贏以證據和法律為準。'];}
     const topical=()=>{const r=core.topicRules?core.topicRules(c,question):{rules:[]};const n=r.rules.reduce((a,x)=>a+x.tone,0),lean=!r.rules.length?'':n>=2?'偏有望':n===1?'略偏有望，還有一處要顧':n===0?'一半一半，還沒定':n===-1?'略偏難，還有轉圜':'偏難';return r.rules.length?['整體傾向｜'+lean+'（由下面幾條的輕重合起來看，不是數個數）。','這類事專看的地方（《增刪卜易》專章，盤上成立的才列）｜'+r.rules.slice(0,5).map(x=>x.text+'（'+x.rule+'）').join('；')+'。'+(r.kind==='legal'?'只說站的位置和局勢，輸贏以證據和法律為準。':'')]:[];};
     // 同一卦換了問題（追問、改題）時，用神跟著現在這一題走；本人自己指定過用神的照他的。
     const focus=c.focus?.mode==='manual'||!core.focusFor?c.focus:core.focusFor(question),targets=focus?.targets?.length?focus.targets:A(c.interpretation?.targets);
-    const t=A(targets).find(x=>x.priority==='primary'&&(x.selector==='relative'||x.value==='世'));if(!t)return topical();
+    let t=A(targets).find(x=>x.priority==='primary'&&(x.selector==='relative'||x.value==='世'));
+    // 沒有專屬用神的事（改運、整體、比較誰、挑東西）看世爻：先說他這一邊站不站得住。
+    if(!t){const told=topical();if(told.length&&!calm)return told;t={relative:'世'};}
     const v=core.verdict(c,t.relative);if(!v)return topical();
     const rows=[],who=v.relative==='世'?'世爻':'用神'+v.relative+v.branch+(v.mode==='hidden'?'（伏藏）':v.mode==='changed'?'（由動爻化出）':'');
     const special=core.topicRules?core.topicRules(c,question):{rules:[]},lean=special.rules.reduce((n,r)=>n+r.tone,0),bad=v.support.length===0&&v.against.length>0,fair=v.against.length===0&&v.support.length>0;
     const clash=v.direction==='up'&&lean<=-2||v.direction==='down'&&lean>=2;
-    rows.push('整體傾向｜'+(clash?'整體力量'+(v.direction==='up'?'偏成':'偏不成')+'，但下面這類事專看的條件多半相反，所以當成還沒定：說清楚是哪一個條件卡著，解開了才算數。':v.direction==='open'?(bad?'偏難，但還沒到不成：看得到的力量都在拖，沒有一股在幫。直說現在不利，再說要等到什麼出現才有轉機。':fair?'偏有望，只是力道還不夠：沒有明顯在拖的力量，差一個推力。直說有望，再說推力從哪裡來。':'拉鋸，幫的和拖的都在，成敗還沒定。不要硬說成或不成，說清楚哪一件事會讓它倒向哪一邊。'):v.relative==='世'?'代表他本人的世爻'+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力，他這一邊站得住，眼前的難處偏能過去。':'偏弱，他這一邊正吃力，先護住自己、不宜硬撐。'):who+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力、能落到本人身上，所問的事偏成。':'偏無力或落不到本人身上，所問的事偏不成。')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成條件夠不夠、現在做順不順，不替他作決定。':'原題若是在問壞事會不會發生，方向要反過來讀。')));
+    rows.push('整體傾向｜'+(clash?'整體力量'+(v.direction==='up'?'偏成':'偏不成')+'，但下面這類事專看的條件多半相反，所以當成還沒定：說清楚是哪一個條件卡著，解開了才算數。':v.direction==='open'?(bad?'偏難，但還沒到不成：看得到的力量都在拖，沒有一股在幫。直說現在不利，再說要等到什麼出現才有轉機。':fair?'偏有望，只是力道還不夠：沒有明顯在拖的力量，差一個推力。直說有望，再說推力從哪裡來。':'拉鋸，幫的和拖的都在，成敗還沒定。不要硬說成或不成，說清楚哪一件事會讓它倒向哪一邊。'):v.relative==='世'?'代表他本人的世爻'+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力，他這一邊站得住，眼前的難處偏能過去。':'偏弱，他這一邊正吃力，先護住自己、不宜硬撐。'):who+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力、能落到本人身上，所問的事偏成。':'偏無力或落不到本人身上，所問的事偏不成。')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成條件夠不夠、現在做順不順，不替他作決定。':f.dread||f.chance||calm?'':'原題若是在問壞事會不會發生，方向要反過來讀。')));
     if(special.rules.length)rows.push('這類事專看的地方（《增刪卜易》專章，盤上成立的才列）｜'+special.rules.slice(0,5).map(r=>r.text+'（'+r.rule+'）').join('；')+'。');
     if(v.support.length)rows.push('撐住它的｜'+v.support.slice(0,3).join('；')+'。');
     if(v.against.length)rows.push('拖住它的｜'+v.against.slice(0,3).join('；')+'。');
@@ -1501,7 +1527,60 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
     rows.push('方向照這個傾向，原因從上面兩三行裡挑最重的講；若你認為該反過來，要指得出是哪一爻推翻它。');
     return rows;
   }
+  /* 2026-12-26 同樣是「偏順」，問「會不會被裁員」時答案是「不會」，問病情時不能說成會好，問彩券時跟中不中無關。
+     各方法算出來的傾向在這裡統一換成他問的那句話，讀的人和 AI 都不會讀反；懷疑別人的題目只說鬆緊，不替盤去認定誰做了什麼。 */
+  function isCalm(profile){const f=profile?.facets||{};return !!(profile?.calm||f.clinical||f.birth&&profile?.topic!=='name'||profile?.domain==='health');}
+  function leanTone(text){
+    const s=(/合起來(?=偏|很|順|吃|平|難|還|要)[^。；]*/.exec(text)||[String(text||'')])[0];if(/當成還沒定|還沒定：/.test(s))return 0;
+    const at=[[1,/很順|偏順|有望|(?<!不)偏成|走得通|偏有力|找得到|走得過去|順(?=。|，|；|$)/],[-1,/偏不順|不順|偏不成|難成|很難|偏難|不宜|先守|偏弱|偏無力|吃力|不好找|有負擔/],[0,/還沒定|拉鋸|有助有阻|好壞都有|有好有壞|差不多|要等|一半一半|平平|普通|兩邊都有可能/]].map(([v,re])=>({v,i:s.search(re)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||a.v-b.v)[0];
+    return at?at.v:null;
+  }
+  function asAsked(rows,question,profile,calm,method){
+    const i=rows.findIndex(x=>/^整體傾向/.test(x)),f=profile?.facets||{},q=String(question||'');if(i<0)return calm?rows.filter(x=>!/^(?:應期｜|原書斷語|誰在擋)/.test(x)):rows;
+    const old=rows[i].replace(/^整體傾向[^｜]*｜/,''),v=leanTone(old),out=rows.slice(),put=(label,text)=>{out[i]=label+'｜'+text;return out;};
+    if(calm){
+      const say=f.birth?['現在力氣不足，先把身體和作息顧好，不急著這一兩個月','時候還沒到齊，扶的和拖的都在','孩子的緣分有在動，條件慢慢在湊齊']:['氣力偏弱，拖著的比扶著的重，先把休息、陪伴和該做的檢查顧好','時好時壞，扶的和拖的都在，急不來','氣力撐得住，扶著的比拖著的多'];
+      const way=/；((?:從頭到尾|頭尾|先難後好|開頭順)[^。（]*)/.exec(old);
+      return put(f.birth?'孩子緣分的氣勢':'盤上的氣力',(v==null?old:say[v+1]+'。')+(way?'走勢是'+way[1]+'。':'')+(/依據是[^。]*。/.exec(old)||[''])[0]+(f.birth?'這裡只說傳統上的緣分和氣勢；懷不懷得上、順不順，看身體檢查和醫師。':'這裡只說氣力和心情，不是病情；會不會好、要不要開刀用藥，看檢查和醫師。')).filter(x=>!/^(?:應期｜|原書斷語|誰在擋)/.test(x)&&(f.birth||!/^(?:應期候選|時候)/.test(x)));
+    }
+    // 問的是「我是什麼樣的人、天賦在哪」，沒有順不順可言，不先給一個吉凶
+    if(/^(?:bazi|ziwei|astro|vedic)$/.test(method)&&/什麼樣的人|怎樣的人|個性|性格|天賦|優點|缺點|天命|人生(?:課題|功課|使命)/.test(q)&&!/年|月|最近|現在|接下來|運勢|順不順/.test(q)&&!/他|她|對方|感情|桃花|結婚|復合/.test(q))return rows.filter((_,k)=>k!==i);
+    // 命盤是問事者自己的：替家人問病，盤上只看得到他自己這段時間撐不撐得住，看不到病人的身體
+    if(isCalm(profile)&&/^(?:bazi|ziwei|astro|vedic)$/.test(method)){
+      const own=old.replace(/這是傳統推法的傾向，不是保證。/,'');
+      return f.birth?put('孩子緣分的氣勢',own+'這裡只說傳統上的緣分和氣勢；懷不懷得上、順不順，看身體檢查和醫師。'):put('他自己這邊的氣力',own+'這是他本人的盤，只看得出他這段時間撐不撐得住、有沒有餘力照顧人，看不出家人的病情；會不會好、要不要開刀用藥，看檢查和醫師。');
+    }
+    if(/刮刮樂|樂透|威力彩|今彩|彩券|明牌|中獎|頭獎|對獎|運彩|下注|六合彩|星彩|賭(?!氣)/.test(q))return put('整體傾向','開獎和輸贏是機率，哪一種盤都算不出中不中，也不報號碼，這句先講清楚。盤上只看得到他最近的財氣：'+old+'要買就當娛樂，花得起的才買。');
+    /* 「留在這裡還是換」只有一卦、一支籤、一張命盤時，盤上沒有替兩個選項分別起數。
+       卦課和牌說的是照現在的路走下去順不順；籤說的是宜動宜守；命盤說的是這段時間撐不撐得住變動。 */
+    const pick=v!=null&&/^(?:liuyao|liuren|meihua|oracle|ootk|bazi|ziwei|astro|vedic)$/.test(method)?root.JYTarotFoundation?.classifyDecision?.(q):null;
+    if(pick?.kind==='binary'&&pick.left&&pick.right){
+      const two=[pick.left,pick.right],k=two.findIndex(x=>/留|待在|繼續|續(?:約|租|住|待|聘)|維持|守|原(?:本|來|公司)|現在的|目前的|老家|舊|^不|先不|保守/.test(x)),stay='「'+two[Math.max(k,0)]+'」',go='「'+two[k===1?0:1]+'」',body='盤面本身是：'+old;
+      if(k<0)return put('整體傾向','這一次沒有替「'+two[0]+'」和「'+two[1]+'」分別起盤，盤上只說他這件事本身的氣勢，不能說它選了哪一邊。'+body+'先說氣勢，再照他最在意的事替他說會偏哪一邊、代價是什麼。');
+      // 「要不要出國」問的就是那件事：起出來的卦和牌說的是去做會怎樣，不是說維持現狀會怎樣
+      const act=two[k===1?0:1],only=two[k].replace(/^(?:先|暫時)?不(?:要)?/,'')===act.replace(/^(?:要|去)/,'')||two[k]==='先不'+act;
+      if(only&&/^(?:liuyao|liuren|meihua|ootk)$/.test(method))return put('整體傾向',['現在去做偏吃力：偏向'+stay+'，硬做要多付代價','現在去做還看不出定局：先不急著'+go+'，看下面拖住的那件事有沒有解開','真的去做是走得通的：盤上沒有攔著'+go+'這條路，要準備什麼看下面'][v+1]+'。盤只說走不走得通，要不要走由他自己決定。'+body);
+      if(only&&method==='oracle')return put('整體傾向',['先守：偏向'+stay+'，現在不適合大動','時機還沒到：眼下'+(/^「先/.test(stay)?'':'先')+stay+'，等條件齊了再'+go,'可以動：這支籤沒有攔著'+go][v+1]+'。籤給的是方向，要不要走由他自己決定。'+body);
+      const words=method==='oracle'?['先守：偏向'+stay+'，現在不適合大動','時機還沒到：眼下'+(/^「先/.test(stay)?'':'先')+stay+'，等條件齊了再'+go,'可以動：偏向'+go]:/^(?:bazi|ziwei|astro|vedic)$/.test(method)?['這段時間宜守：偏向'+stay+'，變動的代價會比較大','兩邊差不多：沒有準備好之前'+(/^「先/.test(stay)?'':'先')+stay,'這段時間撐得住變動：想'+go+'就動得起來']:['照現在的路走下去偏吃力，守著不會自己變好：該認真評估'+go+'了，只是那一條沒有單獨起盤，不能說它一定比較好','兩邊還沒分出來：'+(/^「先/.test(stay)?'':'先')+stay+'，看下面拖住的那件事有沒有解開','照現在的路走下去是順的：偏向'+stay];
+      return put('整體傾向',words[v+1]+'。'+body);
+    }
+    if((f.dread||f.suspect)&&v!=null){
+      const plain=(old.split('。')[0].replace(/：[^。]*$/,'')+'。'+(/依據是[^。]*。/.exec(old)||[''])[0]).replace(/所問的事偏成/g,'事情本身站得穩').replace(/所問的事偏不成/g,'事情本身站不穩').replace(/偏不成/g,'偏不順').replace(/(?<!不)偏成/g,'偏順').replace(/略?偏有望/g,'偏順').replace(/難成/g,'偏不順');
+      return put('整體傾向',(f.suspect?['疑點偏多，他的不安不是沒有來由','有幾處兜不攏，但還不到能認定的程度','看不出明顯的破綻，局面偏平安']:['他擔心的這件事要當心，盤上看得到跡象','他擔心的這件事還沒定，兩邊都有可能','他擔心的這件事偏不會發生'])[v+1]+'。盤面本身是：'+plain+(f.suspect?'盤只看得出鬆緊，不能拿來認定誰做了什麼；說完傾向，請他用查得到的事實核對。':'')).filter(x=>!f.suspect||!/^應期/.test(x));
+    }
+    if((f.lost||/^(?:lost|missing)$/.test(profile?.topic||''))&&/找|掉|丟|失|不見|回來|回家|飛走|跑/.test(q)){
+      const it=PET_Q.test(q)?'牠':/^missing$/.test(profile?.topic||'')||f.missing?'人':'東西';
+      if(/^(?:bazi|ziwei|astro|vedic|name|personality|compat)$/.test(method))return put('整體傾向','命盤只看得到他這段時間的運氣，看不出'+(it==='東西'?'東西在哪裡、找不找得回來':it+'在哪裡、會不會回來')+'，要直說，並請他另起一卦來問（六壬、梅花、六爻都看得到方向）。這段時間的運氣是：'+old);
+      if(v!=null&&!/找得到|不好找|有下落/.test(old))return put('整體傾向',(it==='東西'?['不容易找回來，或要多花時間','找不找得回來還沒定，兩邊都有可能','找得回來的機會比較大']:it==='牠'?['不容易自己回來，要主動去找','回不回得來還沒定，兩邊都有可能','回得來、找得到的機會比較大']:['一時不容易有下落','有沒有下落還沒定，兩邊都有可能','有下落、會回來的機會比較大'])[v+1]+'。盤面本身是：'+old);
+    }
+    if((f.legal||profile?.topic==='legal')&&!/證據/.test(old))return put('整體傾向',old+'只說局勢，輸贏以證據和法律為準。');
+    return rows;
+  }
   function mainLines(e,question,profile,ctx){
+    const calm=isCalm(profile)&&/^(?:tarot|lenormand|oracle|ootk|liuyao|liuren|meihua)$/.test(e.method);
+    return asAsked(methodLines(e,question,calm?{...profile,calm:true,domain:profile.domain==='health'?'general':profile.domain,facets:{...profile.facets,clinical:false,health:false}}:profile,ctx),question,profile,calm,e.method);
+  }
+  function methodLines(e,question,profile,ctx){
     if(e.method==='ootk')return ootkMain(e.analysis?.methodData||{},question,profile);
     if(e.method==='oracle')return oracleMain(e.analysis?.methodData||{},question,profile);
     if(e.method==='lenormand')return lenormandMain(e.analysis?.methodData||{},e.chart?.lenormandData||e.chart||{},question,profile);
@@ -1523,8 +1602,12 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
     if(m==='oracle'){const k=d.reading?.direction,need=ORACLE_NEED[k];return need?{need,why:'這支籤勸他「'+k+'」'}:null;}
     return null;
   }
+  // 選品要跟盤面同一個方向：盤勸他先守、要等，就不推「往前衝」的那一類。
+  const LEANS=new WeakMap();
+  function rememberLean(e,main){const row=A(main).find(x=>/^(?:整體傾向|盤上的氣力|孩子緣分的氣勢)/.test(x)),key=e?.chart&&typeof e.chart==='object'?e.chart:null;if(row&&key){const t=row.replace(/^[^｜]*｜/,'');LEANS.set(key,/^(?:先守|這段時間宜守|時機還沒到|兩邊)/.test(t)?-1:leanTone(t.split('盤面本身是：')[0])??leanTone(t));}}
   function pickStone(entries,data){
     const profile=root.JYReadingWorkflow?.questionProfile?.(data.question),needs=needsOf(data.question,profile);
+    {const v=entries.map(e=>e?.chart&&LEANS.get(e.chart)).find(x=>x!=null),i=needs.indexOf('drive');if(v<0&&i>=0){needs.splice(i,1);for(const n of['steady','calm'])if(!needs.includes(n)){needs.splice(Math.min(i,needs.length),0,n);break;}needs.push('drive');needs.length=Math.min(needs.length,4);}}
     // 合盤會把八字雙向和紫微雙向一起送，兩份講的是同一對人，用八字那一份取材。
     const pair=entries.length>1&&entries.every(e=>e.method==='compat'),one=entries.length===1?entries[0]:pair?entries.find(e=>e.analysis?.system!=='ziwei')||entries[0]:null,from=one?chartElement(one,data.question):null,els=[].concat(from?.el||[]),card=!els.length&&one?cardNeed(one,data.question):null;
     if(card){const i=needs.indexOf(card.need);if(i>0)needs.splice(i,1);if(i!==0)needs.splice(1,0,card.need);}
@@ -2077,12 +2160,12 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
   }
   // 六壬的主判線：專章條件加上三傳首尾，讓解讀的人知道先看哪裡、傾向哪邊。
   function liurenMain(e,question,profile){
-    const R=root.JYLiurenTopicRules,r=R?.chapter?.(e.chart,question);if(!r?.rules?.length)return [];
+    const R=root.JYLiurenTopicRules;let r=R?.chapter?.(e.chart,question);if(r&&!r.rules?.length)r=R.chapter(e.chart,question,'general');if(!r?.rules?.length)return [];
     const n=r.rules.reduce((x,y)=>x+y.tone,0),pos=r.rules.filter(x=>x.tone>0).length,neg=r.rules.filter(x=>x.tone<0).length;
-    const lean=r.kind==='lost'||r.kind==='traveler'?n>=2?'找得到、有下落的條件比較多':n<=-2?'不好找，或要多花時間':'有好有壞，還沒定':n>=2?'偏順，助力比阻力多':n<=-2?'偏不順，阻力比助力多':'有助有阻，還沒定';
-    return ['整體傾向｜'+lean+'（專章條件有利'+pos+'項、不利'+neg+'項，輕重不同，不能只數個數）。'+(r.kind==='lawsuit'?'只說站的位置和局勢，輸贏以證據和法律為準。':'')+(r.kind==='traveler'?profile?.facets?.pet?'他在找毛孩：先說往哪個方向、從哪種地方找起（低處、縫隙、常待的路線），再說大概多久。':profile?.facets?.missing?'他問的是人的平安，先說平安與否和往哪裡找。':'':''),
+    const lean=/^(?:lost|animal)$/.test(r.kind)?n>=1.5?'找得到、有下落的條件比較多':n<=-1?'不好找，或要多花時間':'有好有壞，還沒定':r.kind==='traveler'?n>=2?'找得到、有下落的條件比較多':n<=-2?'不好找，或要多花時間':'有好有壞，還沒定':n>=2?'偏順，助力比阻力多':n<=-2?'偏不順，阻力比助力多':'有助有阻，還沒定';
+    return ['整體傾向｜'+lean+(pos+neg?'（專章條件有利'+pos+'項、不利'+neg+'項，輕重不同，不能只數個數）':'')+'。'+(r.kind==='lawsuit'?'只說站的位置和局勢，輸贏以證據和法律為準。':'')+(r.kind==='animal'?'他在找走失的動物：先說往哪個方向、從哪種地方找起，再說大概多久。':r.kind==='traveler'?profile?.facets?.missing?'他問的是人的平安，先說平安與否和往哪裡找。':'':''),
       '這類事專看的地方（《六壬粹言》專章，課上成立的才列）｜'+r.rules.slice(0,6).map(x=>x.text+'（'+x.rule+'）').join('；')+'。',
-      r.when?.length&&(profile?.asks?.timing||/traveler|message/.test(r.kind))?'應期候選｜'+r.when.map(x=>x.branch+'日（'+x.why+(x.date?'；最近的是 '+x.date:'')+'）').join('；')+'。事情慢就換成同一地支的月份；只挑一個講，當成多留意的日子，不是保證。':''].filter(Boolean);
+      r.when?.length&&(profile?.asks?.timing||/traveler|message|animal/.test(r.kind))?'應期候選｜'+r.when.map(x=>x.branch+'日（'+x.why+(x.date?'；最近的是 '+x.date:'')+'）').join('；')+'。事情慢就換成同一地支的月份；只挑一個講，當成多留意的日子，不是保證。':''].filter(Boolean);
   }
   function sixRenDay(day){
     const lines=A(day.conditions).map(condition=>{
@@ -2197,14 +2280,17 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
     }
   }
 
+  // 六十四卦各一句：卦辭的白話（自己寫的），讓解讀的人先抓到這一卦在講什麼。
+  const GUA_GIST=Object.fromEntries('乾 力量很足，可以主動，但要一步一步來，別一路衝到頂|坤 順著走、扶著別人走，比帶頭好，厚道的一方得利|屯 事情剛起頭，亂而難，先站穩、找人幫，不急著往前|蒙 還看不清楚，肯問、肯學才走得下去|需 時候還沒到，把自己顧好等著，等得有信心就會過|訟 有理也不要爭到底，中途停下來最好|師 要有紀律、有帶頭的人，一群人才動得起來|比 找對人靠在一起，早點表態比晚來好|小畜 力量還小，只能先擋一擋、存一點，雨還沒下來|履 走在危險旁邊，守禮、小心就不會被咬|泰 上下相通，小的去、大的來，正是順的時候|否 上下不通，大的去、小的來，先收斂守著|同人 跟人同心、公開坦蕩，才走得遠|大有 手上的東西多，懂得分寸就能長久|謙 放低姿態，反而走得到最後|豫 氣氛好、有人響應，先準備好再動|隨 跟著對的人和時機走，守住分寸就沒事|蠱 放久壞掉的事要重新整理，動手前後都要想清楚|臨 好的勢頭正在靠近，但有時限，過了會轉弱|觀 先看清楚，也讓人看見你的誠意，不急著動手|噬嗑 中間有東西卡著，要咬斷它才會通|賁 外表的修飾有用，但只幫得上小忙|剝 一層一層在掉，這時候不適合往前|復 走掉的會回頭，重新開始|無妄 照實在的做，亂想亂動反而出事|大畜 把力氣和本事存起來，存夠了可以出去闖|頤 看你拿什麼養自己，顧好嘴巴和生活|大過 擔子太重、樑快彎了，要趕快想辦法|坎 一關接一關，心裡有把握就過得去|離 要有東西可以依靠，柔順的人得吉|咸 彼此有感應，誠心就會靠近|恆 守得久才見得到結果，別中途換來換去|遯 該退的時候退開，小事還守得住|大壯 氣勢很強，要走正路，不能靠蠻力|晉 往上走的時候，有人賞識|明夷 光被蓋住了，把聰明收起來，熬過這段難的|家人 先把家裡、內部的事理好|睽 兩邊想的不一樣，小事還能做，大事先緩|蹇 前面難走，換個方向、找能幫的人|解 難關鬆開了，沒事就回來，有事早點去處理|損 先少一點、付出一點，有誠意就會好|益 有人幫、有東西進來，可以往前走、做大事|夬 該說清楚、該切斷的要公開講，但別動粗|姤 突然遇上的人或事，來得快也抓不住，不要太快定下來|萃 人和資源聚在一起，要有主事的人|升 慢慢往上走，去見能幫你的人，不用擔心|困 被困住了，說什麼人家都不信，守住自己等轉機|井 資源一直都在，要把打水的功夫做完，差一點就白費|革 該改的要改，時候到了別人才會信|鼎 換新的局面，拿得穩就大好|震 突然嚇一跳，穩住之後會笑出來|艮 該停就停，停得對就沒有過錯|漸 一步一步來，照順序走會有好結果|歸妹 順序不對、名分不正，往前會吃虧|豐 正在最旺的時候，趁這時把事情做好|旅 在外面、不安定，小事可以，守分寸就平安|巽 順著走、反覆講清楚，小有進展，去見能幫你的人|兌 說開來、開開心心地談，守住正道就通|渙 散開的要重新聚起來，誠意到了，大河也過得去|節 要有節制，但太苦的限制守不久|中孚 心裡有誠信，連最難感動的都會動|小過 小事可以、大事不行，飛太高會出事，往低處走才好|既濟 事情已經成了一大半，開頭好，後面要防亂|未濟 還差最後一步，快過河的時候最容易弄濕尾巴'.split('|').map(x=>x.split(' ')));
   function selectedYiEvidence(e,question) {
     const a=e.analysis, chosen=A(a.reading?.selections),wings=A(a.expositions?.selectedCompanions);
     const lines=[];
     let verdict='';
     // 原文自己的斷語，照《繫辭上》的定義翻成白話，免得把「吝」「厲」讀成凶、把「無咎」讀成大吉。
-    const MEAN={元吉:'大好',大吉:'大好',吉:'有所得',凶:'會有所失',無咎:'補得過來，不算大錯',悔亡:'原本會後悔的事化掉了',無悔:'不會後悔',有悔:'會有後悔，還改得過來',貞吝:'守著不改會愈走愈窄',吝:'有小毛病、不夠漂亮，還不到壞',貞厲:'守著也有風險',厲:'有風險，但還處理得來',無不利:'怎麼做都順',無攸利:'做什麼都沒有好處',利有攸往:'可以往前',不利有攸往:'不宜往前',利涉大川:'大事可以動手',不利涉大川:'大事先別動手',勿用:'先不要動',利貞:'守住正路才有利',有終:'最後會有結果',亨:'走得通'};
+    const MEAN={元吉:'大好',大吉:'大好',吉:'有所得',凶:'會有所失',無咎:'補得過來，不算大錯',悔亡:'原本會後悔的事化掉了',無悔:'不會後悔',有悔:'會有後悔，還改得過來',貞吝:'守著不改會愈走愈窄',吝:'有小毛病、不夠漂亮，還不到壞',貞厲:'守著也有風險',厲:'有風險，但還處理得來',無不利:'怎麼做都順',無攸利:'做什麼都沒有好處',利有攸往:'可以往前',不利有攸往:'不宜往前',利涉大川:'大事可以動手',不利涉大川:'大事先別動手',勿用:'先不要動',利貞:'守住正路才有利',有終:'最後會有結果',亨:'走得通',利艱貞:'難的時候更要守住正路',利女貞:'柔順、先顧好內部才有利',利牝馬之貞:'柔順地守著正路才有利',小亨:'小事走得通',小利貞:'小事守著正路就好',小利有攸往:'小事可以往前',征吉:'往前有所得',征凶:'往前會有所失',中吉:'中途還算好',初吉:'一開始還算好',終吉:'最後有所得',終凶:'最後會有所失',居吉:'不動才有所得',貞吉:'守著正路就有所得',貞凶:'硬守著會有所失'};
     const words=text=>{const t=String(text||'').replace(/[无]/g,'無'),out=[];let rest=t;Object.keys(MEAN).sort((x,y)=>y.length-x.length).forEach(k=>{if(rest.includes(k)){out.push([t.indexOf(k),k]);rest=rest.split(k).join('□');}});return out.sort((x,y)=>x[0]-y[0]).map(x=>x[1]);};
     chosen.forEach(s=>{const w=words(s.text);if(w.length)lines.push(s.role+'的斷語｜'+s.hexagram+(s.kind==='judgment'?'卦辭':s.label)+'說「'+w.join('」「')+'」，依《繫辭》：'+w.map(k=>k+'是'+MEAN[k]).join('；')+'。先看它說的是在什麼條件下。');});
+    {const gist=[...new Set(chosen.map(s=>String(s.hexagram||'').replace('无','無')))].filter(n=>GUA_GIST[n]).map(n=>n+'：'+GUA_GIST[n]);if(gist.length)lines.push('這一卦的大意｜'+gist.join('。')+'。');}
     for(const s of chosen){
       const wing=wings.find(w=>w.side===s.side && w.kind===s.kind && w.position===s.position);
       const geom=(s.side==='changed'?a.changedGeometry:a.originalGeometry)?.[s.position-1];
@@ -2249,6 +2335,7 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
 
   /* 2026-12-26：梅花改照原書「體用生克篇之二」十八占各自的斷語。先前不管問什麼都用同一套「有牽制、要出力」的話，
      問財、問失物、問官司讀起來一模一樣；還有六百多字的站內策略、性質、風險，同一件事換三種說法。 */
+  const PET_Q=/貓|狗|犬|毛孩|毛小孩|寵物|鸚鵡|鳥|兔|倉鼠|烏龜/;
   const MH_TOPIC={
     求謀占:{生:'不謀而成',和:'求謀稱意',克:'謀可成，但成遲',洩:'多謀少遂',受:'求謀不成，勉強去做反而有害'},
     求財占:{生:'財有進益之喜',和:'財利快意',克:'有財',洩:'財有損耗之憂',受:'無財'},
@@ -2267,7 +2354,7 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
   const MH_QI={金:'庚辛申酉',木:'甲乙寅卯',土:'戊己辰戌丑未',火:'丙丁巳午',水:'壬癸亥子'};
   function meihuaTopic(question,profile){
     const f=profile?.facets||{},t=profile?.topic||'',q=String(question||'');
-    if(t==='lost'||f.lost&&t!=='pet')return '失物占';if(t==='missing'||t==='pet'&&f.lost)return '行人占';if(t==='legal'||f.legal)return '官訟占';
+    if(f.lost&&PET_Q.test(q)||t==='missing'||t==='pet'&&f.lost)return '行人占';if(t==='lost'||f.lost)return '失物占';if(t==='legal'||f.legal)return '官訟占';
     if(t==='love')return '婚姻占';if(t==='housing')return /賣/.test(q)?'交易占':'屋舍占';if(t==='abroad')return /簽證|申請/.test(q)?'求名占':'出行占';
     if(t==='study'||t==='career')return '求名占';if(t==='business')return /合約|簽約|談成|這筆|賣得掉|賣出|買賣|成交|頂讓/.test(q)?'交易占':'求財占';if(t==='money')return '求財占';
     if(f.invitation||/見面|約|談|開口/.test(q)&&t==='people')return '謁見占';return '求謀占';
@@ -2283,14 +2370,14 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
     const c=e.chart,ti=c?.tiG,stages=A(ctx.section('原體四階段作用'));if(!ti||stages.length<4||profile?.domain==='health'||profile?.facets?.clinical)return [];
     const S={木:'火',火:'土',土:'金',金:'水',水:'木'},K={木:'土',土:'水',水:'火',火:'金',金:'木'},rel=el=>el===ti.el?'和':S[el]===ti.el?'生':S[ti.el]===el?'洩':K[ti.el]===el?'克':'受',low=c.dong<=3;
     const step=stages.map(st=>{const el=A(st.evidence)[0]?.useElement;return {label:st.label,gua:String(st.label).split('·').pop().trim(),el,r:el?rel(el):null};}),use=step[0],end=step[3],near=step[low?2:1],far=step[low?1:2];if(!use.r||!end.r)return [];
-    const topic=meihuaTopic(question,profile),T=MH_TOPIC[topic],good=r=>/生|和|克/.test(r),tone={生:2,和:1.5,克:1,洩:-1,受:-2},body={旺:1,相:.6,休:-.2,囚:-.6,死:-.8}[c.analysis?.wangShuai?.ti?.level]||0;
+    const topic=meihuaTopic(question,profile),pet=topic==='行人占'&&PET_Q.test(String(question||'')),T=pet?Object.fromEntries(Object.entries(MH_TOPIC[topic]).map(([k,v])=>[k,v.replace(/^人/,'牠').replace(/^(會|一時)/,'牠$1')])):MH_TOPIC[topic],good=r=>/生|和|克/.test(r),tone={生:2,和:1.5,克:1,洩:-1,受:-2},body={旺:1,相:.6,休:-.2,囚:-.6,死:-.8}[c.analysis?.wangShuai?.ti?.level]||0;
     const score=tone[use.r]+tone[end.r]*1.2+(tone[near.r]*.5+tone[far.r]*.25)+body,rows=[];
-    const path=good(use.r)&&good(end.r)?'從頭到尾都接得上':!good(use.r)&&good(end.r)?'先難後好（用凶變吉）':good(use.r)&&!good(end.r)?'開頭順，後面會變（用吉變凶）':'從頭到尾都吃力';
-    rows.push('整體傾向｜'+(score>=2.4?'偏成':score<=-2.4?'偏不成':'還沒定，要看中間那一步怎麼走')+'；'+path+'。'+(body<0&&!good(use.r)?'體在這個月又沒有力，硬撐最傷。':body>.5&&!good(use.r)?'好在體正當令，受得住，還有轉圜。':'')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成現在做順不順。':''));
+    const head=good(use.r),tail=good(end.r),mid=good(near.r),path=head&&tail?mid?'從頭到尾都接得上':'頭尾都順，中間那一步會卡一下':!head&&tail?'先難後好（用凶變吉）':head&&!tail?'開頭順，後面會變（用吉變凶）':mid?'頭尾都吃力，只有中間有一點幫手':'從頭到尾都吃力';
+    rows.push('整體傾向｜'+(score>=2.4?'偏成':score<=-2.4?'偏不成':head&&tail?'偏有望，只是力道不大':!head&&!tail?'偏難':'還沒定，要看中間那一步怎麼走')+'；'+path+'。'+(body<0&&!good(use.r)?'體在這個月又沒有力，硬撐最傷。':body>.5&&!good(use.r)?'好在體正當令，受得住，還有轉圜。':'')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成現在做順不順。':''));
     rows.push('原書斷語（《梅花易數》'+topic+'）｜眼前'+use.gua+'：'+T[use.r]+'；中途'+near.gua+'（最緊）：'+T[near.r]+'；收尾'+end.gua+'：'+T[end.r]+'。原書短句是方向，講成他這件事會怎麼走。');
     const help=[...new Set(step.filter(x=>x.r==='生').map(x=>x.gua))],hurt=[...new Set(step.filter(x=>x.r==='受').map(x=>x.gua))];
     if(help.length)rows.push('誰在幫他｜'+help.map(g=>g+'（'+(MH_HELP[g]||'')+'）').join('；')+'。');if(hurt.length)rows.push('誰在擋他｜'+hurt.map(g=>g+'（'+(MH_HURT[g]||'')+'）').join('；')+'。只挑和這件事搭得上的講。');
-    if(topic==='失物占'&&MH_PLACE[end.gua])rows.push('去哪裡找｜變卦'+end.gua+'：'+MH_PLACE[end.gua]+'。');
+    if((topic==='失物占'||pet)&&MH_PLACE[end.gua])rows.push('去哪裡找｜變卦'+end.gua+'：'+MH_PLACE[end.gua]+'。');
     if(profile?.asks?.timing||/占$/.test(topic)&&/何時|什麼時候|多久/.test(question)){const h=step.find(x=>x.r==='生')||step.find(x=>x.r==='和'),b=step.find(x=>x.r==='受');rows.push('時候｜'+(h?'有轉機的是生體、同體的卦氣：'+MH_QI[h.el]+'日或月':'卦裡沒有生體的卦氣，看不出成的時點，照實說')+(b?'；容易卡的是克體的卦氣：'+MH_QI[b.el]+'日或月':'')+'。近事取日，慢事取月，只講一個。');}
     return rows;
   }
@@ -3074,7 +3161,7 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
         const anchors=picked.slice(0,data.sourceCoverage?.requestedRecords>1?1:3).map(p=>({label:zhText(p.label),detail:zhText(p.gloss?p.detail+'。'+p.gloss:p.detail)}));
         const yi=e.method==='yijing'&&usable?selectedYiEvidence(e,data.question):null;
         visit.opening={method:procedure.name,anchors,usable,restricted,lead:usable&&!restricted&&!yi?.verdict&&!(data.sourceCoverage?.requestedRecords>1)?native.plainLead(visit,picked,data.question):'',verdict:yi?.verdict||'',scope:usable?native.conclusionScope[e.method]:'程序未成立或資料未定，只能讀已確認的部分。'};
-        const main=usable&&!restricted?mainLines(e,data.question,profile,ctx):[];
+        const main=usable&&!restricted?mainLines(e,data.question,profile,ctx):[];rememberLean(e,main);
         // 六爻、六壬、梅花、易經的盤面已經在前面寫完，這裡不再重抄。
         const plain=/^(?:liuyao|liuren|meihua|tarot|lenormand|oracle|ootk|bazi|ziwei|astro|vedic|compat|name|personality)$/.test(e.method)&&main.length||e.method==='yijing';
         // 起讀的地方要指得到：改寫後的方法取起斷段裡實際有的標題。
@@ -3184,7 +3271,7 @@ return vdName(key)+runs.filter(r=>r.from!==r.to||runs.length===1).map(r=>r.from+
     }
     return null;
   }
-  root.JYSinglePaste=Object.freeze({version:VERSION,limits:{characters:LIMIT,utf8Bytes:BYTES},compile,repairText,observationText,get:text=>plans.get(String(text))||null,chars,bytes,guides});
+  root.JYSinglePaste=Object.freeze({version:VERSION,leanTone,limits:{characters:LIMIT,utf8Bytes:BYTES},compile,repairText,observationText,get:text=>plans.get(String(text))||null,chars,bytes,guides});
 })(typeof window==='undefined'?globalThis:window);
 // END GENERATED SINGLE PASTE RUNTIME
 // BEGIN GENERATED RECOMMENDATION JY_REC_PACKET

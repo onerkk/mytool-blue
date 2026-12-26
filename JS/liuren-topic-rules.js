@@ -90,17 +90,23 @@ function isFinancialAmountQuestion(question) {
   const DIR={子:'正北',丑:'北偏東',寅:'東偏北',卯:'正東',辰:'東偏南',巳:'南偏東',午:'正南',未:'南偏西',申:'西偏南',酉:'正西',戌:'西偏北',亥:'北偏西'};
   const HORSE={申:'寅',子:'寅',辰:'寅',寅:'申',午:'申',戌:'申',巳:'亥',酉:'亥',丑:'亥',亥:'巳',卯:'巳',未:'巳'},SKYHORSE={寅:'午',卯:'申',辰:'戌',巳:'子',午:'寅',未:'辰',申:'午',酉:'申',戌:'戌',亥:'子',子:'寅',丑:'辰'},TOMB={木:'未',火:'戌',土:'辰',金:'丑',水:'辰'},DE={甲:'寅',己:'寅',乙:'申',庚:'申',丙:'巳',辛:'巳',戊:'巳',癸:'巳',丁:'亥',壬:'亥'};
   const GOOD=['貴人','六合','青龍','太常','太陰','天后'],KIN=[['父母',/爸爸|媽媽|爸媽|父母|父親|母親|爺爺|奶奶|阿公|阿嬤|外公|外婆|公公|婆婆|長輩|爸|媽/],['子孫',/兒子|女兒|孩子|小孩|孫子|孫女|姪|外甥|貓|狗|寵物|毛孩/],['兄弟',/哥哥|弟弟|姊姊|姐姐|妹妹|兄弟|姊妹|姐妹|(?<=我)(?:哥|弟|姊|姐|妹)|朋友|同學|同事/],['妻財',/老婆|太太|妻子|女友|女朋友|前妻/],['官鬼',/老公|丈夫|先生(?!們)|男友|男朋友|前夫/]];
+  // 走失的動物看牠所屬的那一位：犬戌、貓寅（《六壬大全》功曹「禽虎豹貓」）、牛丑、馬午、羊未、豬亥、禽鳥酉、兔卯、鼠子、蛇巳、龜鱉丑
+  const PET=/貓|狗|犬|毛孩|毛小孩|寵物|鸚鵡|鳥|鴿|雞|鴨|鵝|兔|倉鼠|老鼠|天竺鼠|牛|羊|豬|蛇|烏龜|馬(?=不見|走失|跑)/,KIND=[['寅',/貓/],['戌',/狗|犬/],['酉',/鸚鵡|鳥|鴿|雞|鴨|鵝/],['卯',/兔/],['子',/鼠/],['巳',/蛇/],['丑',/牛|龜/],['未',/羊/],['亥',/豬/],['午',/馬/]];
   const ITEM=[['酉',/戒指|項鍊|手鍊|耳環|首飾|珠寶|玉|鐲|手錶|鏡/,'珠玉金飾'],['申',/鑰匙|金|刀|錢包|皮夾|現金|錢/,'金屬錢財'],['未',/衣|外套|帽|食|便當/,'衣物食品'],['卯',/車|船|機車|腳踏車/,'舟車'],['寅',/證件|護照|身分證|文件|合約|書|木|桌|椅/,'文書木器'],['巳',/手機|電腦|平板|筆電|耳機|充電|相機/,'電火之器']];
   function chapterKind(q){
     const W=root.JYReadingWorkflow,p=W?.questionProfile?.(q)||{},f=p.facets||{},t=p.topic||'';q=String(q||'');
-    if(t==='health'||f.clinical)return '';
+    if(f.birth&&/^(?:health|family|love|self|other|)$/.test(t))return 'birth';
+    if(t==='health'||f.clinical)return 'health';
     // 問的是一則消息、一份文件到不到：看朱雀（文書信息之神），不看財官。
     if(!/錄取|考上|面試|升遷|升職|放榜|核准|批准|還錢|匯款|入帳/.test(q)&&t!=='missing'&&t!=='lost'&&(/已讀|不讀不回|沒回我|不回我|回(?:覆|音|訊|信)|(?:回|傳|密|打電話給|打給|聯絡|聯繫|來找)(?:我|他|她)/.test(q)||/(?:證明|文件|公文|掛號|信件|包裹|訊息|消息|通知|電話)[^，,。？?]{0,10}(?:到|來|收到|下來|有|寄)|(?:收到|等到|接到)[^，,。？?]{0,8}(?:證明|文件|公文|掛號|信件|包裹|訊息|消息|通知|電話)/.test(q)))return 'message';
+    if(PET.test(q)&&(t==='missing'||t==='lost'||f.lost||f.pet&&/走失|走丟|不見|跑掉|跑走|飛走|失蹤|找不到|找得到|回來/.test(q)))return 'animal';
     if(t==='missing'||/走失|走丟|失聯|離家|沒回家/.test(q)&&!f.lost)return 'traveler';if(/(?:何時|什麼時候|幾時|會不會|會|能)[^，,。？?]{0,6}(?:回來|回家|到家|回國)/.test(q)&&t!=='love'&&t!=='money')return 'traveler';
     if(t==='pet'&&f.lost)return 'traveler';if(t==='lost'||f.lost)return 'lost';if(t==='legal'||f.legal)return 'lawsuit';
-    if(t==='study')return 'exam';if(t==='money'||t==='business')return 'wealth';if(t==='career')return 'office';if(t==='abroad'&&!/簽證|申請/.test(q))return 'journey';
+    if(t==='study')return 'exam';if(t==='money'||t==='business')return 'wealth';if(t==='career')return /搶.{0,4}(?:功|客戶|案子|業績)|針對|排擠|霸凌|黑鍋|告狀|穿小鞋|欺負|刁難|陷害|搞我|背後.{0,3}(?:說|捅|講)|說我壞話|處不來|處不好|合不來|吵架|翻臉|冷戰|不順眼|丟給我/.test(q)&&!/升遷|升職|離職|辭職|跳槽|換工作|錄取|面試|裁員|資遣/.test(q)?'visit':'office';if(t==='abroad'&&!/簽證|申請/.test(q))return 'journey';
     if(t==='love')return 'marriage';if(/吵|爭|翻臉|對立|告/.test(q)&&(t==='people'||t==='family'))return 'lawsuit';if(t==='people'||t==='family'||f.invitation)return 'visit';
-    return '';
+    if(/比賽|競賽|球賽|決賽|對決|選上|當選|選舉/.test(q))return 'contest';
+    if(t==='housing'||f.relocation)return 'house';if(f.papers||/簽證|申請|證件|文件|合約/.test(q))return 'document';
+    return 'general';
   }
   function chapter(r,question,kind){
     const q=String(question??r?.question??'');kind=kind||chapterKind(q);const cs=A(r?.courses),ts=A(r?.transmissions),pl=A(r?.plate);
@@ -108,19 +114,28 @@ function isFinancialAmountQuestion(question) {
     const gan=r.day.gan,zhi=r.day.zhi,ge=GE[gan],ze=EL[zhi],gu=cs[0].branch,zu=cs[2].branch,T=ts.map(x=>x.branch),season=r.seasonal?.states||{},strong=z=>/旺|相/.test(season[EL[z]]||''),out=[];
     const add=(tone,text,rule)=>{if(!out.some(x=>x.rule===rule))out.push({tone,text,rule});},gives=(a,b)=>GEN[a]===b,hits=(a,b)=>CTL[a]===b,at=z=>pl.find(x=>x.branch===z),inPlay=z=>cs.some(x=>x.branch===z)||T.includes(z),empty=z=>!!at(z)?.empty,gen=g=>pl.find(x=>x.general===g),kinIn=k=>[...cs,...ts].filter(x=>x.kinship===k);
     const month=r.time?.pillars?.month?.zhi,trend=()=>{const good=p=>!p.empty&&(gives(EL[p.branch],ge)||p.kinship==='子孫'&&kind!=='office'||p.kinship==='妻財'&&kind==='wealth'||GOOD.includes(p.general)&&p.kinship!=='官鬼');const a=good(ts[0]),b=good(ts[2]);if(!a&&b)add(1,'開頭不順，愈到後面愈好','初凶末吉終須吉');else if(a&&!b)add(-1,'開頭看起來好，後面要提防變卦','初吉終凶定是凶');};
-    const tail={exam:'後段容易鬆掉',marriage:'走到後面容易落空，要早點把話說定',visit:'答應的事到後面容易不算數',journey:'回程或收尾容易有變',office:'快定下來時容易生變'}[kind]||'快到手的時候容易落空';
+    const tail={exam:'後段容易鬆掉',marriage:'走到後面容易落空，要早點把話說定',visit:'答應的事到後面容易不算數',journey:'回程或收尾容易有變',office:'快定下來時容易生變',birth:'過程要多看顧，別太勞累',house:'談到最後容易變卦',document:'快下來時容易再補件',contest:'後段容易鬆掉'}[kind]||'快到手的時候容易落空';
     const hollow=()=>{if(ts[0].empty&&ts[1].empty&&!ts[2].empty)add(1,'前面兩步都落空，撐到最後一步才見真章','初中空陷，末傳可救');else if(ts[2].empty)add(-1,tail,'末傳空亡');else if(ts[0].empty)add(-1,'起頭的消息不實，要重新開頭','初傳空亡，先時有阻');else if(ts[1].empty)add(-1,'走到一半會卡一下','中傳空亡，半途有阻');};
     if(kind==='traveler'){
       const kin=KIN.find(k=>k[1].test(q))||['兄弟'],named={父母:/媽|母|奶|嬤|婆/.test(q)?'天后':'太常',妻財:'天后',官鬼:'青龍',子孫:'六合',兄弟:/姊|姐|妹/.test(q)?'太陰':/朋友|同學|同事/.test(q)?'六合':''}[kin[0]],found=kinIn(kin[0]),spots=[...new Set(found.map(x=>x.branch))].map(at).filter(Boolean),back=named?gen(named):null;
       if(spots.length){const p=spots[0];add(p.empty?-1:1,(p.empty?'人的訊息有在動，但還落空':'人還看得到蹤跡')+'。先往'+DIR[p.earth]+'找'+(spots[1]?'，其次'+DIR[spots[1].earth]:''),'捕亡章：類神入課傳，視其所臨何方');}
-      else if(back)add(0,'課裡沒有直接看到他，照代表他的那一位看，先往'+DIR[back.earth]+'找','捕亡章：類神不入，則專責將神');
+      else if(back)add(0,'課裡沒有直接看到那個人，照代表那個人的那一位看，先往'+DIR[back.earth]+'找','捕亡章：類神不入，則專責將神');
       const horses=[HORSE[zhi],SKYHORSE[month]].filter(Boolean),h=T.findIndex(z=>horses.includes(z));if(h>=0)add(1,['人正在移動，很快會有消息','人會動起來，消息要再等一下','要等到後面才會動身或有消息'][h],'行人章：二馬入傳，初速末遲');
-      if(ts[0].empty)add(-1,'一開始有事情絆住他','行人章：初傳空，先時有阻');if(ts[1].empty)add(-1,'半路會耽擱','行人章：中傳空，半途有阻');if(ts[2].empty)add(-1,'到了附近還會拖一下','行人章：末傳空，近地遷延');
-      if(hits(EL[T[0]],EL[T[2]]))add(1,'他心裡已經有回頭的意思','行人章：初克末，車已駕');else if(hits(EL[T[2]],EL[T[0]]))add(-1,'他現在還沒有想回來','行人章：末克初，人未旋');
+      if(ts[0].empty)add(-1,'那個人一開始有事情絆住','行人章：初傳空，先時有阻');if(ts[1].empty)add(-1,'那個人半路會耽擱','行人章：中傳空，半途有阻');if(ts[2].empty)add(-1,'到了附近還會拖一下','行人章：末傳空，近地遷延');
+      if(hits(EL[T[0]],EL[T[2]]))add(1,'那個人心裡已經有回頭的意思','行人章：初克末，車已駕');else if(hits(EL[T[2]],EL[T[0]]))add(-1,'那個人現在還沒有想回來','行人章：末克初，人未旋');
       if(T[2]===gu||T[2]===zu)add(1,'近日就會有下落','行人章：末足抵干支');
       if(/伏吟/.test(JSON.stringify(r.method?.tags||r.method?.type||'')))add(1,'人在不遠的地方','捕亡章：伏吟主近');if(/返吟|反吟/.test(JSON.stringify(r.method?.tags||r.method?.type||'')))add(-1,'人已經走得比較遠','捕亡章：反吟主遐');
-      const de=DE[gan];if(T[0]===de&&(HE[de]===zhi||trio(de,zhi)))add(1,'他會自己回來','捕亡章：日德發用與支相合');
-      const gang=at('辰');if(gang)add(/[寅申巳亥]/.test(gang.earth)?1:-1,/[寅申巳亥]/.test(gang.earth)?'人在外頭還算安穩':/[子午卯酉]/.test(gang.earth)?'人平安，但心裡有煩惱、不好受':'處境不太穩，要儘快找到人','行人章：天罡加孟仲季');
+      const de=DE[gan];if(T[0]===de&&(HE[de]===zhi||trio(de,zhi)))add(1,'那個人會自己回來','捕亡章：日德發用與支相合');
+      const gang=at('辰');if(gang)add(/[寅申巳亥]/.test(gang.earth)?1:-1,/[寅申巳亥]/.test(gang.earth)?'那個人在外頭還算安穩':/[子午卯酉]/.test(gang.earth)?'那個人平安，但心裡有煩惱、不好受':'處境不太穩，要儘快找到人','行人章：天罡加孟仲季');
+    }
+    if(kind==='animal'){
+      // 《六壬心鏡》占求失畜：看所屬那一位臨何方；加在干支歸本方；下剋上遭拘禁；神將相生不損傷；元武天空賊偷去，六合太陰人匿藏，朱雀貴人官中隱。
+      const z=(KIND.find(x=>x[1].test(q))||['丑'])[0],p=at(z),GEL={貴人:'土',螣蛇:'火',朱雀:'火',六合:'木',勾陳:'土',青龍:'木',天空:'土',白虎:'金',太常:'土',玄武:'水',太陰:'金',天后:'水'},g=p.general,gel=GEL[g],home=z===gu||z===zu;
+      add(home?2:p.empty?-1:T.includes(z)?1.5:.5,home?'代表牠的那一位就在家門口，牠認得路，多半會自己回來；先在家附近的'+DIR[p.earth]+'找':'先往'+DIR[p.earth]+'找'+(p.empty?'，只是那一位落空，同一個地方要多找幾次':T.includes(z)?'，看得到牠的蹤跡':''),home?'心鏡求失畜：加在干支歸本方':'心鏡求失畜：看類臨於何方');
+      if(/玄武|天空/.test(g))add(-1.5,'要防牠被人抱走，貼協尋、問附近的人要快','心鏡求失畜：元武天空賊偷去');else if(/六合|太陰/.test(g))add(-.5,'比較像躲在別人家裡，或被人先收留了，挨家問問看','心鏡求失畜：六合太陰人匿藏');else if(/貴人|朱雀/.test(g))add(.5,'問一問收容所、動物醫院和派出所，可能有人送過去','心鏡求失畜：朱雀貴人官中隱');
+      if(hits(EL[p.earth],EL[z]))add(-1,'牠可能被關住或卡住了，自己出不來，低處、車底、地下室、圍牆縫隙都要看','心鏡求失畜：下之克上遭拘禁');
+      if(gives(gel,EL[z])||gives(EL[z],gel))add(1,'牠沒有大礙','心鏡求失畜：神將相生不損傷');else if(g==='白虎'&&hits(EL[p.earth],EL[z]))add(-1,'路上有危險，愈早找到愈好','斷案占失馬：類神乘白虎受剋');
+      if(/伏吟/.test(JSON.stringify(r.method?.tags||r.method?.type||'')))add(1,'牠沒有走遠','捕亡章：伏吟主近');if(/返吟|反吟/.test(JSON.stringify(r.method?.tags||r.method?.type||'')))add(-1,'牠已經走得比較遠','捕亡章：反吟主遐');
     }
     if(kind==='message'){
       // 《六壬大全》朱雀賦：十二位各有消息的樣子；《粹言》行人章：「朱雀天雞及信神，傳課二馬信音頻」。
@@ -136,8 +151,9 @@ function isFinancialAmountQuestion(question) {
     }
     if(kind==='lost'){
       const it=ITEM.find(x=>x[1].test(q)),p=it&&at(it[0]),cai=kinIn('妻財'),w=gen('玄武');
-      if(p)add(p.empty?-1:1,'東西屬'+it[2]+'一類，落在'+DIR[p.earth]+'，先從家裡或那天待過的地方的'+DIR[p.earth]+'找起'+(p.empty?'，只是那一位落空，不一定還在原處':''),'經商章：類神所屬');
-      if(cai.length&&cai.some(x=>!x.empty))add(1,'東西還在，找得到','盜賊章：財爻不空，物可追');else if(!cai.length||cai.every(x=>x.empty))add(-1,'東西不容易追回','盜賊章：財爻空脫，物難追');
+      // 《六壬斷案》「凡失物須看類神在傳，或加日辰定見」
+      if(p)add(p.empty?-1:inPlay(it[0])?2:.5,'東西屬'+it[2]+'一類，落在'+DIR[p.earth]+'，先從家裡或那天待過的地方的'+DIR[p.earth]+'找起'+(p.empty?'，只是那一位落空，不一定還在原處':inPlay(it[0])?'，課裡看得到它的蹤影':''),'斷案：失物看類神在傳');
+      if(cai.length&&cai.some(x=>!x.empty))add(1,'東西還在','盜賊章：財爻不空，物可追');else if(!cai.length||cai.every(x=>x.empty))add(-1.5,'拖久了更不好找回來，要快','盜賊章：財爻空脫，物難追');
       if(w&&inPlay(w.branch)&&hits(EL[w.branch],ge))add(-1,'像是被人拿走，不是單純放錯地方','盜賊章：鬼乘元武，遭竊');else if(w&&HE[zhi]===w.branch&&T[0]===w.branch)add(-1,'可能是身邊認識的人動過','盜賊章：支逢六合，家人竊');else if(!w||!inPlay(w.branch))add(1,'比較像自己放錯地方，不像被偷','盜賊章：元武不臨課傳');
       if(/伏吟/.test(JSON.stringify(r.method?.tags||'')))add(1,'東西沒有離開多遠','捕亡章：伏吟主近');if(/返吟|反吟/.test(JSON.stringify(r.method?.tags||'')))add(-1,'東西已經換過地方','捕亡章：反吟主遐');
     }
@@ -174,6 +190,53 @@ function isFinancialAmountQuestion(question) {
       if(hits(EL[zu],ge))add(-1,'對方那一邊給他壓力','支上克干');else if(gives(EL[zu],ge))add(1,'對方那一邊願意給','支上生干');
       const uniq=new Set(cs.map(x=>x.branch+x.lowerBranch)).size;if(kind==='marriage'&&uniq<4)add(-1,'心思不只放在一個人身上，要看清楚','婚姻章：四課不備');hollow();trend();
     }
+    // 《六壬粹言》陽宅第十四：干為人，支為宅；問搬或續租，日上神是舊的，支上神是新的。
+    if(kind==='house'){
+      const res=r.day.residence,safe=p=>!p.empty&&!hits(EL[p.branch],ge)&&GOOD.includes(p.general),bigE=trio(T[0],T[1])&&trio(T[1],T[2])&&trio(T[0],T[2])?{水:'水',火:'火',金:'金',木:'木'}[EL[T.find(z=>/[子午卯酉]/.test(z))]]:'';
+      if(gu===zhi)add(1,'房子自己來找人，談起來不費力','陽宅章：支來干上，宅就人');
+      if(zu===res){const bad=hits(ze,EL[res])||gives(EL[res],ze)||TOMB[ge]===zhi;add(bad?-1:1,bad?'眼前拿得到，之後卻容易被它拖累':'住得進去','陽宅章：干來支上，人入宅');}
+      if(gives(EL[gu],EL[zu])||gives(EL[zu],EL[gu])||HE[gu]===zu||EL[gu]===EL[zu]&&!clash(gu,zu))add(1,'人和房子合得來','陽宅章：互相生旺方有益');else if(hits(EL[gu],EL[zu])||hits(EL[zu],EL[gu])||clash(gu,zu)||HAI[gu]===zu)add(-1,'人和房子有點相沖，住起來容易有煩心事','陽宅章：干支克害');
+      if(bigE&&gives(bigE,ge)&&hits(bigE,ze))add(-1,'錢留得住，房子卻不一定是自己的','陽宅章：三傳生干克支');else if(bigE&&gives(bigE,ze)&&hits(bigE,ge))add(-1,'容易為了別的開銷動到房子','陽宅章：三傳生支克干');else if(bigE&&gives(ge,bigE)&&gives(bigE,ze))add(-1,'房子養得漂亮，人卻會比較累','陽宅章：盜干生支');
+      const tiger=gen('白虎');if(tiger&&tiger.branch===zu)add(-1,'屋況要看仔細，可能有要修、要花錢的地方','陽宅章：虎入宅');
+      if(/搬|續租|續住|換(?:房|屋|地方|租)|新家|舊家|留在|還是/.test(q)){const o=safe(cs[0]),n=safe(cs[2]);if(o&&!n)add(-1,'舊的地方還比較安穩，不急著換','陽宅章：干神乘旺宜守舊');else if(n&&!o)add(1,'換到新的地方對他比較好','陽宅章：支神得吉利新適');}
+      hollow();trend();
+    }
+    // 《六壬粹言》占文書視朱雀。
+    if(kind==='document'){
+      const j=gen('朱雀'),doc=kinIn('父母');
+      if(j&&inPlay(j.branch))add(j.empty||hits(EL[j.branch],ge)?-1:gives(EL[j.branch],ge)?1:0,j.empty?'文件看得到動靜，卻還沒有真的落定':hits(EL[j.branch],ge)?'文件那一關會挑毛病，要補得更齊':gives(EL[j.branch],ge)?'文件那一邊走得順':'文件照正常速度在走','占文書視朱雀');else add(-1,'文件那一邊還沒有動起來','朱雀不入課傳');
+      if(doc.some(x=>!x.empty))add(1,'該有的證明和資料有著落','父母爻入課傳');else if(doc.length)add(-1,'資料還缺一塊','父母爻落空');
+      hollow();trend();
+    }
+    // 《六壬粹言》孕產第二、疾病第十一；《大六壬心鏡》疾病門：日為病人，支為病。只說氣力，不斷生死。
+    if(kind==='birth'){
+      const tai={木:'酉',火:'子',土:'子',金:'卯',水:'午'}[ge],p=at(tai),son=kinIn('子孫');
+      add(inPlay(tai)&&!empty(tai)?1:0,inPlay(tai)&&!empty(tai)?'孩子的緣分有在動':'孩子的緣分眼前還沒有動起來','孕產章：胎神發用、入課傳');
+      if(p){const e=EL[p.earth],m=EL[tai];if(gives(e,m)||e===m)add(1,'緣分落在養得住的地方','孕產章：胎神所臨生旺比和');else if(hits(e,m))add(-1,'緣分落的地方使不上力，要先把身體和作息顧好','孕產章：胎神所臨受克');}
+      if(son.some(x=>!x.empty))add(1,'孩子這一邊有力氣','子孫爻入課傳');hollow();
+    }
+    if(kind==='health'){
+      if([...cs,...ts].some(x=>x.kinship==='子孫'&&!x.empty))add(1,'治療那一邊使得上力，照醫師的安排走','疾病章：福德加臨名解厄');
+      if(hits(ge,EL[zu]))add(1,'人的體力壓得過它','心鏡疾病門：日克辰，人克病');else if(hits(EL[zu],ge))add(-1,'現在是身體被拖著走，體力吃緊，休息要放第一','心鏡疾病門：辰克日');
+      const w=gen('白虎');if(w){if(gives(EL[w.branch],ge))add(1,'慢慢往回穩的方向走','心鏡疾病門：白虎所乘之神與日相生');else if(EL[w.branch]===ge)add(0,'會慢一點，急不來','心鏡疾病門：與日同類痊遲');}
+      if(gives(EL[gu],ge)&&!cs[0].empty)add(1,'底子還在，身邊也有人撐著他','干支受上神之生');
+    }
+    // 比輸贏：日是自己，辰是對手（《六壬大全》斗戰先看日克辰）。
+    if(kind==='contest'){
+      if(hits(ge,EL[zu]))add(1,'他壓得住對手','斗戰先看日克辰');else if(hits(EL[zu],ge))add(-1,'對手的氣勢比較強','辰上神克日');else if(gives(EL[zu],ge))add(1,'對手那一邊反而成全他','辰上神生日');
+      if(gives(EL[gu],ge)&&!cs[0].empty)add(1,'臨場有人撐著他','干支受上神之生');else if(hits(EL[gu],ge))add(-1,'他自己先緊張了','上神克日');
+      hollow();trend();
+    }
+    // 沒有專章的事：看人（干上神）、看事（支上神）、看三傳的頭尾。《六壬尋原》歸計門、《六壬指南》三傳歌。
+    if(kind==='general'){
+      const g=cs[0],z=cs[2],allTo=f=>T.every(x=>f(EL[x]));
+      if(!g.empty&&gives(EL[gu],ge))add(1,'眼前有人或有條件扶著他','干支受上神之生');else if(!g.empty&&hits(EL[gu],ge))add(-1,'眼前有壓力壓著他','上神克日');else if(!g.empty&&gives(ge,EL[gu]))add(-1,'他付出得多，力氣一直往外漏','日生上神，脫氣');else if(!g.empty&&hits(ge,EL[gu]))add(1,'事情在他手上，要他自己動手去拿','日克上神為財');
+      if(!z.empty&&gives(EL[zu],ge))add(1,'事情那一邊對他有利','日為人，辰為事：支上生干');else if(!z.empty&&hits(EL[zu],ge))add(-1,'事情那一邊不好應付','日為人，辰為事：支上克干');
+      if(allTo(e=>gives(e,ge)))add(1,'前後都有人在幫','三傳生日百事宜');else if(allTo(e=>hits(e,ge)))add(-1,'壓力一波接一波','三傳克日，眾鬼難堪');
+      if(hits(EL[T[2]],EL[T[0]]))add(1,'最後收得住，做得成','末傳克初，事可成');else if(hits(EL[T[0]],EL[T[2]]))add(-1,'照一開始的做法走，後面容易落空，要換個方式','初傳克末，事成空');
+      hollow();trend();
+      if(!out.length)add(0,'眼前平穩，沒有特別推著他或擋著他的力量','日辰三傳無生克');
+    }
     if(kind==='journey'){
       const g5=gives(EL[gu],ge)||HE[gu]===r.day.residence,z5=gives(EL[zu],ge)||HE[zu]===zhi,gb=hits(EL[gu],ge)||cs[0].empty,zb=hits(EL[zu],ge)||cs[2].empty;
       if(gb&&!zb)add(1,'出去比待著好','出行章：干凶支吉，他鄉也');else if(!gb&&zb)add(-1,'待在原地比出門好','出行章：干吉支凶，莫遠行');else if(g5&&z5)add(1,'在家出門都順','出行章：干支和合');
@@ -183,8 +246,9 @@ function isFinancialAmountQuestion(question) {
     // 應期：成期看末傳六合；行人看發用的墓絕；類神旬空就等出空。只列最多三個，附最近的日子。
     const when=[],day=z=>{const n=(idx(z)-idx(zhi)+12)%12||12,d0=Date.parse((r.time?.civilDate||'')+'T00:00:00Z');return {branch:z,days:n,date:Number.isFinite(d0)?(d=>(d.getUTCMonth()+1)+'/'+d.getUTCDate())(new Date(d0+n*864e5)):''};},put=(z,why)=>{if(z&&!when.some(x=>x.branch===z)&&when.length<3)when.push({...day(z),why});};
     const JUE={木:'申',火:'亥',土:'巳',金:'寅',水:'巳'};
+    if(kind==='animal'){const z=(KIND.find(x=>x[1].test(q))||['丑'])[0],p=at(z);put(p.earth,'心鏡求失畜：獲在所臨辰日');if(p.empty)put(z,z+'出空填實');}
     if(kind==='traveler')put(r.day.yang?TOMB[EL[T[0]]]:JUE[EL[T[0]]],'發用'+T[0]+'的'+(r.day.yang?'墓':'絕')+'日，行人章：墓絕日歸來');
-    put(HE[T[2]],'末傳'+T[2]+'的六合，指南：末傳合處是成期');
+    if(kind!=='health')put(HE[T[2]],'末傳'+T[2]+'的六合，指南：末傳合處是成期');
     const jq=kind==='message'&&gen('朱雀');if(jq&&inPlay(jq.branch))put(jq.branch,'朱雀所乘'+jq.branch+(jq.empty?'出空填實':'值日'));
     const key={wealth:'妻財',office:'官鬼',exam:'父母',lost:'妻財'}[kind],kp=key&&kinIn(key).find(x=>x.empty)||key&&kinIn(key)[0];if(kp)put(kp.branch,kp.empty?key+kp.branch+'出空填實':key+kp.branch+'值日');
     return {kind,rules:out,when,source:'六壬粹言（指南匯箋）'};

@@ -4,94 +4,92 @@
     {
       "name": "bazi real exporter",
       "status": "passed",
-      "characters": 8857,
-      "bytes": 23721,
+      "characters": 4222,
+      "bytes": 11974,
       "notExpanded": []
     },
     {
       "name": "ziwei real exporter",
       "status": "passed",
-      "characters": 9924,
-      "bytes": 26449,
+      "characters": 4101,
+      "bytes": 11783,
       "notExpanded": []
     },
     {
       "name": "astro real exporter",
       "status": "passed",
-      "characters": 9147,
-      "bytes": 22344,
+      "characters": 4092,
+      "bytes": 11606,
       "notExpanded": []
     },
     {
       "name": "vedic real exporter",
       "status": "passed",
-      "characters": 11369,
-      "bytes": 25398,
+      "characters": 4037,
+      "bytes": 11307,
       "notExpanded": []
     },
     {
       "name": "liuren real exporter",
       "status": "passed",
       "characters": 3075,
-      "bytes": 8937,
+      "bytes": 8947,
       "notExpanded": []
     },
     {
       "name": "liuyao real exporter",
       "status": "passed",
-      "characters": 3180,
-      "bytes": 9240,
+      "characters": 3162,
+      "bytes": 9198,
       "notExpanded": []
     },
     {
       "name": "yijing real exporter",
       "status": "passed",
-      "characters": 2912,
-      "bytes": 8484,
+      "characters": 2944,
+      "bytes": 8578,
       "notExpanded": []
     },
     {
       "name": "meihua real exporter",
       "status": "passed",
-      "characters": 2825,
-      "bytes": 8223,
+      "characters": 2821,
+      "bytes": 8221,
       "notExpanded": []
     },
     {
       "name": "name real exporter",
       "status": "passed",
-      "characters": 6570,
-      "bytes": 18066,
-      "notExpanded": [
-        "方法矩陣"
-      ]
+      "characters": 3811,
+      "bytes": 11067,
+      "notExpanded": []
     },
     {
       "name": "compat real exporter",
       "status": "passed",
-      "characters": 5752,
-      "bytes": 15300,
+      "characters": 3431,
+      "bytes": 10007,
       "notExpanded": []
     },
     {
       "name": "personality real exporter",
       "status": "passed",
-      "characters": 3255,
-      "bytes": 9387,
+      "characters": 2905,
+      "bytes": 8491,
       "notExpanded": []
     },
     {
       "name": "tarot real exporter",
       "status": "passed",
-      "characters": 2811,
-      "bytes": 8199,
+      "characters": 2834,
+      "bytes": 8266,
       "notExpanded": []
     },
     {
       "name": "lenormand real exporter",
       "status": "passed",
-      "characters": 2918,
-      "bytes": 8340,
+      "characters": 2933,
+      "bytes": 8383,
       "notExpanded": []
     },
     {
@@ -104,41 +102,41 @@
     {
       "name": "oracle real exporter",
       "status": "passed",
-      "characters": 2712,
-      "bytes": 7888,
+      "characters": 2713,
+      "bytes": 7895,
       "notExpanded": []
     },
     {
       "name": "provided financial question retains both outcomes and exact wording",
       "status": "passed",
-      "characters": 9776
+      "characters": 4838
     },
     {
       "name": "Vedic all twenty AV tables round-trip exactly; rescue checks remain explicit",
       "status": "passed",
-      "tables": 3
+      "tables": 20
     },
     {
       "name": "two charts share one instruction block and retain both entire palace tables",
       "status": "passed",
-      "characters": 10777
+      "characters": 6032
     },
     {
       "name": "eighty explicit annual rows are never replaced by a top-N sample",
       "status": "passed",
       "years": 80,
-      "characters": 10693
+      "characters": 5762
     },
     {
       "name": "provided Yijing cast retains selected text and all six moving statuses",
       "status": "passed",
-      "characters": 2783
+      "characters": 2893
     },
     {
       "name": "full production OOTK preserves every active order, counting step, pair and odd card",
       "status": "passed",
       "operations": 5,
-      "characters": 4409
+      "characters": 4400
     },
     {
       "name": "Unicode or oversized old exports fail before clipboard and never split",

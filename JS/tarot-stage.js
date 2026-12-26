@@ -30,8 +30,8 @@
     '.tar3d-line{letter-spacing:.04em;text-shadow:0 2px 14px rgba(0,0,0,.75)}.tar3d-sub{letter-spacing:.03em;text-shadow:0 1px 10px rgba(0,0,0,.8)}',
     '.tar3d-hud::before{content:"";display:block;width:86px;height:1px;margin:0 auto 14px;background:linear-gradient(90deg,rgba(214,178,96,0),rgba(214,178,96,.9),rgba(214,178,96,0))}',
     '.tar3d-title::before{content:"✦";margin-right:.9em;font-size:.7em;opacity:.8}.tar3d-title::after{content:"✦";margin-left:.6em;font-size:.7em;opacity:.8}',
-    '.tar3d-btn{position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55);background:linear-gradient(180deg,#f6e7b4 0%,#dcbb66 55%,#c39a40 100%)!important}',
-    '.tar3d-btn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));transform:translateX(-140%) skewX(-18deg);animation:tar3dShine 4.6s ease-in-out infinite}',
+    '.tar3d-btn{position:relative;box-sizing:border-box;min-height:60px;padding:14px 30px 17px;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-image:url(assets/desk/plaque.webp) 56 100 56 100 fill/28px 50px 28px 50px/2px 6px 8px 6px stretch!important;color:#ffe9bf!important;font-family:"Noto Serif TC","Songti TC",serif;letter-spacing:.12em;text-shadow:0 1px 2px #3b0a04,0 0 12px rgba(255,207,122,.25)}',
+    '.tar3d-line{text-wrap:balance}',
     '@keyframes tar3dShine{0%,62%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(380%) skewX(-18deg)}}',
     '@media (prefers-reduced-motion:reduce){.tar3d-btn::after{animation:none}.tar3d-line,.tar3d-sub{transition:none}}',
     '.tar3d-dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto}.tar3d-dots i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(214,178,96,.7);transition:background .3s}.tar3d-dots i.f{background:#d6b260}'
@@ -44,7 +44,7 @@
   var loading=false,failed=false,origPlay=null,stage=null;
   // 開鑰之法接牌桌：2026-11-12 已用瀏覽器走完（選代表牌→確認朝向→牌桌洗牌切牌→「開始五輪」→原本的五輪畫面出現），啟用。
   var OOTK_ON_TABLE=true;
-  var SCENES_V='b103991578c3';
+  var SCENES_V='4b09a258e2bc';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function load(){if(window.JYTarotSceneModule||loading||failed||!webgl())return;loading=true;jyScenes(function(ok){loading=false;if(!ok||!window.JYTarotSceneModule)failed=true;});}

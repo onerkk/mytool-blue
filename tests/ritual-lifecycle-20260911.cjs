@@ -145,9 +145,9 @@ if(require.main===module)(async()=>{
   pending=c.__castCompat();await Promise.resolve();await Promise.resolve();e.doc.querySelector('.jr-skip').click();await pending;assert(c.BaziSuiteUI.getState().compat.chartA.pillars.year);assert.equal(c.BaziSuiteUI.getState().compat.ziwei.status,'complete');assert.equal(c.BaziSuiteUI.getState().exportData.kind,'bazi-ziwei-compatibility');assert(c.BaziSuiteUI.getState().prompt.length>0);assert.equal(JSON.parse(stored.get('jy_bazi_suite_history_v1')).length,1);
   input();pending=c.__castCompat();await Promise.resolve();await Promise.resolve();c.BaziSuiteUI.close();await pending;assert.equal(c.BaziSuiteUI.getState().compat,null);assert.equal(e.doc.body.style.overflow,'');assert.equal(JSON.parse(stored.get('jy_bazi_suite_history_v1')).length,1);
  });
- await test('Oracle ceremony returns to its guide, advances to throwing only on completion and stops on close',()=>{
+ await test('Oracle ceremony returns to the altar, advances to throwing only on completion and stops on close',()=>{
   const e=fixture(),c=e.ctx;load(e,'ritual-ateliers');vm.runInContext(read('JS/oracle.js').replace(/\}\)\(\);\s*$/,'window.__oraclePhase=function(){return _phase;};})();'),c);
-  c._oracleOpen();c._oracleShowGuide();c._oracleStartPray();assert.equal(c.__oraclePhase(),'praying');e.doc.querySelector('.jr-cancel').click();assert.equal(c.__oraclePhase(),'guide');c._oracleStartPray();e.doc.querySelector('.jr-skip').click();assert.equal(c.__oraclePhase(),'allowAsk');c._oracleShowGuide();c._oracleStartPray();c._oracleClose();e.clock.advance(6000);assert.equal(e.doc.getElementById('oracle-screen').style.display,'none');assert(!c.JYRitual.isActive());assert.equal(e.doc.body.style.overflow,'');
+  c._oracleOpen();c._oracleStartPray();assert.equal(c.__oraclePhase(),'praying');e.doc.querySelector('.jr-cancel').click();assert.equal(c.__oraclePhase(),'intro');c._oracleStartPray();e.doc.querySelector('.jr-skip').click();assert.equal(c.__oraclePhase(),'allowAsk');c._oracleClose();c._oracleOpen();c._oracleStartPray();c._oracleClose();e.clock.advance(6000);assert.equal(e.doc.getElementById('oracle-screen').style.display,'none');assert(!c.JYRitual.isActive());assert.equal(e.doc.body.style.overflow,'');
  });
  console.log('ritual-lifecycle: '+passed+' groups passed (simulated DOM; no device-rendering claim).');
 })();

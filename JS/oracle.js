@@ -1533,7 +1533,12 @@ function jyQuestionProfile(question){
     clinical:/(?:胃|頭|腰|背|肚子|胸|腳|膝蓋|牙|喉嚨|關節).{0,2}痛|這個病|我的病|治不好|健檢|體檢|紅字|檢查報告|去檢查|看醫生|打呼|流產|試管|人工受孕|植入|受孕|中風|化療|住院|生病/.test(q)||/住院|出院|就診|用藥|停藥|換藥|減藥|藥量|就醫|治療|診斷|確診|病情|手術|開刀|症狀|癌症|懷孕|康復|痊癒/.test(q),
     relocation:LEX.housing.test(q)||/搬回|搬出|要不要搬|該不該搬|新家|老家|風水|房東|套房|看房|看屋|(?:間|棟|戶)(?:房|套房|店面)|搬家|搬到|搬去|移居|移民|租屋|租房|遷居|換住所|買房|住宅|續租/.test(q),
     trade:LEX.trade.test(q)||/開.{0,5}店|早餐店|飲料店|咖啡店|餐廳|直播|擺攤|加盟|代購|團購|賣場|殺價|生意|網店|電商|經營|訂單|成交|業績|營收|營業額|回本|獲利|毛利|淨利|進貨|出貨|庫存|客源|客流|銷量/.test(q),
-    chance:/刮刮樂|大樂透|威力彩|今彩|明牌|幾號.{0,4}中|機率|概率|百分之|幾成|勝算|中獎|頭獎|彩券|樂透/.test(q)
+    chance:/刮刮樂|大樂透|威力彩|今彩|明牌|幾號.{0,4}中|機率|概率|百分之|幾成|勝算|中獎|頭獎|彩券|樂透/.test(q),
+    // 2026-12-26 求子、懷孕：六爻看子孫、命盤看子女宮，不能當成本人的病來看。
+    birth:/(?:懷|受)孕|懷上|懷得上|有喜(?!歡|愛|感|好|劇|怒)|生(?:第?[一二三四兩]胎|個?(?:小孩|孩子|寶寶|兒子|女兒)|老大|老二|得出|不出來)|第?[一二三四兩]胎|試管|人工受孕|植入|著床|備孕|求子|不孕|(?:會|能|想|要|時候|幾時|機會|還沒|沒|緣)(?:再)?有(?:小孩|孩子|寶寶|兒子|女兒|自己的孩子)|這一?胎|胎兒|子女緣|生男|生女/.test(q),
+    // 問的是一件壞事會不會發生、是不是真的：盤面順，答案是「不會」。
+    dread:/(?:會不會|會(?!面|議|計|考|長|員|場|籍|所|館|讓|叫)|是不是|是否|有沒有|有(?=[^，,。]{0,8}(?:嗎|？|\?))|該不會|快要|是真的).{0,12}?(?:劈腿|外遇|偷吃|偷情|出軌|小三|第三者|愛上別人|喜歡別人|別的(?:女|男)(?:人|生)|騙|背叛|說謊|隱瞞|搞鬼|下符|下蠱|降頭|卡到?陰|被下|作法|犯小人|有小人|利用我|針對我|討厭我|嫌棄|裁員|裁掉|資遣|開除|解雇|解僱|炒魷魚|倒閉|倒店|倒掉|倒(?=[嗎？?]|$)|關門|出事|出狀況|出問題|意外|失敗|落榜|落選|淘汰|刷掉|失業|沒工作|吵架|翻臉|變心(?!意)|離開我|不要我|甩我|甩了我|被甩|分手|離婚|反悔|再?跌|賠(?=[嗎？?錢光掉]|$)|虧(?=[嗎？?錢損]|$)|罰|告我|被告|被抓|輸(?=[嗎？?掉]|$)|被發現|破產|跳票|違約|食言|被退|白費|後悔|孤單|(?:一輩子|一直|永遠|到老).{0,4}(?:單身|一個人))/.test(q)&&!/(?:他|她|對方).{0,8}(?:跟|和|與)(?:他|她)?(?:老婆|太太|妻子|女友|女朋友|老公|先生|丈夫|男友|男朋友|元配|前妻|前夫).{0,6}(?:離婚|分手|吵架|翻臉)|(?:他|她|對方).{0,8}後悔|後悔.{0,4}(?:他|她)|(?:錄取|考上|上榜|成功|通過|過關|順利|復合|留下|好起來)[^，,。]{0,6}(?:還是|或是|或)|(?:該|要不要)[^，,。]{0,6}問/.test(q)||/外面(?:是不是|有沒有|到底|真的|好像|還|又)*有(?:人|女人|男人|別人)(?!幫|找|敲|叫|喊|在|要|想|問)|(?:他|她|對方|老公|老婆|男友|女友).{0,10}(?:有別人|有新歡|有新對象|喜歡別人|愛上別人)/.test(q)&&/嗎|是不是|有沒有|會不會|是否|？|\?/.test(q),
+    suspect:/(?:會不會|會|是不是|是否|有沒有|有(?=[^，,。]{0,8}(?:嗎|？|\?))|該不會|是真的).{0,12}?(?:劈腿|外遇|偷吃|偷情|出軌|小三|第三者|愛上別人|喜歡別人|別的(?:女|男)(?:人|生)|騙|背叛|說謊|隱瞞|搞鬼|下符|下蠱|降頭|被下|作法|小人|利用我|偷(?:錢|拿|東西))/.test(q)||/外面(?:是不是|有沒有|到底|真的|好像|還|又)*有(?:人|女人|男人|別人)(?!幫|找|敲|叫|喊|在|要|想|問)|(?:他|她|對方|老公|老婆|男友|女友).{0,10}(?:有別人|有新歡|喜歡別人|愛上別人)/.test(q)&&/嗎|是不是|有沒有|會不會|是否|？|\?/.test(q)
   };
   if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
     facets.choiceAction=false;asks.choice=false;
@@ -2846,8 +2851,8 @@ function _oracleResultHTML(data){
  h+='<header class="or-result-heading"><div class="or-heading-copy"><p class="or-eyebrow">JINGYUE · YOUR ORACLE</p><p class="or-intro">靜月靈籤・本次所求</p><h1>'+name+'<span>'+esc(poem.g)+'</span></h1><p class="or-confirm"><span aria-hidden="true">✧</span> '+(data.confirmed?'三聖筊確認':'本次籤詩')+'</p></div><div class="or-portrait" aria-hidden="true"><img src="'+esc(data.art)+'" alt=""><span></span></div></header>';
  if(data.question)h+='<section class="or-question"><span>你想問的事</span><p>'+esc(data.question)+'</p></section>';
  h+='<div class="or-result-grid"><section class="or-poem-column" aria-label="本次籤詩">';
- h+='<article id="orc-share-card" class="or-manuscript"><div class="or-paper-head"><span>籤詩原文</span><div class="or-layout-options" role="group" aria-label="籤詩閱讀方向"><button type="button" aria-pressed="true" data-or-layout="horizontal" onclick="_oracleSetPoemLayout(\'horizontal\')">橫讀</button><button type="button" aria-pressed="false" data-or-layout="vertical" onclick="_oracleSetPoemLayout(\'vertical\')">直讀</button></div></div>';
- h+='<div class="or-poem-lines" data-layout="horizontal" aria-label="'+name+'原詩">';
+ h+='<article id="orc-share-card" class="or-manuscript"><div class="or-paper-head"><span>籤詩原文</span><div class="or-layout-options" role="group" aria-label="籤詩閱讀方向"><button type="button" aria-pressed="false" data-or-layout="horizontal" onclick="_oracleSetPoemLayout(\'horizontal\')">橫讀</button><button type="button" aria-pressed="true" data-or-layout="vertical" onclick="_oracleSetPoemLayout(\'vertical\')">直讀</button></div></div>';
+ h+='<div class="or-poem-lines" data-layout="vertical" aria-label="'+name+'原詩">';
  for(var i=0;i<lines.length;i++)h+='<p class="or-poem-line">'+esc(lines[i])+'</p>';
  h+='</div><div class="or-paper-foot"><span>'+esc(poem.t)+'</span><span class="or-paper-seal" aria-hidden="true">靜月</span></div><div class="or-paper-brand"><span>六十甲子靈籤</span><span>jingyue.uk</span></div></article>';
  h+='<div class="or-save-actions"><button type="button" onclick="_oracleShare()"><span aria-hidden="true">↗</span> 分享這支籤</button><button type="button" onclick="_oracleDownload()"><span aria-hidden="true">↓</span> 儲存籤詩圖片</button></div>';
@@ -2888,7 +2893,7 @@ if(_phase==='intro'){
 h+='<div class="orc-fade at-oracle-intro"><div class="orc-deity-wrap"><img src="'+IMG.deity+'" alt="靜月之神" class="orc-deity-img"></div><span class="at-eyebrow at-oracle-eyebrow">A QUIET MOMENT · 靜心問籤</span><h2 class="orc-title">靜月靈籤</h2><p class="orc-subtitle">六十甲子靈籤 ・ 神明指引</p><div class="orc-divider"><span>✦</span></div>';
 h+='<p class="orc-desc">靜心片刻，專注在一件想釐清的事。<br>姓名、住址與所求之事，在心中默念即可。</p>';
 h+='<div class="orc-q-input-wrap" style="max-width:380px;margin:1.2rem auto .6rem;padding:0 .8rem"><textarea id="orc-q-input" aria-label="所求之事（選填）" class="orc-q-textarea" placeholder="在此寫下您所求之事（選填）\n例：工作升遷是否順利？感情能否修復？" rows="3" oninput="_oracleSyncQText(this.value)"></textarea><div id="orc-q-hint" style="text-align:right;font-size:.65rem;color:rgba(228,210,170,.45);margin-top:.2rem">0 字</div><div id="orc-q-multi-warn" style="display:none;font-size:.72rem;color:#ff9866;margin-top:.3rem;line-height:1.5"></div></div>';
-h+='<p class="orc-note" style="margin-top:.6rem">本站比照北港朝天宮線上求籤的流程：先擲得聖筊才抽籤，抽出後須連續三聖筊確認；未得就重新求籤，次數不限，請耐心誠心。</p>';
+h+='<p class="orc-note" style="margin-top:.6rem">心中默念本人姓名、住址和所求的事，一支籤只問一件事。本站比照北港朝天宮線上求籤的流程：先擲得聖筊才抽籤，抽出後須連續三聖筊確認；未得就重新求籤，次數不限，請耐心誠心。</p>';
 // v63: 24h 智慧鎖——僅當日已抽過任何題才提示,不阻擋
 var todayDrawn=_oracleHasDrawnToday();
 if(todayDrawn&&todayDrawn.poemN){
@@ -2897,7 +2902,7 @@ if(todayDrawn&&todayDrawn.poemN){
     '<span style="opacity:.75">您今日已求得第'+CN[todayDrawn.poemN]+'籤。若是不同的事，可繼續求問。</span>'+
     '</div>';
 }
-h+='<button class="orc-btn-primary" style="margin-top:1.4rem" onclick="_oracleShowGuide()">求 籤</button>';
+h+='<button class="orc-btn-primary" style="margin-top:1.4rem" onclick="_oracleStartPray()">誠 心 求 籤</button>';
 h+='<p class="orc-free-tag">✦ 免費使用 ・ 心誠則靈 ✦</p></div>';
 }
 // ═══ v66:今日靜心畫面(連三無聖筊鎖定)═══
@@ -3098,7 +3103,7 @@ window._oracleStartPray=function(){
   if(window.JYRitual)return window.JYRitual.play('oracle',{
     question:_qText,
     onComplete:function(){_phase='allowAsk';_render();},
-    onCancel:function(){_phase='guide';_render();}
+    onCancel:function(){_phase='intro';_render();}
   });
   var c=0;
   var stages=['靜候神明指引','神明聆聽中','籤筒已備'];

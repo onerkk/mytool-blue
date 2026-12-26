@@ -17,6 +17,13 @@
 | `assets/hall/` | 門口（`gate-m`／`gate-w`／`gate-open`）、大廳全景四塊（`lit-0..3`）、未點燈全景（`dim`）、每席近看圖（`bay-1..15`）、月面（`moon`） |
 | `assets/hall/rite/` | 儀式底圖與零件（六爻陽爻陰爻各六個位置、四根玉柱…） |
 
+## 房間裡的桌面（批語紙、匾額、筆墨、手鍊）
+
+- `assets/desk/`：`board`（匾額，九宮格拉伸當標題與賣場按鈕）、`plaque`（朱漆木牌，主要按鈕）、`sheet`／`tile`（紙邊與紙面）、`wood`（桌面木紋）、`pen`、`brush`、`seal`、`tea`、`stamp`（印泥遮罩）；`assets/desk/beads/`：二十一種水晶手鍊示意圖，檔名就是選品代號。
+- 算圖：`tools/hall-render/desk.py`（全部桌上物件）→ `deskweb.py`；`beads.py <代號>` → `beadsweb.py`；印章紋理 `tools/seat/stamp.py`。
+- 樣式只有一份來源 `tools/seat/seat.css`，用 `node scripts/build-seat-css.cjs` 產生 `CSS/seat.css`（自動加 `@layer seat` 與 `!important`，才壓得過各工具自己注入的樣式）。檔內 `@def 名 選擇器;` 定義一組選擇器，之後用 `$名` 引用；不要直接改 CSS/seat.css。
+- `JS/seat.js` 替每個房間掛上 `jy-seat` 與 `data-seat`；塔羅問完題自動走到牌桌、翻完牌自動走到批語。
+
 不支援 WebGL2、開了省流量、或系統要求減少動態時，首頁維持靜態門口圖，十五張工具卡片照常可用。
 
 ## 算圖端（`tools/hall-render/`）

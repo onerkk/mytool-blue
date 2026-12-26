@@ -161,6 +161,34 @@
     }
     await copyRequest(text,panel.querySelector('.jc-repair-status'),panel.querySelector('[data-consult-repair-manual]'),()=>panel.isConnected && r.answer===answer,true);
   }
+  /* 2026-12-26 批語紙：結果頁打開先看到的是一張寫好的批語（同一份提示詞換成平常話），接著是複製鈕和選品；
+     逐處對照、原文、核對都收進「攤開整張盤，逐處對照」。先前要往下捲三個畫面、看完一整段術語才找得到複製鈕。 */
+  const PICKS={bazi:['你這個人','傳統上怎麼說','這一題的那顆星','現在這十年','往後幾年'],ziwei:['你這個人','這一題看哪裡','現在這十年','往後幾年'],astro:['你這個人','這一題看哪裡','這一年','往後幾年'],vedic:['你這個人','這一題看哪裡','現在這個大主題','這一兩年'],compat:['你們怎麼看彼此','合得來的地方','容易卡住的地方','往後幾年']};
+  const AIS=[['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/app'],['Claude','https://claude.ai/new']];
+  const BEAD={綠幽靈:'lvyouling',綠龍晶:'lvlongjing',東陵玉:'donglingyu',粉晶:'fenjing',草莓晶:'caomeijing',摩根石:'moganshi',紫水晶:'zishuijing',紅花碧玉:'honghuabiyu',糖果碧璽:'tangguobixi',黃水晶:'huangshuijing',黃龍宮舍利:'huanglonggong',血龍宮舍利:'xuelonggong',阿拉善:'alashan',白水晶:'baishuijing',鈦晶:'taijing',月光石:'yueguangshi',天鐵:'tiantie',白龍宮舍利:'bailonggong',海藍寶:'hailanbao',茶晶:'chajing',黑曜石:'heiyaoshi'};
+  const toneOf=w=>/吃力|不順/.test(w)?-1:/順/.test(w)?1:0;
+  function yearList(text) {
+    const rows=text.split('\n').map(l=>/^(\d{4}) 年([^：。]{1,4})(?:：(.*?))?。?$/.exec(l)).filter(Boolean);
+    if(rows.length<2)return '';
+    return '<ol class="fd-years">'+rows.map(m=>'<li data-tone="'+toneOf(m[2])+'"'+(m[3]?'':' class="fd-short"')+'><b>'+m[1]+'</b><i>'+esc(m[2])+'</i>'+(m[3]?'<span>'+esc(m[3])+'</span>':'')+'</li>').join('')+'</ol>';
+  }
+  function foldRow(x) {
+    const long=/^(?:往後|走過|比較適合|往後一年)/.test(x.head), years=yearList(x.text);
+    return '<dt>'+esc(x.head)+'</dt><dd>'+(years||(long?x.text.replace(/。$/,'').split(/；|。/).filter(Boolean).map(t=>'<span class="fd-line">'+esc(t)+'</span>').join(''):esc(x.text)))+'</dd>';
+  }
+  function foldPanel(packet,visits,question) {
+    const look=root.JYFirstLook?.read?.(packet.body,visits[0].method);
+    if(!look)return '';
+    const want=PICKS[visits[0].method], first=(want?want.map(h=>look.rows.find(x=>x.head===h)).filter(Boolean):look.rows).slice(0,4), rest=look.rows.filter(x=>!first.includes(x));
+    const lead=look.lead||(/〔健康〕/.test(packet.body)?'身體的事先看醫師；這張盤只看得出作息和心情的傾向。':'');
+    return '<div class="jc-fold"><div class="fd-top">'+(look.tag?'<span class="fd-seal" data-tone="'+look.tag.tone+'" data-len="'+[...look.tag.name].length+'" role="img" aria-label="傾向：'+esc(look.tag.name)+'"><i>'+esc(look.tag.name)+'</i></span>':'')+
+      (question?'<p class="fd-ask">'+question+'</p>':'')+(lead?'<p class="fd-lead">'+esc(lead)+'</p>':'')+(look.detail?'<p class="fd-detail">'+esc(look.detail)+'</p>':'')+'</div>'+
+      (first.length?'<dl class="fd-rows">'+first.map(foldRow).join('')+'</dl>':'')+
+      (rest.length?'<details class="fd-more"><summary>盤上還看到這些</summary><dl class="fd-rows">'+rest.map(foldRow).join('')+'</dl></details>':'')+
+      '<p class="fd-tail">這是盤上最先看到的幾句。把完整的一份貼給你的 AI，它會照這張盤，從頭到尾解給你聽。</p></div>'+
+      '<div class="fd-go"><button type="button" class="jy-plaque" data-consult-prompt>複製完整提示詞</button><p class="fd-status" role="status"></p><textarea hidden readonly data-consult-prompt-manual aria-label="可手動複製的完整提示詞"></textarea>'+
+      '<div class="fd-ai" role="group" aria-label="複製後打開你的 AI">'+AIS.map(([n,u])=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+n+'</a>').join('')+'</div></div>';
+  }
   function render(prompt, owner) {
     const packet = root.JYPromptPacket?.get?.(prompt), visits = packet?.projection?.consultation;
     if (!visits?.length) return '';
@@ -185,12 +213,14 @@
     const limitPanel=limits.length?'<details class="jc-opening jc-limits" open><summary>這題能判到哪裡</summary><ul>'+
       limits.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></details>':'';
     const pick=packet.projection.selection;
-    const shop=packet.projection.shopFooter===true?'<aside class="jc-shop" aria-label="依這次的盤配的選品">'+
+    const bead=pick&&BEAD[pick.name], shop=packet.projection.shopFooter===true?'<aside class="jc-shop" aria-label="依這次的盤配的選品">'+
+      (bead?'<figure class="jc-bead"><img src="assets/desk/beads/'+bead+'.webp" width="500" height="372" loading="lazy" decoding="async" alt="'+esc(pick.name)+'手串示意圖"><figcaption>示意圖，實品以賣場照片為準</figcaption></figure>':'')+
       (pick?'<p class="jc-pick"><small>照這次的盤和這一題，替你配的是</small><strong>'+esc(pick.name)+'</strong></p>'+
         '<ul>'+(pick.basis?'<li><b>盤上</b>'+esc(pick.basis)+'，配屬'+esc(pick.element)+'的材質</li>':'')+'<li><b>這一題</b>最需要'+esc(pick.need)+'</li><li><b>寓意</b>'+esc(pick.sign)+'</li></ul>'+
         '<p class="jc-note">五行與寓意是傳統說法，當作提醒自己的信物，不是療效或保證。</p>':'<p>想把這次提醒留在身邊？水晶、天鐵與龍宮舍利可作為象徵信物，購買並非解讀的一部分。</p>')+
       '<a data-consult-shop href="https://shopee.tw/a50h95648d?tab=shop" target="_blank" rel="noopener noreferrer">'+(pick?'到靜月之光蝦皮賣場找'+esc(pick.name):'逛靜月之光水晶能量館｜蝦皮')+' ↗</a></aside>':'';
-    return '<section class="jy-consult" data-visit="' + r.id + '" data-theme="' + esc(r.steps[r.index].visit.theme) + '" aria-label="本次互動解讀">' +
+    const fold=foldPanel(packet,visits,question), wrap=body=>fold?'<details class="fd-deep"'+(r.deep?' open':'')+'><summary>攤開整張盤，逐處對照</summary>'+body+'</details>':body;
+    return '<section class="jy-consult" data-visit="' + r.id + '" data-theme="' + esc(r.steps[r.index].visit.theme) + '" aria-label="本次互動解讀">' + fold + (fold?shop:'') + wrap(
       '<header><div><h2>' + esc(paired?'一起讀這幾份盤':first.title) + '</h2>' + (question ? '<p class="jc-question">' + question + '</p>':'') + '</div></header>' + (context ? '<details class="jc-context"><summary>你帶來的情況</summary><dl>'+context+'</dl></details>' : '') +
       openingPanel(visits)+limitPanel+'<div class="jc-reading" aria-live="polite" aria-atomic="true"' + (r.steps.length>1?' tabindex="0" role="group" aria-label="讀這一處，可用左右方向鍵切換" aria-keyshortcuts="ArrowLeft ArrowRight Home End"':'') + '>' + panel(r) + '</div>' +
       (r.steps.length>1?'<div class="mg-track" aria-hidden="true" style="--moon-progress:'+((r.index+1)*100/r.steps.length)+'%"></div><div class="jc-pager" role="group" aria-label="逐處讀這份盤"><button type="button" data-consult-move="-1"'+(r.index===0?' disabled':'')+'>‹ 上一處</button><span>'+ (r.index+1)+' / '+r.steps.length+'</span><button type="button" data-consult-move="1"'+(r.index===r.steps.length-1?' disabled':'')+'>下一處 ›</button></div>':'')+
@@ -200,7 +230,7 @@
       '<details class="jc-observe"' + (active.choice || active.note ? ' open':'') + '><summary>拿這一處和自己的情況對照</summary><fieldset><legend>這一處跟你的經驗合得上嗎？</legend>' +
       '<div class="jc-responses">' + verdicts.map((v,i) => '<button type="button" data-consult-choice="'+i+'" aria-pressed="'+(active.choice===v)+'">'+v+'</button>').join('') + '</div>' +
       '<label>你想讓解讀知道的細節（選填）<textarea data-consult-note rows="2" maxlength="240">' + esc(active.note || '') + '</textarea></label></fieldset>' +
-      '<button type="button" data-consult-copy>複製這個落點的追問</button><span class="jc-message" role="status"></span></details>'+sourcePanel(r)+(root.JYReadingWorkflow?.checkChartText?checkPanel(r):'')+shop+'</section>';
+      '<button type="button" data-consult-copy>複製這個落點的追問</button><span class="jc-message" role="status"></span></details>'+sourcePanel(r)+(root.JYReadingWorkflow?.checkChartText?checkPanel(r):''))+(fold?'':shop)+'</section>';
   }
   function current(target) {
     const el = target?.closest?.('.jy-consult'), r = el && views.get(el.dataset.visit);
@@ -297,9 +327,21 @@
     if (c) draft(c.r).note=e.target.value;
   });
   doc.addEventListener('click',async e => {
-    const b=e.target.closest?.('[data-consult-point],[data-consult-move],[data-consult-choice],[data-consult-copy],[data-consult-check],[data-consult-correct],[data-consult-repair],[data-consult-source-copy],[data-consult-reread]'), c=current(b);
+    const b=e.target.closest?.('[data-consult-point],[data-consult-move],[data-consult-choice],[data-consult-copy],[data-consult-check],[data-consult-correct],[data-consult-repair],[data-consult-source-copy],[data-consult-reread],[data-consult-prompt]'), c=current(b);
     if (!b || !c) return;
     const {el,r}=c;
+    if (b.hasAttribute('data-consult-prompt')) {
+      const status=el.querySelector('.fd-status'), manual=el.querySelector('[data-consult-prompt-manual]');
+      try {
+        await root.JYPromptPacket.copy(r.body,{inlineFeedback:true});
+        manual.hidden=true;el.querySelector('.fd-go').classList.add('fd-done');root.JYFoley?.play?.('seal',{volume:.6});
+        status.textContent='已複製。點下面打開你的 AI，開一個新對話（最好用暫時對話），貼上、送出。';
+      } catch {
+        manual.value=r.body;manual.hidden=false;manual.focus();manual.select();
+        status.textContent='這個瀏覽器不讓網頁直接複製。長按下面的文字全選，再複製。';
+      }
+      return;
+    }
     if (b.hasAttribute('data-consult-reread')) {
       const panel=b.closest('.jc-reread'), status=panel.querySelector('[role=status]');
       try { await copyRequest(root.JYPromptPacket.rereadByMethod(r.body),status,panel.querySelector('textarea'),()=>panel.isConnected); }
@@ -334,5 +376,17 @@
       catch(err) { msg.textContent=err?.code==='CLIPBOARD_UNAVAILABLE'?'請使用開啟的文字框手動複製。':err?.message || '目前無法複製。'; }
     }
   });
+  doc.addEventListener('toggle',e=>{if(e.target.matches?.('.fd-deep')){const c=current(e.target);if(c)c.r.deep=e.target.open;}},true);
+  // 批語第一次進到眼前：攤紙、蓋印。同一份結果只演一次。
+  if(root.IntersectionObserver&&root.MutationObserver){
+    const seen=new IntersectionObserver(list=>list.forEach(x=>{
+      if(!x.isIntersecting)return;
+      seen.unobserve(x.target);const c=current(x.target);if(!c||c.r.shown)return;
+      c.r.shown=true;x.target.classList.add('fd-in');root.JYFoley?.play?.('scroll',{volume:.55});
+      if(x.target.querySelector('.fd-seal'))setTimeout(()=>{if(x.target.isConnected)root.JYFoley?.play?.('seal',{volume:.6});},root.matchMedia?.('(prefers-reduced-motion:reduce)').matches?0:780);
+    }),{threshold:.2});
+    let wait=0;const look=()=>{wait=0;doc.querySelectorAll('.jc-fold:not([data-watched])').forEach(x=>{x.dataset.watched='1';seen.observe(x);});};
+    new MutationObserver(()=>{if(!wait)wait=setTimeout(look,120);}).observe(doc.documentElement,{childList:true,subtree:true});
+  }
   root.JYConsultationView=Object.freeze({render});
 })(window);

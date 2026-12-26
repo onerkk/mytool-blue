@@ -1,6 +1,6 @@
 # 月下命館：第三方素材與授權
 
-大廳與門口的圖像由本站以 Blender Cycles 光線追蹤算圖製成。場景中使用下列 3D 掃描、模型、貼圖與字型；為配合場景，曾調整尺寸、材質亮度或簡化網格。
+大廳、門口、桌上的筆墨匾額紙張（`assets/desk/`）與手鍊示意圖（`assets/desk/beads/`）由本站以 Blender Cycles 光線追蹤算圖製成。場景中使用下列 3D 掃描、模型、貼圖與字型；為配合場景，曾調整尺寸、材質亮度或簡化網格。
 
 ## 掃描與模型
 
@@ -33,6 +33,7 @@
 ## 貼圖
 
 - Rosewood Veneer 1、Dark Wood、Large Floor Tiles 02、Stone Tiles 02、Grey Roof Tiles 02、Plastered Wall 04、Black Painted Planks、Bark Brown 02、Slab Tiles、Quatrefoil Jacquard Fabric，Poly Haven，CC0，<https://polyhaven.com/textures>
+- Paper 001、Paper 003（批語紙、曆書的紙面），ambientCG，CC0，<https://ambientcg.com/>
 - 月面影像：NASA Scientific Visualization Studio，CGI Moon Kit（LRO/LROC），公有領域，<https://svs.gsfc.nasa.gov/4720>
 
 ## 字型（匾額與刻字）

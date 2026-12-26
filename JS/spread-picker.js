@@ -276,7 +276,7 @@
     updateTrigger();
     try {
       var sub = document.querySelector('#jy-spread-modal .jym-sub');
-      if (sub) sub.textContent = '一般牌陣可選 RWS 正逆位或 Golden Dawn 元素尊貴。金色黎明十五張與開鑰之法採 Golden Dawn；各牌陣保留自己的位置、閱讀順序與配對規則。';
+      if (sub) sub.textContent = '不知道選哪一種，就用「自動判斷」，會照你問的事挑。想自己選，看每一種下面寫的「適合」就好。';
       var triggerSub = document.getElementById('jy-spread-cur-sub');
       if (triggerSub && !triggerSub.textContent) triggerSub.textContent = '選擇適合問題的牌陣，再設定讀牌方式';
     } catch (_gdBadgeErr) {}

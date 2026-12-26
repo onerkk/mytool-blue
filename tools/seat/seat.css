@@ -1,0 +1,550 @@
+/* 坐在席上（2026-12-26）
+ * 進到每一間房，畫面就是大廳裡那一席：抬頭看見桌上的器物，低頭是木桌和一張真的紙，問題寫在紙上。
+ * 紙、木桌、朱漆木牌、匾、筆、茶、印都是離線光追算圖（tools/hall-render/desk.py），不是畫的。
+ * 只換外觀，不改任何欄位、按鈕與計算。房間由 JS/seat.js 標上 data-seat 與 jy-seat。
+ * 這份是原稿，改完執行 node scripts/build-seat-css.cjs（會補 !important 並放進 cascade layer）。 */
+@def paper .jc-fold,.jc-shop,.fd-deep,.jy-sheet,.jc-pane,.bzs-card,.gw-panel,.lr-form-panel,.nm-layout:not(.nm-has-result) .nm-content,.wx-paper,.vd-form,.at-oracle-intro,#at-question-card,#jy-spread-card,#birth-data-card;
+@def title [class$="-section-title"],.zw-in-title,.card-title;
+@def cta #tarot-dock-action,.jc-continue,.bzx-cast-btn,.zw-in-go,.mhx-cast-btn,.ln-draw-btn,.lr-primary,.gw-primary,.nm-action,.wx-primary,.vd-primary,.orc-btn-primary,.bzs-primary,.btn-cta-pulse,.jy-plaque;
+@def pick .bzx-field,.zwx-field,.wx-birth,.vd-birth-control,.bzs-pick,.jy-spread-trigger;
+@def on .active,.on,.sel,.selected,[aria-pressed=true],[aria-checked=true];
+@def bar .at-room-nav,.orc-topbar,.gw-topbar,.nm-header,.lr-header,.wx-header,.vd-header,.bzs-bar;
+@def barbtn .at-back,.at-suite-return,.gw-back,.nm-close,.wx-back,.vd-back,.lr-icon-button,.at-room-shop,.gw-topbar>a,.jy-sound,.at-home-link,.wx-motion,.vd-motion,.bzs-legacy;
+:root{--ink:#2a1b10;--ink2:#58402b;--ink3:#7a5e46;--rule:#7a4a2c5c;--rule2:#7a4a2c2e;--cinna:#9e2a1b;--cinna2:#7d1c11;--gold:#f3d9a0;--kai:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;--song:"Noto Serif TC","Songti TC",serif;--sceneH:calc(100vw * 1.406);--sheetY:min(47vh,112vw)}
+[data-seat=name]{--bay:url(../assets/hall/bay-1.webp)}[data-seat=personality]{--bay:url(../assets/hall/bay-2.webp)}[data-seat=vedic]{--bay:url(../assets/hall/bay-3.webp)}[data-seat=western]{--bay:url(../assets/hall/bay-4.webp)}[data-seat=compat]{--bay:url(../assets/hall/bay-5.webp)}
+[data-seat=ziwei]{--bay:url(../assets/hall/bay-6.webp)}[data-seat=bazi]{--bay:url(../assets/hall/bay-7.webp)}[data-seat=tarot]{--bay:url(../assets/hall/bay-8.webp)}[data-seat=ootk]{--bay:url(../assets/hall/bay-9.webp)}[data-seat=lenormand]{--bay:url(../assets/hall/bay-10.webp)}
+[data-seat=oracle]{--bay:url(../assets/hall/bay-11.webp)}[data-seat=liuyao]{--bay:url(../assets/hall/bay-12.webp)}[data-seat=yijing]{--bay:url(../assets/hall/bay-13.webp)}[data-seat=meihua]{--bay:url(../assets/hall/bay-14.webp)}[data-seat=liuren]{--bay:url(../assets/hall/bay-15.webp)}
+
+/* ── 桌子與眼前的那一席：跟著內容一起捲，往下捲就是低頭 ── */
+[data-seat].jy-seat{color:#f0e2c6;background-color:#170d08;background-image:linear-gradient(180deg,#080403d9 0,#08040373 74px,#08040300 190px),linear-gradient(180deg,#170d0800 calc(var(--sceneH) - 190px),#170d08e0 calc(var(--sceneH) - 40px),#170d0800 calc(var(--sceneH) + 260px)),var(--bay),radial-gradient(130% 1100px at 50% calc(var(--sceneH) + 200px),#0000 0,#000000a6 100%),url(../assets/desk/wood.webp);background-size:100% 200px,100% calc(var(--sceneH) + 260px),100% var(--sceneH),100% 2400px,460px 460px;background-position:center top;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat;background-attachment:local}
+[data-seat].jy-seat::before,[data-seat].jy-seat::after{display:none}
+@media(min-width:760px){:root{--sceneH:860px;--sheetY:430px}[data-seat].jy-seat{background-image:linear-gradient(180deg,#080403d9 0,#08040300 200px),radial-gradient(330px 470px at 50% 320px,#0000 46%,#120a0799 78%,#120a07 100%),linear-gradient(90deg,#120a07 calc(50% - 300px),#0000 calc(50% - 160px),#0000 calc(50% + 160px),#120a07 calc(50% + 300px)),var(--bay),url(../assets/desk/wood.webp);background-size:100% 200px,100% var(--sceneH),100% var(--sceneH),612px var(--sceneH),460px 460px}}
+
+/* ── 頁首：木匾掛在窗上方，按鈕像浮在暗處 ── */
+.jy-seat $bar{background:none;border:0;box-shadow:none;position:relative;top:auto;margin:0;padding:calc(8px + env(safe-area-inset-top)) 12px 4px;min-height:60px;display:flex;align-items:center;gap:8px;z-index:3}
+.jy-seat $bar $barbtn{flex:none;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:22px;border:1px solid #d9bd8547;background:#0c0604b8;color:#f8ebd0;font:500 15px/1.2 var(--song);letter-spacing:.02em;box-shadow:inset 0 1px 0 #ffffff14,0 6px 16px #0007;text-decoration:none;white-space:nowrap}
+.jy-seat .jy-sound{padding:0;width:44px;margin:0 0 0 auto}
+.jy-seat .at-room-shop{margin:0}
+.jy-seat .jc-room-header{display:block;outline:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;margin:0;padding:4px 0 0;min-height:calc(var(--sheetY) - 60px);height:auto;text-align:center;animation:none}
+.jy-seat .jc-room-header::before,.jy-seat .jc-room-header::after{display:none}
+.jy-seat .jc-room-header :is(.at-art,.jc-guide,.at-eyebrow,p,.mg-sky){display:none}
+.jy-seat .at-flow-guide{display:none}
+
+/* ── 步驟：紙的上緣，兩三個墨點 ── */
+.jy-seat .jc-flow{background:none;border:0;box-shadow:none;margin:0 0 8px;padding:0;min-height:0}
+.jy-seat .jc-flow::before,.jy-seat .jc-flow::after,.jy-seat .jc-flow-status{display:none}
+.jy-seat .jc-flow-steps{display:flex;justify-content:center;gap:4px;background:none;border:0;box-shadow:none;padding:0;margin:0}
+.jy-seat .jc-flow-steps::before,.jy-seat .jc-flow-steps::after{display:none}
+.jy-seat .jc-flow-steps button{flex:0 1 auto;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;min-height:44px;height:44px;padding:0 10px;background:none;border:0;box-shadow:none;border-radius:22px;color:#cdb892;font:500 14.5px/1.2 var(--song);letter-spacing:.03em;white-space:nowrap;text-shadow:0 1px 6px #000,0 0 12px #000;transform:none}
+.jy-seat .jc-flow-steps button::before,.jy-seat .jc-flow-steps button::after{display:none}
+.jy-seat .jc-flow-steps b{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0;border-radius:50%;border:1px solid #cdb89270;background:#0c0604a6;color:#d8c49d;font:600 12px/1 var(--song);box-shadow:none}
+.jy-seat .jc-flow-steps span{color:inherit;font:inherit}
+.jy-seat .jc-flow-steps [aria-current=step]{color:#ffe9bd}
+.jy-seat .jc-flow-steps [aria-current=step] b{background:radial-gradient(circle at 36% 30%,#c4442f,#8d2113);border-color:#f0c98a8c;color:#fff1d6}
+
+/* ── 紙 ── */
+.jy-seat $paper{position:relative;box-sizing:border-box;margin:0 auto 26px;padding:2px 6px 0 4px;width:auto;max-width:720px;color:var(--ink);background:#dcc7a0 url(../assets/desk/tile.webp) 0 0/440px 440px repeat;background-clip:padding-box;border-style:solid;border-color:transparent;border-width:31px 15px 31px 20px;border-image:url(../assets/desk/sheet.webp) 80 60 112 60/40px 30px 56px 30px/9px 15px 25px 10px round;border-radius:0;box-shadow:none;overflow:visible;transform:none;opacity:1}
+.jy-seat $paper::before,.jy-seat $paper::after{display:none}
+.jy-seat $paper[hidden]{display:none}
+.jy-seat $paper :where(h1,h2,h3,h4,h5,p,span,label,small,li,div,summary,dt,dd,td,th,legend,em,i,strong,b,a){color:inherit;-webkit-text-fill-color:currentColor;text-shadow:none;letter-spacing:normal}
+.jy-seat $paper :where(div,section,details,ul,ol,dl){background:none;border-color:var(--rule2);box-shadow:none}
+.jy-seat $paper $title{display:flex;align-items:center;gap:9px;margin:0 0 14px;padding:0 0 10px;border:0;border-bottom:1.5px solid #9e2a1b73;font:700 20px/1.4 var(--song);color:var(--ink);letter-spacing:.06em}
+.jy-seat $paper $title :is(span,i){color:var(--cinna);background:none;border:0;box-shadow:none;width:auto;height:auto;font-size:15px}
+.jy-seat $paper $title::after{display:none}
+.jy-seat $paper :is(.bzx-label,.zw-in-label,label,legend,.bzs-field>label){display:block;margin:14px 0 6px;font:500 16px/1.5 var(--kai);color:var(--ink2)}
+.jy-seat $paper :is(small,[class$="-hint"],.ln-auto-note,.at-form-note){font:400 14px/1.7 var(--kai);color:var(--ink3);background:none;border:0;padding:4px 0;margin:4px 0 0}
+
+/* 寫字的地方：紙上一格淡淡的底，朱線框 */
+.jy-seat $paper :is(textarea,input:not([type=radio],[type=checkbox],[type=range],[type=hidden]),select){width:100%;box-sizing:border-box;min-height:50px;padding:11px 13px;border:1px solid var(--rule);border-radius:3px;background:#fff7e14d;color:var(--ink);-webkit-text-fill-color:var(--ink);font:400 18px/1.75 var(--kai);letter-spacing:.02em;box-shadow:inset 0 1px 3px #5a351a2b;caret-color:var(--cinna);outline:0;color-scheme:light}
+.jy-seat $paper textarea{min-height:116px;background-image:repeating-linear-gradient(180deg,#0000 0 30.5px,#9e2a1b33 30.5px 31.5px);background-position:0 11px;background-attachment:local;resize:vertical}
+.jy-seat $paper :is(textarea,input,select)::placeholder{color:#8b6f55;-webkit-text-fill-color:#8b6f55;opacity:1}
+.jy-seat $paper :is(textarea,input,select):focus{border-color:var(--cinna);background-color:#fffaeb80;box-shadow:0 0 0 2px #9e2a1b30,inset 0 1px 3px #5a351a2b}
+.jy-seat $paper $pick{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:8px 13px;border:1px solid var(--rule);border-radius:3px;background:#fff7e14d;color:var(--ink);font:500 18px/1.4 var(--kai);text-align:left;box-shadow:inset 0 1px 3px #5a351a2b}
+.jy-seat $paper $pick .ph{color:#8b6f55}.jy-seat $paper .chev{color:var(--cinna)}
+
+/* 選項：紙上的格子，選中的蓋朱印 */
+.jy-seat $paper button:not($pick,$cta){min-height:46px;border:1px solid var(--rule);border-radius:3px;background:#fff7e138;color:var(--ink);-webkit-text-fill-color:currentColor;font:500 16px/1.45 var(--kai);box-shadow:none;text-shadow:none;transform:none}
+.jy-seat $paper button:not($pick,$cta) :is(span,small,b,strong,p,div,i,em){color:inherit}
+.jy-seat $paper button$on{background:radial-gradient(130% 160% at 28% 10%,#b93a26,#8c2113 72%);border-color:#6d170c;color:#fff2da;box-shadow:inset 0 0 0 1px #ffe2b526,0 1px 2px #3a150a80}
+.jy-seat $paper button$on :is(small,span,p,div){color:#fbe3c4}
+.jy-seat $paper details{border:1px solid var(--rule2);border-radius:3px;background:#fff7e124;margin:12px 0 0;padding:0 12px}
+.jy-seat $paper details>summary{display:flex;align-items:center;min-height:46px;padding:0;background:none;border:0;color:var(--ink2);font:500 16px/1.5 var(--kai);cursor:pointer}
+.jy-seat $paper details>summary::marker{color:var(--cinna)}
+.jy-seat $paper details[open]{padding-bottom:12px}
+.jy-seat .jy-question-recommendation{margin:12px 0 0;padding:10px 12px;border:0;border-left:3px solid var(--cinna);border-radius:0;background:#9e2a1b12;color:var(--ink);font:400 15.5px/1.75 var(--kai)}
+.jy-seat $paper :is([class$="-err"]){color:#8e1f12;font:500 15px/1.6 var(--kai)}
+
+/* ── 主要按鈕：朱漆描金木牌，放在桌上 ── */
+.jy-seat $cta{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:480px;min-height:60px;height:auto;margin:0 auto 12px;padding:15px 30px 17px;border:0;border-radius:0;background:none;border-image:url(../assets/desk/plaque.webp) 56 100 56 100 fill/28px 50px 28px 50px/2px 6px 8px 6px stretch;color:#ffe9bf;-webkit-text-fill-color:currentColor;font:700 18px/1.4 var(--song);letter-spacing:.12em;text-shadow:0 1px 2px #3b0a04,0 0 12px #ffcf7a40;box-shadow:none;cursor:pointer;transform:none;animation:none;overflow:visible}
+.jy-seat $cta::before,.jy-seat $cta::after{display:none}
+.jy-seat $cta:active{transform:translateY(2px);filter:brightness(.92)}
+.jy-seat $cta:disabled{filter:grayscale(.55) brightness(.75)}
+.jy-seat :is(.jc-continue,.bzx-cast-btn,.zw-in-go,.mhx-cast-btn,.ln-draw-btn,.jc-previous,.jc-all)[hidden]{display:none}
+.jy-seat :is(.jc-previous,.jc-all){display:block;width:auto;min-height:44px;margin:0 auto 6px;padding:8px 18px;border:0;background:none;box-shadow:none;color:#e0cda6;font:500 15px/1.4 var(--song);text-shadow:0 1px 5px #000;text-decoration:underline;text-decoration-color:#d9bd8566;text-underline-offset:5px}
+.jy-seat .jc-flow-actions{display:block;margin:0 0 4px;padding:0;background:none;border:0;box-shadow:none;position:static}
+.jy-seat :is(.ln-footer,.bzx-footer,.mhx-footer,.zw-in-foot){color:#b79f78;background:none;border:0;padding:8px 0 30px;text-align:center;font:400 13px/1.6 var(--song)}
+.jy-seat :focus-visible{outline:2px solid #e8b04f;outline-offset:2px}
+
+/* ── 容器寬度與左右留白 ── */
+.jy-seat :is(.ln-container,.bzx-container,.mhx-container,.zw-in-wrap){max-width:760px;margin:0 auto;padding:0 12px 40px;background:none}
+
+/* ── 匾：各房的標題元素不同，套同一塊匾 ── */
+@def board .or-result-heading h1,.at-tarot-workspace>.card-title,.at-result-heading h1,.at-result-heading h2,.wx-result-title h1,.vd-result-heading h1,.zw-res-head h2,.zw-res-head h1,.zw-res-title,.jc-room-header h1,.gw-head h1,.lr-invitation h1,.nm-atmosphere h1,.wx-entry-title h1,.vd-entry-heading h1,.orc-title;
+.jy-seat.jy-seat $board{display:inline-block;position:relative;box-sizing:border-box;margin:0 auto;padding:0 34px;min-width:168px;width:auto;height:56px;font:700 23px/53px var(--song);letter-spacing:.16em;text-indent:.16em;white-space:nowrap;text-align:center;color:#efcf8c;-webkit-text-fill-color:currentColor;background:none;border-style:solid;border-color:transparent;border-width:0;border-image:url(../assets/desk/board.webp) 56 100 56 100 fill/28px 50px 28px 50px/2px 6px 6px 6px stretch;text-shadow:0 1px 0 #5a3a10,0 0 14px #e8b85c59;outline:0;animation:none;transform:none;opacity:1}
+.jy-seat.jy-seat $board :is(br,em,span){display:none}
+.jy-seat.jy-seat $board::after{display:none}
+@def rename .at-result-heading h1,.at-result-heading h2,.wx-result-title h1,.vd-result-heading h1,.lr-invitation h1,.nm-atmosphere h1,.wx-entry-title h1,.vd-entry-heading h1,#input-screen .jc-room-header h1,#bzs-main .jc-room-header h1;
+.jy-seat.jy-seat $rename{font-size:0;letter-spacing:0;text-indent:0}
+.jy-seat.jy-seat $rename::after{display:inline;content:"命理";position:static;width:auto;height:auto;margin:0;background:none;font:700 23px/53px var(--song);letter-spacing:.16em;text-indent:.16em;color:#efcf8c;opacity:1}
+.jy-seat.jy-seat .lr-invitation h1::after{content:"大六壬"}.jy-seat.jy-seat .nm-atmosphere h1::after{content:"姓名"}.jy-seat.jy-seat .wx-entry-title h1::after{content:"西洋占星"}.jy-seat.jy-seat .vd-entry-heading h1::after{content:"印度占星"}
+[data-seat=tarot].jy-seat #input-screen .jc-room-header h1::after{content:"塔羅"}[data-seat=ootk].jy-seat #input-screen .jc-room-header h1::after{content:"開鑰"}
+[data-seat=compat].jy-seat #bzs-main .jc-room-header h1::after{content:"合盤"}[data-seat=personality].jy-seat #bzs-main .jc-room-header h1::after{content:"五軸人格"}[data-seat=bazi].jy-seat #bzs-main .jc-room-header h1::after{content:"八字"}
+
+/* ── 合盤、人格 ── */
+.jy-seat .bzs-shell{max-width:760px;margin:0 auto;padding:0 12px 40px;background:none}
+.jy-seat .bzs-top{position:relative;top:auto;margin:0;padding:0;background:none;border:0;box-shadow:none;display:block}
+.jy-seat :is(.bzs-brand,.bzs-legacy){display:none}
+.jy-seat .bzs-tabs{display:flex;justify-content:center;gap:2px;margin:0 auto;padding:0;width:auto;background:none;border:0;box-shadow:none;position:relative;z-index:3}
+.jy-seat .bzs-tab{flex:0 1 auto;min-width:0;min-height:44px;padding:0 11px;border:0;background:none;box-shadow:none;color:#d9c7a2;font:500 15px/1.2 var(--song);text-shadow:0 1px 5px #000,0 0 10px #000;border-radius:0}
+.jy-seat .bzs-tab.active{color:#ffe9bd;background:linear-gradient(#e2ad5400 calc(100% - 9px),#e2ad54 calc(100% - 9px) calc(100% - 7px),#e2ad5400 calc(100% - 7px));border:0;box-shadow:none}
+.jy-seat #bzs-main{padding:0;margin:0;background:none}
+.jy-seat #bzs-main .jc-room-header{min-height:calc(var(--sheetY) - 104px)}
+.jy-seat .pair-person-grid{display:block;margin:0;padding:0;background:none;border:0}
+.jy-seat .pair-system-badges{display:none}
+.jy-seat $paper h2{margin:0 0 10px;font:700 20px/1.5 var(--song);color:var(--ink);letter-spacing:.04em}
+.jy-seat $paper p{font:400 16px/1.85 var(--kai);color:var(--ink2);margin:0 0 12px}
+.jy-seat .bzs-scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 12px}
+
+/* ── 靈籤 ── */
+.jy-seat :is(.orc-topbar-title,.jc-oracle-companion,.orc-deity-wrap,.at-oracle-eyebrow,.orc-subtitle,.orc-divider,.orc-free-tag){display:none}
+.jy-seat .orc-topbar{justify-content:flex-start}
+.jy-seat .orc-audio-row{display:none}
+#oracle-screen.jy-seat:is([data-oracle-phase=intro],[data-oracle-phase=guide],[data-oracle-phase=poem]) .orc-temple-overlay{display:none}
+#oracle-screen.jy-seat .orc-body{background:none;padding:0 12px 40px;max-width:760px;margin:0 auto}
+.jy-seat .at-oracle-intro{margin-top:calc(var(--sheetY) - 60px);text-align:left}
+.jy-seat .at-oracle-intro .orc-title{position:absolute;left:50%;top:calc(-1 * (var(--sheetY) - 60px) - 27px);transform:translateX(-50%)}
+.jy-seat .orc-q-input-wrap{max-width:none;margin:6px 0 0;padding:0}
+.jy-seat .orc-q-lock{margin:12px 0 0;padding:10px 12px;border:0;border-left:3px solid var(--cinna);background:#9e2a1b12;color:var(--ink2);font:400 15px/1.75 var(--kai)}
+
+/* ── 六爻、易經：檯面實景就是眼前那一席 ── */
+.jy-seat .gw-atmosphere{display:none}
+.jy-seat .gw-shell{max-width:760px;margin:0 auto;padding:0 12px 40px;background:none}
+.jy-seat .gw-topbar .gw-brand{flex:1;visibility:hidden}
+.jy-seat .gw-head{display:block;margin:0;padding:4px 0 0;min-height:0;height:60px;text-align:center;background:none;border:0;position:relative;z-index:2}
+.jy-seat .gw-head :is(.gw-eyebrow,p,.gw-seal){display:none}
+.jy-seat .gw-steps{display:flex;justify-content:center;gap:4px;margin:0 0 8px;padding:0;list-style:none;background:none;border:0;order:2}
+.jy-seat .gw-steps::before,.jy-seat .gw-steps::after{display:none}
+.jy-seat .gw-steps li{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 9px;margin:0;border:0;background:none;color:#cdb892;font:500 14.5px/1.2 var(--song);white-space:nowrap;text-shadow:0 1px 6px #000,0 0 12px #000;opacity:1}
+.jy-seat .gw-steps li::before,.jy-seat .gw-steps li::after{display:none}
+.jy-seat .gw-steps li b{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #cdb89270;background:#0c0604a6;color:#d8c49d;font:600 12px/1 var(--song)}
+.jy-seat .gw-steps li:is([aria-current=step],.is-current,.active,.on){color:#ffe9bd}
+.jy-seat .gw-steps li:is([aria-current=step],.is-current,.active,.on) b{background:radial-gradient(circle at 36% 30%,#c4442f,#8d2113);border-color:#f0c98a8c;color:#fff1d6}
+.jy-seat .gw-main{display:flex;flex-direction:column;gap:0;padding:0;margin:0;background:none}
+.jy-seat .gw-stage-side{order:0;margin:0 -12px;width:calc(100% + 24px);max-width:none;padding:0;background:none;border:0;box-shadow:none;position:relative}
+.jy-seat .gw-panel{order:3}
+.jy-seat .gw-stage-side :is(.gw-stage-heading,.gw-method-note,.gw-stage-summary,.mg-sky){display:none}
+
+/* ── 六壬 ── */
+.jy-seat .lr-main{background:none;padding:0;border:0}
+.jy-seat .lr-entry{display:block;max-width:760px;margin:0 auto;padding:0 12px 40px;background:none}
+.jy-seat .lr-brand{display:none}.jy-seat .lr-header-end{display:flex;flex:1;align-items:center;gap:8px;justify-content:space-between}
+.jy-seat .lr-invitation{display:block;min-height:calc(var(--sheetY) - 60px);margin:0;padding:4px 0 0;background:none;border:0;box-shadow:none;border-radius:0;text-align:center;overflow:visible}
+.jy-seat .lr-invitation::before,.jy-seat .lr-invitation::after{display:none}
+.jy-seat .lr-invitation :is(.lr-eyebrow,.lr-invitation-art,p,.lr-invitation-tags){display:none}
+.jy-seat .lr-form-panel .lr-eyebrow{display:none}
+.jy-seat .lr-footer{background:linear-gradient(#170d0800,#170d08e6 34%);border:0;box-shadow:none;padding:16px 16px calc(12px + env(safe-area-inset-bottom));display:block}
+.jy-seat .lr-footer-hint{display:none}
+.jy-seat .lr-entry-note{display:none}
+
+/* ── 姓名：書案實景，邊打字邊寫 ── */
+.jy-seat .nm-brand{display:none}
+.jy-seat .nm-header{justify-content:space-between}
+.jy-seat .nm-layout{display:block;overflow:auto;background:none;padding:0}
+.jy-seat .nm-atmosphere{display:block;position:relative;margin:0 auto;padding:4px 0 0;min-height:0;background:none;border:0;box-shadow:none;text-align:center;overflow:visible}
+.jy-seat .nm-atmosphere::before,.jy-seat .nm-atmosphere::after{display:none}
+.jy-seat .nm-atmosphere :is(.nm-eyebrow,p,.nm-stage-caption,.nm-principles,.mg-sky){display:none}
+
+/* ── 西洋、印度 ── */
+.jy-seat :is(.wx-brand,.vd-brand){flex:1;visibility:hidden;min-width:0;width:0;overflow:hidden}
+.jy-seat :is(.wx-motion,.vd-motion){display:none}
+.jy-seat :is(.wx-wrap,.vd-wrap){max-width:760px;margin:0 auto;padding:0 12px 40px;background:none}
+.jy-seat :is(.wx-entry-title,.vd-entry-heading){display:block;min-height:calc(var(--sheetY) - 60px);height:auto;margin:0;padding:4px 0 0;background:none;border:0;box-shadow:none;border-radius:0;text-align:center;overflow:visible}
+.jy-seat :is(.wx-entry-title,.vd-entry-heading)::before,.jy-seat :is(.wx-entry-title,.vd-entry-heading)::after{display:none}
+.jy-seat :is(.wx-entry-title,.vd-entry-heading) :is(.wx-kicker,.vd-kicker,p,.vd-entry-seal){display:none}
+.jy-seat :is(.wx-entry-art,.vd-entry-art){display:none}
+.jy-seat :is(.wx-form-layout,.vd-form-layout){display:block;margin:0;padding:0;background:none}
+.jy-seat :is(.wx-foot,.vd-foot,.gw-footer){color:#b79f78;background:none;border:0;padding:8px 0 30px;text-align:center;font:400 13px/1.6 var(--song)}
+
+/* ── 塔羅、開鑰：在首頁那個文件裡，不是另開一層 ── */
+body.jy-seat .app{max-width:760px;padding:0 12px 40px;background:none}
+body.jy-seat .nav{background:none;border:0;box-shadow:none;position:absolute}
+body.jy-seat .nav::before,body.jy-seat .nav::after{display:none}
+body.jy-seat .nav-inner{padding:8px 12px 0;height:56px;max-width:760px;background:none;border:0}
+body.jy-seat .nav-shop a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:22px;border:1px solid #d9bd8547;background:#0c0604b8;color:#f8ebd0;font:500 15px/1.2 var(--song);box-shadow:inset 0 1px 0 #ffffff14,0 6px 16px #0007}
+body.jy-seat .nav-shop a i{display:none}
+body.jy-seat[data-seat-phase=ask] .nav-brand{visibility:hidden}
+body.jy-seat #input-screen{padding:0}
+body.jy-seat .at-input-head.jc-room-header{min-height:calc(var(--sheetY) - 64px);position:static}
+body.jy-seat .at-input-head .at-back{position:absolute;left:12px;top:calc(8px + env(safe-area-inset-top));z-index:1200;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:22px;border:1px solid #d9bd8547;background:#0c0604b8;color:#f8ebd0;font:500 15px/1.2 var(--song);box-shadow:inset 0 1px 0 #ffffff14,0 6px 16px #0007}
+body.jy-seat :is(#at-method-card,#jy-tool-guide-panel,#btn-tool-sub){display:none}
+body.jy-seat #tool-cta{padding:0;margin:0 0 10px;background:none;border:0}
+
+/* ── 細節 ── */
+.jy-seat .jc-flow-steps:has(button:nth-child(4)) button:not([aria-current=step]) span{display:none}
+.jy-seat .bzx-suite-entry{display:block;width:max-content;margin:8px auto 0;min-height:34px;padding:4px 14px;border:0;border-radius:17px;background:#0c060480;color:#ecd9b2;font:500 13.5px/1.6 var(--song);box-shadow:none;text-shadow:0 1px 4px #000}
+@media(pointer:coarse){.jy-seat :is(.at-back,.gw-back,.wx-back,.vd-back,.nm-close,.lr-icon-button,h1,h2,h3,nav):focus-visible{outline:0}}
+.jy-seat :is(h1,h2,h3,nav,header,main,section):focus{outline:0}
+.jy-seat .jy-invite-entry,.jy-seat .at-shop-story{display:none}
+/* 桌上的筆：東方的席用毛筆，西方的席用鋼筆 */
+.jy-seat{--tool:url(../assets/desk/brush.webp)}
+.jy-seat:is([data-seat=tarot],[data-seat=ootk],[data-seat=lenormand],[data-seat=western],[data-seat=personality]){--tool:url(../assets/desk/pen.webp)}
+.jy-seat :is(#ln-screen .jc-pane:not([hidden]),#at-question-card,.at-oracle-intro,.jc-pane:first-of-type)::after{content:"";display:block;position:absolute;right:-22px;bottom:-62px;width:172px;height:112px;background:var(--tool) center/contain no-repeat;pointer-events:none;z-index:2;opacity:1;border:0;box-shadow:none;transform:none;animation:none}
+/* 西洋、印度的欄位 */
+.jy-seat .wx-fields{display:block}
+.jy-seat :is(.wx-field,.vd-field){margin:0 0 12px;padding:0;background:none;border:0}
+.jy-seat :is(.wx-section-title,.vd-form-title){display:flex;align-items:center;gap:12px;margin:18px 0 12px;padding:0 0 10px;border:0;border-bottom:1.5px solid #9e2a1b73;background:none}
+.jy-seat :is(.wx-section-title,.vd-form-title) p{margin:0;font-size:14.5px}
+.jy-seat :is(.wx-section-title,.vd-form-title) h2{margin:0}
+.jy-seat :is(.wx-index,.vd-number){flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:0;background:radial-gradient(circle at 36% 30%,#c4442f,#8d2113);color:#fff1d6;-webkit-text-fill-color:currentColor;font:700 15px/1 var(--song);box-shadow:0 1px 3px #3a150a80}
+
+/* ── 結果：批語紙、朱印、木牌按鈕、選品 ── */
+.jy-seat .jy-consult{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0 auto 8px;max-width:744px;color:inherit;animation:none;overflow:visible;transform:none;opacity:1}
+.jy-seat .jy-consult::before,.jy-seat .jy-consult::after{display:none}
+.jy-seat .jc-fold{margin-bottom:18px;padding:6px 8px 0 6px}
+.jy-seat .fd-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:0 0 14px;border-bottom:1.5px solid #9e2a1b73}
+.jy-seat .fd-top>:only-child,.jy-seat .fd-top:not(:has(.fd-seal))>*{grid-column:1/-1}
+.jy-seat .fd-seal{grid-row:1/3;width:72px;height:72px;margin:2px 0 0;display:flex;align-items:center;justify-content:center;background:#a92918;-webkit-mask:url(../assets/desk/stamp.webp) center/100% 100% no-repeat;mask:url(../assets/desk/stamp.webp) center/100% 100% no-repeat;transform:rotate(-2.5deg)}
+.jy-seat .fd-seal i{display:block;writing-mode:vertical-rl;text-orientation:upright;font:900 28px/1.06 var(--song);font-style:normal;letter-spacing:.01em;color:#f3e0bb;white-space:normal;max-height:2.2em}
+.jy-seat .fd-seal[data-len="1"]{width:58px;height:58px}.jy-seat .fd-seal[data-len="1"] i{font-size:34px}
+.jy-seat .fd-seal[data-len="3"]{width:54px;height:98px}.jy-seat .fd-seal[data-len="3"] i{font-size:27px;max-height:none}
+.jy-seat .fd-seal[data-len="4"]{width:78px;height:78px}
+.jy-seat .fd-ask{margin:0;font:400 16.5px/1.7 var(--kai);color:var(--ink2);overflow-wrap:anywhere}
+.jy-seat .fd-ask::before{content:"問："}
+.jy-seat .fd-lead{margin:0;font:500 20.5px/1.62 var(--kai);color:var(--ink)}
+.jy-seat .fd-detail{grid-column:1/-1;margin:8px 0 0;font:400 16.5px/1.8 var(--kai);color:var(--ink2)}
+.jy-seat .fd-rows{display:block;margin:2px 0 0;padding:0}
+.jy-seat .fd-rows dt{margin:14px 0 1px;padding:0;font:700 14.5px/1.6 var(--song);color:var(--cinna2);letter-spacing:.08em}
+.jy-seat .fd-rows dd{margin:0;padding:0;font:400 17.5px/1.86 var(--kai);color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
+.jy-seat .fd-line{display:block;padding-left:1em;text-indent:-1em}.jy-seat .fd-line::before{content:"・"}
+.jy-seat .fd-years{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 18px}
+.jy-seat .fd-years li{flex:1 0 100%;display:grid;grid-template-columns:42px 58px minmax(0,1fr);gap:6px;align-items:baseline;margin:0;padding:2px 0;list-style:none}
+.jy-seat .fd-years .fd-short{flex:0 0 auto;grid-template-columns:42px auto}
+.jy-seat .fd-years b{font:600 17px/1.7 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink2)}
+.jy-seat .fd-years i{font:600 16px/1.7 var(--kai);font-style:normal;color:var(--ink3);white-space:nowrap}
+.jy-seat .fd-years [data-tone="1"] i{color:#a12a19}.jy-seat .fd-years [data-tone="-1"] i{color:#33424f}
+.jy-seat .fd-tail{margin:14px 0 2px;padding:10px 0 4px;border-top:1px dashed var(--rule);font:400 15px/1.75 var(--kai);color:var(--ink3)}
+.jy-seat .fd-go{margin:0 auto 22px;padding:0 4px;text-align:center}
+.jy-seat .fd-go .jy-plaque{margin:0 auto 8px}
+.jy-seat .fd-status{margin:0 auto 10px;max-width:460px;font:400 15px/1.7 var(--song);color:#f0dfba;text-shadow:0 1px 4px #000}.jy-seat .fd-status:empty{display:none}
+.jy-seat .fd-ai{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.jy-seat .fd-ai a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:92px;padding:0 16px;border:1px solid #d9bd8559;border-radius:23px;background:#0c0604b8;color:#f8ebd0;font:500 15px/1.2 var(--song);text-decoration:none;box-shadow:inset 0 1px 0 #ffffff14,0 6px 16px #0007}
+.jy-seat .fd-done .fd-ai a{border-color:#e8b04f;background:#3a1a0cd9;color:#ffe9bf}
+.jy-seat .fd-go textarea{width:100%;box-sizing:border-box;height:160px;margin:10px 0 0;padding:10px;border:1px solid #d9bd8559;border-radius:4px;background:#f4e3c2;color:#2a1b10;font:400 14px/1.6 var(--song)}.jy-seat .fd-go textarea[hidden]{display:none}
+.jy-seat .jc-shop{margin-bottom:20px;padding:0 8px 4px 6px;text-align:left}
+.jy-seat .jc-shop .jc-bead{margin:-8px auto 0;padding:0;width:min(100%,300px);text-align:center;background:none;border:0}
+.jy-seat .jc-shop .jc-bead img{display:block;width:100%;height:auto;margin:0;border:0;border-radius:0;box-shadow:none;filter:none}
+.jy-seat .jc-shop figcaption{margin:-6px 0 0;font:400 12.5px/1.5 var(--kai);color:var(--ink3)}
+.jy-seat .jc-shop .jc-pick{margin:8px 0 0;padding:0;text-align:center;background:none;border:0}
+.jy-seat .jc-shop .jc-pick small{display:block;font:400 15px/1.6 var(--kai);color:var(--ink2);padding:0;margin:0}
+.jy-seat .jc-shop .jc-pick strong{display:block;font:700 25px/1.5 var(--song);letter-spacing:.1em;color:var(--ink)}
+.jy-seat .jc-shop ul{list-style:none;margin:8px 0 0;padding:0}
+.jy-seat .jc-shop li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;margin:0;padding:7px 0;border-top:1px dashed var(--rule2);font:400 16.5px/1.75 var(--kai);color:var(--ink);list-style:none}
+.jy-seat .jc-shop li::before{display:none}
+.jy-seat .jc-shop li b{font:700 14.5px/2 var(--song);color:var(--cinna2);letter-spacing:.04em;margin:0}
+.jy-seat .jc-shop .jc-note{margin:6px 0 10px;font:400 13.5px/1.7 var(--kai);color:var(--ink3)}
+.jy-seat .jc-shop [data-consult-shop]{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:430px;min-height:58px;margin:0 auto 2px;padding:12px 26px 14px;border:0;border-radius:0;background:none;border-image:url(../assets/desk/board.webp) 56 100 56 100 fill/28px 50px 28px 50px/2px 6px 6px 6px stretch;color:#f2d59a;font:700 clamp(14px,4.1vw,16.5px)/1.4 var(--song);letter-spacing:.02em;white-space:nowrap;text-align:center;text-decoration:none;text-shadow:0 1px 2px #000;box-shadow:none}
+.jy-seat .jc-shop [data-consult-shop]:active{transform:translateY(2px);filter:brightness(.9)}
+.jy-seat .fd-deep{margin-bottom:20px;padding:0 6px 0 4px}
+.jy-seat .fd-deep>summary,.jy-seat .fd-more>summary{display:flex;align-items:center;min-height:46px;margin:0;padding:0;background:none;border:0;color:var(--ink2);font:500 16.5px/1.5 var(--kai);cursor:pointer}
+.jy-seat .jc-fold .fd-more{margin:12px 0 0;padding:0 10px}
+@media(prefers-reduced-motion:no-preference){.jy-seat .fd-in .fd-seal{animation:fd-stamp .5s .62s cubic-bezier(.2,.9,.3,1) both}.jy-seat .fd-in .fd-lead,.jy-seat .fd-in .fd-ask{animation:fd-ink .7s .15s ease-out both}.jy-seat .fd-in .fd-rows>:is(dt,dd){animation:fd-ink .8s .45s ease-out both}}
+@keyframes fd-stamp{0%{opacity:0;transform:rotate(-9deg) scale(1.9)}55%{opacity:1;transform:rotate(-2.5deg) scale(.94)}100%{opacity:1;transform:rotate(-2.5deg) scale(1)}}
+@keyframes fd-ink{0%{opacity:0;filter:blur(2px)}100%{opacity:1;filter:none}}
+
+/* 批語紙已經有複製鈕和選品，原本各工具各放一份的卡片就不再重複；術語分析跟著「攤開整張盤」一起出現 */
+.jy-seat .jy-consult:has(.jc-fold)~:is(.or-reading-panel,.nm-export,.nm-result-summary,.bzx-ai-card,.ln-ai-card,.mhx-ai-card,.zw-ai,.jc-reading-close,.at-result-question,.gw-reading-card,.gw-prompt-fold),.jy-seat :is(#wx-consult,#vd-consult):has(.jc-fold)~:is(.wx-next,.vd-next),.jy-seat .gw-question-banner:has(~.jy-consult .jc-fold),.jy-seat .jy-consult:has(.jc-fold)~.jy-ex-card,.jy-seat :has(>.jy-consult .jc-fold)~.jc-reading-close{display:none}
+.jy-seat:has(.fd-deep:not([open])) :is(.jy-native-analysis,.jy-consult~.bzs-card,.jy-consult~.pair-result){display:none}
+/* 盤面：黑漆底、細金線，跟桌子同一個色調 */
+@def lacq .nm-school,.nm-details,.nm-coverage,.ootk-record,.bzx-section:not(.jc-pane),.mhx-section:not(.jc-pane),.ln-section:not(.jc-pane),.jx-atlas,.jy-native-analysis,.wx-panel,.vd-tab-panel,.gw-overview,.gw-detail,.gw-reading-plan,.gw-fold,.lr-workspace,.zw-facts,.wx-summary,.vd-summary;
+.jy-seat $lacq{background:linear-gradient(180deg,#1d120cf5,#120a07f7);border:1px solid #cfa96a3d;border-radius:4px;box-shadow:inset 0 1px 0 #ffe6b01f,0 14px 28px #0009}
+
+.jy-seat :is(.fd-deep,.fd-more)>summary::after{content:"展開";margin-left:auto;padding:0 2px 0 10px;color:var(--cinna);font:500 14.5px/1.5 var(--kai)}
+.jy-seat :is(.fd-deep,.fd-more)[open]>summary::after{content:"收起"}
+.jy-seat :is(.zw-res-inner,.wx-wrap,.vd-wrap,.lr-main,.bzs-shell,.gw-shell){box-sizing:border-box;padding-left:12px;padding-right:12px;max-width:768px;margin-left:auto;margin-right:auto}
+.jy-seat :is(.wx-tabs,.vd-tabs){position:static}
+/* 紫微、西洋、印度結果頁的標題也掛成匾，補充說明收小 */
+.jy-seat .zw-res-head{display:block;position:relative;margin:0;padding:0;border:0;background:none;text-align:center;min-height:calc(var(--sheetY) - 96px)}
+.jy-seat .zw-res-head :is(.zw-res-close,button){display:none}
+.jy-seat .zw-meta{display:none}
+
+.jy-seat.jy-seat .wx-result-title h1::after{content:"西洋命盤"}.jy-seat.jy-seat .vd-result-heading h1::after{content:"印度命盤"}
+.jy-seat :is(.wx-result-title,.vd-result-heading){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;box-sizing:border-box;min-height:calc(var(--sheetY) - 180px);margin:0;padding:2px 0 12px;background:none;border:0;box-shadow:none;text-align:center}
+.jy-seat :is(.wx-result-title,.vd-result-heading)::before,.jy-seat :is(.wx-result-title,.vd-result-heading)::after,.jy-seat :is(.wx-result-title .wx-kicker,.vd-result-heading .vd-kicker){display:none}
+.jy-seat :is(.wx-result-title,.vd-result-heading)>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;background:none;border:0}
+.jy-seat :is(.wx-result-title,.vd-result-heading) p{margin:0;font:400 14px/1.6 var(--song);color:#f0dfba;text-shadow:0 1px 4px #000,0 0 12px #000}
+.jy-seat :is(.wx-result-title,.vd-result-heading) button{min-height:44px;padding:0 15px;border:1px solid #d9bd8547;border-radius:22px;background:#0c0604b8;color:#f8ebd0;font:500 14.5px/1.2 var(--song);box-shadow:none;white-space:nowrap}
+/* 六壬結果：課盤在上、批語往上蓋；底下四個小工具一排，不再另放一個複製鈕 */
+.jy-seat.lr-has-chart #lr-consult{margin-top:calc(var(--sheetY) - 64px)}
+.jy-seat.lr-has-chart .lr-footer{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;min-height:0;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#0f0805ee;border-top:1px solid #d9bd8533}
+.jy-seat.jy-seat.lr-has-chart .lr-footer{left:0;right:0;width:100%;max-width:none;box-sizing:border-box;transform:none}.jy-seat.jy-seat.lr-has-chart .lr-footer button{position:static;inset:auto;max-width:132px}
+.jy-seat.lr-has-chart .lr-footer button{flex:1 1 0;width:auto;min-width:0;min-height:44px;margin:0;padding:0 4px;border:1px solid #d9bd853d;border-radius:4px;background:#24160e;color:#efdcb4;font:500 14px/1.2 var(--song);letter-spacing:0;white-space:nowrap}
+.jy-seat.lr-has-chart:has(.jc-fold) .lr-footer .lr-primary{display:none}
+
+.jy-seat.lr-has-chart .lr-footer .lr-export-actions{display:contents}
+.jy-seat .wx-result-title blockquote{display:none}
+.jy-seat .gw-shell:has(.gw-result) .gw-steps{margin-bottom:calc(var(--sheetY) - 210px)}
+
+/* ── 塔羅與開鑰：牌桌前後的頁面 ── */
+body.jy-seat[data-seat-phase=table]>.nav,body.jy-seat[data-seat-phase=table] :is(footer,#sticky-cta,.jy-result-nav,#tarot-question-hero,#tarot-to-full),body.jy-seat[data-seat-phase=table] .at-result-heading>:not(h1,h2){display:none}
+body[data-seat-auto] #step-2>*{visibility:hidden}
+.jy-seat .at-result-heading{min-height:calc(var(--sheetY) - 90px);margin:0;padding:0;background:none;border:0;box-shadow:none;text-align:center}
+.jy-seat .at-tarot-workspace{margin-top:calc(var(--sheetY) - 74px)}
+.jy-seat .at-tarot-workspace>.card-title{position:absolute;left:50%;top:calc(96px - var(--sheetY));transform:translateX(-50%)}
+.jy-seat .at-tarot-workspace>.card-title i{display:none}
+.jy-seat .at-session-path{display:flex;justify-content:space-between;gap:4px;margin:0 0 8px;padding:0 0 8px;list-style:none;background:none;border:0;border-bottom:1px dashed var(--rule)}
+.jy-seat .at-session-path li{display:flex;align-items:center;gap:6px;min-height:34px;padding:0;background:none;border:0;color:var(--ink3);font:500 14.5px/1.3 var(--kai);white-space:nowrap}
+.jy-seat .at-session-path b{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--rule);background:none;color:var(--ink3);font:600 12px/1 var(--song);box-shadow:none}
+.jy-seat .at-session-path [aria-current=step]{color:var(--ink)}.jy-seat .at-session-path [aria-current=step] b{background:#a92918;border-color:#7d1c11;color:#fff1d6}
+.jy-seat .at-draw-dock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0;padding:0;background:none;border:0;box-shadow:none;position:static}
+.jy-seat .at-draw-dock>div{flex:1 1 auto}.jy-seat .at-draw-dock span{font:400 15px/1.6 var(--kai);color:var(--ink2)}.jy-seat .at-draw-dock strong{display:block;font:600 24px/1.4 var(--song);color:var(--ink)}
+.jy-seat #tarot-dock-action{flex:1 1 100%;order:3}
+.jy-seat .at-selection-progress{flex:1 1 100%;height:4px;accent-color:#a92918}
+/* 結果頁：這次的牌擺在藍緞桌布上 */
+.jy-seat .jy-ts{margin:0 auto 20px;max-width:744px;padding:14px 10px 16px;border:0;border-radius:4px;background:radial-gradient(120% 90% at 50% 0,#26305acc,#0c1026f2 78%),#141a38;box-shadow:inset 0 0 0 1px #d9bd8540,inset 0 0 40px #0009,0 14px 30px #000a}
+
+.jy-seat.jy-seat :is(.at-result-heading h1,.at-result-heading h2)::after{content:"塔羅"}[data-seat=ootk].jy-seat.jy-seat :is(.at-result-heading h1,.at-result-heading h2)::after{content:"開鑰之法"}
+
+/* 塔羅／開鑰寫問題的那一頁：頁首一排（返回・聲音・選物），匾掛在下一排 */
+body.jy-seat[data-seat-phase=ask]>.nav{position:absolute;top:0;right:0;left:auto;width:auto;height:auto;min-height:0;margin:0;padding:calc(8px + env(safe-area-inset-top)) 12px 0 0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:4}
+body.jy-seat[data-seat-phase=ask]>.nav .nav-inner{display:flex;gap:8px;width:auto;margin:0;padding:0;background:none;border:0;box-shadow:none}
+body.jy-seat[data-seat-phase=ask]>.nav .nav-brand{display:none}
+body.jy-seat[data-seat-phase=ask]>.nav :is(.nav-shop,.nav-shop a,.jy-sound){margin:0}
+body.jy-seat[data-seat-phase=ask]>.nav .nav-shop a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #d9bd8547;background:#0c0604b8;color:#f8ebd0;font:500 15px/1.2 var(--song);box-shadow:none;text-decoration:none;white-space:nowrap}
+body.jy-seat[data-seat-phase=ask] #input-screen .jc-room-header{position:relative;padding-top:calc(66px + env(safe-area-inset-top));min-height:calc(var(--sheetY) - 4px)}
+body.jy-seat[data-seat-phase=ask] #input-screen .at-back{position:absolute;left:0;top:calc(8px + env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #d9bd8547;background:#0c0604b8;color:#f8ebd0;font:500 15px/1.2 var(--song);display:inline-flex;align-items:center;gap:6px;box-shadow:none}
+/* 頁尾：字直接寫在桌邊，不再另起一塊藍卡；賣場入口留著 */
+.jy-seat footer{margin:26px auto 0;padding:0 14px 30px;background:none;border:0;box-shadow:none}
+.jy-seat footer .jy-footer-card{max-width:560px;margin:0 auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.jy-seat footer .jy-footer-moon{display:none}
+.jy-seat footer :is(.jy-footer-item,summary){background:none;border:0;border-bottom:1px solid #d9bd8526;box-shadow:none;color:#e3cfa6;font:500 15.5px/1.5 var(--song)}
+.jy-seat footer .jy-footer-colophon{color:#a58f6c}
+
+/* 開鑰：先看批語，五輪的資料放在後面 */
+.jy-seat #step-tarot.active{display:flex;flex-direction:column}
+.jy-seat #step-tarot.active>#tarot-ai-wrap{order:1}.jy-seat #step-tarot.active>.ootk-record{order:2;margin:0 auto 20px;max-width:744px;width:100%;box-sizing:border-box}
+.jy-seat #step-tarot.active>:is(#tarot-share-wrap,#tarot-share-wrap~*){order:3}
+#ootk-sequence-overlay{background:#0a0508;padding-left:0;padding-right:0}
+#ootk-sequence-overlay .ootk-sequence-actions{box-sizing:border-box;justify-content:flex-end;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(180deg,#0a0508 40%,#0a050800);border:0;box-shadow:none}
+#ootk-sequence-overlay .ootk-sequence-actions button{min-height:44px;padding:0 13px;border:1px solid #d9bd8547;border-radius:22px;background:#0c0604c7;color:#f0dfba;font:500 14px/1.2 var(--song);box-shadow:none;outline-offset:1px}
+#ootk-sequence-overlay .ootk-table-host{width:100vw;max-width:none;height:min(70vh,760px);margin:0;border-radius:0;box-shadow:none}
+@media(min-width:760px){#ootk-sequence-overlay .ootk-table-host{width:min(100%,860px);margin:0 auto}}
+
+#ootk-sequence-overlay #ootk-next,#ootk-sig-overlay :is(.jy-picker-primary,#ootk-confirm){flex:1 1 auto;min-height:58px;padding:13px 28px 16px;border:0;border-radius:0;background:none;border-image:url(../assets/desk/plaque.webp) 56 100 56 100 fill/28px 50px 28px 50px/2px 6px 8px 6px stretch;color:#ffe9bf;font:700 17px/1.4 var(--song);letter-spacing:.08em;text-shadow:0 1px 2px #3b0a04;box-shadow:none}
+#ootk-sequence-overlay #ootk-next:disabled{filter:grayscale(.6) brightness(.62)}
+
+/* 3D 舞台上的按鈕：同一塊朱漆木牌 */
+.pil3d-btn,.orc3d-cap button,.tar3d-btn{position:relative;box-sizing:border-box;min-height:60px;padding:14px 30px 17px;border:0;border-radius:0;background:none;border-image:url(../assets/desk/plaque.webp) 56 100 56 100 fill/28px 50px 28px 50px/2px 6px 8px 6px stretch;color:#ffe9bf;font:700 18px/1.4 var(--song);letter-spacing:.1em;text-shadow:0 1px 2px #3b0a04;box-shadow:none;overflow:visible}
+.pil3d-btn::after,.orc3d-cap button::after{display:none}
+
+/* 靈籤結果：籤號掛成匾，籤詩是一張直書的籤紙 */
+.jy-seat .or-result-heading{display:block;min-height:calc(var(--sheetY) - 92px);margin:0;padding:0;border:0;text-align:center}
+.jy-seat .or-result-heading::before,.jy-seat .or-result-heading::after,.jy-seat :is(.or-portrait,.or-eyebrow,.or-intro){display:none}
+.jy-seat .or-confirm{margin:6px 0 0;color:#f3dfae;font:500 15px/1.6 var(--song);text-shadow:0 1px 4px #000,0 0 12px #000}
+.jy-seat .or-result:has(.jc-fold) .or-question{display:none}
+.jy-seat .or-manuscript{box-sizing:border-box;max-width:380px;margin:0 auto 16px;padding:22px 24px 18px;border:0;border-radius:2px;background:#e6d0a8 url(../assets/desk/tile.webp) 0 0/440px 440px;box-shadow:inset 0 0 0 7px #0000,inset 0 0 0 9px #a92918a6,inset 0 0 0 12px #0000,inset 0 0 0 13px #a9291899,0 2px 3px #0008,0 16px 30px #0009;color:var(--ink)}
+.jy-seat .or-manuscript::before,.jy-seat .or-manuscript::after{display:none}
+.jy-seat .or-manuscript :is(span,p){color:inherit}
+.jy-seat .or-manuscript .or-poem-line{font:500 27px/1.5 var(--kai);color:#2a1b10;letter-spacing:5px;text-shadow:none}
+.jy-seat .or-poem-lines{border-color:#a9291859}
+.jy-seat .or-layout-options{background:#0000;border:1px solid #7a4a2c5c;border-radius:4px;box-shadow:none;overflow:hidden}
+.jy-seat .or-layout-options button{min-height:44px;padding:0 12px;border:0;border-radius:0;background:none;color:#58402b;font:500 14px/1.2 var(--song);box-shadow:none}
+.jy-seat .or-layout-options [aria-pressed=true]{background:#a92918;color:#fff1d6}
+
+.jy-seat :is(.zw-res-inner,.wx-wrap,.vd-wrap,.lr-main,.bzs-shell,.gw-shell){width:100%}
+/* 勾選與開關：紙上的方格和朱色拉桿 */
+.jy-seat.jy-seat.jy-seat.jy-seat :is(.vd-check,.wx-check){display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;min-height:48px;margin:12px 0;padding:0;position:relative;background:none;border:0;font:500 16px/1.5 var(--kai);color:var(--ink);cursor:pointer}
+.jy-seat :is(.vd-check,.wx-check) small{display:block;padding:0;margin:0;font:400 14px/1.6 var(--kai);color:var(--ink3)}
+.jy-seat .vd-check input{position:absolute;left:0;top:50%;width:48px;height:44px;margin:-22px 0 0;opacity:0;cursor:pointer}
+.jy-seat .vd-check .vd-switch{display:block;position:relative;box-sizing:border-box;width:48px;height:28px;border:1px solid var(--rule);border-radius:14px;background:#fff7e166;box-shadow:inset 0 1px 3px #5a351a40}
+.jy-seat .vd-check .vd-switch::before{display:none}
+.jy-seat .vd-check .vd-switch::after{content:"";display:block;position:absolute;left:3px;top:3px;width:20px;height:20px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a88a68,#6d5037);box-shadow:0 1px 2px #0006;transform:none}
+.jy-seat .vd-check input:checked+.vd-switch{background:#a92918;border-color:#7d1c11}.jy-seat .vd-check input:checked+.vd-switch::after{left:23px;background:radial-gradient(circle at 35% 30%,#fff6e0,#e2c48d)}
+.jy-seat .vd-check input:focus-visible+.vd-switch{outline:2px solid #e8b04f;outline-offset:2px}
+.jy-seat .wx-check input{appearance:none;-webkit-appearance:none;width:26px;height:26px;min-height:26px;margin:0;padding:0;border:1.5px solid #9e2a1b99;border-radius:3px;background:#fff7e166;box-shadow:inset 0 1px 2px #5a351a33}
+.jy-seat .wx-check input:checked{background:#a92918 linear-gradient(45deg,#0000 42%,#fff1d6 42% 50%,#0000 50%) no-repeat;border-color:#7d1c11}
+.jy-seat .wx-check input:checked::after{content:"✓";display:block;color:#fff1d6;font:700 18px/23px var(--song);text-align:center;background:#a92918}
+/* 六爻、易經寫問題時：桌上的器物不裝框，直接融進眼前這一席 */
+.jy-seat .gw-stage-side{margin:0 -12px;padding:0;background:none;border:0}
+.jy-seat .gw-scene{margin:0;border:0;border-radius:0;box-shadow:none;background:none;-webkit-mask-image:linear-gradient(180deg,#0000 0,#000 72px,#000 calc(100% - 46px),#0000 100%);mask-image:linear-gradient(180deg,#0000 0,#000 72px,#000 calc(100% - 46px),#0000 100%)}
+.jy-seat .gw-scene::before,.jy-seat .gw-scene::after{display:none}
+.jy-seat .gw-main:has(textarea.gw-textarea) :is(.gw-ceremony-tools,.gw-scene-instruction){display:none}
+
+/* 姓名：桌上那幅字滿版，結果的紙直接放在桌上 */
+.jy-seat .nm-stage{border:0;border-radius:0;box-shadow:none;margin:0;-webkit-mask-image:linear-gradient(180deg,#0000 0,#000 54px,#000 calc(100% - 34px),#0000 100%);mask-image:linear-gradient(180deg,#0000 0,#000 54px,#000 calc(100% - 34px),#0000 100%)}
+.jy-seat .nm-has-result .nm-content{box-sizing:border-box;width:100%;max-width:768px;margin:0 auto;padding:0 12px 40px;background:none;border:0;border-image:none;box-shadow:none;color:#f0e2c6}
+.jy-seat .nm-has-result :is(.nm-path,.nm-result-title){display:none}
+.jy-seat .nm-path{display:flex;justify-content:space-between;gap:4px;margin:0 0 14px;padding:0 0 8px;list-style:none;background:none;border:0;border-bottom:1px dashed var(--rule)}
+.jy-seat .nm-path li{display:flex;align-items:center;gap:6px;min-height:34px;margin:0;padding:0;background:none;border:0;color:var(--ink3);font:500 14.5px/1.3 var(--kai);white-space:nowrap;opacity:1}
+.jy-seat .nm-path li>:first-child:is(b,i,span){width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--rule);background:none;font:600 12px/1 var(--song)}
+.jy-seat .nm-path [aria-current=step]{color:var(--cinna2)}
+.jy-seat .nm-has-result .nm-content,.jy-seat.lr-has-chart #lr-consult{background-image:linear-gradient(180deg,#170d0800 30px,#170d08 170px)}
+.jy-seat .bzs-badge{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:0;border-radius:3px;background:#a92918;color:#fff1d6;font:700 18px/1 var(--song);box-shadow:none}
+.jy-seat $bar{flex-wrap:nowrap}
+@media(max-width:379px){
+.jy-seat $bar{padding-left:8px;padding-right:8px;gap:6px}
+.jy-seat $bar $barbtn{padding:0 11px;font-size:14px;letter-spacing:0}.jy-seat $bar .jy-sound{padding:0}
+.jy-seat .jc-flow-steps button,.jy-seat .gw-steps li{padding:0 5px;gap:5px;font-size:13.5px;letter-spacing:0}
+.jy-seat .jc-flow-steps b,.jy-seat .gw-steps b{width:21px;height:21px;font-size:11px}
+.jy-seat .nm-path li,.jy-seat .at-session-path li{font-size:13px;gap:4px;letter-spacing:0}.jy-seat .nm-path li>:first-child:is(b,i,span),.jy-seat .at-session-path b{width:20px;height:20px;font-size:11px}
+.jy-seat .fd-top{gap:4px 11px}.jy-seat .fd-seal{width:62px;height:62px}.jy-seat .fd-seal i{font-size:24px}.jy-seat .fd-seal[data-len="3"]{width:47px;height:86px}.jy-seat .fd-seal[data-len="3"] i{font-size:23.5px}
+.jy-seat .fd-lead{font-size:19px}.jy-seat .fd-top:has(.fd-seal) .fd-lead{grid-column:1/-1;padding-top:6px}.jy-seat .fd-top:has(.fd-seal) .fd-seal{grid-row:1/2}.jy-seat .fd-top:has(.fd-seal) .fd-ask{align-self:center}.jy-seat .fd-years li{grid-template-columns:38px 54px minmax(0,1fr);gap:4px}
+.jy-seat .fd-ai a{min-width:80px;padding:0 12px}
+.jy-seat .jc-shop [data-consult-shop]{padding-left:18px;padding-right:18px;font-size:14px}
+}
+
+/* 西洋、印度：三塊小木牌（太陽／月亮／上升、現在的運） */
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 14px;padding:0;background:none;border:0;box-shadow:none}
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary)>div{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:118px;margin:0;padding:20px 6px 18px;border-radius:0;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:0;border-image:url(../assets/desk/board.webp) 56 100 56 100 fill/26px 46px 26px 46px/2px 4px 5px 4px stretch;text-align:center}
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary)>div::before,.jy-seat.jy-seat :is(.wx-summary,.vd-summary)>div::after{display:none}
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary) small{margin:0;font:400 12.5px/1.35 var(--song);letter-spacing:0;color:#dcc79c;white-space:nowrap}
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary) strong{margin:0;font:700 24px/1.25 var(--song);letter-spacing:.06em;color:#f0cf8d;text-shadow:0 1px 0 #5a3a14,0 2px 3px #000;white-space:nowrap}
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary) span{margin:0;font:400 12.5px/1.35 var(--song);letter-spacing:0;color:#c7b48f;white-space:nowrap}
+.jy-seat.jy-seat .vd-result-heading>.vd-result-actions{display:flex;flex-flow:row nowrap;justify-content:center;gap:7px;width:100%;margin:0;padding:0}.jy-seat.jy-seat .vd-result-actions button{width:auto;flex:0 0 auto}
+/* 第一次用的人才會看到的提示：一張便條、一顆小木鈕 */
+.jy-seat.jy-seat .jy-coach-pill{left:0;right:0;width:max-content;margin:0 auto;padding:0 20px;min-height:44px;transform:translateY(20px);animation:none;border:1px solid #d9bd8573;border-radius:23px;background:#160b06ef;color:#f3dcaa;font:500 15px/1.2 var(--song);letter-spacing:.02em;box-shadow:0 10px 26px #000b,inset 0 1px 0 #ffe6b024}
+.jy-seat.jy-seat .jy-coach-pill.on{transform:none}
+.jy-seat.jy-seat .jy-coach-tip{box-sizing:border-box;padding:15px 18px 13px;border:0;border-radius:3px;background:#efdfbd url(../assets/desk/tile.webp) center/420px;color:var(--ink);font:400 16px/1.7 var(--kai);box-shadow:0 2px 0 #cbb083,0 14px 30px #000b}
+.jy-seat.jy-seat .jy-coach-tip b{font:700 16.5px/1.6 var(--song);color:var(--cinna2)}
+.jy-seat.jy-seat .jy-coach-tip button{display:block;min-height:40px;margin:7px 0 0 auto;padding:0 18px;border:1px solid #9e2a1b99;border-radius:3px;background:none;color:var(--cinna2);font:600 15.5px/1.2 var(--song);box-shadow:none}
+.jy-seat.jy-seat .jy-coach-ring{border:1.5px solid #f3d9a0b0;border-radius:12px;animation-duration:2.6s}
+@media(max-width:379px){
+.jy-seat.jy-seat .at-room-nav{gap:4px;padding-left:6px;padding-right:6px}.jy-seat.jy-seat .at-room-nav>:is(.at-back,.at-room-shop,.at-home-link){padding:0 9px;font-size:13px}.jy-seat.jy-seat .at-room-shop>span{display:none}
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary) :is(small,span){font-size:11.5px}.jy-seat.jy-seat :is(.wx-summary,.vd-summary) strong{font-size:21px}
+.jy-seat.jy-seat :is(.wx-summary,.vd-summary)>div{padding-left:2px;padding-right:2px}
+.jy-seat .vd-result-actions button{padding:0 12px;font-size:14px}
+}
+
+.jy-seat.jy-seat :is(#bzx-zi,.bzs-zi)[hidden]{display:none}
+.jy-seat:has(.jc-fold) .bzx-suite-entry{display:none}
+/* 頁尾那幾顆小按鈕、四柱小牌：同一套木色金字，不再各工具各一種 */
+@def small .at-again,.or-save-actions button,.at-suite-return,.at-share-button,.bzx-reset-btn,.ln-reset-btn,.mhx-reset-btn,.zw-btn,.jna-download,.gw-secondary,.gw-quiet,.wx-quiet,.vd-outline,.lr-replay,.lr-skip,.nm-secondary;
+.jy-seat.jy-seat $small{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;padding:0 15px;border:1px solid #d9bd8552;border-radius:3px;background:#1a0e08cc;color:#eddcb6;font:500 14.5px/1.2 var(--song);letter-spacing:.02em;white-space:nowrap;box-shadow:none;text-shadow:none}
+.jy-seat.jy-seat .bzx-pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.jy-seat.jy-seat .bzx-pil{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;width:100%;min-height:148px;margin:0;padding:22px 2px 20px;border-radius:0;background:none;box-shadow:none;transform:none;border-style:solid;border-color:transparent;border-width:0;border-image:url(../assets/desk/board.webp) 56 100 56 100 fill/26px 40px 26px 40px/2px 4px 5px 4px stretch;color:#f0cf8d}
+.jy-seat.jy-seat .bzx-pil :is(small,i){margin:0;font:400 12.5px/1.35 var(--song);font-style:normal;letter-spacing:0;color:#d8c39a;white-space:nowrap}
+.jy-seat.jy-seat .bzx-pil>span{margin:0;font:700 25px/1.2 var(--song);color:#f0cf8d;text-shadow:0 1px 0 #5a3a14,0 2px 3px #000}
+.jy-seat.jy-seat .bzx-pil[aria-pressed=true]>span{color:#fff0c4}
+@media(max-width:379px){.jy-seat.jy-seat .bzx-pil>span{font-size:21px}.jy-seat.jy-seat .bzx-pil :is(small,i){font-size:11.5px}.jy-seat.jy-seat $small{padding:0 11px;font-size:13.5px}}
+
+.jy-seat.jy-seat .or-result-heading .or-heading-copy{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:0;padding:0;text-align:center}
+.jy-seat.jy-seat .or-result-heading .or-confirm{margin:2px 0 0;font:400 14px/1.6 var(--song);letter-spacing:.04em;color:#f0dfba;text-shadow:0 1px 4px #000,0 0 12px #000}
+.jy-seat.jy-seat .or-save-actions{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
+
+/* 起卦時：六爻的進度放在紙的最上面，底下的大按鈕才不會蓋住它；頁首已經有聲音鈕，台前不再放一顆 */
+.jy-seat.jy-seat .gw-panel:has(.gw-cast-question){display:flex;flex-direction:column;width:100%;max-width:none;align-self:stretch;justify-self:stretch;box-sizing:border-box}
+.jy-seat .gw-panel:has(.gw-cast-question)>.gw-count{order:1;margin-top:0}.jy-seat .gw-panel:has(.gw-cast-question)>.gw-line-list{order:2}.jy-seat .gw-panel:has(.gw-cast-question)>.gw-live{order:3}.jy-seat .gw-panel:has(.gw-cast-question)>.gw-label{order:4;margin-top:10px}.jy-seat .gw-panel:has(.gw-cast-question)>.gw-cast-question{order:5}.jy-seat .gw-panel:has(.gw-cast-question)>.gw-actions{order:6}
+.jy-seat .gw-progress-row span:last-child{white-space:nowrap}
+.jy-seat .gw-shell .gw-ceremony-tools .jy-foley-button{display:none}
+.jy-seat.jy-seat .gw-scene-instruction{font:400 14.5px/1.6 var(--song);letter-spacing:.02em;color:#ecdbb6}
+.jy-seat.jy-seat .gw-ceremony-tools summary{min-height:44px;min-width:44px;border:1px solid #d9bd8552;border-radius:22px;background:#160b06d9;color:#f0dfba}
+.jy-seat.jy-seat .gw-ceremony-tools [data-action=skip]{min-height:44px;padding:0 16px;border:1px solid #d9bd8552;border-radius:22px;background:#160b06d9;color:#f0dfba;font:500 14.5px/1.2 var(--song)}
+
+.jy-seat.jy-seat .gw-stage-side:has(.gw-ceremony-tools){position:relative}
+.jy-seat.jy-seat .gw-stage-side .gw-ceremony-tools{position:absolute;right:10px;top:min(236px,38vh - 40px);z-index:4;display:flex;flex-direction:row-reverse;gap:7px;width:auto;margin:0;padding:0}
+.jy-seat.jy-seat .gw-ceremony-tools .jy-foley-controls{display:block;margin:0;padding:0}
+
+.jy-seat.jy-seat .gw-actions .gw-primary:disabled{opacity:1;filter:saturate(.55) brightness(.78);color:#e9cfa0}
+
+.jy-seat.jy-seat .gw-panel:has(.gw-cast-question) .gw-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.jy-seat.jy-seat .gw-panel:has(.gw-cast-question) .gw-actions .gw-primary{width:100%;min-width:0;margin:0}
+.jy-seat.jy-seat .gw-panel:has(.gw-cast-question) .gw-actions .gw-quiet{width:auto;min-height:52px;margin:0;padding:0 13px}
+.jy-seat.jy-seat .gw-stage-side:has(.gw-yarrow-action) :is(.gw-scene-instruction,.gw-yarrow-progress){display:none}
+.jy-seat.jy-seat .gw-yarrow-action span{font:400 14px/1.5 var(--song);letter-spacing:.04em}
+.jy-seat.jy-seat .gw-yarrow-action p{margin:6px 0 10px;font:400 14.5px/1.6 var(--song);color:#ecdbb6}
+
+.jy-seat.jy-seat $cta:focus-visible{outline:2px solid #ffe2a699;outline-offset:-9px;border-radius:14px}
+
+/* 電腦寬度：靈籤原本左邊留給神像立繪，現在整張紙從頭寫到底 */
+.jy-seat.jy-seat .at-oracle-intro{display:block}
+.jy-seat.jy-seat .at-oracle-intro>.orc-title{display:table;margin-left:auto;margin-right:auto}
+.jy-seat.jy-seat $paper button:is([aria-pressed=true],[aria-selected=true],.active,.on,.sel) :is(small,span){color:inherit;opacity:1}
+/* 塔羅結果頁很短，浮動的「回到頁首」只會壓到賣場按鈕，不需要 */
+body.jy-seat>button[aria-label="回到頁首"]{display:none}
+
+/* ── 選日期、時間、地點、代表牌：都在同一張紙上翻曆書，不再跳出藍色視窗 ── */
+@def book dialog.jy-picker-dialog,#vd-picker,.jym-sheet;
+$book{color-scheme:light;border:0;border-radius:4px;background:#efdfbd url(../assets/desk/tile.webp) center/420px;color:var(--ink);box-shadow:0 0 0 1px #8a5f3a66,0 26px 70px #000c;font-family:var(--song)}
+$book::backdrop{background:#0a0402d9;backdrop-filter:none}
+dialog.jy-picker-dialog :is(.bzx-sheet,.zwx-sheet,.bzs-picker-sheet,.jy-picker-panel){background:none;color:var(--ink);border:0;border-radius:0;box-shadow:none;padding:20px 18px}
+dialog.jy-picker-dialog :is(.bzx-sheet-grip,.zwx-sheet-grip,.zwx-grip,.bzs-picker-grip){display:none}
+dialog.jy-picker-dialog :is(.bzx-sheet-title,.zwx-sheet-title,.zwx-stitle,.bzs-picker-title,.jy-picker-panel>header h2),#vd-picker .vdp-head h2,.jym-sheet .jym-title{margin:0;font:700 22px/1.5 var(--song);letter-spacing:.06em;color:var(--ink);text-align:center;text-shadow:none}
+dialog.jy-picker-dialog :is(.bzx-sheet-sub,.zwx-sheet-sub,.zwx-ssub,.bzs-picker-sub,.jy-picker-panel>header p){margin:2px 0 14px;font:400 15px/1.6 var(--kai);color:var(--ink3);text-align:center;opacity:1}
+.jy-picker-dialog .jy-picker-close,#vd-picker .vd-icon-button{min-width:44px;min-height:44px;width:auto;height:auto;padding:0 10px;border:0;background:none;color:var(--cinna2);font:600 15px/1.2 var(--song);box-shadow:none}
+#vd-picker .vd-icon-button{font-size:26px}
+dialog.jy-picker-dialog :is(.bzx-cal-nav,.zwx-cal-nav,.bzs-cal-nav){background:none;border:0;border-bottom:1.5px solid #9e2a1b73;border-radius:0;box-shadow:none}
+dialog.jy-picker-dialog :is(.bzx-cal-nav,.zwx-cal-nav,.bzs-cal-nav,.bzs-year-head,.bzx-yhead,.zwx-yhead) button,#vd-picker :is(.vdp-calendar-nav,.vdp-year-nav) button{min-height:44px;background:none;border:0;box-shadow:none;color:var(--cinna2);font:700 18px/1.2 var(--song)}
+dialog.jy-picker-dialog :is(.bzx-cal-ttl,.zwx-cal-ttl,.bzs-cal-ttl,.bzs-cal-title,.bzx-yhead,.zwx-yhead,.bzs-yhead,.bzs-year-head,.bzs-year-head *,.jy-picker-title-button){color:var(--ink);font:700 19px/1.3 var(--song);letter-spacing:.04em;text-align:center}
+dialog.jy-picker-dialog :is(.bzx-cal-wk,.zwx-cal-wk,.bzs-cal-wk,.bzs-cal-week),#vd-picker .vdp-calendar th{color:var(--ink3);font:500 14px/1.4 var(--song)}
+dialog.jy-picker-dialog :is(.bzx-cal-d,.zwx-cal-d,.bzs-cal-day),#vd-picker .vdp-calendar button{min-height:44px;border:1px solid #7a4a2c21;border-radius:2px;background:none;box-shadow:none;color:var(--ink);font:600 17px/1.2 var(--song)}
+dialog.jy-picker-dialog :is(.bzx-cal-d,.zwx-cal-d,.bzs-cal-day):is(.empty,:empty){border-color:transparent;background:none}
+dialog.jy-picker-dialog :is(.bzx-cal-d,.zwx-cal-d,.bzs-cal-day,.bzx-pick-cell,.zwx-pick-cell,.bzs-pick-cell,.bzx-loc-chip,.zwx-sc,.zwx-sc-btn,.bzs-loc-chip):is(.sel,.selected,.on,[aria-pressed=true]),#vd-picker :is(.vdp-calendar,.vdp-choice-grid,.vdp-month-grid) button[aria-pressed=true]{border-color:#7d1c11;background:linear-gradient(180deg,#b23322,#8e2214);color:#ffe9c4;font-weight:700;box-shadow:inset 0 1px 0 #ffb99a55,0 1px 3px #5a1a0c66}
+dialog.jy-picker-dialog :is(.bzx-pick-cell,.zwx-pick-cell,.bzs-pick-cell,.bzx-loc-chip,.zwx-sc,.zwx-sc-btn,.bzs-loc-chip),#vd-picker .vdp-choice-grid button{min-height:46px;border:1px solid #7a4a2c59;border-radius:3px;background:#fff8e64d;color:var(--ink);font:600 16px/1.3 var(--song);box-shadow:none}
+dialog.jy-picker-dialog :is(.bzx-loc-gt,.zwx-loc-gt,.bzs-loc-gt,.bzs-loc-title),.jym-sheet .jym-group-label{margin:16px 0 8px;color:var(--cinna2);font:700 16px/1.5 var(--song);letter-spacing:.06em}
+dialog.jy-picker-dialog :is(.bzx-sheet-foot,.zwx-sheet-foot,.zwx-sfoot,.bzs-picker-foot,.jy-picker-panel>footer),#vd-picker .vdp-footer{display:flex;align-items:center;gap:10px;padding-top:12px;border:0;border-top:1px dashed #7a4a2c66;background:none}
+dialog.jy-picker-dialog :is(.bzx-sheet-btn,.zwx-sheet-btn,.zwx-sbtn,.bzs-picker-foot button),#vd-picker .vdp-footer button{flex:0 0 auto;min-width:92px;min-height:54px;padding:0 16px;border:1px solid #7a4a2c73;border-radius:3px;background:none;color:var(--ink2);font:600 16px/1.2 var(--song);box-shadow:none}
+dialog.jy-picker-dialog :is(.bzx-sheet-btn,.zwx-sheet-btn,.zwx-sbtn,.bzs-picker-foot button).go,#vd-picker .vdp-footer .vd-primary{flex:1 1 auto;min-height:60px;padding:14px 26px 17px;border:0;border-radius:0;background:none;border-image:url(../assets/desk/plaque.webp) 56 100 56 100 fill/28px 50px 28px 50px/2px 6px 8px 6px stretch;color:#ffe9bf;font:700 18px/1.4 var(--song);letter-spacing:.14em;text-shadow:0 1px 2px #3b0a04}
+#vd-picker .vdp-footer .vd-primary:disabled{opacity:1;filter:saturate(.35) brightness(.8)}
+.jy-picker-dialog .jy-time-preview{display:block;margin:4px 0 14px;padding:10px;border:0;border-top:1px solid #9e2a1b5c;border-bottom:1px solid #9e2a1b5c;border-radius:0;background:none;color:var(--ink);font:700 38px/1.3 var(--song);letter-spacing:.06em;text-align:center}
+.jy-picker-dialog .jy-time-fields label{color:var(--ink2);font:500 15.5px/1.5 var(--song)}
+.jy-picker-dialog :is(.jy-time-fields select,input,select){min-height:52px;border:1px solid #7a4a2c73;border-radius:3px;background-color:#fff8e680;color:var(--ink);font:600 19px/1.3 var(--song);box-shadow:none}
+.jy-picker-dialog .jy-time-unknown{color:var(--ink);font:500 16.5px/1.6 var(--kai)}.jy-picker-dialog .jy-time-unknown input{min-height:22px;width:22px;height:22px;accent-color:#9e2a1b}
+.jy-picker-dialog .jy-time-help{color:var(--ink3);font:400 15px/1.7 var(--kai)}
+#vd-picker .vdp-head{background:none;border-bottom:1.5px solid #9e2a1b73;padding:16px 20px 12px}
+#vd-picker .vd-kicker{display:none}
+#vd-picker .vdp-date-controls :is(label,div>span),#vd-picker #vdp-status,#vd-picker .vdp-status{color:var(--ink2);font:500 15px/1.6 var(--song)}
+#vd-picker :is(input,select,.vdp-date-controls button){border:1px solid #7a4a2c73;border-radius:3px;background:#fff8e680;color:var(--ink);font-family:var(--song);box-shadow:none;outline-color:#9e2a1b}
+#vd-picker .vdp-calendar-nav :is(strong,b,span){color:var(--ink);font:700 18px/1.3 var(--song)}
+#vd-picker .vdp-clock-halo{display:none}#vd-picker :is(.vdp-clock-inputs,.vdp-wheels,.vdp-wheel,.vdp-wheel button){background:none;color:var(--ink);border-color:#7a4a2c40;box-shadow:none}
+/* 選代表牌：十六張人物牌攤在紙上 */
+#ootk-sig-overlay .ootk-setup-question{margin:0 0 10px;padding:2px 0 2px 12px;border:0;border-left:3px solid var(--cinna);border-radius:0;background:none;color:var(--ink2);font:400 17px/1.7 var(--kai);box-shadow:none}
+#ootk-sig-overlay :is(#ootk-setup-step1,#ootk-setup-step2)>p{color:var(--ink);font:400 16.5px/1.75 var(--kai)}
+#ootk-sig-overlay .ootk-court-grid{gap:12px 6px}
+#ootk-sig-overlay .ootk-manual-sig{padding:4px 2px 6px;border:0;border-radius:4px;background:none;box-shadow:none;color:var(--ink)}
+#ootk-sig-overlay .ootk-manual-sig img{width:100%;max-width:78px;height:auto;border-radius:3px;box-shadow:0 1px 0 #fff6,0 4px 9px #3a1c0a80}
+#ootk-sig-overlay .ootk-manual-sig b{color:var(--ink);font:700 15.5px/1.5 var(--song)}
+#ootk-sig-overlay .ootk-manual-sig small{color:var(--ink3);font:400 13px/1.45 var(--kai)}
+#ootk-sig-overlay .ootk-manual-sig[aria-pressed=true]{background:#9e2a1b1f;box-shadow:0 0 0 2px #9e2a1b}
+#ootk-sig-overlay .ootk-text-button{min-height:44px;border:0;background:none;color:var(--cinna2);font:500 15.5px/1.5 var(--song);text-decoration:underline;text-underline-offset:4px}
+#ootk-sig-overlay :is(.ootk-setup-note,.ootk-selected p,label){color:var(--ink2);font:400 15.5px/1.7 var(--kai)}
+#ootk-sig-overlay .ootk-selected b{color:var(--ink);font:700 19px/1.5 var(--song)}
+#vd-picker .vdp-clock-face{padding:8px 0 14px;background:none;box-shadow:none}
+#vd-picker .vdp-clock-inputs label>span{color:var(--ink2);font:500 14.5px/1.5 var(--song);margin-bottom:6px}
+#vd-picker .vdp-clock-inputs input{min-height:70px;background:#fff8e680;color:var(--ink);border-color:#7a4a2c73;font:700 38px/1.15 var(--song)}
+#vd-picker .vdp-clock-inputs>b{color:var(--cinna2)}
+#vd-picker .vdp-wheel-shell{background:#fff8e640;border-color:#7a4a2c66;border-radius:3px;box-shadow:none}
+#vd-picker .vdp-wheel-shell::after{background:linear-gradient(#ecdab5f5,#ecdab500 38%,#ecdab500 62%,#ecdab5f5);border-radius:3px}
+#vd-picker .vdp-wheel-shell::before{border-color:#9e2a1b80;background:#9e2a1b12}
+#vd-picker .vdp-wheel button{color:var(--ink3);font:500 21px/1 var(--song)}#vd-picker .vdp-wheel button[aria-pressed=true]{color:var(--cinna2);font-weight:700}
+/* 選牌陣 */
+.jym-sheet .jym-head{border-color:#9e2a1b73;background:none}
+.jym-sheet .jym-sub{color:var(--ink2);font:400 15.5px/1.7 var(--kai)}
+.jym-sheet .jym-close{min-width:44px;min-height:44px;border:0;background:none;color:var(--cinna2);box-shadow:none;outline-color:#9e2a1b66}
+.jym-sheet .jym-item{border:1px solid #7a4a2c59;border-radius:3px;background:#fff8e64d;color:var(--ink);box-shadow:none}
+.jym-sheet .jym-item.jym-item-on{border-color:#9e2a1b;background:#9e2a1b14;box-shadow:inset 0 0 0 1px #9e2a1b}
+.jym-sheet .jym-orb{border:1px solid #7a4a2c4d;border-radius:3px;background:none;color:var(--cinna2);box-shadow:none}.jym-sheet .jym-orb i{color:var(--cinna2)}
+.jym-sheet :is(.jym-name,.jym-item-name){color:var(--ink);font:700 17.5px/1.5 var(--song)}
+.jym-sheet :is(.jym-desc,.jym-item-desc){color:var(--ink2);font:400 15px/1.65 var(--kai)}
+.jym-sheet .jym-count{border:1px solid #9e2a1b66;border-radius:2px;background:none;color:var(--cinna2);font:600 12.5px/1.4 var(--song)}
+.jym-sheet .jym-check{color:var(--cinna2)}
+#ootk-sig-overlay :is(.jy-picker-panel>footer,.ootk-setup-actions) button:not(#ootk-confirm,.jy-picker-primary){min-height:54px;padding:0 16px;border:1px solid #7a4a2c73;border-radius:3px;background:none;color:var(--ink2);font:600 16px/1.2 var(--song);box-shadow:none}
+
+dialog.jy-picker-dialog .zwx-sc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px}
+dialog.jy-picker-dialog .zwx-sc :is(b,i){color:inherit;font-style:normal;text-shadow:none}dialog.jy-picker-dialog .zwx-sc i{font-size:13.5px;opacity:.75}
+/* 開鑰五輪：連著看的時候只有牌桌；資料卡等看完再翻 */
+#ootk-sequence-overlay.is-auto :is(.ootk-phase,.ootk-phase-history,#ootk-next){display:none}
+#ootk-sequence-overlay :is(.ootk-head-en,.ootk-stage-en){display:none}
+#ootk-sequence-overlay #ootk-auto-story{min-height:44px;padding:0 18px;border:1px solid #d9bd8552;border-radius:22px;background:#0c0604c7;color:#f0dfba;font:500 14.5px/1.2 var(--song);box-shadow:none}
+#ootk-sequence-overlay .ootk-phase-history{border:0;border-top:1px solid #d9bd8533;border-radius:0;background:none;color:#e3cfa6;font:500 15px/1.6 var(--song)}
+#ootk-sequence-overlay .ootk-phase{border:1px solid #cfa96a3d;border-radius:4px;background:linear-gradient(180deg,#1d120cf5,#120a07f7);box-shadow:none}
+.jy-seat #tarot-ai-wrap:has(>div>.ootk-record){display:flex;flex-direction:column}.jy-seat #tarot-ai-wrap>:has(>.ootk-record){order:9}
+#ootk-sequence-overlay #ootk-actions{background:none;border:0;box-shadow:none;backdrop-filter:none}

@@ -103,9 +103,9 @@
     choiceField(prefix,'gender','性別（影響大運順逆）','male','♂ 男','female','♀ 女')+
     dateField(prefix,'出生日期（國曆）')+
     timeField(prefix,'出生時間',true,defaults.time||'12:00')+
-    choiceField(prefix,'boundary','八字子時換日口徑','ZI_HOUR_23','23:00 子初換日','MIDNIGHT_00','00:00 午夜換日')+
+    '<div class="bzs-zi full" id="'+prefix+'-zi"'+(/^23/.test(defaults.time||'')?'':' hidden')+'>'+choiceField(prefix,'boundary','夜裡十一點後出生，算哪一天？','ZI_HOUR_23','23:00 起算隔天','MIDNIGHT_00','過 00:00 才算')+'</div>'+
     locationFields(prefix,'出生地點（真太陽時校正）')+
-    '</div><div class="bzs-note" style="margin-top:10px">接近23時、節氣或時辰邊界時，系統會保留排盤口徑；不知道時辰則只保留八字三柱；紫微不作定盤。紫微另採民用時間、00:00換日及閏月沿用本月。</div></section>';}
+    '</div><div class="bzs-note" style="margin-top:10px">不知道出生時間也能看：八字會少一柱，紫微就不列。</div></section>';}
 
   function renderSingle(){
     if(state.single)return resultSingle();
@@ -154,6 +154,7 @@
   function syncPickerDisplay(prefix){
     ['date','time','location'].forEach(function(type){var b=byId(prefix+'-'+type+'-display');if(b)b.innerHTML=pickerFieldHtml(prefix,type);});
     var tb=byId(prefix+'-time-display'),u=byId(prefix+'-unknown');if(tb)tb.classList.toggle('dim',!!(u&&u.checked));
+    var zi=byId(prefix+'-zi');if(zi)zi.hidden=!!(u&&u.checked)||!/^23/.test((byId(prefix+'-time')||{}).value||'');
     ['gender','boundary'].forEach(function(kind){var value=(byId(prefix+'-'+kind)||{}).value;document.querySelectorAll('#bzs-screen [data-choice="'+kind+'"][data-prefix="'+prefix+'"]').forEach(function(b){b.classList.toggle('active',b.dataset.value===value);});});
   }
   function openPicker(type,prefix,allowUnknown){

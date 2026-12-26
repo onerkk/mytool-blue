@@ -64,7 +64,7 @@ export function create(host,opts){
     else if(m==='gather'){cards.forEach((c,i)=>{const j=(i*29)%N;c.stackIndex=j;c.delay=0;c.ts=1.25;});stage.shot('A',{zoom:1.28,y:-.16});}
     else if(m==='cut'){stage.shot('A',{zoom:1.12,x:-.12,y:-.14});}
     else if(m==='ribbon'){layoutCols=info.cols||0;layoutSlots(info.count||3,info.id,info.names);scroll=(N-1)/2;scrollV=0;const rem=remaining();rem.forEach((ci,idx)=>{const c=cards[ci];c.delay=idx*.014;c.ts=1.5;c.k=7;c.spreadAt=now+.35+idx*.014;});stage.shot(stage.M.shots.B?'B':'A',{zoom:1},1.5);}
-    else if(m==='reveal'){stage.shot(stage.M.shots.B?'B':'A',{zoom:1.05,y:-.06});labels.forEach(l=>{l.userData.show=1;});}
+    else if(m==='reveal'){const few=slots.length<=10;stage.shot(stage.M.shots.B?'B':'A',few?{zoom:1.27,y:-.17}:{zoom:1.05,y:-.06},few?1.5:undefined);labels.forEach(l=>{l.userData.show=1;});}
     start();}
   const ray=new T.Raycaster(),v2=new T.Vector2(),tmp=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0),0);
   function toTable(cx,cy){const r=el.getBoundingClientRect();v2.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(v2,camera);const p=new T.Vector3();return ray.ray.intersectPlane(plane,p)?p:null;}
@@ -74,7 +74,7 @@ export function create(host,opts){
   const ghost=[{x:-1,z:.3},{x:1,z:.3}];
   function frame(t,dt){if(disposed)return false;now=t;const e=t-t0;
     dust.rotation.y=t*.02;dust.position.y=Math.sin(t*.23)*.1;
-    revealGlow=Math.max(0,revealGlow-dt*1.25);gold.intensity=revealGlow*13;halo.material.opacity=Math.min(1,revealGlow)*.8;halo.scale.setScalar(1.6+(1-Math.min(1,revealGlow))*2.4);
+    revealGlow=Math.max(0,revealGlow-dt*1.25);gold.intensity=revealGlow*8;halo.material.opacity=Math.min(1,revealGlow)*.8;halo.scale.setScalar(1.6+(1-Math.min(1,revealGlow))*2.4);
     if(mode==='wash'){
       // 沒有人碰時，兩隻看不見的手在桌上各畫一個圈代為洗牌；有人碰就完全交給他的手
       if(now-lastTouch>1.1){for(const s of[-1,1]){const a=t*1.9*s+(s>0?0:2.4),hx=s*1.05+Math.cos(a)*1.25,hz=.3+Math.sin(a)*1.0;ghost[s>0?1:0].x=hx;ghost[s>0?1:0].z=hz;const dx=-Math.sin(a)*1.25*1.9*s*dt,dz=Math.cos(a)*1.0*1.9*s*dt;push(hx,hz,dx,dz,1.25,16);}}
@@ -94,7 +94,7 @@ export function create(host,opts){
           if(e>3.5){c.tx=0;c.ty=CT/2+fin*CP;}
           c.tz=.2;c.try_=0;c.k=16;}}
       else if(mode==='ribbon'||mode==='reveal'){scroll+=scrollV*dt;scrollV*=Math.pow(.02,dt);const rem=remaining();scroll=clamp(scroll,3,Math.max(3,rem.length-4));
-        rem.forEach((ci,idx)=>{const c=cards[ci],p=ribbonTarget(idx);if(c.spreadAt&&now<c.spreadAt){c.tx=-3.2;c.tz=-.35;c.ty=CT/2+(rem.length-idx)*CP;c.try_=.5;c.m.visible=true;return;}c.spreadAt=0;c.lift=mix(c.lift,ci===hover?1:0,1-Math.pow(.0005,dt));c.tx=p.x;c.ty=p.y+c.lift*.14;c.tz=p.z+c.lift*.3;c.try_=p.ry;c.m.visible=p.vis;c.k=8;});}
+        const away=mode==='reveal'&&slots.length<=10?ease(clamp(e/1.3))*2.6:0;rem.forEach((ci,idx)=>{const c=cards[ci],p=ribbonTarget(idx);p.z-=away;if(c.spreadAt&&now<c.spreadAt){c.tx=-3.2;c.tz=-.35;c.ty=CT/2+(rem.length-idx)*CP;c.try_=.5;c.m.visible=true;return;}c.spreadAt=0;c.lift=mix(c.lift,ci===hover?1:0,1-Math.pow(.0005,dt));c.tx=p.x;c.ty=p.y+c.lift*.14;c.tz=p.z+c.lift*.3;c.try_=p.ry;c.m.visible=p.vis;c.k=8;});}
       for(const c of cards){
         if(c.flipAt&&now>=c.flipAt){c.flipAt=0;c.trz=Math.PI;}
         if(c.arcD>0){const u=clamp((now-c.arcT)/c.arcD);if(now>=c.arcT){const k=ease(u);c.x=mix(c.ax,c.bx,k);c.z=mix(c.az,c.bz,k);c.y=mix(c.ay,c.by,k)+Math.sin(k*Math.PI)*c.arc;}if(u>=1)c.arcD=0;}
@@ -168,8 +168,8 @@ export function create(host,opts){
     take(pos,slot,cardIndex){const rem=remaining();const ci=cardIndex!=null&&cards[cardIndex]&&cards[cardIndex].picked<0?cardIndex:rem[clamp(pos,0,rem.length-1)|0];const c=cards[ci],s=slots[slot]||{x:0,z:2,s:1};c.picked=slot;c.lift=0;c.m.visible=true;c.delay=0;c.ts=s.s;c.try_=s.cross?Math.PI/2:0;c.k=9;
       const ox=c.x,oz=c.z;c.x=ox;c.z=oz;arcTo(c,ox,c.y+.05,oz+.75,.08,.22);setTimeout(()=>{if(disposed)return;c.delay=0;arcTo(c,s.x,CT/2+.002+(s.cross?CT*1.5:0),s.z,.75,.62);const l=labels.find(x=>x.userData.slot===slot);if(l)l.userData.show=1;},230);return ci;},
     // 翻開：掀起、沿長邊翻面、落下；逆位的牌頭朝使用者
-    reveal(slot,url,upright,done){const c=cards.find(x=>x.picked===slot),s=slots[slot]||{};if(!c){if(done)done();return;}
-      const fin=tex=>{if(disposed)return;if(tex){tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());keep(tex);const mats=c.m.material.slice();mats[1]=keep(new T.MeshPhysicalMaterial({map:tex,color:0xcac3ba,roughness:.56,metalness:0,clearcoat:.22,clearcoatRoughness:.35}));c.m.material=mats;}
+    reveal(slot,url,upright,done){const rich=tex=>{try{const im=tex.image,cv=document.createElement('canvas');cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;const g=cv.getContext('2d');if(!('filter' in g))return tex;g.filter='saturate(1.32) contrast(1.16) brightness(.93)';g.drawImage(im,0,0);const t=new T.CanvasTexture(cv);tex.dispose();return t;}catch(_){return tex;}};const c=cards.find(x=>x.picked===slot),s=slots[slot]||{};if(!c){if(done)done();return;}
+      const fin=tex=>{if(disposed)return;if(tex){tex=rich(tex);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());keep(tex);const mats=c.m.material.slice();mats[1]=keep(new T.MeshPhysicalMaterial({map:tex,color:0xb9b2a8,roughness:.66,metalness:0,specularIntensity:.5,clearcoat:.10,clearcoatRoughness:.4}));c.m.material=mats;}
         const base=CT/2+.002+(s.cross?CT*1.5:0);c.k=7;c.ty=base+.62;setTimeout(()=>{c.trz=Math.PI;c.try_=(s.cross?Math.PI/2:0)+(upright?0:Math.PI);},170);setTimeout(()=>{c.k=10;c.ty=base;revealGlow=1;gold.position.set(c.x,.9,c.z);halo.position.set(c.x,.05,c.z);},560);setTimeout(()=>{if(done)done();},930);};
       if(url)loader.load(url,fin,undefined,()=>fin(null));else fin(null);},
     tilt:stage.tilt,op,
