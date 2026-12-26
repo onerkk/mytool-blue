@@ -59,7 +59,7 @@
     h+='</div><div class="gw-method-note"><span>'+ (grass?'大衍蓍法':s.kind==='liuyao'?'三錢納甲':'三錢取象')+'</span><p>'+(grass?'分二、掛一、揲四、歸餘。三變成一爻，以卦爻辭讀懂此刻的進退。':(s.kind==='liuyao'?'銅錢定陰陽，六爻成一卦。以世應、六親與月日，辨一件事的推進與阻力。':'三枚銅錢取六爻；解讀仍依周易卦爻辭，與六爻納甲分開。'))+'</p></div></div>';return h;
   }
   // 實景檯面與即時器物都在 JS/jy-scenes.js；進到這個房間才載入，全站共用一份。
-  var SCENES_V='4b09a258e2bc';
+  var SCENES_V='cd5e15393157';
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function syncScene(s){
     if(s.phase==='result'){if(s.scene){s.scene.dispose();s.scene=null;}return;}

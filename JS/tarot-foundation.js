@@ -66,19 +66,19 @@
     three_card: methodDef('three_card','三牌陣',3,[
       {authority:'antecedent',role:'basis'},{authority:'state',role:'current_state'},{authority:'outcome',role:'conditional_outcome'}
     ],[[0,1,2]],[[0,1,2]],['state','antecedent','trajectory','conditional_outcome','realization'],['simple','yes_no','single_topic']),
-    five_card: methodDef('five_card','五牌事件陣',5,[
+    five_card: methodDef('five_card','五牌陣',5,[
       {authority:'state',role:'current_state'},{authority:'cause',role:'cause'},{authority:'obstacle',role:'constraint'},{authority:'advice',role:'intervention'},{authority:'outcome',role:'conditional_outcome'}
     ],[[1,0,2],[3,0,4]],[[1,0,2],[3,2,0,4]],['state','cause','obstacle','enabler','advice','trajectory','conditional_outcome','bounded_outcome','threshold_outcome','realization'],['threshold','bounded','cause','advice','single_domain_year']),
     cross: methodDef('cross','十字牌陣',5,[
       {authority:'state',role:'core_state'},{authority:'interaction_force',role:'crossing_force'},{authority:'antecedent',role:'prior_influence'},{authority:'development',role:'future_tendency'},{authority:'advice',role:'intervention'}
     ],[[2,0,3],[4,0,1]],[[0,1],[2,0,3],[4,0,1]],['state','antecedent','obstacle','enabler','advice','trajectory','realization'],['conflict','stuck']),
-    either_or: methodDef('either_or','雙路比較牌陣',5,[
+    either_or: methodDef('either_or','二選一牌陣',5,[
       {authority:'state',role:'comparison_context'},{authority:'comparison',role:'branch_A_state'},{authority:'comparison',role:'branch_B_state'},{authority:'outcome',role:'branch_A_outcome'},{authority:'outcome',role:'branch_B_outcome'}
     ],[[0,1,3],[0,2,4]],[[0,1,3],[0,2,4]],['state','trajectory','comparison_outcome','conditional_outcome','realization'],['choice','comparison']),
     relationship: methodDef('relationship','關係牌陣',6,[
       {authority:'state',role:'querent_state'},{authority:'person_aggregate',role:'counterpart_state'},{authority:'state',role:'relation_state'},{authority:'obstacle',role:'relation_constraint'},{authority:'advice',role:'intervention'},{authority:'outcome',role:'relation_outcome'}
     ],[[0,2,1],[4,3,2,5]],[[0,1,2],[3,2],[4,3,2,5]],['state','dyad','cause','obstacle','advice','trajectory','conditional_outcome','realization','external'],['dyad','relationship']),
-    timeline: methodDef('timeline','相對時間線',5,[
+    timeline: methodDef('timeline','時間線牌陣',5,[
       {authority:'antecedent',role:'prior_stage'},{authority:'timeline',role:'near_stage'},{authority:'timeline',role:'turning_point'},{authority:'timeline',role:'later_stage'},{authority:'development',role:'terminal_tendency'}
     ],[[0,1,2,3,4]],[[0,1,2,3,4]],['state','antecedent','trajectory','temporal_sequence','realization'],['timing']),
     horseshoe: methodDef('horseshoe','七張馬蹄形',7,[
@@ -89,7 +89,7 @@
     ],[],[[0,1],[3,0,2],[4,0,5],[6,7,8,9],[8,9]],['state','cause','antecedent','hidden','external','obstacle','enabler','advice','trajectory','conditional_outcome','realization','structural_depth'],['deep_overview','single_complex'],undefined,[[0,1]]),
     tree_of_life: methodDef('tree_of_life','生命之樹',10,new Array(9).fill(null).map(function(){return {authority:'structural',role:'qabalistic_layer'};}).concat([{authority:'outcome',role:'material_manifestation'}]),[[1,3,6],[2,4,7],[0,5,8,9]],[[1,3,6],[2,4,7],[0,5,8,9]],['state','cause','advice','hidden','trajectory','realization','structural_depth'],['pattern','spiritual','deep_structure'],'後世卡巴拉觀測布局；不得冒充 Book T 原創占卜程序'),
     zodiac: methodDef('zodiac','黃道十二宮',13,new Array(12).fill(null).map(function(){return {authority:'domain',role:'house_domain'};}).concat([{authority:'synthesis',role:'annual_synthesis'}]),[],[[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]],['state','annual_overview','domain_coverage','trajectory','realization','external'],['annual','domains'],'後世占星宮位觀測布局；不得冒充 Book T 原創占卜程序'),
-    minor_arcana: methodDef('minor_arcana','小阿卡那實務牌陣',7,[
+    minor_arcana: methodDef('minor_arcana','小牌牌陣',7,[
       {authority:'state',role:'current_state'},{authority:'cause',role:'cause'},{authority:'obstacle',role:'constraint'},{authority:'environment',role:'external_condition'},{authority:'state',role:'available_resource'},{authority:'advice',role:'intervention'},{authority:'outcome',role:'conditional_outcome'}
     ],[[1,0,2],[3,4,5,6]],[[1,0,2],[3,4,5,6]],['state','cause','obstacle','external','advice','trajectory','conditional_outcome','realization','location'],['practical','location'],'後世觀測布局；牌組限制為小阿卡那，牌義依本次讀牌方式'),
     fifteen_card: methodDef('fifteen_card','金色黎明衍生十五張',15,[
@@ -448,14 +448,14 @@
     READING_PLANS[id]=[overview]; METHOD_REFERENCES[id]=[source];
   }
   var simpleSource='https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/3-card-tarot-spreads-simple-tarot-spreads-organized-by-layout';
-  addModernMethod('single_card','單牌提醒',['此刻最需要注意的主題'],['advice'],['advice'],'一個主題的提醒；不提供獨立原因、人物或結果位。','https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/seven-daily-tarot-spreads-to-add-to-your-tarot-practice-this-year');
-  addModernMethod('action_three','現況・行動・結果',['現在的處境','你能做的','做了之後會怎樣'],['state','advice','outcome'],['state','advice','trajectory','conditional_outcome','realization'],'需要簡潔行動建議的單一事件；第三張以第二張的行動條件為前提。',simpleSource);
-  addModernMethod('mind_body_spirit','身心靈三牌',['思考與信念','身體照顧與日常感受','價值與內在需求'],['state','state','state'],['state'],'三個平行自我整理面向，沒有時間線；身體牌不能用來診斷疾病。',simpleSource);
-  addModernMethod('daily_action','每日行動三牌',['今天可以做的事','今天適合避免的做法','今天滋養自己的方式'],['advice','advice','advice'],['advice'],'日常行動提醒；三張是不同建議，不是過去現在未來。','https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/seven-daily-tarot-spreads-to-add-to-your-tarot-practice-this-year');
-  addModernMethod('year_review','年度回顧與展望',['過去一年的課題','過去一年的收穫','適合放下的慣性','新一年的準備方向','新一年的挑戰','新一年的主題','新一年的行動建議','過渡期的調整'],['antecedent','antecedent','advice','development','obstacle','state','advice','development'],['state','antecedent','advice','obstacle','trajectory','annual_overview'],'適用跨年回顧與新年規劃，不把八張牌當八個月份。','https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/a-new-years-tarot-spread-lessons-from-the-past-and-looking-ahead');
-  addModernMethod('monthly','十二月趨勢與年度主題',range(0,12).map(function(i){return '第'+(i+1)+'個月的主題';}).concat(['年度主題']),range(0,12).map(function(){return 'timeline';}).concat(['synthesis']),['state','temporal_sequence','trajectory','annual_overview'],'本站月份規劃版：抽牌前確定起始月份，十二張各屬一個月，第十三張統整；不同於黃道十二宮的生活領域。','本站自訂月份版式；不宣稱古典來源');
-  addModernMethod('multi_option','多選項比較',range(0,9).map(function(i){return '方案'+(Math.floor(i/3)+1)+'・'+['現況','限制','條件性走向'][i%3];}),range(0,9).map(function(i){return ['state','obstacle','outcome'][i%3];}),['state','obstacle','trajectory','conditional_outcome','realization','comparison_outcome'],'本站自訂：每個完整選項各配現況、限制、走向三張；先綁定方案再抽牌，最多六路。','本站自訂多路比較；每路獨立，不宣稱傳統牌陣');
-  addModernMethod('multi_question','多子題分開解讀',range(0,10).map(function(i){return '子題'+(Math.floor(i/5)+1)+'・'+['現況','形成因素','阻力','建議','條件性走向'][i%5];}),range(0,10).map(function(i){return ['state','cause','obstacle','advice','outcome'][i%5];}),['state','cause','obstacle','advice','trajectory','conditional_outcome','realization','domain_coverage'],'本站自訂：每位人物或獨立子題各配五張事件牌，不以同一牌位推定不同人的內心；最多六題。','本站自訂分題事件陣');
+  addModernMethod('single_card','單牌提醒',['此刻最需要注意的主題'],['advice'],['advice'],'只想聽一句提醒的時候。一張牌只說一件事，不分原因和結果。','https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/seven-daily-tarot-spreads-to-add-to-your-tarot-practice-this-year');
+  addModernMethod('action_three','現況・行動・結果',['現在的處境','你能做的','做了之後會怎樣'],['state','advice','outcome'],['state','advice','trajectory','conditional_outcome','realization'],'一件事想知道現在怎樣、能做什麼、做了會怎樣。',simpleSource);
+  addModernMethod('mind_body_spirit','身心靈三牌',['思考與信念','身體照顧與日常感受','價值與內在需求'],['state','state','state'],['state'],'想靜下來看看自己：想法、身體的感受、心裡真正要的。身體那一張只說感受，不看病。',simpleSource);
+  addModernMethod('daily_action','每日行動三牌',['今天可以做的事','今天適合避免的做法','今天滋養自己的方式'],['advice','advice','advice'],['advice'],'每天給自己的提醒：今天適合做什麼、避開什麼、怎麼照顧自己。','https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/seven-daily-tarot-spreads-to-add-to-your-tarot-practice-this-year');
+  addModernMethod('year_review','年度回顧與展望',['過去一年的課題','過去一年的收穫','適合放下的慣性','新一年的準備方向','新一年的挑戰','新一年的主題','新一年的行動建議','過渡期的調整'],['antecedent','antecedent','advice','development','obstacle','state','advice','development'],['state','antecedent','advice','obstacle','trajectory','annual_overview'],'年底年初回頭看：這一年學到什麼，新的一年怎麼準備。','https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/a-new-years-tarot-spread-lessons-from-the-past-and-looking-ahead');
+  addModernMethod('monthly','十二個月逐月牌陣',range(0,12).map(function(i){return '第'+(i+1)+'個月的主題';}).concat(['年度主題']),range(0,12).map(function(){return 'timeline';}).concat(['synthesis']),['state','temporal_sequence','trajectory','annual_overview'],'想一個月一個月看：每個月一張，最後一張看整年。','本站自訂月份版式；不宣稱古典來源');
+  addModernMethod('multi_option','幾條路分開比',range(0,9).map(function(i){return '方案'+(Math.floor(i/3)+1)+'・'+['現況','限制','條件性走向'][i%3];}),range(0,9).map(function(i){return ['state','obstacle','outcome'][i%3];}),['state','obstacle','trajectory','conditional_outcome','realization','comparison_outcome'],'三個以上的選擇：每一個都有自己的牌，放在一起比，最多六個。','本站自訂多路比較；每路獨立，不宣稱傳統牌陣');
+  addModernMethod('multi_question','幾件事分開看',range(0,10).map(function(i){return '子題'+(Math.floor(i/5)+1)+'・'+['現況','形成因素','阻力','建議','條件性走向'][i%5];}),range(0,10).map(function(i){return ['state','cause','obstacle','advice','outcome'][i%5];}),['state','cause','obstacle','advice','trajectory','conditional_outcome','realization','domain_coverage'],'一次想問好幾件事：每一件都有自己的牌，分開看，最多六件。','本站自訂分題事件陣');
 
   Object.keys(METHOD_PROTOCOLS).forEach(function(id){
     METHOD_PROTOCOLS[id].readingPlan=READING_PLANS[id]||[];
@@ -708,14 +708,23 @@
 // This is a conservative language parser, not a claim that keywords understand every question.
 function classifyDecisionQuestion(question) {
   // 「先準備論文？還是先出國？」中間的問號只是停頓，前後是同一個取捨。
-  var raw = String(question || '').trim().replace(/(?:嗎|呢)?[？?]\s*(?=還是|或是|或者)/g, '，');
+  var raw = String(question || '').trim().replace(/(?:嗎|呢)?[？?]\s*(?=還是|或是|或者)/g, '，'), asked = raw;
+  // 手機打字常用空格當逗號：「同學會要不要去 會遇到前男友」是兩句。
+  raw = raw.replace(/([\u4e00-\u9fff])[ \u3000]+(?=[\u4e00-\u9fff])/g, '$1，');
+  var MEDICAL = /(?:吃|服|停|換|減|加|戒|斷|打)[^，,。？?]{0,7}(?:藥|胰島素)(?!局|廠|師|商|草|膳|燉|妝|材|科|學)|開刀|動手術|手術(?!台|室|房)|吃藥|服藥|停藥|換藥|用藥|加藥|減藥|打針|疫苗(?!股|公司|廠)|化療|放療|電療|標靶|免疫治療|治療(?!師|所)|療程|復健(?!師)|住院(?!醫師|醫生)|出院|轉院|剖腹|自然產|催生|引產|安胎|拿掉(?:孩子|小孩|胎兒|他|她)?(?:$|[嗎呢？?，,。])|墮胎|流掉|人工流產|試管|植入|插管|氣切|急救|安寧|洗腎|截肢|裝支架|裝心律|看醫生|就醫|看診|看(?:中|西)醫|(?<![讀念考當學])(?:中醫|西醫)(?!系|師|學)|做檢查|健檢|切片|安樂死?|讓[牠他她]走|大腸鏡|胃鏡|超音波|乳房攝影|抽血|X光|核磁|斷層|篩檢|抹片|複診|回診|掛號|(?:看|掛|去|轉)(?:身心科|精神科)|安眠藥|抗生素|類固醇/i;
+  // 像詐騙的事、有人動手的事也不分兩路：「匯給他」「先不離婚」那一邊抽到好牌，等於把人往險處推
+  var RISKY = /投資老師|股票老師|投資群|飆股|會噴|保證(?:獲利|賺|不賠|回本)|穩賺|匯(?:款|錢|運費|過去|給他|給她)|轉帳給|付關稅|先付(?:運費|手續費|保證金|稅)|(?:柬埔寨|緬甸|KK)[^，,。？?]{0,8}(?:工作|上班|園區)|(?:打|揍|踹|掐)(?:我|她|他|小孩|孩子)(?!生|頭|們的|家|電話|的電話|手機|訊息|分數|小報告|的主意|主意|槍|臉)|家暴|動手打(?!掃|包|字)/i;
   // 不做這件事時，那條路用平常話講：先不離職、不再待在這家公司。
-  function notDoing(action) { return /^繼續/.test(action) ? '不再' + action.slice(2) : /^(?:留|待)/.test(action) ? '不' + action : '先不' + action; }
+  function notDoing(action) { return action === '繼續' ? '先停下來' : /^繼續/.test(action) ? '不再' + action.slice(2) : /^(?:留|待)/.test(action) ? '不' + action : '先不' + action; }
   function result(kind, left, right, reason, options) {
-    return {kind:kind, left:left || null, right:right || null, source:raw, reason:reason || '', options:options || null};
+    /* 開刀還是保守治療、要不要吃藥、要不要把孩子拿掉：這些要聽醫師的，不能讓牌替兩種治療打分數。
+       一律不分兩路，照一般題目看這段時間撐不撐得住、誰幫得上忙。 */
+    var pregnant = /懷孕|懷了|驗孕|有了|月經沒來/.test(asked) && /^(?:把.{0,6}|先)?(?:生(?!涯|活|意)|留下|留著|拿掉|不要)/.test(left || '');
+    if ((kind === 'binary' || kind === 'multiple' && options) && (pregnant || MEDICAL.test(asked.replace(/[讀念考當學](?:中醫|西醫)(?:.{0,4}(?:中醫|西醫))?/g, '')) || RISKY.test(asked))) return {kind:'none', left:null, right:null, source:asked, reason:'治療怎麼選要聽醫師的，牌不替兩種治療打分數。', options:null, medical:true};
+    return {kind:kind, left:left || null, right:right || null, source:asked, reason:reason || '', options:options || null};
   }
   function clean(value, first) {
-    var s = String(value || '').trim().replace(/^[，,：:\s]+|[，,。？?！!；;\s]+$/g, '');
+    var s = String(value || '').trim().replace(/^[，,：:\s]+|[，,。？?！!；;\s]+$/g, '').replace(/^也(?=[^許])/, '');
     s = s.replace(/(?:[，,]\s*)?(?:哪一個|哪個|何者)(?:比較|較|更)?(?:適合(?:我|我們)?|好|有利|可行|值得).*$/, '');
     s = s.replace(/(?:就好|就行|就可以|即可|而已)(?:了)?(?:嗎|呢)?$/, '').replace(/(?:比較|較|更)(?:適合(?:我|我們)?|好|有利|可行|值得)(?:嗎|呢)?$/, '').replace(/(?:好|划算|適合|有利|值得)$/, '').replace(/[嗎呢]$/, '').trim();
     if (first) {
@@ -744,7 +753,7 @@ function classifyDecisionQuestion(question) {
   // 這些是會不會發生，不是可以選的做法
   var FATE = /^(?:會(?!計)|能|是|有|變|更|已經|真的|快|漲|跌|好(?:了|起來|轉)|壞|倒(?!店)|成功|失敗|發生|出事|惡化|痊癒|康復|復發|降|贏|輸|過世|往生|下雨|來得及|沒|回來|回家$|娶|嫁|離開我)/;
   function ours(clause) {
-    var s = String(clause || '').trim().replace(/^(?:請問|想請問|想問|想知道|那|所以)/, ''), kin = s.match(OURS), rest = (kin ? s.slice(kin[0].length) : s).replace(/^的/, '');
+    var s = String(clause || '').trim().replace(/^(?:我|我們)?(?:想)?(?:請問|問|知道)(?:一下)?(?:老師|您|你)?/, '').replace(/^(?:那|所以)/, '').replace(/^(?:到底|究竟)?是(?=要|該|應該)/, ''), kin = s.match(OURS), rest = (kin ? s.slice(kin[0].length) : s).replace(/^的/, '');
     var cue = rest.match(/^([^，,]{0,8}?)(?:到底|是不是|究竟)?(?:應該|該|要)(?!不要|不該|求|怎|看(?!中醫|西醫|醫)|是|說|好|緊|命|價)(.+)$/), topic = cue ? cue[1] : '', act = cue ? cue[2].trim() : '';
     if (!cue || FATE.test(act) || /會|能|是|想|愛|喜歡|有沒有|為什麼|何時|多久|(?:^|[^這那])我/.test(topic)) return null;
     if (THEIRS.test(topic) && !/^(?:跟|和|與)/.test(topic)) return null;
@@ -768,13 +777,13 @@ function classifyDecisionQuestion(question) {
   var matches = [], m;
   while ((m = connector.exec(q))) matches.push({at:m.index, value:m[0]});
   var cueText = matches.length === 1 ? optionClause(q.slice(0, matches[0].at)).replace(/^(?:請問|想請問|想問|想知道)/, '') + q.slice(matches[0].at) : q;
-  var decisionCue = /(?:我|我們)(?:(?:和|跟|與).{1,16})?(?:到底|現在|究竟)?(?:是)?(?:該|應該|可以|要|想選|選|考慮)|(?:^|\s)(?:該|應該|要|選|考慮|先)|(?:方案|選項)(?:是|有|為)|二選一|二擇一|兩個選項|請比較|(?:哪一個|哪個|何者|哪裡|哪邊|哪一邊)(?:比較|較|更)?(?:適合|好|有利|可行|值得)?|(?:該|應該)選|比較.{0,50}(?:適合|有利|好|值得)/.test(cueText);
+  var decisionCue = /(?:我|我們)(?:(?:和|跟|與).{1,16})?(?:到底|現在|究竟)?(?:是)?(?:該|應該|可以|要|想選|選|考慮)|(?:^|\s)(?:該|應該|要|選|考慮|先)|(?:方案|選項)(?:是|有|為)|二選一|二擇一|兩個選項|請比較|(?:哪一個|哪個|何者)(?:比較|較|更)?(?:適合|好|有利|可行|值得)?|(?:哪裡|哪邊|哪一邊)(?:比較|較|更)?(?:適合|好|有利|可行|值得)|(?:該|應該)選|比較.{0,50}(?:適合|有利|好|值得)/.test(cueText);
   var mine = matches.length === 1 ? ours(optionClause(q.slice(0, matches[0].at))) : null;
   if (mine && FATE.test(q.slice(matches[0].at + matches[0].value.length).replace(/^\s*(?:要|該|應該)/, ''))) mine = null;
   if (mine) decisionCue = true;
   if (matches.length > 1 && decisionCue) return result('multiple', null, null, '原文有三個以上選項，先整理共同條件，不能假造第三條路的牌位。');
   // 列舉三個以上人物／對象再問「選誰／選哪個」：是多方案決策，選項由列舉本身提供。
-  var listPick = raw.match(/^(?:請問|我想知道|想問)?(?:我|我們)?(?:和|跟|與)?((?:[^，,。？?！!]{1,12}?(?:、|和|跟|與)){2,}[^，,。？?！!]{1,12}?)(?:[，,](?:這|那)?(?:三|四|五|六|\d)(?:個|位|家|間|種)?(?:人|選項|方案|公司|地方|對象)?)?[，,]?(?:我|我們)?(?:到底)?(?:該|應該|要)?(?:選|挑)(?:誰|哪個|哪一個|哪位|哪)/);
+  var listPick = raw.match(/^(?:請問|我想知道|想問)?(?:我|我們)?(?:和|跟|與)?((?:[^，,。？?！!]{1,12}?(?:、|和|跟|與)){2,}[^，,。？?！!]{1,12}?)(?:[，,](?:這|那)?(?:三|四|五|六|\d)(?:個|位|家|間|種)?(?:人|選項|方案|公司|地方|對象)?)?[，,]?(?:我|我們)?(?:到底)?(?:比較)?(?:該|應該|要|適合)?(?:選|挑|去|到|住|搬到|讀|念|唸|考|買|租|做|找|接|當)?(?:誰|哪(?:一)?(?:個|位|家|間|所|支|台|款|種|份|科|系|裡|邊|國|隊)|哪(?!有|來))/);
   if (listPick) {
     var picks = listPick[1].split(/、|(?:^|[^我])(?:和|跟|與)/).map(function(x){return String(x||'').replace(/^(?:和|跟|與)/,'').trim();}).filter(Boolean);
     picks = picks.filter(function(x,i,a){return a.indexOf(x)===i;});
@@ -811,21 +820,35 @@ function classifyDecisionQuestion(question) {
   }
   // 「存了三年的錢要不要拿去買房」：前面那個受詞只是背景，拿主意的是本人。別人要不要做（他要不要娶我）是在問對方，不是兩條路。
   var other = /他|她|對方|男友|女友|老公|老婆|先生|太太|公司|老闆|主管|前任|客戶|房東|銀行|爸|媽|兒子|女兒|弟|妹|哥|姊|姐|朋友|同事|人家/;
-  var objectFirst = !matches.length && askPart.trim().match(/^([^，,？?]{1,16}?)(?:該不該|要不要|應不應該)\s*([^，,？?嗎呢]{2,14})[嗎呢]?$/), kinFirst = objectFirst && objectFirst[1].match(OURS);
+  var objectFirst = !matches.length && askPart.trim().match(/^([^，,？?]{1,16}?)(?:該不該|要不要|應不應該)\s*([^，,？?嗎呢]{2,14}|[去買賣接簽生留走換報搬做收退存還借租養考讀念])[嗎呢]?$/), kinFirst = objectFirst && objectFirst[1].match(OURS);
   // 「媽媽該不該開刀」「貓要不要結紮」由問的人拿主意；「兒子要不要娶她」是兒子的打算
   if (objectFirst && (kinFirst ? !THEIRS.test(objectFirst[1].slice(kinFirst[0].length)) && !/^(?:分手|離婚|結婚|娶|嫁|告白|復合|回來|回家|原諒|跟[他她]|還我|理我)/.test(objectFirst[2]) : !other.test(objectFirst[1]))) {
-    var objectAction = clean(objectFirst[2], false);
+    // 「同學會要不要去」「這筆單要不要接」：只有一個字的動作，把前面的東西接回來
+    var objectAction = clean(objectFirst[2].length === 1 && !kinFirst && !/^(?:我|今|明|現在|下|這次)|後$/.test(objectFirst[1]) ? objectFirst[2] + objectFirst[1] : objectFirst[2], false);
     if (objectAction) return result('binary', objectAction, notDoing(objectAction), '比較採取這個行動與暫不採取，沒有新增其他方案。');
   }
   // 「公司要把我調去外地，我該答應嗎」和「要不要答應」是同一個問法。只收看得出是一個動作的說法。
-  var shouldI = !matches.length && q.match(/(?:^|[，,])(?:請問|想問|那|所以)?(?:我|我們)?(?:到底|現在|是不是)?(?:應該|該)([^，,？?嗎呢]{1,12})嗎$/) || !matches.length && q.match(/(?:^|[，,])(?:請問|想問|那|所以)?(?:我|我們)?(?:是不是|是否)(?:應該|該)([^，,？?嗎呢]{1,12})[嗎呢]?$/);
-  if (shouldI && /^(?:要)?(?:主動|先|直接|答應|接受|接|借|買|賣|搬|離職|離開|離婚|辭|分手|放手|放棄|聯絡|找他|找她|告白|結婚|訂婚|復合|報名|報考|換|轉|投資|簽|提|繼續|等|原諒|生|考|去|留|回|加入|拒絕|做|開|租|貸|創業|退|存|還|跟|出國|請假|道歉|開口|動手術|檢舉|申請)/.test(shouldI[1]) && !/怎|什麼|如何|相信|擔心|害怕|注意|小心/.test(shouldI[1])) {
-    var shouldAction = clean(shouldI[1].replace(/^要/, ''), false);
+  var shouldI = !matches.length && q.match(/(?:^|[，,])(?:請問|想問|那|所以)?(?:我|我們)?(?:到底|現在|是不是|還)?(?:應該|該|要)([^，,？?嗎呢]{1,12})嗎$/) || !matches.length && q.match(/(?:^|[，,])(?:請問|想問|那|所以)?(?:我|我們)?(?:今年|明年|現在|這次|真的|也)?(?:是不是|是否)(?:應該|該)([^，,？?嗎呢]{1,12}?)(?:了)?[嗎呢]?$/);
+  if (shouldI && /^(?:要)?(?:主動|先|直接|答應|接受|接|借|買|賣|搬|離職|離開|離婚|辭|分手|放手|放棄|聯絡|找他|找她|告白|結婚|訂婚|復合|報名|報考|換|轉|投資|簽|提|繼續|等|原諒|生|考|去|留|回|加入|拒絕|做|開|租|貸|創業|退|存|還|跟|出國|請假|道歉|開口|檢舉|申請|翻臉|撕破臉|攤牌|講|說出|告(?!訴我)|嫁|娶|過去|低頭|認賠|認錯|停損|出手|插手|介入|幫|收|改|補|重考|休學|調|請|帶|送|養|領養|信|試|參加|去|離$|反擊|還擊|回擊|坦白|隱瞞|戒|賭|拚|拼)/.test(shouldI[1]) && !/怎|什麼|如何|相信|擔心|害怕|注意|小心/.test(shouldI[1])) {
+    var shouldAction = clean(shouldI[1].replace(/^要/, '').replace(/^離$/, '離婚'), false);
     if (shouldAction) return result('binary', shouldAction, notDoing(shouldAction), '比較採取這個行動與暫不採取，沒有新增其他方案。');
+  }
+  /* 「這間房子買還是不買」「公司要派我去日本，去還是不去」：做不做由問的人決定，就是兩條路，要各看各的。
+     「他來還是不來」「面試有上還是沒上」是別人的決定或結果，不在這裡。 */
+  var DO = '參加|答應|接受|加入|離職|離婚|分手|復合|結婚|搬家|辭職|轉職|換工作|出國|留學|投資|買房|開店|創業|報名|告白|道歉|原諒|聯絡|簽約|續租|續約|續簽|出席|赴約|合作|合夥|頂讓|借錢|退出|放手|放棄|提告|和解|去|買|賣|接|見|簽|收|留|走|搬|換|辭|離|結|嫁|娶|生|租|退|借|還|投|報|考|讀|念|唸|開|做|試|等|追|放|幫|講|說|問|養|領|送|告|學|修|改|補|約|回|住|給|付|拿|用|辦|加|續|撐|忍';
+  var doOrNot = matches.length === 1 && q.match(new RegExp('(?:^|[，,\\s])([^，,\\s]{0,14}?)(我們?)?(?:到底|現在|究竟)?(?:是不是)?(?:應該|該|要)?(' + DO + ')[，,\\s]*(?:還是|或是|或者)\\s*(?:先)?不(?:要)?(' + DO + ')(?:比較好|好)?[嗎呢]?$'));
+  if (doOrNot && (doOrNot[3].indexOf(doOrNot[4]) === 0 || doOrNot[4].indexOf(doOrNot[3]) === 0) && !/會不會|有沒有|為什麼|可能|喜歡|(?:(?<!同學|聚|宴|音樂|演唱|家長|說明|分享|年|晚|約|茶|展覽|運動|工|商|協|公|社)會|能|想|愛)$/.test(doOrNot[1]) && (doOrNot[2] || !THEIRS.test(doOrNot[1]))) {
+    // 只剩一個字時，把前面講過的那件事接回來：「他約我見面，見還是不見」→ 見面
+    var doing1 = doOrNot[3], before = q.slice(0, q.indexOf(doOrNot[0])), full = doing1.length === 1 && before.match(new RegExp('.*' + doing1 + '([^，,。？?！!嗎呢的了我他她要還是]{1,7})(?=[，,\\s]|$)')), thing = doOrNot[1].replace(/^(?:那|所以)(?=我)|的$/, '');
+    if (doing1.length === 1 && thing && !/^(?:跟|和|與|今|明|現在|下|到底)|後$/.test(thing) && !OURS.test(thing)) doing1 += thing; else if (full) doing1 += full[1];
+    // 「同學會 去還是不去」：前面只寫了那件事的名字
+    else if (/^[去買賣接簽收搬換租退投報考讀念唸開養修補續辦付留]$/.test(doing1) && /^[^，,。？?！!\s我你他她了要想會]{1,8}(?:會)?[，,\s]*$/.test(before)) doing1 += before.replace(/[，,\s]+$/, '');
+    return result('binary', doing1, notDoing(doing1), '比較採取這個行動與暫不採取，沒有新增其他方案。');
   }
   var left = '', right = '';
   if (matches.length === 1) {
     left = mine ? clean(mine.act, false) : clean(optionClause(q.slice(0, matches[0].at)), true); right = clean(q.slice(matches[0].at + matches[0].value.length).replace(/[，,](?=因為|但|可是|不過|目前|現在|畢竟|有點|(?:我|到底)?(?:應該|該|要)?(?:選哪|怎麼選|怎麼決定|選什麼|如何選)|好(?:煩|難|猶豫)|我(?:很|好|真|怕|現在|目前)|想問|請問|麻煩|謝謝).*$/, '').replace(/^\s*(?:應該|該|要)(?!不|求|是)(?=.{2,})/, ''), false);
+    if (/^[^，,]{2,}[，,]/.test(right)) right = clean(right.split(/[，,]/)[0], false);
     if (left.slice(0, 1) === '賣' && right === '租') right = '租出去';
     // 「要跟爸爸還是媽媽住」：前後共用「跟……住」
     var along = left.match(/^(跟|和)([^，,住去過]{1,6})$/), tail = along && right.match(/^(?:跟|和)?([^，,]{1,6}?)(住|去|過|生活|一起.{1,4})$/);
@@ -843,7 +866,7 @@ function classifyDecisionQuestion(question) {
     // 「會聯絡還是不聯絡」「喜歡還是不喜歡」「能成功還是不能成功」.
     function polarityCore(v){return String(v||'').replace(/^(?:我|你|他|她|它|對方|我們|你們|他們|她們)/,'').replace(/^(?:到底|現在|最近|未來|之後)/,'').replace(/^(?:會不會|會|能不能|能|可不可以|可以|是否|是不是|有沒有|有|可能)/,'').replace(/^(?:不會|不能|不可以|不可|沒有|沒|未|不)/,'').replace(/[嗎呢\s]/g,'').trim();}
     var lc=polarityCore(left), rc=polarityCore(right), rightNegative=/^(?:不會|不能|不可以|不可|沒有|沒|未|不)/.test(right), leftNegative=/^(?:不會|不能|不可以|不可|沒有|沒|未|不)/.test(left.replace(/^(?:我|你|他|她|它|對方|我們|你們|他們|她們)/,''));
-    if(lc&&rc&&(rightNegative!==leftNegative)&&(lc===rc||lc.endsWith(rc)||rc.endsWith(lc)||mine&&rc===polarityCore(mine.bare))&&(mine||/^(?:我|我們)?(?:到底|現在|是不是|究竟)?(?:應該|該|要)(?!是)/.test(optionClause(q.slice(0,matches[0].at)).trim()))){
+    if(lc&&rc&&(rightNegative!==leftNegative)&&(lc===rc||lc.endsWith(rc)||rc.endsWith(lc)||mine&&rc===polarityCore(mine.bare))&&(mine||/^(?:我|我們)?(?:到底|現在|是不是|究竟)?(?:應該|該|要)(?!是)/.test(optionClause(q.slice(0,matches[0].at)).trim())||/^(?:先)?(?:不要|別)/.test(right))){
       // 「我該離職還是不離職」問的是要不要做；「他會聯絡還是不聯絡」才是同一件事的正反結果。
       var doing=rightNegative?left:right;if(mine&&rightNegative)doing=clean(mine.act,false);return result('binary',doing,notDoing(doing),'比較採取這個行動與暫不採取，沒有新增其他方案。');
     }
@@ -872,6 +895,12 @@ function classifyDecisionQuestion(question) {
   if (comparison) {
     left = clean(comparison[1], true); right = clean(comparison[2], false);
     if (left && right && !/^(?:我|我們|他|她|你)$/.test(left) && !/^(?:我|我們|他|她|你)$/.test(right)) return result('binary', left, right, '按原問句的比較對象安排 A、B 牌位。');
+  }
+  // 「一份薪水高但是要輪班，一份週休二日，要選哪一個」：兩個選項寫在前面
+  var each = raw.match(/一(份|間|個|家|邊|種|條|位)([^，,。？?]{2,26})[，,。]\s*(?:另)?(?:外)?一\1([^，,。？?]{2,26})/);
+  if (each && /選哪|哪(?:一)?(?:個|份|間|家|邊|種|條|位)|怎麼選|該選|選誰/.test(raw.slice(each.index + each[0].length))) {
+    var side = function(x){return clean(x, false).replace(/但是/g, '但').replace(/^(?:是|的)/, '').slice(0, 16);};
+    if (side(each[2]) && side(each[3])) return result('binary', side(each[2]), side(each[3]), '原句前面已經把兩個選項寫清楚。');
   }
   if (/(?:還是|或者|或是|或)\s*$/.test(q)) return result('incomplete');
   if (/(?:要|該|應該)?選哪(?:一個|個)?[呢嗎]?$|^(?:我要|我該|我應該|請)?二選一$/.test(q)) return result('incomplete');
@@ -1746,6 +1775,8 @@ function analyzeReadingQuestion(value) {
   // 一句話並列兩三件事（感情跟工作、手術還有自己的工作）：沒有問號隔開也各開一組，塔羅與雷諾曼共用。
   var split=mode==='single'?jyTopicBranches(q):[];if(mode==='single'&&!split.length)split=jyMatterBranches(q);
   if(split.length){groups=split;mode='multi_question';}
+  // 「他還愛我嗎？我們會復合嗎？」：分開看時每一組要叫得出是哪一問，只寫「他」「我們」看不出在答什麼
+  if(mode==='multi_question')groups.forEach(function(g){if(/^(?:他|她|它|牠|我|你|您|我們|你們|他們|她們|對方|這|那|這個|那個)?$/.test(String(g.entity||'').trim())){var t=String(g.question||'').replace(/^[^：]{1,8}：/,'').replace(/[？?！!。，,\s]+$/,'');if(t){g.who=String(g.entity||'').trim();g.entity=t.length>12?t.slice(0,12)+'…':t;}}});
   var firstOptionAt=options.length?q.indexOf(options[0]):-1,choiceScope=decision.scope|| (firstOptionAt>=0?scope(q.slice(0,firstOptionAt)):'');
   var branches=options.length?options.map(function(s,i){return {id:'OPTION_'+(i+1),question:s,entity:s,scope:scope(s)||choiceScope,scopeInherited:!scope(s)&&!!choiceScope};}):groups;
 
@@ -1827,7 +1858,9 @@ function isFinancialAmountQuestion(question) {
 }
 // END SHARED FINANCIAL QUESTION
 function jyQuestionProfile(question){
-  var q=String(question||'');
+  var q=String(question||''),original=q;
+  // 「手機一直蓋著放，是不是有鬼」說的是有事瞞著，不是撞到什麼。
+  if(/有鬼/.test(q)&&/男友|女友|老公|老婆|先生|太太|另一半|他|她|對方|公司|帳|合夥|同事|主管|手機|訊息|合約|報價/.test(q)&&!/看到|看見|夢|房間|家裡|屋|廟|陰|拜|跟著我|晚上睡/.test(q))q=q.replace(/有鬼/g,'有事隱瞞');
   // The thing someone agrees to is the key. A private answer, a payment
   // promise and a decision made by an authority can share the same verb.
   var meaning=jyDecisionFrames(q), decisions=meaning.rows;
@@ -1940,7 +1973,7 @@ function jyQuestionProfile(question){
     partnerDecision:hasDecision('partner')||hasDecision('intimacy'),
     invitation:hasDecision('invitation'),
     personalDecision:hasDecision('personal'),
-    cooperation:hasDecision('cooperation')||/(?:找我|邀我|一起|要不要|能不能|適合|跟.{1,6}|和.{1,6})合夥|合夥(?:開|做)|拆夥|入股|合資/.test(q),
+    cooperation:hasDecision('cooperation')||/(?:跟|和|與)[^，,。？?]{1,12}一起(?:開公司|開店|創業|做生意|投資|合作)/.test(q)||/(?:找我|邀我|一起|要不要|能不能|適合|跟.{1,6}|和.{1,6})合夥|合夥(?:開|做)|拆夥|入股|合資/.test(q),
     payment:/(?:借|欠).{0,8}(?:錢|款).{0,10}(?:還|討|拿得回|要得回|回來)|(?:薪水|工資|理賠|保險金|賠償).{0,8}(?:拿得到|下來|領得到|拿不到)/.test(q)||/欠(?:我|他|她|錢|款).{0,10}(?:還|討|要得回)|還我錢|討債|討得回|尾款|頭款|貨款|押金|退款|匯款|款項|撥款|薪水|年終獎金|訂金|帳款|回款|款入帳|收款|欠款|付款|付清/.test(q),
     lost:missingObject||/(?:戒指|項鍊|手鍊|鑰匙|錢包|皮夾|手機|證件|護照|存摺|印章|文件|耳環|手錶|東西|鑽戒|卡片).{0,6}(?:放|擺|塞|收|掉|丟)(?:到|在)?(?:哪|那裡|何處)|(?:貓|狗|鳥|兔|寵物|鸚鵡|毛孩).{0,8}(?:走失|不見|跑出去|跑掉|飛走|沒回來)/.test(q),
     message:/已讀|不讀不回|(?:沒|不)回(?:我|訊|了)|訊息|回覆|回信|聯絡|聯繫|回我|來電|消息|通知|主動約|約.{0,4}見面/.test(q),
@@ -1952,15 +1985,17 @@ function jyQuestionProfile(question){
     clinical:/(?:胃|頭|腰|背|肚子|胸|腳|膝蓋|牙|喉嚨|關節).{0,2}痛|這個病|我的病|治不好|健檢|體檢|紅字|檢查報告|去檢查|看醫生|打呼|流產|試管|人工受孕|植入|受孕|中風|化療|住院|生病/.test(q)||/住院|出院|就診|用藥|停藥|換藥|減藥|藥量|就醫|治療|診斷|確診|病情|手術|開刀|症狀|癌症|懷孕|康復|痊癒/.test(q),
     relocation:LEX.housing.test(q)||/搬回|搬出|要不要搬|該不該搬|新家|老家|風水|房東|套房|看房|看屋|(?:間|棟|戶)(?:房|套房|店面)|搬家|搬到|搬去|移居|移民|租屋|租房|遷居|換住所|買房|住宅|續租/.test(q),
     trade:LEX.trade.test(q)||/開.{0,5}店|早餐店|飲料店|咖啡店|餐廳|直播|擺攤|加盟|代購|團購|賣場|殺價|生意|網店|電商|經營|訂單|成交|業績|營收|營業額|回本|獲利|毛利|淨利|進貨|出貨|庫存|客源|客流|銷量/.test(q),
-    chance:/刮刮樂|大樂透|威力彩|今彩|明牌|幾號.{0,4}中|機率|概率|百分之|幾成|勝算|中獎|頭獎|彩券|樂透/.test(q),
+    chance:/刮刮樂|發票[^，,。？?]{0,4}中|大樂透|威力彩|今彩|明牌|幾號.{0,4}中|機率|概率|百分之|幾成|勝算|中獎|頭獎|彩券|樂透/.test(q),
     // 2026-12-26 求子、懷孕：六爻看子孫、命盤看子女宮，不能當成本人的病來看。
     birth:/(?:懷|受)孕|懷上|懷得上|有喜(?!歡|愛|感|好|劇|怒)|生(?:第?[一二三四兩]胎|個?(?:小孩|孩子|寶寶|兒子|女兒)|老大|老二|得出|不出來)|第?[一二三四兩]胎|試管|人工受孕|植入|著床|備孕|求子|不孕|(?:會|能|想|要|時候|幾時|機會|還沒|沒|緣)(?:再)?有(?:小孩|孩子|寶寶|兒子|女兒|自己的孩子)|這一?胎|胎兒|子女緣|生男|生女/.test(q),
     // 問的是一件壞事會不會發生、是不是真的：盤面順，答案是「不會」。
-    dread:/(?:會不會|會(?!面|議|計|考|長|員|場|籍|所|館|讓|叫)|是不是|是否|有沒有|有(?=[^，,。]{0,8}(?:嗎|？|\?))|該不會|快要|是真的).{0,12}?(?:劈腿|外遇|偷吃|偷情|出軌|小三|第三者|愛上別人|喜歡別人|別的(?:女|男)(?:人|生)|騙|背叛|說謊|隱瞞|搞鬼|下符|下蠱|降頭|卡到?陰|被下|作法|犯小人|有小人|利用我|針對我|討厭我|嫌棄|裁員|裁掉|被裁|裁到我|裁撤|資遣|開除|解雇|解僱|炒魷魚|倒閉|倒店|倒掉|倒(?=[嗎？?]|$)|關門|出事|出狀況|出問題|意外|失敗|落榜|落選|淘汰|刷掉|失業|沒工作|吵架|翻臉|變心(?!意)|離開我|不要我|甩我|甩了我|被甩|分手|離婚|反悔|再?跌|賠(?=[嗎？?錢光掉]|$)|虧(?=[嗎？?錢損]|$)|罰|告我|被告|被抓|輸(?=[嗎？?掉]|$)|被發現|破產|跳票|違約|食言|被退|白費|後悔|孤單|(?:一輩子|一直|永遠|到老).{0,4}(?:單身|一個人))/.test(q)&&!/(?:他|她|對方).{0,8}(?:跟|和|與)(?:他|她)?(?:老婆|太太|妻子|女友|女朋友|老公|先生|丈夫|男友|男朋友|元配|前妻|前夫).{0,6}(?:離婚|分手|吵架|翻臉)|(?:他|她|對方).{0,8}後悔|後悔.{0,4}(?:他|她)|(?:錄取|考上|上榜|成功|通過|過關|順利|復合|留下|好起來)[^，,。]{0,6}(?:還是|或是|或)|(?:該|要不要)[^，,。]{0,6}問/.test(q)||/外面(?:是不是|有沒有|到底|真的|好像|還|又)*有(?:人|女人|男人|別人)(?!幫|找|敲|叫|喊|在|要|想|問)|(?:他|她|對方|老公|老婆|男友|女友).{0,10}(?:有別人|有新歡|有新對象|喜歡別人|愛上別人)/.test(q)&&/嗎|是不是|有沒有|會不會|是否|？|\?/.test(q),
+    dread:/(?:會不會|會(?!面|議|計|考|長|員|場|籍|所|館|讓|叫)|是不是|是否|有沒有|有(?=[^，,。]{0,8}(?:嗎|？|\?))|該不會|快要|是真的).{0,12}?(?:劈腿|外遇|偷吃|偷情|出軌|小三|第三者|愛上別人|喜歡別人|別的(?:女|男)(?:人|生)|騙|背叛|說謊|隱瞞|搞鬼|下符|下蠱|降頭|卡到?陰|被下|作法|犯小人|有小人|利用我|針對我|討厭我|嫌棄|裁員|裁掉|被裁|裁到我|裁撤|資遣|開除|解雇|解僱|炒魷魚|倒閉|倒店|倒掉|倒(?=[嗎？?]|$)|關門|出事|出狀況|出問題|意外|失敗|落榜|落選|淘汰|刷掉|失業|沒工作|吵架|翻臉|變心(?!意)|離開我|不要我|甩我|甩了我|被甩|分手|離婚|反悔|再?跌|賠(?=[嗎？?錢光掉]|$)|虧(?=[嗎？?錢損]|$)|罰|告我|被告|被抓|輸(?=[嗎？?掉]|$)|被發現|破產|跳票|違約|食言|被退|白費|後悔|畫(?:大)?餅|唬爛|呼攏|空頭支票|放鴿子|落空|沒下文|石沉大海|沒上(?!班|課|車)|沒錄取|沒希望|沒望|沒戲|被關|坐牢|關進去|判刑|倒帳|倒債|賴帳|跑路|考不好|考差|考砸|搞砸|在[^，,。？?]{0,4}名單(?:裡|內|上|中)|逼我(?:走|離職)|趕我走|弄走|丟工作|丟飯碗|丟了工作|孤單|(?:一輩子|一直|永遠|到老).{0,4}(?:單身|一個人))/.test(q)&&!/(?:他|她|對方).{0,8}(?:跟|和|與)(?:他|她)?(?:老婆|太太|妻子|女友|女朋友|老公|先生|丈夫|男友|男朋友|元配|前妻|前夫).{0,6}(?:離婚|分手|吵架|翻臉)|(?:他|她|對方).{0,8}後悔|後悔.{0,4}(?:他|她)|(?:錄取|考上|上榜|成功|通過|過關|順利|復合|留下|好起來)[^，,。]{0,6}(?:還是|或是|或)|(?:該|要不要)[^，,。]{0,6}問/.test(q)||/外面(?:是不是|有沒有|到底|真的|好像|還|又)*有(?:人|女人|男人|別人)(?!幫|找|敲|叫|喊|在|要|想|問)|(?:他|她|對方|老公|老婆|男友|女友).{0,10}(?:有別人|有新歡|有新對象|喜歡別人|愛上別人)/.test(q)&&/嗎|是不是|有沒有|會不會|是否|？|\?/.test(q),
     suspect:/(?:會不會|會|是不是|是否|有沒有|有(?=[^，,。]{0,8}(?:嗎|？|\?))|該不會|是真的).{0,12}?(?:劈腿|外遇|偷吃|偷情|出軌|小三|第三者|愛上別人|喜歡別人|別的(?:女|男)(?:人|生)|騙|背叛|說謊|隱瞞|搞鬼|下符|下蠱|降頭|被下|作法|小人|利用我|偷(?:錢|拿|東西))/.test(q)||/外面(?:是不是|有沒有|到底|真的|好像|還|又)*有(?:人|女人|男人|別人)(?!幫|找|敲|叫|喊|在|要|想|問)|(?:他|她|對方|老公|老婆|男友|女友).{0,10}(?:有別人|有新歡|喜歡別人|愛上別人)/.test(q)&&/嗎|是不是|有沒有|會不會|是否|？|\?/.test(q)
   };
-  if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)){
-    facets.choiceAction=false;asks.choice=false;
+  if(/(?:他|她|我|對方|你|我們|前任|伴侶|同事|主管|老闆|朋友|房東|店家|客戶|家人)(?:最近|現在|今年)?還是(?:很|有|想|在|愛|會|不|喜歡|覺得|認為|希望)/.test(q)
+    // 「薪水還是那樣」「試了三年還是沒懷孕」：還是＝仍然，不是二選一
+    ||/還是(?:那樣|這樣|一樣|同樣|老樣子|老問題|很|非常|放不下|忘不|走不出|單身|找不到|做不到|學不會|存不(?:了|到)|過不去|卡住|卡在)|(?<!有[^，,。？?]{0,5})還是沒(?!關係)/.test(q)&&!/或是|或者|該不該|要不要|選哪|哪(?:一)?個/.test(q)){
+    facets.choiceAction=false;asks.choice=false;facets.still=true;if(!/[嗎呢]|？|\?|怎麼|為什麼|會不會|什麼時候|何時|多久/.test(q))asks.statement=true;
   }
   var partnership=/合夥|搭檔|合資|共事|一起(?:開店|工作|上班|做生意|創業)|分工|合作夥伴/.test(q);
   var directLove=/愛上(?:我|她|他|對方)|喜歡(?:你|他|她|對方)|暗戀|追求我|交往|婚姻|結婚|戀愛|曖昧|桃花|感情|復合|分手|告白|好感|喜歡我(?!的)/.test(withoutWorkLikes);
@@ -2030,12 +2065,12 @@ function jyQuestionProfile(question){
   var topic='';
   if(seen){var fixed=jyApplyModel(q,seen,domain,asks,facets);domain=fixed.domain;topic=fixed.topic;}
   var CARD_TOPIC={love:'love',career:'career',business:'wealth',wealth:'wealth',health:'health',move:'general',general:'general'};
-  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],topic:topic,topicSure:seen?seen.topicP:0,ask:seen?seen.ask:'',horizon:jyHorizon(q),asks:asks,facets:facets,decisions:decisions,about:jyAbout(q,asks,facets)};
+  return {question:original,domain:domain,cardTopic:topic==='study'?'general':CARD_TOPIC[domain],topic:topic,topicSure:seen?fixed.sure:0,ask:seen?(asks.statement&&!asks.choice&&!asks.dilemma&&/^(?:choice|decision|outcome)$/.test(seen.ask)?'statement':seen.ask):'',horizon:jyHorizon(q),asks:asks,facets:facets,decisions:decisions,about:jyAbout(q,asks,facets)};
 }
 // 問的是誰的事。「兒子考不考得上」主角是兒子，要排兒子的生辰才看得準；「兒子肯不肯聽我的」主角是兩個人之間，看問的人自己的盤。
 // 只認題目裡寫明的稱呼，回傳 {who,kind}；主角是問的人自己、兩個人的關係、或看不出來時回傳 null。
 function jyAbout(question,asks,facets){
-  var q=String(question||''),a=asks||{},f=facets||{},KIN=[
+  var q=String(question||'').replace(/(?:我|我們)?想(?:請問|問|知道)(?:一下)?(?:說)?/g,''),a=asks||{},f=facets||{},KIN=[
     ['child',/大兒子|小兒子|兒子|大女兒|小女兒|女兒|小孩|(?<![男女])孩子|寶寶|老大|老二|老么|孫子|孫女|姪子|姪女|外甥女|外甥/],
     ['elder',/爸媽|父母|爸爸|媽媽|父親|母親|爺爺|奶奶|阿公|阿嬤|外公|外婆|公公|婆婆|岳父|岳母|丈母娘|(?<=我)[爸媽](?!祖|咪)|老爸|老媽/],
     ['partner',/男朋友|女朋友|男友|女友|未婚夫|未婚妻|老公|老婆|先生(?!們|好)|太太|丈夫|妻子|另一半|伴侶/],
@@ -2054,6 +2089,8 @@ function jyAbout(question,asks,facets){
   if(/(?:跟|和|與|替|幫|陪|對|被|教|勸|照顧|支持|送)(?:我(?:的|家)?)?(?:大|小)?(?:兒子|女兒|小孩|孩子|爸|媽|父|母|老公|老婆|先生|太太|哥|弟|姊|姐|妹|朋友|婆婆|公公)/.test(clause)&&!/(?:替|幫)(?:我(?:的|家)?)?\S{1,3}(?:問|看|算)/.test(clause))return null;
   // 前一句講的是家人，這一句沒有主詞：「老公想創業，做得起來嗎」。泛問運勢或別的時間的，可能已經換回問自己，不認。
   if(before&&/^(?:最近|今年|明年)?(?:的)?(?:整體)?(?:運勢|運氣|流年)|^(?:我|咱)/.test(clause))return null;
+  // 「我想把老家的地賣掉，哥哥不同意，今年賣得成嗎」「前夫想看小孩，我不想讓他看，會不會被他告」：動手的是我，家人是背景。
+  if(before&&(/被(?:他|她|對方|人)?告|(?:賣|租|買|借|要)得(?:成|掉|到|回)/.test(clause)||parts.slice(0,parts.indexOf(clause)).some(function(p){return /^(?:但|可是|所以|不過)?我(?:們)?(?!的|家|爸|媽|哥|弟|姊|姐|妹|大|小|兒子|女兒|孩子|孫|姪|外甥|老公|老婆|先生|太太|前夫|前妻|婆婆|公公|岳|丈|阿|男友|女友)[^，,]{0,4}(?:想|要|不想|打算|決定|準備|買|賣|借|跟)/.test(p);})))return null;
   var x=hit||before;
   // 伴侶的事多半是兩個人的事；講到他自己的工作、錢、身體、個性時，才算問他。
   if(x.kind==='partner'&&a.mind&&/愛|喜歡|在乎|變心|想我|回頭/.test(clause))return null;
@@ -2090,6 +2127,7 @@ function jyApplyModel(q,seen,domain,asks,facets){
   var RULE={love:['love'],career:['career','study'],business:['business'],wealth:['money'],health:['health'],move:['housing','abroad']};
   // 模型拿不準時，規則的判斷若也在模型前三名，就採規則的。
   if(sure<.45&&RULE[domain]){var alt=seen.topics.slice(0,3).find(function(x){return RULE[domain].indexOf(x.name)>=0;});if(alt)t=alt.name;}
+  var settled=t;
   // 「想辭職回家照顧生病的媽媽」問的是工作要不要放下，「這幾年運勢很差何時好轉」問的是運，都不是在問病。
   if(t==='health'&&!/手術|開刀|檢查|化療|病情|症狀|康復|痊癒|復原|吃藥|看醫生|看診|住院/.test(q)){
     if(/辭職|離職|辭掉|留職停薪|不做了|放下工作/.test(q)){t='career';P.career=Math.max(P.career||0,.6);}
@@ -2101,14 +2139,51 @@ function jyApplyModel(q,seen,domain,asks,facets){
   if(t==='love'&&P.love<.6&&/店家|客服|賣家|買家|廠商|供應商|客戶|客人|房東|房客|租客|房仲|快遞|物流|銀行|醫院|學校|平台/.test(q)&&!/愛|喜歡|交往|曖昧|桃花|告白|約會|感情/.test(q)){t=/房東|房客|租客|房仲/.test(q)?'housing':/醫院/.test(q)?'health':/學校/.test(q)?'study':'business';P.love=0;P[t]=Math.max(P[t]||0,.5);}
   // 「明年想出國念書，存款會用掉一大半，值得嗎」：錢是代價，問的是要不要去。
   if(t==='money'&&/值得|值不值|划算|該不該|要不要|適合|好嗎|好不好/.test(q)&&/出國|留學|念書|讀書|進修|研究所|打工度假|移民/.test(q)){t=/念|讀|進修|研究所|留學/.test(q)?'study':'abroad';P[t]=Math.max(P[t]||0,.6);}
+  // 日常說法：手頭緊、周轉不靈、吃土、被倒帳、保單解約，講的都是錢；「嫁不出去」講的是姻緣；員工留不住是生意的事
+  if(t!=='money'&&/手頭[^，,。？?]{0,3}(?:緊|困|沒)|周轉(?!率)|吃土|月光族|倒帳|跳票|呆帳|週轉|阮囊羞澀/.test(q)&&!/公司|店|生意|工廠|老公|老婆/.test(q)||t==='legal'&&/保單|保險|儲蓄險/.test(q)&&!/理賠|告|糾紛|官司/.test(q)){t='money';P.money=Math.max(P.money||0,.6);P[seen.topic]=0;facets.romance=facets.spirit=facets.clinical=facets.health=facets.legal=false;if(/倒帳|跳票|呆帳/.test(q))facets.payment=true;}
+  if(/^(?:self|thing|people|family)$/.test(t)&&/嫁不(?:出去|掉)|娶不到|沒人要(?:我|娶|嫁)?|單身一輩子|孤單一輩子/.test(q)&&!/房|車|貨|商品/.test(q)){t='love';P.love=Math.max(P.love||0,.6);facets.romance=true;}
+  if(/^(?:career|people)$/.test(t)&&/(?:員工|店員|工讀生|師傅|人手)[^，,。？?]{0,6}(?:離職|走掉|跑掉|不做|留不住|難請|請不到|流動|不夠)/.test(q)&&!/我(?:是|當)(?:員工|店員)|我[^，,。？?]{0,8}(?:走|離開|離職|辭|跳槽)/.test(q)){t='business';P.business=Math.max(P.business||0,.6);facets.trade=true;}
+  // 「未來十年收入會比過去穩定嗎」：講的就是錢，不是整個人生
+  if(/^(?:self|thing)$/.test(t)&&/收入|薪水|存款|積蓄|存錢|賺[^，,。？?]{0,3}錢|財運|財務|理財|負債|經濟狀況|手頭/.test(q)&&!/工作|公司|感情|健康|婚姻|人生|運勢/.test(q)){t='money';P.money=Math.max(P.money||0,.6);}
+  // 「工作做到快憂鬱了，可是房貸還有二十年」「好想離職 可是還有房貸」：錢是走不開的原因，問的是工作
+  if(t==='money'&&/(?:工作|上班|加班|值班|做|忙)(?:到|得)|離職|辭職|辭掉|不想(?:上班|做了|幹了)|換工作|轉職/.test(q)&&/房貸|車貸|貸款|學貸|卡債|要養|養家|養小孩|生活費|薪水(?:還是|卻|又|也|才|只)/.test(q)&&!/還得(?:完|了|清)|繳得出|怎麼還|財運|投資|借(?:錢|我)|欠我|加薪|調薪|資遣費|拿得到/.test(q)){t='career';P.career=Math.max(P.career||0,.6);P.money=0;facets.career=true;facets.payment=false;}
   // 「為什麼我總是升不上去」講的是職位；「為什麼老是遇到爛人」講的是感情。
   if(/^(?:self|people|thing)$/.test(t)&&/升(?:職|遷|官|等|不上去|不上來|不了職|不了官)|卡在基層/.test(q)){t='career';P.career=Math.max(P.career||0,.7);}
   if(/^(?:self|people|thing)$/.test(t)&&/爛人|渣男|渣女|爛桃花|不對的人/.test(q)&&!work){t='love';P.love=Math.max(P.love||0,.7);}
   // 「女兒適合念商科還是設計」：孩子是背景，問的是讀哪一科。
   if(/family|people|career|self|thing/.test(t)&&/[讀念唸](?:個)?(?:理工|理科|文科|商科|工科|醫科|醫學|法律|設計|資工|資訊|會計|護理|餐飲|美術|音樂|體育|幼保|觀光|獸醫|心理|哲學|外文|高職|五專|高中|大學|研究所|職校|技職|普高|綜高|私中|私校|公立|私立|國中|國小|雙語|實驗學校)|選系|科系|選校|選組|升學/.test(q)&&!/畢業後|出社會|工作|上班/.test(q)){t='study';P.study=Math.max(P.study||0,.6);}
+  // 「太太想生第三胎我覺得養不起」「要不要生第二胎」：問的是要不要多一個孩子，不是懷不懷得上。
+  if(facets.birth&&/(?:要不要|該不該|想不想|不想|還要|該)[^，,。？?]{0,6}生|生不生|養不起|養得起|再生一個|想生[^，,。？?]{0,8}(?:我不|但|可是)|頂客/.test(q)&&!/懷孕|懷(?:得|不)|試管|人工受孕|不孕|受孕|備孕|生得出|這一?胎|拿掉|墮胎|產檢/.test(q)){facets.birth=false;facets.clinical=false;facets.family=true;t='family';P.family=Math.max(P.family||0,.6);P.health=0;if(!asks.statement)asks.dilemma=asks.decision=true;}
+  // 「朋友跟我借二十萬，借他會還嗎」：朋友是背景，問的是錢。
+  if(/^(?:people|family|self|thing|love)$/.test(t)&&/借/.test(q)&&/(?:錢|萬|千|塊|貸)/.test(q)&&/還嗎|會還|還不還|還得|還我|要不要借|該借|該不該借|借不借|能借|可以借|借(?:他|她|嗎)/.test(q)){t='money';P.money=Math.max(P.money||0,.6);facets.payment=true;}
+  // 「我的貴人在哪裡」「機會在哪」不是掉了東西
+  if(/^(?:lost|missing)$/.test(t)&&/(?:貴人|桃花|正緣|真命|另一半|姻緣|機會|出路|出口|幸福|方向|希望|財路|客源|伯樂|對的人)[^，,。？?]{0,4}在哪/.test(q)){t=/桃花|正緣|真命|另一半|姻緣|對的人/.test(q)?'love':/財路|客源/.test(q)?'money':/貴人|伯樂/.test(q)?'people':'self';facets.lost=facets.missing=false;P.lost=P.missing=0;P[t]=Math.max(P[t]||0,.6);}
+  // 「奶奶走了，她有沒有放心」問的是走了的人，不是病
+  if(/^(?:health|family|people|love|self|missing)$/.test(t)&&/過世|往生|離世|去世|走了(?!之|以|幾|很|一|三|兩|過)/.test(q)&&/放心|有話|怪我|原諒我|過得好|在那邊|去到|投胎|放下|掛念|聽得到|感應|來看我|託夢/.test(q)&&!/走失|跑掉/.test(q)){t='spirit';facets.clinical=false;facets.health=false;facets.missing=facets.lost=false;facets.inner=true;P.spirit=Math.max(P.spirit||0,.6);P.health=P.missing=P.lost=0;}
+  // 要不要做檢查、掛哪一科，是身體的事
+  if(/大腸鏡|胃鏡|超音波|乳房攝影|抽血|X光|核磁|斷層|篩檢|抹片|複診|回診|掛號|(?:看|掛|去|轉)(?:身心科|精神科)|切片/i.test(q)&&!/工作|上班|轉職|當(?:護理|醫|放射|技術)|應徵/.test(q)&&t!=='health'&&!/老公|老婆|男友|女友/.test(q)){t='health';facets.clinical=true;facets.spirit=false;P.health=Math.max(P.health||0,.6);P.spirit=0;}
+  // 「寫小說有前途嗎」「開頻道會紅嗎」問的是這條路走不走得出來
+  if(/^(?:spirit|thing|self)$/.test(t)&&/前途|前景|會紅|會不會紅|紅不紅|當(?:作家|歌手|演員|網紅|直播主|畫家|音樂人)|出來選|參選|競選|選(?:里長|主委|代表|議員|會長)/.test(q)||t==='housing'&&/出來選|選主委/.test(q)){t='career';P.career=Math.max(P.career||0,.6);P.spirit=P.housing=0;facets.relocation=false;}
+  if(t==='love'&&/剪頭髮|剃頭|染髮|燙髮|理髮|剪指甲/.test(q)&&!/他|她|男友|女友|老公|老婆|分手/.test(q)){t='thing';facets.romance=false;P.love=0;P.thing=Math.max(P.thing||0,.6);}
+  // 「妹妹要嫁給一個欠債的人」「小孩一直咬指甲」：主角是家人
+  if(/^(?:money|self|thing)$/.test(t)&&/^(?:我(?:的|家)?)?(?:大|小)?(?:兒子|女兒|小孩|孩子|弟弟?|妹妹?|哥哥?|姊姊?|姐姐?|孫子|孫女|爸爸?|媽媽?)[^，,。？?]{0,6}(?:嫁|娶|結婚|訂婚|交往|咬|哭|吵|不吃|不說|沉迷|叛逆|壓力)/.test(q)){t='family';facets.family=true;facets.payment=false;P.family=Math.max(P.family||0,.6);P.money=P.self=0;}
+  // 太太、爸媽、小孩是背景，問的是外派去不去、地賣不賣得成、官司會怎樣
+  if(t!=='career'&&/外派|派駐|轉調|調職/.test(q)&&/該去|要去|去嗎|該不該|要不要|答應|接受/.test(q)){t='career';facets.career=true;facets.romance=facets.partnerDecision=false;P.career=Math.max(P.career||0,.6);P.love=0;}
+  if(/^(?:family|people|love|self|money)$/.test(t)&&/(?:賣|租)得(?:成|掉|出)|(?:賣|買)(?:得)?(?:成|掉)嗎|脫手/.test(q)&&/地|房|屋|店面|公寓|透天/.test(q)){t='housing';facets.relocation=true;P.housing=Math.max(P.housing||0,.6);}
+  if(t!=='legal'&&/吸毒|酒駕|被抓|被關|坐牢|判刑|交保|羈押|通緝|關多久|判多久/.test(q)&&!/抓包|抓到|被抓到(?:外遇|劈腿)|貓|狗/.test(q)){t='legal';facets.legal=true;P.legal=Math.max(P.legal||0,.6);}
+  if(t==='career'&&facets.cooperation&&/開公司|開店|創業|做生意/.test(q)){t='business';facets.trade=true;P.business=Math.max(P.business||0,.6);}
+  // 「我懷孕六個月了，婆婆嫌是女生」：懷孕是背景，苦的是跟婆婆之間
+  if(facets.birth&&/婆婆|公公|公婆|娘家|婆家|家人|我媽|老公|先生/.test(q)&&/壓力|不高興|嫌|逼|碎念|唸我|重男輕女|不諒解|吵/.test(q)&&!/平安|健康|產檢|順不順|順利|會不會|有機會|嗎|？|\?/.test(q)){t='family';facets.birth=facets.clinical=facets.health=false;facets.family=true;P.family=Math.max(P.family||0,.6);P.health=0;}
+  if(t==='abroad'&&/網友|交友軟體|網路上認識|網路認識|沒見過面/.test(q)){t='love';facets.romance=true;P.love=Math.max(P.love||0,.6);P.abroad=0;}
+  // 「哥哥把媽媽的錢領走了，我該告他嗎」：走到要不要告，就是法律的事。
+  if(/(?:該|要不要|要|想|可以|能)(?:不該)?(?:去)?告(?:他|她|對方|公司|老闆|他們|她們)|告得(?:贏|成)|提告/.test(q)&&t!=='legal'){t='legal';P.legal=Math.max(P.legal||0,.6);facets.legal=true;}
+  // 「兒子交了一個我不喜歡的女朋友」：談戀愛的是孩子，問的人要的是怎麼跟孩子相處。
+  if(t==='love'&&/(?:兒子|女兒|弟弟|妹妹|孫子|孫女|小孩)[^，,。？?]{0,4}(?:交|帶)(?:了|回)?[^，,。？?]{0,10}(?:女朋友|男朋友|女友|男友|對象)/.test(q)){t='family';facets.romance=false;facets.family=true;P.family=Math.max(P.family||0,.6);P.love=0;}
+  if(t==='love'&&/口紅|香水味|刪(?:掉)?(?:訊息|對話|紀錄|聊天)|手機[^，,。？?]{0,4}(?:不給|不讓|蓋著|蓋住|鎖|密碼|不離身)|徹夜(?:不歸|未歸)|整晚沒回|行蹤/.test(q))facets.suspect=true;
   if(facets.payment&&/career|business/.test(t)&&/訂金|押金|尾款|退款|退錢|退費|退給我|貨款|帳款|定金/.test(q)&&!/生意|店(?!家)|創業/.test(q))t='money';
   // 「房東會同意退押金嗎」：人和房子是背景，問的是一筆錢回不回得來。
   if(facets.payment&&/housing|people|thing|family/.test(t)&&/押金|尾款|還錢|還我|退款|退錢|貨款|訂金|帳款|欠款|薪水|欠(?:我|他|她|錢)?.{0,3}[一二兩三四五六七八九十百千萬\d]/.test(q))t='money';
+  // 規則明確改過主題的，把握就不是模型原本那個低分數；六爻取用神會看這個。
   // 「車子賣三十五萬賣得掉嗎」：主題是一件東西，錢與買賣的線索仍沿用規則看到的。
   var d=MAP[t]||(t==='thing'&&/^(?:wealth|business|career)$/.test(domain)?domain:'general');
   // 跟女同事約看展是私下的邀約，不算工作的事。
@@ -2137,7 +2212,16 @@ function jyApplyModel(q,seen,domain,asks,facets){
   facets.missing=t==='missing'||(P.missing||0)>.3;facets.pet=t==='pet'||t==='missing'&&/貓|狗|毛孩|毛小孩|寵物|鸚鵡|兔|鼠|鳥/.test(q);
   // 毛孩生病一樣是身體的題目：牌和卦不能拿來說牠還能活多久。
   if(t==='pet'&&/病|癌|瘤|衰竭|手術|開刀|住院|中毒|感染|發炎|癲癇|骨折|受傷|不吃|不喝|撐多久|能活|活多久|撐不撐|安樂死|會好|康復|好起來|年紀大|老了/.test(q)&&!/不見|走失|跑掉|跑出去/.test(q))facets.clinical=true;
- facets.spirit=t==='spirit'||(P.spirit||0)>.35;facets.abroad=t==='abroad'||(P.abroad||0)>.3;facets.people=t==='people';
+ facets.spirit=t==='spirit'||(P.spirit||0)>.35;
+  // 過動、自閉、早療、吃不吃藥，都是要聽醫師的事
+  if(/過動|注意力不足|ADHD|自閉|亞斯|早療|發展遲緩|憂鬱症|躁鬱|思覺失調|恐慌症|(?:要不要|該不該|好還是|還要|繼續)[^，,。？?]{0,4}(?:吃藥|停藥|開刀|化療)|吃藥好|拿掉(?:孩子|小孩|$|[嗎呢？?])|墮胎|人工流產/i.test(q)){facets.clinical=true;}
+  // 「奶奶走了，她有沒有放心」：盤看不到走了的人，只看得到問的人心裡這份牽掛，不能說成「還沒定」或「偏難」。
+  facets.farewell=/過世|往生|離世|去世|走了(?!之|以|幾|很|一|三|兩|過)|祖先|祖靈|亡者|(?:已經)?不在了|在天上/.test(q)&&/放心|有話|想說|說什麼|怪我|恨我|原諒|過得好|好不好|在那邊|那個世界|去到|投胎|掛念|聽得到|看得到我|感應|來看我|託夢|夢到|夢見|收到/.test(q)&&!/走失|跑掉|跑出去/.test(q);
+  if(facets.farewell){facets.clinical=facets.health=false;facets.dread=facets.suspect=false;if(d==='health')d='general';}
+  /* 詐騙常見的手法：盤再順也不能叫他匯錢、交證件、出國去做高薪工作。 */
+  var stranger=/網友|交友軟體|網路上認識|網路認識|沒見過面|網戀|(?:臉書|IG|抖音|LINE)(?:上)?認識|投資老師|股票老師|線上認識/i.test(q);
+  facets.scam=stranger&&/匯|轉帳|付(?:關稅|運費|錢|款|費|手續|保證金|稅|醫藥)|該付|借錢|借(?:他|她)|代墊|投資|會噴|趕快買|跟單|點數|提款卡|帳戶|比特幣|虛擬貨幣/.test(q)||/匯(?:款|錢|運費|手續費|保證金|過去|給他|給她|給對方)|轉帳給|(?<!老公|老婆|先生|太太|爸爸|媽媽|兒子|女兒|哥哥|弟弟|姊姊|妹妹|爸|媽)(?:叫|要|請)我(?:先)?(?:匯|轉帳|代墊|墊錢)|先付(?:運費|手續費|保證金|稅金)|解凍(?:金|帳戶|資金)|保證(?:獲利|賺|不賠|回本)|穩賺|投資群|帶單|飆股|內線|葉門|敘利亞|(?:美軍|聯合國|戰地|無國界)[^，,。？?]{0,4}(?:醫生|醫師|軍官|將軍)|包裹[^，,。？?]{0,6}(?:扣|卡)[^，,。？?]{0,4}海關|海關[^，,。？?]{0,6}扣[^，,。？?]{0,6}包裹|監管帳戶|猜猜我是誰|解除分期|(?:租|賣|借|交)(?:出)?(?:我的)?(?:帳戶|存摺|簿子|提款卡)|(?:網友|網戀|網路上認識|交友軟體|沒見過面)[^，。？?]{0,16}(?:借錢|匯|要錢|投資|轉帳)/.test(q)&&!/客戶|廠商|貨款|訂金|尾款|押金|房東|薪水/.test(q)&&!/(?:老公|老婆|先生|太太|爸爸?|媽媽?|兒子|女兒|哥哥?|弟弟?|姊姊?|妹妹?|公公|婆婆)(?:叫|要|請)我[^，,。？?]{0,4}匯|匯[^，,。？?]{0,4}(?:給|到)(?:我)?(?:老公|老婆|爸|媽|兒子|女兒|公公|婆婆|家裡)/.test(q);
+  facets.lure=/(?:柬埔寨|緬甸|寮國|KK)[^，,。？?]{0,10}(?:工作|上班|賺錢|高薪|客服|園區)/.test(q)||/泰國|菲律賓|杜拜|國外|海外|出國/.test(q)&&/工作|上班|客服|打工/.test(q)&&/高薪|薪水(?:很|超|真的|非常)?(?:高|多|好)|不用經驗|包吃住|機票|朋友(?:揪|找)/.test(q)&&!/外派|公司派|調去|打工度假/.test(q);facets.abroad=t==='abroad'||(P.abroad||0)>.3;facets.people=t==='people';
   if(t==='money'&&/借|欠|還我|還錢|退款|退費|刷退|押金|尾款|貨款|理賠|薪水|獎金|年終|遺產|補助/.test(q))facets.payment=true;
   // 問法：模型看得出來的補上，明顯不是的拿掉。
   var a=seen.ask,p=seen.askP;
@@ -2148,7 +2232,7 @@ function jyApplyModel(q,seen,domain,asks,facets){
   if(a==='vocation'&&p>.55&&/career|study|business|self|abroad/.test(t))asks.vocation=true;
   // 「離開工廠我又不知道能做什麼」：沒有問號，心裡問的還是往哪一行去。
   if(/^(?:career|self|business|study)$/.test(t)&&/適合(?:做|當|走|往|從事)?(?:什麼|哪)|(?:不知道|不曉得|想不到)[^，,。]{0,6}(?:能|可以|該|要|適合)做(?:什麼|哪)|還能做什麼|能轉(?:去|到)?(?:哪|什麼)/.test(q))asks.vocation=true;
-  if(a==='choice'&&p>.55)asks.choice=true;
+  if(a==='choice'&&p>.55&&!facets.still)asks.choice=true;
   if(a==='decision'&&p>.55&&!asks.vocation)asks.dilemma=asks.decision=true;
   if(a==='outcome'&&p>.5)asks.outcome=true;
   // 「值得嗎」「划算嗎」問的是要不要做
@@ -2156,13 +2240,13 @@ function jyApplyModel(q,seen,domain,asks,facets){
   if(a==='overview'&&p>.6)asks.overview=true;
   if(a==='where'&&p>.5)asks.where=true;
   if(asks.mind&&!/love|people|family|pet|spirit|career/.test(t))asks.mind=false;
-  if(asks.statement&&/outcome|timing|decision|choice|where/.test(a)&&p>.7)asks.statement=false;
+  if(asks.statement&&/outcome|timing|decision|choice|where/.test(a)&&p>.7&&!(facets.still&&a==='choice'))asks.statement=false;
   // 「今年考得上嗎」「三個月內的感情運」是眼前的事，不是一輩子的命盤題。
   var h=jyHorizon(q);
   if(asks.longTerm&&h!=='life'&&!asks.vocation&&!asks.existential){
     if(h==='short'||a==='outcome'&&/study|career|money|business|legal|health|housing|abroad|lost|missing|thing/.test(t))asks.longTerm=false;
   }
-  return {domain:d,topic:t};
+  return {domain:d,topic:t,sure:t!==settled?Math.max(seen.topicP||0,.6):seen.topicP};
 }
 
 // Keep the verb 會 in 合約會簽成嗎 from joining the preceding noun as 約會.
@@ -2276,7 +2360,9 @@ function jyTopicBranches(q){
   var T=[['感情',/感情|愛情|桃花|姻緣|婚姻/],['工作',/工作|事業|職場/],['財運',/財運|錢財|財務|收入/],['健康',/健康|身體/],['學業',/學業|考運|課業/],['家庭',/家庭|家運|家人/]];
   if(!/和|跟|與|、|及|還有|以及/.test(q)||/[？?].+[？?]/.test(q))return [];
   var hit=T.map(function(t){var m=q.match(t[1]);return m?{name:t[0],at:m.index}:null;}).filter(Boolean).sort(function(a,b){return a.at-b.at;});
-  if(hit.length<2||hit.length>3||!/運|如何|怎樣|怎麼樣|狀況|發展|順|走勢|會怎/.test(q))return [];
+  // 「想問工作、感情、健康」：只列了幾件事、沒有寫怎麼樣，一樣是各問各的
+  var bare=q.replace(/感情|愛情|桃花|姻緣|婚姻|工作|事業|職場|財運|錢財|財務|收入|健康|身體|學業|學運|課業|考運|家庭|家運|家人/g,'').replace(/今年|明年|後年|最近|近期|上半年|下半年|還有|以及|方面|部分|知道|看看|一下|老師|[的和跟與、及我想請問看幫算這，,。？?！!\s]/g,'').length<2;
+  if(hit.length<2||hit.length>3||!bare&&!/運|如何|怎樣|怎麼樣|狀況|發展|順|走勢|會怎|穩定|好轉|起色/.test(q))return [];
   var between=q.slice(hit[0].at,hit[hit.length-1].at);if(!/和|跟|與|、|及|還有|以及/.test(between)||between.length>14)return [];
   // 一整年裡三件事一起問，年度牌陣本來就是分區看的，不必拆成三組。
   if(hit.length>=3&&/今年|明年|後年|整年|一整年|未來一年|這一年|20\d\d/.test(q))return [];
@@ -2319,7 +2405,8 @@ function jyMethodFit(p,q,twoOptions){
   if(t==='spirit')return [O('犯太歲、本命年，先求一支籤看該留意什麼'),B('看今年流年和你命盤的關係'),T('看今年的重點在哪')];
   // 今天明天的小事（要不要請假、出不出門）：看眼前，牌少一點、直接一點最好用。
   if(/今天|今晚|今早|今日|明天|明早|明晚|明日|這個?週末/.test(q)&&/^(?:decision|outcome|how|vocation)$/.test(a)&&/適合|適不適合|該不該|要不要|好不好|宜不宜|順不順|順利嗎/.test(q)&&!/^(?:love|people|legal|health|money)$/.test(t)&&!/還是|或是|簽約|面試|考試|手術|開刀|批准|核准|錄取|開庭/.test(q))return [L('今天明天的小事，雷諾曼看得最直接'),M('看現在做下去順不順'),T('兩邊各看一眼')];
-  if(twoOptions||a==='choice')return [T('兩條路擺在一起，各看各的走向'),L('兩邊分開排，看哪一邊的路比較順'),t==='people'||t==='love'||t==='family'?I():M('各看做下去是得還是耗')];
+  // 治療怎麼選、像詐騙的事、高薪出國，都不替兩邊打分數
+  if(twoOptions||a==='choice'&&!f.scam&&!f.lure&&t!=='health')return [T('兩條路擺在一起，各看各的走向'),L('兩邊分開排，看哪一邊的路比較順'),t==='people'||t==='love'||t==='family'?I():M('各看做下去是得還是耗')];
   if(/^(?:love|people|business|housing|thing|money)$/.test(t)&&/outcome|timing/.test(a)&&/(?:回|傳|來|讀)(?:我|他|她)?(?:的)?(?:訊息|簡訊|信|電話|LINE)|會.{0,4}(?:回我|聯絡我|找我|密我|打給我)|已讀|不讀不回/i.test(q))return [L('會不會有回音、消息走到哪一步，雷諾曼看得最直接'),Y('單看這件事會不會成'),T('看對方那一邊現在是什麼狀態')];
   switch(t){
     case 'love':
@@ -2808,7 +2895,7 @@ function recommendReadingSystem(question, options) {
       ['minor_arcana',/小阿卡那|小牌牌陣|minor arcana/i],['celtic_cross',/凱爾特(?:十字)?|celtic(?: cross)?/i],
       ['tree_of_life',/生命之樹|卡巴拉牌陣|tree of life/i],['zodiac',/(?:黃道十二宮|黃道|十二宮|星座)牌陣|黃道十二宮|zodiac spread/i],
       ['horseshoe',/七張馬蹄|馬蹄形牌陣|seven.?card horseshoe/i],['relationship',/關係牌陣|relationship spread/i],
-      ['single_card',/單牌提醒|單張牌陣/],['action_three',/現況.?行動.?結果/],['mind_body_spirit',/身心靈三牌/],['daily_action',/每日行動三牌/],['year_review',/年度回顧與展望/],['monthly',/月份牌陣|十二月趨勢|逐月牌陣/],['multi_option',/多選項比較牌陣/],['multi_question',/多子題牌陣|分題事件陣/],
+      ['single_card',/單牌提醒|單張牌陣/],['action_three',/現況.?行動.?結果/],['mind_body_spirit',/身心靈三牌/],['daily_action',/每日行動三牌/],['year_review',/年度回顧與展望/],['monthly',/月份牌陣|十二月趨勢|逐月牌陣/],['multi_option',/多選項比較牌陣|幾條路分開比/],['multi_question',/多子題牌陣|分題事件陣|幾件事分開看/],
       ['timeline',/時間線牌陣|timeline spread/i],['cross',/十字牌陣|cross spread/i],
       ['three_card',/(?:三牌|三張牌)陣|three.?card spread/i],['five_card',/(?:五牌|五張牌)陣|five.?card spread/i],
       ['either_or',/二選一牌陣|雙路比較牌陣|either.?or spread/i]
@@ -2904,7 +2991,7 @@ function recommendReadingSystem(question, options) {
         labels.forEach(function(label,i){indices.push(base.slots.length);base.slots.push({authority:authorities[i],role:'branch_'+(b+1)+'_'+authorities[i],label:(branch.entity||branch.question)+'・'+label,binding:{eventId:branch.id,entity:branch.entity,question:branch.question,scope:branch.scope}});});
         base.protocol.structures.push({type:'dependency_network',label:branch.question,indices:indices,elementalDignity:false,instruction:'此組只回答綁定的子題；不得跨組把人物或結果互換。'});
       });
-      base.count=base.slots.length;base.branches=clone(branches);base.label+=(branches.length+'路・'+base.count+'張');
+      base.count=base.slots.length;base.branches=clone(branches);base.label=('一兩三四五六'[Math.min(branches.length,6)-1]||'幾')+(base.id==='multi_option'?'條路分開比':'件事分開看');
       base.protocol.summary+=' 本次子題：'+branches.map(function(b){return b.question;}).join('；');
     }
     if(base.id==='monthly'){
@@ -2949,7 +3036,7 @@ function recommendReadingSystem(question, options) {
     else if(qp.daily&&/提醒|指引|建議|該做什麼/.test(active))preferred='daily_action';
     else if(qp.mode==='single'&&f.advice&&!f.causal&&!f.hidden&&!f.external&&!f.knownDyad&&!f.deepOverview&&!f.timing)preferred='action_three';
     // 2026-12-26：一般題目改由題意模型決定牌陣（見 jySpreadFor）。
-    var natural=directive.selected?'':jySpreadFor(jyQuestionProfile(active),active,{kind:kind,mode:qp.mode,branches:(qp.branches||[]).length,split:(qp.branches||[]).some(function(b){return /^(?:TOPIC|MATTER)_/.test(b.id||'');}),questions:(qp.branches||[]).map(function(b){return b.question||b.text||'';}),people:(qp.branches||[]).map(function(b){return b.entity||'';}).filter(function(x,i,a){return x&&!/^(?:我|我們|自己|本人)$/.test(x)&&a.indexOf(x)===i;}).length,shape:shape,monthly:qp.monthly,daily:qp.daily&&/提醒|指引|建議|該做什麼/.test(active),preferred:preferred});
+    var natural=directive.selected?'':jySpreadFor(jyQuestionProfile(active),active,{kind:kind,mode:qp.mode,branches:(qp.branches||[]).length,split:(qp.branches||[]).some(function(b){return /^(?:TOPIC|MATTER)_/.test(b.id||'');}),questions:(qp.branches||[]).map(function(b){return b.question||b.text||'';}),people:(qp.branches||[]).map(function(b){return b.who!=null?b.who:b.entity||'';}).filter(function(x,i,a){return x&&!/^(?:我|我們|自己|本人)$/.test(x)&&a.indexOf(x)===i;}).length,shape:shape,monthly:qp.monthly,daily:qp.daily&&/提醒|指引|建議|該做什麼/.test(active),preferred:preferred});
     if(natural&&directive.excluded.indexOf(natural)<0)preferred=natural;else natural='';
     if(directive.selected)preferred=directive.selected;
     var candidates=Object.keys(METHODS).filter(function(id){return id!=='ootk'&&(directive.selected===id||(!/^fifteen_card$|^mathers_/.test(id)&&(id!=='multi_option'||qp.mode==='multi_option')&&(id!=='multi_question'||qp.mode==='multi_question')))&&directive.excluded.indexOf(id)<0;}).map(function(id){
@@ -2964,16 +3051,16 @@ function recommendReadingSystem(question, options) {
     var plan=instantiateMethod(selected,compiled),missing=plan.missingObservables||[];
     if(missing.length)notes.push('本陣未設獨立牌位的面向：'+missing.map(function(x){return OBSERVABLES[x]||x;}).join('、')+'。完整保留原問句；可由整體結構作條件性討論，無資料可判的部分明說，不新增牌位或假裝已量測。');
     if(f.knownDyad&&selected==='timeline')notes.push('本次優先讀相對階段與轉折，沒有獨立的雙方內心牌位；不以階段牌認定對方意願。');
-    var reasons={three_card:'單一焦點，先看既有基礎、現況與條件性走向',five_card:'需要分辨現況、形成因素、阻礙、可做的事與走向',cross:'重點是卡住的核心、拉扯力量與可介入方向',either_or:'兩個可辨識的選項，需要用相同標準比較兩條路',relationship:'問題聚焦已指明的雙方、互動原因、限制及下一步',timeline:'主要想了解階段順序與轉折條件',horseshoe:'需要同時查看盲點、外在影響、阻礙與可採取行動',celtic_cross:'需要整合根基、目標、近程、本人、環境及整體走向',tree_of_life:'問題聚焦反覆模式、內在需求或深層課題',zodiac:'需要分開檢視多個生活領域，再整合整體重點',minor_arcana:'具體日常事件，適合整理操作、資源與搜尋線索',fifteen_card:'依指定的五個三牌組比較核心、發展、決策與外在條件',mathers_21:'依指定的歷史三排七與首尾配對程序',mathers_66:'依指定的Mathers第三法：66張拱形與11張保留牌中另抽兩張',mathers_horseshoe:'依指定的歷史三輪分堆與配對程序',ootk:'依指定的五次開鑰操作'};
+    var reasons={three_card:'這一題問得單純，三張就說得清楚：事情怎麼來、現在怎樣、走下去會怎樣',five_card:'這一題有來由，也有卡住的地方，五張一層一層看：現在怎樣、為什麼、卡在哪、你能做什麼、走下去會怎樣',cross:'重點在卡住了，這個牌陣看得出是什麼壓著你，又從哪裡鬆開',either_or:'兩條路各抽各的牌，再用同一把尺來比',relationship:'問的是你和一個人之間，這個牌陣把你、對方、你們之間分開看',timeline:'想知道先後，這個牌陣看得出事情一段一段怎麼走，但不會給日期',horseshoe:'牽涉的人和環境比較多，七張牌會連沒注意到的地方一起看',celtic_cross:'這件事大，十張牌把根源、眼前、身邊的人和走向一次看完整',tree_of_life:'問的是自己身上一直重複的事，這個牌陣往心裡深處看',zodiac:'問的是一整年，生活十二個面向各看一張，再看整年的主軸',minor_arcana:'日常的小事，只用五十六張小牌，看得比較細',fifteen_card:'照你指定的十五張牌陣來看',mathers_21:'照你指定的二十一張古法來排',mathers_66:'照你指定的六十六張拱形古法來排',mathers_horseshoe:'照你指定的五十四張古法來排',ootk:'照你指定的開鑰五輪來走'};
     if(selected==='multi_option')notes=notes.filter(function(n){return n.indexOf('問題含三個以上選項：')!==0;});
     plan.routingNotes=notes.concat(qp.notes);plan.systemRecommendation=recommendReadingSystem(compiled.originalQuestion);plan.selectionReason=(reasons[selected]||(METHODS[selected].picker||{}).suited||METHODS[selected].label).replace(/[。]+$/,'')+'。';
-    if(!directive.selected&&kind==='multiple'&&selected!=='multi_option')plan.selectionReason='這題有三個以上選項，先整理共同局勢與取捨；沒有替每個選項抽獨立結果牌。需要逐路比較時，請先選定兩個方案。';
-    if(!directive.selected&&(kind==='ambiguous'||kind==='incomplete'))plan.selectionReason='尚未確認兩個完整方案，先看原問題的處境。若要雙路比較，請明寫「A：…，B：…」，再核對下方建議。';
+    if(!directive.selected&&kind==='multiple'&&selected!=='multi_option')plan.selectionReason='選項有三個以上，但沒有寫清楚是哪幾個，這次先看整體的情勢。想一個一個比，把每個選項的名字寫出來就可以。';
+    if(!directive.selected&&(kind==='ambiguous'||kind==='incomplete'))plan.selectionReason='還看不清楚是哪兩條路，這次先看你現在的處境。想兩邊比一比，把問題寫成「A：…，B：…」就可以。';
     if(selected==='either_or'){
       var branch=compiled.relations.find(function(r){return r.type==='alternative_comparison';});
-      if(branch)plan.selectionReason+='本次比較 A：「'+branch.left+'」；B：「'+branch.right+'」。請核對是否符合你的原意。';
+      if(branch)plan.selectionReason+='這次比的是「'+branch.left+'」和「'+branch.right+'」，不對的話，先把問題改清楚再抽。';
     }
-    return {version:VERSION,engine:'question_structure_router_v7',spreadId:selected,reason:(directive.selected?'你已指定此牌陣；':'')+plan.selectionReason,selectedBy:directive.selected?'explicit':'question_structure',compiledQuestion:compiled,methodPlan:plan,ready:qp.ready,questionPlan:qp,systemRecommendation:plan.systemRecommendation,coverage:{required:required,provided:plan.provides,missing:missing,complete:!missing.length},readingNotes:notes,unsupportedDimensions:compiled.unsupportedDimensions||[],excludedMethods:directive.excluded,candidates:candidates.slice(0,8)};
+    return {version:VERSION,engine:'question_structure_router_v7',spreadId:selected,reason:(directive.selected?'這是你指定的牌陣。':'')+plan.selectionReason,selectedBy:directive.selected?'explicit':'question_structure',compiledQuestion:compiled,methodPlan:plan,ready:qp.ready,questionPlan:qp,systemRecommendation:plan.systemRecommendation,coverage:{required:required,provided:plan.provides,missing:missing,complete:!missing.length},readingNotes:notes,unsupportedDimensions:compiled.unsupportedDimensions||[],excludedMethods:directive.excluded,candidates:candidates.slice(0,8)};
   }
 
   function validateMethodRegistry(){

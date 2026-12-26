@@ -42,6 +42,7 @@
     if(root.JYReadingWorkflow?.careContext?.(q)?.level==='safety-first'){
       copy.textContent='先找信任的人陪你，若有立即危險，請聯絡當地緊急服務。';host.appendChild(copy);return;
     }
+    if(root.JYSinglePaste?.urgentFor?.(q)?.length){copy.textContent='先把上面那件事處理好，再來看盤，不急。';host.appendChild(copy);return;}
     if(!rec.system||rec.system===system){copy.textContent=!rec.system?rec.reason:'這題用'+rec.label+'合適：'+rec.reason+'。';}
     else if(rec.stay&&rec.stay.system===system){copy.textContent=rec.stay.reason+'；也能改用'+rec.label+'（'+rec.reason+'）。';}
     else{copy.textContent='這題更適合'+rec.label+'：'+rec.reason+'。';}
@@ -61,12 +62,13 @@
       var route=F.routeQuestion(q),manual=root._forcedSpread;
       var plan=manual?F.instantiateMethod(manual,route.compiledQuestion):route.methodPlan;
       var detail=document.createElement('p');
-      detail.textContent=plan?(manual?'手動選擇：':'牌陣建議：')+plan.label+'（'+plan.count+' 張）。'+(manual?'':route.reason):route.reason;
+      detail.textContent=plan?(manual?'你選的牌陣：':'牌陣會用：')+plan.label+'（'+plan.count+' 張）。'+(manual?'':route.reason):route.reason;
       if(plan?.id==='either_or'&&rec.plan.options.length===2)
-        detail.textContent+='\nA：'+rec.plan.options[0]+'\nB：'+rec.plan.options[1]+(rec.plan.implicitChoice?'\n第二路是暫不行動的對照。抽牌前可修改原題。':'');
+        detail.textContent=detail.textContent.replace(/這次比的是「[\s\S]*$/,'')+'\nA：'+rec.plan.options[0]+'\nB：'+rec.plan.options[1]+(rec.plan.implicitChoice?'\n第二條是「先不動」，拿來對照。不對的話，先把問題改清楚再抽。':'');
       if(plan&&plan.branches)detail.textContent+='\n'+plan.branches.map(function(b,i){return (i+1)+'. '+b.question+(b.scope?'〔'+b.scope+'〕':'');}).join('\n');
       if(route.ready===false)detail.textContent+='\n'+route.questionPlan.notes.join(' ');
-      if(manual&&plan.missingObservables.length)detail.textContent+='\n本陣沒有獨立位置回答：'+plan.missingObservables.map(function(k){return F.OBSERVABLES[k]||k;}).join('、');
+      var PLAIN={state:'現在的狀況',realization:'成不成',trajectory:'之後怎麼走',conditional_outcome:'走下去的結果',bounded_outcome:'期限內的結果',threshold_outcome:'過不過得了門檻',comparison_outcome:'兩邊比起來的結果',cause:'為什麼會這樣',antecedent:'以前的影響',obstacle:'卡在哪裡',enabler:'誰在幫忙',advice:'能做什麼',dyad:'你和對方各自的樣子',temporal_sequence:'事情的先後',annual_overview:'一整年的樣子',domain_coverage:'生活各方面',hidden:'沒看到的地方',external:'外在環境',location:'東西在哪裡'},lack=manual?plan.missingObservables.map(function(k){return PLAIN[k];}).filter(Boolean):[];
+      if(lack.length)detail.textContent+='\n這個牌陣沒有專門的位置看：'+lack.join('、')+'。想看這些，換回「自動判斷」。';
       host.appendChild(detail);
     }
     if(rec.birthDataRequired&&rec.system===system){var birth=document.createElement('p');birth.textContent='排盤前需填寫出生日期、時間等資料。';host.appendChild(birth);}

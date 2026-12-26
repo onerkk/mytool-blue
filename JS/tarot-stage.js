@@ -44,7 +44,7 @@
   var loading=false,failed=false,origPlay=null,stage=null;
   // 開鑰之法接牌桌：2026-11-12 已用瀏覽器走完（選代表牌→確認朝向→牌桌洗牌切牌→「開始五輪」→原本的五輪畫面出現），啟用。
   var OOTK_ON_TABLE=true;
-  var SCENES_V='4b09a258e2bc';
+  var SCENES_V='cd5e15393157';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   function load(){if(window.JYTarotSceneModule||loading||failed||!webgl())return;loading=true;jyScenes(function(ok){loading=false;if(!ok||!window.JYTarotSceneModule)failed=true;});}
@@ -55,7 +55,11 @@
     function def(){try{return typeof getCurrentSpreadDef==='function'?getCurrentSpreadDef():null;}catch(_){return null;}}
     function deckCards(){var deck=document.getElementById('t-deck');if(!deck)return [];var seen={},out=[];deck.querySelectorAll('.tarot-deck-card:not(.picked)').forEach(function(c){var k=c.getAttribute('data-idx');if(k==null||seen[k])return;seen[k]=1;out.push(c);});return out;}
     return {title:'月下牌桌',scene:'tarot',deck:78,back:'assets/cards/bright-20261011/tarot/back.webp',bg:'assets/hall/stage/tarot_A.webp',preset:false,
-      need:function(){var d=def();return (d&&d.count)||3;},spread:function(){var d=def();return {id:d&&d.id,names:(d&&d.positions||[]).map(function(p){return p&&p.name||'';})};},
+      need:function(){var d=def();return (d&&d.count)||3;},spread:function(){var d=def(),P=(d&&d.positions||[]),names=P.map(function(p){return String(p&&(p.zh||p.name)||'').replace(/^\d+\.\s*/,'');}),g=[],per=0,many=!!d&&/^multi_/.test(d.id||'');
+        // 一次問幾件事、比幾個對象：同一件事的牌排成一排，看得出誰是誰的
+        if(many)P.forEach(function(p){var b=p&&p.binding||{},k=b.eventId||'',x=g[g.length-1];if(!x||x.id!==k)g.push({id:k,text:String(b.entity||b.question||''),n:1});else x.n++;});
+        if(g.length>1&&g.every(function(x){return x.n===g[0].n;}))per=g[0].n;
+        return {id:d&&d.id,names:names,cols:per&&per<=7?(g.length>=4&&per*2<=7?per*2:per):0,groups:per&&per<=7?g.map(function(x){return x.text;}):null};},
       onShuffled:function(){if(opts&&typeof opts.onComplete==='function')opts.onComplete();},onCancel:function(){if(opts&&typeof opts.onCancel==='function')opts.onCancel();},onFinish:function(){},
       count:function(){return drawn().length;},
       pick:function(pos,total,done,alive){var list=deckCards(),before=drawn().length;if(!list.length)return done(false);var el=list[Math.max(0,Math.min(list.length-1,Math.round(pos*(list.length-1)/Math.max(1,total-1))))];try{el.click();}catch(_){return done(false);}
@@ -65,7 +69,7 @@
   function lenormandKit(opts){
     var cards=(opts&&opts.cards)||[],n=0,id=opts&&opts.spreadId;
     return {title:'月下牌桌・雷諾曼',scene:'lenormand',deck:36,back:'assets/cards/bright-20261011/lenormand/back.webp',bg:'assets/hall/stage/lenormand_A.webp',preset:true,
-      need:function(){return cards.length;},spread:function(){return {id:'ln-'+id,names:[],cols:cards.length===9?3:cards.length>10?9:0};},
+      need:function(){return cards.length;},spread:function(){return {id:'ln-'+id,names:[],cols:id==='branches'?cards.length>12?6:3:cards.length===9?3:cards.length>10?9:0};},
       onShuffled:function(){},onCancel:function(){if(opts&&typeof opts.onCancel==='function')opts.onCancel();},onFinish:function(){if(opts&&typeof opts.onComplete==='function')opts.onComplete();},
       count:function(){return n;},pick:function(pos,total,done){if(n>=cards.length)return done(false);var slot=n;n++;done(true,slot);},
       card:function(i){var c=cards[i]||{};return {url:c.image||'',name:c.name||'',upright:true,showOrientation:false};}};
@@ -106,7 +110,7 @@
       later(function(){say('切牌：分成三疊，再反著疊回去。','');S.scene.mode('cut');buzz([15,480,15,900,20,400,20]);snd('card',.6,.5);snd('card',.6,1.05);snd('card',.65,2.2);snd('card',.7,2.8);snd('card',.75,3.35);},1500);
       later(function(){S.shuffled=true;try{kit.onShuffled();}catch(e){}if(kit.shuffleOnly){S.scene.mode('stack');say('牌洗好、切好了。','接下來，從代表牌開始走五輪。');later(function(){S.finished=true;button('開始五輪',close);},700);}else later(spread,200);},5300);}
     // 二、一路推開成弧，選牌
-    function spread(){S.count=kit.need();var sp=kit.spread()||{};S.names=sp.names||[];S.scene.mode('ribbon',{count:S.count,id:sp.id,names:S.names,cols:sp.cols});snd('shuffle',.6);paintDots();
+    function spread(){S.count=kit.need();var sp=kit.spread()||{};S.names=sp.names||[];S.scene.mode('ribbon',{count:S.count,id:sp.id,names:S.names,cols:sp.cols,groups:sp.groups});snd('shuffle',.6);paintDots();
       say('牌一路推開了。左右滑動，輕點你有感覺的那一張。',(S.count>10?'一張一張發到牌陣上，共 ':'依序放到牌陣上，要選 ')+S.count+' 張');button(S.count>10?'替我發完':'替我抽完',quick);buzz(25);
       if(kit.count()>=S.count)later(revealAll,600);}
     function onPick(pos,ci){

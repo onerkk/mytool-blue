@@ -5839,7 +5839,7 @@ showAuraResult = function(){
     // ★ v80.18：紫微獨立頁。模組未載入則即時補載 JS/ziwei-standalone.js（避開 index.html 快取沒更新），絕不再掉回舊 step-0 表單。
     if (typeof window._ziweiStandaloneOpen === 'function') { window._ziweiStandaloneOpen(); return; }
     if (typeof window._jyLazyScript === 'function') {
-      window._jyLazyScript('JS/ziwei-standalone.js?v=20261226hd9f54a12ce', function(ok){
+      window._jyLazyScript('JS/ziwei-standalone.js?v=20261226h99546425b5', function(ok){
         if (ok && typeof window._ziweiStandaloneOpen === 'function') window._ziweiStandaloneOpen();
         else alert('紫微獨立頁載入失敗：請確認主機 JS/ 資料夾內已有 ziwei-standalone.js，並強制重新整理一次。');
       });
@@ -5909,7 +5909,7 @@ showAuraResult = function(){
     // ★ v80.18：梅花獨立頁。模組未載入則即時補載 JS/meihua-standalone.js（避開 index.html 快取沒更新），絕不再掉回舊 step-1。
     if (typeof window._meihuaStandaloneOpen === 'function') { window._meihuaStandaloneOpen(); return; }
     if (typeof window._jyLazyScript === 'function') {
-      window._jyLazyScript('JS/meihua-standalone.js?v=20261226h0b5a39962f', function(ok){
+      window._jyLazyScript('JS/meihua-standalone.js?v=20261226h603e38464c', function(ok){
         if (ok && typeof window._meihuaStandaloneOpen === 'function') window._meihuaStandaloneOpen();
         else alert('梅花獨立頁載入失敗：請確認主機 JS/ 資料夾內已有 meihua-standalone.js，並強制重新整理一次。');
       });
@@ -6439,7 +6439,8 @@ showAuraResult = function(){
     // ★ v75：更新牌陣選擇器顯示，讓使用者看到偵測結果
     try {
       var _curId = window._forcedSpread || window._autoDetectedSpread || '';
-      var _curDef = (typeof SPREAD_DEFS !== 'undefined' && SPREAD_DEFS[_curId]) ? SPREAD_DEFS[_curId] : null;
+      var _nowDef = typeof getCurrentSpreadDef === 'function' ? getCurrentSpreadDef() : null;
+      var _curDef = _nowDef && _nowDef.id === _curId ? _nowDef : (typeof SPREAD_DEFS !== 'undefined' && SPREAD_DEFS[_curId]) ? SPREAD_DEFS[_curId] : null;
       var _trigName = document.getElementById('jy-spread-cur-name');
       var _trigSub = document.getElementById('jy-spread-cur-sub');
       if (_trigName && _curDef) {

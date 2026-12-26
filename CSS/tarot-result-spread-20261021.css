@@ -8,12 +8,15 @@
 .jy-ts-head p{margin:0;font-size:13.5px;line-height:1.6;color:#b9c6d4}
 .jy-ts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
 .jy-ts.is-big .jy-ts-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
+.jy-ts-group{grid-column:1/-1;margin:10px 0 0;padding:0 2px 4px;border-bottom:1px solid #e4c99440;font:600 15.5px/1.5 var(--f-display,"Noto Serif TC",serif);color:#f0dcae;text-wrap:pretty}
+.jy-ts-group:first-child{margin-top:0}
 .jy-ts-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px 4px 10px;border-radius:14px;cursor:pointer;
   border:1px solid #ffffff12;background:#ffffff06;color:#e8dcc3;font:inherit;position:relative;
   box-shadow:0 2px 0 #050a11,inset 0 1px 0 #ffffff0d;transition:transform .2s var(--jy-ease-out,ease),box-shadow .2s,border-color .2s}
 .jy-ts-card:active{transform:translateY(2px)}
 .jy-ts-card[aria-pressed=true]{border-color:#e4c994aa;box-shadow:0 0 0 1px #e4c99466,0 8px 22px #d2ad6c33,inset 0 1px 0 #ffebcb33;transform:translateY(-3px)}
 .jy-ts-pos{font-size:11.5px;letter-spacing:.04em;color:#d9c08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.jy-ts-pos.is-plain{white-space:normal;text-align:center;text-wrap:balance;line-height:1.35;letter-spacing:0;min-height:2.7em;display:flex;align-items:center;justify-content:center}
 .jy-ts-face{display:block;width:100%;aspect-ratio:3/5;border-radius:9px;overflow:hidden;background:#1b2638;
   box-shadow:0 0 0 1px #ffe8bd55,0 6px 14px #000a}
 .jy-ts-face img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}

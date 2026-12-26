@@ -46,6 +46,10 @@
   }
   function showOwner(q) {
     const ui = controls.get(q); if (!ui) return;
+    const first = root.JYSinglePaste?.urgentFor?.(String(q.value || '').trim()) || [];
+    ui.urgent.hidden = !first.length; ui.urgent.textContent = first.join('');
+    // 推薦方法的那一塊會後來才插進來，這幾句要一直貼在問題欄正下方
+    const top = q.closest('label') || q; if (first.length && top.nextElementSibling !== ui.urgent) top.insertAdjacentElement('afterend', ui.urgent);
     const about = aboutWho(methodFor(q), q.value), who = about?.who, data = drafts.get(key(methodFor(q), q.value)) || blank();
     ui.owner.hidden = !who; if (!who) return;
     ui.owner.querySelector('p').textContent = '這次排的是誰的生辰？';
@@ -79,8 +83,10 @@
       const k = key(methodFor(q), q.value), data = drafts.get(k) || blank();
       active = k; store(k, { ...data, owner: data.owner === b.dataset.owner ? '' : b.dataset.owner }); controls.get(q).current = k; showOwner(q);
     });
-    target.insertAdjacentElement('afterend', box); target.insertAdjacentElement('afterend', owner);
-    controls.set(q, { facts, priority, summary, owner, current:'' });
+    // 詐騙、有人動手、高薪找人出國：題目一打完就先講，不必等起完盤
+    const urgent = doc.createElement('p'); urgent.className = 'jy-urgent'; urgent.hidden = true; urgent.setAttribute('role','status');
+    target.insertAdjacentElement('afterend', box); target.insertAdjacentElement('afterend', owner); target.insertAdjacentElement('afterend', urgent);
+    controls.set(q, { facts, priority, summary, owner, urgent, current:'' });
     const identify = () => { active = key(methodFor(q), q.value); };
     for (const t of [facts, priority]) {
       t.addEventListener('focus', identify);

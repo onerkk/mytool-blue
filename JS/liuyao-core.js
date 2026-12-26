@@ -343,7 +343,7 @@ function isFinancialAmountQuestion(question) {
   function kinOf(text){var hit=null,at=1e9;KIN.forEach(function(k){var m=String(text||'').match(k[1]);if(m&&m.index<at){at=m.index;hit={relative:k[0],word:m[0]};}});return hit;}
   function leadTarget(question,frames){
     var W=root.JYReadingWorkflow,p=W&&W.questionProfile&&W.questionProfile(question);if(!p)return null;
-    var q=String(question||''),f=p.facets||{},kin=kinOf(q),t=p.topic||(f.birth?'health':'');if(!f.birth&&(!p.topic||!(p.topicSure>=.5)&&!(p.topic==='career'&&f.career&&!f.payment&&!f.permission)))return null;
+    var q=String(question||''),f=p.facets||{},kin=kinOf(q),t=p.topic||(f.birth?'health':'');if(!f.birth&&(!p.topic||!(p.topicSure>=.5)&&!(p.topic==='career'&&f.career&&!f.payment&&!f.permission)&&!(p.topic==='love'&&(f.suspect||f.romance&&frames.length&&/^(?:父母|子孫)$/.test(frames[0].relative)))&&!(p.topic==='study'&&f.study)))return null;
     function to(relativeName,role){return {id:'lead-'+t,domain:{money:'wealth',business:'wealth',study:'career'}[t]||t,relative:relativeName,role:role,score:150,evidence:[{label:'依題意取用',weight:150,match:t}]};}
     // 調動、外派：問的是那個位子和自己站不站得住，不因為句子裡有「答應」就看成兩個人的事。
     if(f.career&&/(?:調|派)(?:我)?(?:去|到|往|任|職|動)|外派|轉調|輪調|調(?:單位|部門)/.test(q)&&!/申請|核准/.test(q))return [to('官鬼','調過去的那個職位')];
@@ -364,7 +364,11 @@ function isFinancialAmountQuestion(question) {
         return /搬(?!家公司)|租約|住/.test(q)&&!/買|賣|租(?:得|不)|簽|貸/.test(q)||/房|屋|宅|套房|公寓|大樓|店面|地/.test(q)?[to('父母','房屋與居所')]:null;
       case 'abroad':return /簽證|申請|核准|護照|文件/.test(q)?[to('父母','證件與申請')]:[to('世','出門的人')];
       case 'health':return kin?[to(kin.relative,kin.word+'（身體不適的人）')]:[to('世','本人的身體')];
-      case 'family':return kin?[to(kin.relative,kin.word)]:null;
+      case 'family':return /第?[一二三四兩]胎|生(?:不生|小孩|孩子|一個|老二|老三)|要不要生|再生/.test(q)?[to('子孫','要不要多一個孩子')]:kin?[to(kin.relative,kin.word)]:null;
+      // 「口紅印在衣服上」：衣服只是線索，問的是兩個人之間
+      case 'love':return frames.length&&/^(?:父母|子孫)$/.test(frames[0].relative)?[to('世應','我和對方')]:null;
+      // 「錢包掉了兩次，是不是要安太歲」：錢包是背景，看的是本人
+      case 'spirit':return f.farewell||/祖先|祖靈|神明|公媽/.test(q)?null:[to('世','本人的狀態')];
       case 'legal':return [to('世應','我方與對方'),to('官鬼','官司本身')];
       default:return null;
     }
@@ -650,7 +654,7 @@ function isFinancialAmountQuestion(question) {
     if(t==='legal'||f.legal)return 'legal';
     if(t==='missing')return 'traveler';
     if(/(?:何時|什麼時候|幾時|會不會|會|能)[^，,。？?]{0,6}(?:回來|回家|到家|回國)/.test(q)&&/爸|媽|他|她|兒子|女兒|弟|哥|姊|妹|老公|老婆|先生|太太/.test(q)&&!/復合|挽回|分手|前男友|前女友|前任/.test(q)&&t!=='money'&&t!=='love')return 'traveler';
-    if(/借|欠/.test(q)&&(t==='money'||f.payment)&&/還|討|要得回|拿得回|收得回|追/.test(q))return 'debt';
+    if(/借|欠|會頭|倒會|捲款|跑路/.test(q)&&(t==='money'||f.payment)&&/還|討|要得回|拿得回|收得回|追|欠[^，,。？?]{0,10}(?:薪|工資|錢|款)/.test(q))return 'debt';
     if(/(?:貸款|信貸|房貸|核貸)|(?:跟|向|找).{0,8}借|借得到|周轉/.test(q)&&(t==='money'||f.permission))return 'borrow';
     if(t==='study')return 'exam';
     if((t==='career'||t==='people')&&FEUD.test(q)&&!/升遷|升職|離職|辭職|跳槽|換工作|錄取|面試|裁員|資遣/.test(q))return /處不|合不來|冷戰|冷淡/.test(q)?'relation':'dispute';

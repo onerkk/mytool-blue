@@ -153,9 +153,9 @@ function isFinancialAmountQuestion(question) {
     if(kind==='lost'){
       const it=ITEM.find(x=>x[1].test(q)),p=it&&at(it[0]),cai=kinIn('妻財'),w=gen('玄武');
       // 《六壬斷案》「凡失物須看類神在傳，或加日辰定見」
-      if(p)add(p.empty?-1:inPlay(it[0])?2:.5,'東西屬'+it[2]+'一類，落在'+DIR[p.earth]+'，先從家裡或那天待過的地方的'+DIR[p.earth]+'找起'+(p.empty?'，只是那一位落空，不一定還在原處':inPlay(it[0])?'，課裡看得到它的蹤影':''),'斷案：失物看類神在傳');
+      if(p)add(p.empty?-1:inPlay(it[0])?2:.5,'東西屬'+it[2]+'一類，落在'+DIR[p.earth]+'：從最後看到它的地方算起，先找'+DIR[p.earth]+'那一邊'+(p.empty?'，只是那一位落空，不一定還在原處':inPlay(it[0])?'，課裡看得到它的蹤影':'，不過課裡沒有直接看到它，方向只供參考'),inPlay(it[0])?'斷案：失物看類神在傳':'斷案：類神不在課傳，只看它臨在哪一方');
       if(cai.length&&cai.some(x=>!x.empty))add(1,'東西還在','盜賊章：財爻不空，物可追');else if(!cai.length||cai.every(x=>x.empty))add(-1.5,'拖久了更不好找回來，要快','盜賊章：財爻空脫，物難追');
-      if(w&&inPlay(w.branch)&&hits(EL[w.branch],ge))add(-1,'像是被人拿走，不是單純放錯地方','盜賊章：鬼乘元武，遭竊');else if(w&&HE[zhi]===w.branch&&T[0]===w.branch)add(-1,'可能是身邊認識的人動過','盜賊章：支逢六合，家人竊');else if(!w||!inPlay(w.branch))add(1,'比較像自己放錯地方，不像被偷','盜賊章：元武不臨課傳');
+      if(w&&inPlay(w.branch)&&hits(EL[w.branch],ge))add(-1,'像是被人拿走，不是單純放錯地方','盜賊章：鬼乘元武，遭竊');else if(w&&HE[zhi]===w.branch&&T[0]===w.branch)add(-1,'可能是身邊認識的人動過','盜賊章：支逢六合，家人竊');else if(!w||!inPlay(w.branch))add(1,/(?:掉|忘|丟|遺失|落|留)在(?!哪|什麼|何)|在(?!哪|家|房)[^，,。？?]{1,8}(?:上|裡|站|店|場|館|附近|公司|學校)[^，,。？?]{0,8}(?:掉|不見|丟|遺失)|搭[^，,。？?]{1,10}(?:掉|不見|丟|遺失)/.test(q)?'沒有看到被人拿走的跡象':'比較像自己放錯地方，不像被偷','盜賊章：元武不臨課傳');
       if(/伏吟/.test(JSON.stringify(r.method?.tags||'')))add(1,'東西沒有離開多遠','捕亡章：伏吟主近');if(/返吟|反吟/.test(JSON.stringify(r.method?.tags||'')))add(-1,'東西已經換過地方','捕亡章：反吟主遐');
     }
     if(kind==='wealth'){

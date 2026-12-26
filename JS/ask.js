@@ -54,10 +54,13 @@
         add('p','現在先顧好你的安全。請找可信任的人陪你，若有立即危險，請立即聯絡當地緊急服務。');
       }else{
         const rec=root.JYTarotFoundation.recommendSystem(question,{noBirthData:birth.checked});
+        // 像詐騙、有人動手、高薪找人出國：先講這件事，方法放在後面
+        const first=root.JYSinglePaste?.urgentFor?.(question)||[];
+        if(first.length)add('p',first.join('')).className='ask-urgent';
         if(!rec.system)add('p',rec.reason);
         else{
           add('h3',rec.label);
-          add('p',rec.explicit?scope[rec.system]:rec.reason+'。'+scope[rec.system]);
+          add('p',first.length?'先把上面那件事處理好。之後想靜下來看看自己的處境，再用這幾種。':rec.explicit?scope[rec.system]:rec.reason+'。'+scope[rec.system]);
           if(root.JYTarotFoundation.detectExactValueRequest(question))add('p','盤面可看方向與條件，精確數字需要另外核對。');
           if(/^(我|最近|現在|真的|好|很|感到|有點|覺得|不知道|該|怎麼辦|迷茫|迷惘|困惑|煩|累|無助|[？?，。\s])+$/.test(question))
             add('p','想不到怎麼問也沒關係。可以補一句「最近最讓我放不下的是……」，再看一次建議。');

@@ -68,7 +68,7 @@
       mustNot: ['正位／逆位','Rider-Waite']
     },
     'spread-picker.js': {
-      must: ['相對時間線','沒有外部日曆錨'],
+      must: ['時間線','不會給日期'],
       mustNot: ['三十六旬','固定月份']
     },
     'ink-flow.js': {

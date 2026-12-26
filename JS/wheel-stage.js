@@ -11,7 +11,7 @@
   function snd(key,vol,delay,more){try{if(window.JYFoley&&window.JYFoley.play){var o={scope:'wheel3d',volume:vol==null?.7:vol,delay:delay||0,throttle:60};for(var k in more||{})o[k]=more[k];window.JYFoley.play(key,o);}}catch(_){}}
   function webgl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(_){return false;}}
   var loading=false,failed=false,origPlay=null,active=null;
-  var SCENES_V='4b09a258e2bc';
+  var SCENES_V='cd5e15393157';
   // 四個立體場景合併在 JS/jy-scenes.js；全站只載一次，各舞台共用同一個載入狀態。
   function jyScenes(cb){var w=window;if(w._jyScenesState==='ok')return cb(true);if(w._jyScenesState==='fail')return cb(false);(w._jyScenesWait=w._jyScenesWait||[]).push(cb);if(w._jyScenesState==='loading')return;w._jyScenesState='loading';var s=document.createElement('script');s.src='JS/jy-scenes.js?v='+SCENES_V;s.async=true;var done=function(ok){w._jyScenesState=ok?'ok':'fail';var q=w._jyScenesWait||[];w._jyScenesWait=[];q.forEach(function(f){try{f(ok);}catch(_){}});};s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);}
   // 紫微、梅花、六壬改用光線追蹤的案桌（JS/rite-view.js）；不支援時仍用原本的立體場景。

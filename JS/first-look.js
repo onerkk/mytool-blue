@@ -5,7 +5,7 @@
 (function(root,make){const x=make();if(typeof module!=='undefined'&&module.exports)module.exports=x;root.JYFirstLook=x;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   // 寫給 AI 的交代：整句拿掉
-  const AI=/問的是要不要做|直說有望|不要硬說|說清楚|講清楚|直說|照實說|不硬挑|只挑|不必每一格|照這個輕重|不替他|這副牌看的是先後|雷諾曼的先後|五輪只有先後|要說看到|方向照這個|原因從|若你認為|用問句|對照(?=。|$)|不可說成|推法拿|不要提|不能只數|由下面幾條|原題若是|只當成那段|只講一個|順帶一句|三種都報|講成|先看它說的是|說給他|他若說明|先把他這邊|這是傳統|再說怎麼開口|不要用數理|把這個當成|當成先要說|看不出成的時點|下面這類事專看|只說站的位置|先說往哪個方向|所以從明年看起|一定要用下面|喜忌要講得保留|就明說|不要說死|逐日配|不能從卦名|若兩處有出入|未取其|證成|代指|回四課|落實條件|干支上神|本次未|另取|哪一邊倒/;
+  const AI=/問的是要不要做|直說有望|不要硬說|說清楚|講清楚|直說|照實說|不硬挑|只挑|不必每一格|照這個輕重|不替他|這副牌看的是先後|雷諾曼的先後|五輪只有先後|要說看到|方向照這個|原因從|若你認為|用問句|對照(?=。|$)|不可說成|推法拿|不要提|不能只數|由下面幾條|原題若是|只當成那段|只講一個|順帶一句|三種都報|講成|先看它說的是|說給他|他若說明|先把他這邊|這是傳統|再說怎麼開口|不要用數理|把這個當成|當成先要說|看不出成的時點|下面這類事專看|只說站的位置|先說往哪個方向|所以從明年看起|一定要用下面|喜忌要講得保留|就明說|不要說死|逐日配|不能從卦名|若兩處有出入|未取其|證成|代指|回四課|落實條件|干支上神|本次未|另取|哪一邊倒|答案主要從這裡來|不要說成|先從這裡回答|照白話說是|順帶這樣說開|不要拿來嚇|感情要先看有沒有引動|這一點要直說|請他用查得到/;
   const AIPAREN=/（[^（）]*(?:不能只數|由下面幾條|選講得通|本來是好事)[^（）]*）/g;
   function split(t){const out=[];let b='',d=0;for(const ch of String(t||'')){if('（「〔《'.includes(ch))d++;if('）」〕》'.includes(ch))d=Math.max(0,d-1);b+=ch;if(!d&&'。！？'.includes(ch)){out.push(b);b='';}}if(b.trim())out.push(b);return out;}
   // 他＝問事的本人。引號裡是他自己的話，不動
@@ -38,12 +38,12 @@
   const zwPlace=t=>zwText(t).replace(/(^|。|\n)([一-龥]{1,2}宮)：/g,(m,a,b)=>b in PALACE?a+(PALACE[b]?PALACE[b]+'（'+b+'）：':''):m);
 
   // 二選一：盤只說現在這條路順不順、宜動還是宜守
-  const PICK=[[/^(?:真的去做是)?走得通/,'走得通',1],[/^現在去做還看不出/,'未定',0],[/^現在去做偏吃力/,'先不急',-1],[/^照現在的路走下去是順的/,'偏留',1],[/^照現在的路走下去偏吃力/,'可換',-1],[/^兩邊(?:還沒分出來|差不多)/,'未定',0],[/^(?:這段時間宜守|先守)/,'宜守',0],[/^(?:這段時間撐得住變動|可以動)/,'可動',1],[/^時機還沒到/,'要等',0],[/^這一次沒有替/,'',0]];
+  const PICK=[[/^這件事眼前比較難熬/,'難熬',-1],[/^這件事有起有伏/,'起伏',0],[/^這件事會慢慢好轉/,'會好轉',1],[/^(?:真的去做是)?走得通/,'走得通',1],[/^現在去做還看不出/,'未定',0],[/^現在去做偏吃力/,'先不急',-1],[/^照現在的路走下去是順的/,'偏留',1],[/^照現在的路走下去偏吃力/,'可換',-1],[/^兩邊(?:還沒分出來|差不多)/,'未定',0],[/^(?:這段時間宜守|先守)/,'宜守',0],[/^(?:這段時間撐得住變動|可以動)/,'可動',1],[/^時機還沒到/,'要等',0],[/^這一次沒有替/,'',0]];
   const chapterText=t=>uniq(t.replace(/（[^（）]*）/g,'').replace(/。.*$/,'').split('；')).join('；')+'。';
   const R={
     tarot:[[/^整體傾向/,'',t=>t.replace(/依據是第\d+位「([^」]*)」的(\S+?)(?:（[^）]*）)?。/g,'看的是「$1」那一張，$2。').replace(/（[^（）]*原典[^）]*）/g,'')],
-      [/心裡怎麼想/,'對方那一邊',t=>t.replace(/、(?=第\d+位)/g,'；').replace(/第\d+位「([^」]*)」的(\S+?)(（[^）]*）)/g,'$1是$2$3')],[/^兩條路/,'兩條路',t=>t.replace(/現在的條件是/g,'現在是')],[/^卡在哪裡/,'卡在哪裡',t=>t.replace(/第\d+位/g,'')],[/^轉得動/,'從哪裡動',t=>t.replace(/第\d+位(\S+?)，做法就從這一張推出來/g,'做法從$1這一張來').replace(/逆位在這裡是提醒他別再用原來的方式/g,'提醒你別再用原來的方式').replace(/這張本身偏難，當成先要處理或避開的那件事/g,'它是要先處理或避開的那件事')]],
-    lenormand:[[/^整體傾向/,'',t=>t],[/直接有關/,'跟這一題最有關的牌',t=>t.replace(/在第(\d)張/g,'在第$1張')],[/^幫得上忙/,'幫得上忙的',t=>t.replace(/第\d+張/g,'')],[/^要留意的/,'要留意的',t=>t.replace(/第\d+張/g,'')],[/^時間/,'什麼時候',()=>'這副牌看得到先後，看不到日期。'],[/^卡在哪裡/,'卡在哪裡',t=>t.replace(/第\d+張/g,'')]],
+      [/心裡怎麼想/,'對方那一邊',t=>t.replace(/、(?=第\d+位)/g,'；').replace(/第\d+位「([^」]*)」的(\S+?)(（[^）]*）)/g,'$1是$2$3')],[/^兩條路/,'兩條路',t=>t.replace(/現在的條件是/g,'現在是')],[/^卡在哪裡/,'卡在哪裡',t=>t.replace(/第\d+位/g,'')],[/^轉得動/,'從哪裡動',t=>t.replace(/第\d+位/g,'').replace(/，做法就從這一張[^；。]*/g,'').replace(/；這張本身偏難[^。]*/g,'')]],
+    lenormand:[[/^整體傾向/,'',t=>t],[/直接有關/,'跟這一題最有關的牌',t=>t.replace(/在第\d+張/g,'')],[/^幫得上忙/,'幫得上忙的',t=>t.replace(/第\d+張/g,'')],[/^要留意的/,'要留意的',t=>t.replace(/第\d+張/g,'')],[/^時間/,'什麼時候',()=>'這副牌看得到先後，看不到日期。'],[/^卡在哪裡/,'卡在哪裡',t=>t.replace(/第\d+張/g,'')]],
     oracle:[[/^整體傾向/,'',t=>t],[/^關鍵句/,'最要緊的一句',t=>t.replace(/第\d句/g,'')],[/^附記/,'籤上對這一題的附記',t=>{const m=/附記（([^）]*)）/.exec(t);return m&&/「/.test(m[1])?m[1].replace(/(\S+?)「/,'$1一項寫的是「'):'';}]],
     ootk:[[/^整體傾向/,'',t=>t.replace(/走勢是[^。]*。/g,'')],[/^拖住它/,'拖住這件事的',t=>t.replace(/第.輪的/g,'')],[/^撐住它/,'撐著這件事的',t=>t.replace(/第.輪的/g,'')],
       [/^最後一輪依序是/,'最後一輪怎麼走',t=>t.replace(/，(?:更好|加強|加重|更嚴重|打折|減輕|變弱)(?=）)/g,'')],[/^跟這一題直接有關的牌/,'跟這一題最有關的牌',t=>t.replace(/第.輪裡/g,'').replace(/和([^；。（]+(?:（[^）]*）)?)配成一對/g,'配$1')],[/^時間/,'什麼時候',()=>'五輪看得到先後，看不到日期。']],
@@ -63,7 +63,7 @@
     vedic:[[/^整體傾向/,'',t=>t.replace(/本命這一宮/,'這件事的底子').replace(/(\d{4})年走\S+?主運、\S+?副運，/,'$1年走的運').replace(/現在走\S+?主運、\S+?副運，/,'現在走的運')],[/底子$/,'你這個人',t=>t.replace(/(上升|月亮)\S{2}(第\d+宮)?：/g,'').replace(/代表自己的星（[^）]*）坐在第\d+宮：/g,'')],[/^跟這一題有關/,'這一題看哪裡',t=>(/古書說：[^。]*。/.exec(t)||[''])[0]],[/^現在的主運/,'現在這個大主題',t=>t.replace(/^\S+?，(\d{4}-\d\d) 到 (\d{4}-\d\d)。/,'$1 到 $2，').replace(/管第[^，。]*，?|坐在第\d+宮（([^）]*)），?|對他這張盤是[^，。]*，?|是這一題的代表星/g,(m,a)=>a?'重心在'+a+'，':'').replace(/照得到這一題的宮位/g,'也牽到這一題')],[/^現在的副運/,'這一兩年',t=>t.replace(/^\S+?，(\d{4}-\d\d) 到 (\d{4}-\d\d)。/,'$1 到 $2，').replace(/管第[\d、]+宮（([^）]*)），?/g,'牽到$1，').replace(/坐在第\d+宮（([^）]*)）/g,'落在$1').replace(/合著主運看/,'整體').replace(/，?是這一題的代表星/g,'').replace(/對他這張盤是幫忙的星/g,'對他是幫忙的力量').replace(/對他這張盤是帶壓力的星/g,'對他是帶壓力的')],[/^往後的副運/,'往後',t=>t.replace(/，照得到這一題的宮位/g,'，也牽到這一題').replace(/起 (\S{2})(很?偏?(?:順|吃力)|平平)/g,'起$2').replace(/，管的就是這一題的宮位|，就坐在這一題的宮位/g,'，和這一題連上')],[/^走過的主運/,'走過的這些年，你對照看看',t=>t.replace(/到 (\d{4}-\d\d) \S{2}(很?偏?(?:順|吃力)|平平)/g,'到 $1 $2')]],
     compat:[[/^整體傾向/,'',t=>t],[/^彼此怎麼看/,'你們怎麼看彼此',t=>t.replace(/（\S{2}）/g,'')],[/^合得來/,'合得來的地方',t=>t.replace(/兩個人自己的位置直接(?:\S?[五六三]合|半合|相合)（[^）]*）/g,'兩個人自己就直接合得上').replace(/，(?:又|也)?[^，；。]*合[^，；。（]*（[^）]*）/g,'')],[/^容易卡/,'容易卡住的地方',t=>t.replace(/沖是正面衝突[^。]*。/g,'').replace(/兩個人自己的位置直接/g,'兩個人自己，').replace(/，(\S*?[沖刑害破]\S*?)（[^）]*）/g,(m,x)=>'，容易'+[[/沖/,'正面衝突'],[/刑/,'互相為難'],[/害/,'悶在心裡'],[/破/,'有小磨損']].filter(y=>y[0].test(x)).map(y=>y[1]).join('、'))],[/^互相補得/,'互相補得到什麼',t=>t.replace(/（約\d+%）/g,'')],[/^婚配/,'傳統合婚怎麼看',t=>t.replace(/（[^）]*多）/g,'')],[/^對方的心意/,'',()=>''],[/^往後幾年/,'往後幾年',t=>t.replace(/(\d{4})\S{2}：/g,'$1：').replace(/夫妻的位置(\S)方被\S+?(?=；|。)/g,'$1方感情的位置會被牽動')],[/步調比較一致/,'你們步調一致的年份',t=>t]],
     name:[[/^整體傾向/,'',t=>t.replace(/傳統數理排起來：/,'')],[/^老一輩的忌諱/,'老一輩的忌諱',t=>t.replace(/他或家人若在意[^。]*。/,'')],[/・叫和寫$/,l=>l.replace('・叫和寫',''),t=>t.replace(/^讀音 /,'').replace(/；照台灣標準字形寫共 (\d+) 畫/,'；寫起來 $1 畫')],[/・數理$/,l=>l.replace('・數理','的數理'),t=>(/合起來[^。]*。/.exec(t)||[''])[0]]],
-    personality:[[/性情/,'你的性情',t=>t.replace(/這兩面會在不同場合出現：[^。]*。/,'').replace(/日主屬\S，/,'').replace(/；盤上.*?過頭就/,'；過頭就').replace(/；?[木火土金水]最少，/g,'；另一面是')],[/^這一題先看/,'',()=>'']]};
+    personality:[[/性情/,'你的性情',t=>t.replace(/這兩面會在不同場合出現：[^。]*。/,'').replace(/日主屬\S，/,'').replace(/；盤上.*?過頭就/,'；過頭就').replace(/；?[木火土金水]最少，/g,'；另一面是')],[/^這一題先看/,'',()=>''],[/^看起來相反/,'兩個場合不一樣',t=>t]]};
   R.astrology=R.western=R.astro;
   // 牌名後面補上這一題的講法：取自同一份提示詞的牌表，不另外寫
   function cardNotes(body,method){const m=new Map();
@@ -74,7 +74,7 @@
     if(method==='tarot')return text.replace(/(\S{2,6}?(?:正位|逆位))(（[^）]*）)?/g,(w,name)=>{const k=[...notes.keys()].find(k=>name.endsWith(k));if(!k||seen.has(k))return w;seen.add(k);return name+'（'+notes.get(k)+'）';});
     for(const [k,v] of notes)if(v&&!seen.has(k)){const i=text.search(new RegExp(k+'(?=[（、。；，]|$)'));if(i>=0){text=text.slice(0,i)+k+'（'+v+'）'+text.slice(i+k.length).replace(/^（[^）]*）/,'');seen.add(k);}}return text;}
   // 往後幾年是一年一行；把每一年收成「年份（順不順）一句話」
-  function years(rows,method){return rows.map(r=>{const m=/^(\d{4})\S{2}（([^）]*)）(.*)$/.exec(r);if(!m)return '';let t=m[3];t=method==='bazi'?bzRun(t):zwText(t).replace(/流年\S+?宮走到本命\S+?宮，?[^：]*：/,'').replace(/\S+?化[祿權科忌][^；。]*/g,'');t=tidy(split(t).filter(s=>!AI.test(s)&&!JARGON.test(s)).join(''));return m[1]+' 年'+m[2]+(t&&t.length>3?'：'+t.replace(/[。；]+$/,''):'');}).filter(Boolean).join('。\n');}
+  function years(rows,method){return rows.map(r=>{const m=/^(\d{4})\S{2}（([^）]*)）(.*)$/.exec(r);if(!m)return '';let t=m[3];t=method==='bazi'?bzRun(t):zwText(t).replace(/流年\S+?宮走到本命\S+?宮，?[^：]*：/,'').replace(/流年\S+?宮走到本命\S+?宮[^。；]*/,'').replace(/\S+?化[祿權科忌][^；。]*/g,'');t=tidy(split(t).filter(s=>!AI.test(s)&&!JARGON.test(s)).join(''));return m[1]+' 年'+m[2]+(t&&t.length>3?'：'+t.replace(/[。；]+$/,''):'');}).filter(Boolean).join('。\n');}
 
   // 命盤四法與合盤：把「合起來偏順」說成一句完整的話；問「什麼時候」先給時間；問「適合做什麼」先說盤上撐得住的那一項
   const NATAL=/^(?:bazi|ziwei|astro|astrology|western|vedic)$/,WHEN=/什麼時候|何時|幾時|多久|哪一?年|哪幾年|幾歲|幾月|哪一?個?月/;
@@ -90,6 +90,11 @@
     return pick.length?(hit.length?'跟這一題連得上的是 ':'比較順的是 ')+uniq(pick).join('、')+' 年起的那段時間。':'';
   }
 
+  // 命盤類最後再過一次：星名、大限大運、宮位這些說法收掉，留下對他有用的那半句
+  const S2='[^，；。（）、\\s]{2,3}',soften=t=>t&&String(t).replace(/現在這步(?:十年大運|十年|大限)/g,'現在這十年').replace(/和一般人的同一宮比，/g,'')
+    .replace(new RegExp('走'+S2+'主運、'+S2+'副運（([^）]*)）','g'),'$1').replace(new RegExp('起\\s*'+S2+'主運、'+S2+'(?=順|偏|平|吃)','g'),'起').replace(/就坐在這一題的宮位/g,'跟這一題直接有關').replace(/照得到這一題的宮位/g,'也牽到這一題').replace(/財星(?=到了|沒有到)/g,'錢的那顆星').replace(/管的就是這一題的宮位/g,'管的就是這一題')
+    .replace(/[^，；。（）、\s]{2}化[祿權科忌]（([^）]*)）在(?:這一宮|對面|三方)/g,'$1').replace(/(宮裡|同宮|對面照過來的)有((?:[^，；。（）、\s]{2}（[^）]*）、?)+)/g,(m,w,x)=>(w[0]==='對'?'對面照過來的是':'裡面帶著')+uniq([...x.matchAll(/（([^）]*)）/g)].map(y=>y[1])).join('、'))
+    .replace(/[^，；。（）、：\s]{2}(?:、[^，；。（）、\s]{2})*在命、事業、錢財這三宮，/g,'命、事業、錢財這三塊，');
   function read(body,method){
     body=String(body||'');const a=body.search(/【(?:[^】\n]*／)?本題起斷（/),b=a<0?-1:body.indexOf('\n【',a);if(b<a||b<0)return null;
     // 上升點就是他自己：畫面上說「你自己的步調」，不留占星名詞
@@ -97,22 +102,24 @@
     const lines=plainAsc(body.slice(a,b)).split('\n').slice(1).map(x=>x.trim()).filter(Boolean),rules=R[method];if(!rules)return null;
     let mind=null;const blocks=[];for(const l of lines){const i=l.indexOf('｜');if(i>0&&i<46)blocks.push({label:l.slice(0,i).trim(),rows:[l.slice(i+1).trim()]});else if(blocks.length)blocks[blocks.length-1].rows.push(l);else blocks.push({label:'',rows:[l]});}
     const out={tag:null,lead:'',rows:[]},notes=cardNotes(body,method);
-    if(method==='oracle'){const w=/^白話：([^\n]*)/m.exec(body);if(w)out.rows.push({head:'這支籤在說',text:end(w[1].trim())});}
+    if(method==='oracle'&&!/^心裡這份牽掛｜/m.test(body)){const w=/^白話：([^\n]*)/m.exec(body);if(w)out.rows.push({head:'這支籤在說',text:end(w[1].trim())});}
     for(const bl of blocks){
       if(!bl.label)continue;const raw0=bl.rows[0].replace(AIPAREN,'');
+      if(bl.label==='心裡這份牽掛'){out.tag={name:'牽掛',tone:0};out.lead=raw0.split('。')[0].replace(/^這份牽掛/,'你心裡這份牽掛')+'。';out.detail='盤上看不到走了的'+(/走了的毛孩/.test(raw0)?'毛孩':'人')+'現在怎麼樣，也沒辦法傳話；看得到的是你自己的心。';continue;}
       if(bl.label==='他本人這一邊的氣勢'){const w=/看不出([^，。]{1,4})自己的結果/.exec(raw0),who=w?w[1]:'家人',t=tagOf(raw0)||{tone:0},v=Math.sign(t.tone);out.tag={name:'換張盤',tone:0};out.lead='這張是你自己的盤，看不出'+who+'自己的結果。想知道'+who+'的事，改排'+who+'的生辰，或就這件事另外起一卦，會準得多。這張看得出的是你這一邊：'+['這段時間你自己比較吃力，先把自己顧好，才幫得上'+who+'。','這段時間你自己有起有伏，量力幫忙就好。','這段時間你自己撐得住，'+who+'需要你的時候接得上手。'][v+1];continue;}
       if(bl.label==='他自己這邊的氣力'){const w=tagOf(raw0)||{tone:0},v=Math.sign(w.tone),self=!/看不出(?:家人|牠)的病情/.test(raw0);out.tag={name:[self?'要休養':'你也要歇','有起伏','撐得住'][v+1],tone:0};
         if(self){out.lead=['這段時間你的力氣偏弱，先把休息排進來，不要硬撐。','這段時間你的狀況有起有伏，量力而為，事情別一次排太滿。','這段時間你的底氣還撐得住，照著步調走就好。'][v+1]+'盤上只看得到力氣和心情，看不出是什麼病；會不會好，看檢查和醫師。';continue;}
         out.lead=['這段時間你自己也吃力，先把自己顧好，才有力氣顧家人。','這段時間你自己有起有伏，量力照顧，能請人分擔就分擔。','這段時間你自己撐得住，家裡需要你的時候接得上手。'][v+1]+'這是你自己的盤，看不出家人的病情；會不會好，看檢查和醫師。';continue;}
       if(/^(?:盤上的氣力|孩子緣分的氣勢)$/.test(bl.label)){const birth=bl.label[0]==='孩',poem=/^籤的語氣/.test(raw0),v=/撐得住|有在動|氣勢是穩的|語氣是順的/.test(raw0)?1:/偏弱|力氣不足|要多費心|語氣是先守/.test(raw0)?-1:0;out.tag={name:(poem?['先不急','要等','語氣順']:birth?/這一胎/.test(raw0)?['多費心','有起伏','偏平穩']:['先養身','再等等','有在動']:['要休養','有起伏','撐得住'])[v+1],tone:0};out.lead=end(tidy(you(raw0.replace(/，要照實說[^。]*/g,'').replace(/走勢是([^。]*)。/,'$1。').replace(/依據是第\d+位「([^」]*)」的(\S+?)(?:（[^）]*）)?。/,'看的是「$1」那一張，$2。'))));continue;}
       if(/^整體傾向/.test(bl.label)&&/^(?:他擔心的這件事|疑點偏多|有幾處兜不攏|看不出明顯的破綻|開獎和輸贏)/.test(raw0)){const sus=/^(?:疑點|有幾處|看不出)/.test(raw0),luck=/^開獎/.test(raw0),v=/偏不會發生|看不出明顯/.test(raw0)?1:/要當心|疑點偏多/.test(raw0)?-1:0;out.tag=luck?{name:'看機率',tone:0}:{name:sus?['要留意','未定','偏平安'][v+1]:['要當心','未定','偏不會'][v+1],tone:v};out.lead=end(tidy(you(luck?'開獎和輸贏是機率，盤算不出中不中，也不報號碼。要買就當娛樂，花得起的才買。':raw0.split('。')[0]+'。'+(sus?'盤只看得出鬆緊，不能拿來認定誰做了什麼。':''))));continue;}
+      {const veil=/^命盤看不出對方有沒有做什麼，這一點要直說；看得出的是([^。]*)。/.exec(raw0);if(/^整體傾向/.test(bl.label)&&veil){const v=/不太穩/.test(veil[1])?-1:/是穩的/.test(veil[1])?1:0;out.tag={name:['多留心','有起伏','還算穩'][v+1],tone:v};out.lead='命盤看不出對方有沒有做什麼，看得出的是'+veil[1]+'。真的放心不下，拿看得到的事實問清楚，比自己猜好。';continue;}}
       // 問「為什麼總是…」先說卡在哪裡；問「是不是一輩子…」先說底子，不拿這兩年順不順當答案
       if(/^卡住的原因/.test(bl.label)){out.tag={name:'看原因',tone:0};out.lead=end(tidy(you((/^命盤的底子/.test(raw0)?'':'卡住的地方在這裡：')+raw0)));continue;}
-      if(/^整體傾向（他問的是一輩子/.test(bl.label)){const w=(/底子(很?偏?(?:順|吃力)|平平)/.exec(raw0)||[])[1]||'平平';out.tag={name:w,tone:{順:2,偏順:1,平平:0,偏吃力:-1,吃力:-2}[w]||0};const [a,b]=raw0.split('眼前這幾年另外說：');out.lead=end(tidy(you(a.replace(/要顧的是主星落在弱處/,'要顧的是那顆主要的星落在弱處'))));if(b)out.detail='眼前這幾年：'+end(tidy(you(b.replace(/大限/g,'十年').replace(/（只剩到農曆年前）/g,'（只剩到過年前）'))));continue;}
+      if(/^整體傾向（他問的是(?:一輩子|有沒有)/.test(bl.label)){const w=(/底子(很?偏?(?:順|吃力)|平平)/.exec(raw0)||[])[1]||'平平';out.tag={name:w,tone:{順:2,偏順:1,平平:0,偏吃力:-1,吃力:-2}[w]||0};const [a,b]=raw0.split('眼前這幾年另外說：');out.lead=end(tidy(you(a.replace(/要顧的是主星落在弱處/,'要顧的是那顆主要的星落在弱處'))));if(b)out.detail='眼前這幾年：'+end(tidy(you(b.replace(/大限/g,'十年').replace(/（只剩到農曆年前）/g,'（只剩到過年前）'))));continue;}
       if(/^這幾年的走勢/.test(bl.label)){const text=tidy(you(raw0.replace(/^和一般人的同一宮比，/,'').replace(/大限/g,'十年').replace(/大運/g,'十年').replace(/十年十年/g,'十年').replace(/（只剩到農曆年前）/g,'（只剩到過年前）').replace(/（只剩到隔年立春，約二月四日）/g,'（只剩到立春）').replace(/，這(?:兩|幾)年(?:財星|感情的位置|[^，。]*那顆星)沒有[^。]*/g,'').replace(/夫妻宮被\S+?(?=。|；|，)/g,'感情的位置會被牽動').replace(/感情要先看[^。]*。/,'').replace(/本命這一宮/,'這件事的底子')));if(text)out.rows.push({head:'這幾年的走勢',text:end(text)});continue;}
       if(/^整體傾向/.test(bl.label)){const f=/^(?:不容易找回來|不容易自己回來|一時不容易有下落|不好找)/.test(raw0)?-1:/^(?:找不找得回來還沒定|回不回得來還沒定|有沒有下落還沒定)/.test(raw0)?0:/^(?:找得回來的機會|回得來、找得到|有下落、會回來|找得到、有下落)/.test(raw0)?1:null;if(f!=null){out.tag={name:['不好找','未定','找得到'][f+1],tone:f};out.lead=end(tidy(you(raw0.split(/盤面本身是：|（|。/)[0])));continue;}
         const own=/^命盤只看得到他這段時間的運氣，看不出([^，]*)/.exec(raw0);if(own){out.tag={name:'另起卦',tone:0};out.lead='命盤只看得到你這段時間的運氣，看不出'+own[1]+'。想找回來，另外起一卦會比較準：六壬、梅花、六爻都看得到方向。';continue;}}
-      if(/^整體傾向/.test(bl.label)&&/盤面本身是：/.test(raw0)){const [say,own]=raw0.split('盤面本身是：'),mark=PICK.find(x=>x[0].test(say));if(mark&&mark[1]){out.tag={name:mark[1],tone:mark[2]};out.lead=end(tidy(you(say)));continue;}bl.rows[0]=own.replace(/先說氣勢，再照.*$/,'');out.lead='盤上沒有替兩個選項分開起數，只看得到這件事本身的氣勢：';}
+      if(/^整體傾向/.test(bl.label)&&/盤面本身是：/.test(raw0)){const [say,own]=raw0.split('盤面本身是：'),mark=PICK.find(x=>x[0].test(say));if(mark&&mark[1]){out.tag={name:mark[1],tone:mark[2]};out.lead=end(tidy(you(say)))+(/結果以證據和法律為準/.test(own)?'這裡只說局勢，結果以證據和法律為準。':'');continue;}bl.rows[0]=own.replace(/先說氣勢，再照.*$/,'');out.lead='盤上沒有替兩個選項分開起數，只看得到這件事本身的氣勢：';}
       const rule=rules.find(r=>r[0].test(bl.label));if(!rule)continue;
       let head=typeof rule[1]==='function'?rule[1](bl.label):rule[1],text='';
       if(rule[3]===2)text=years(bl.rows,method);
@@ -130,6 +137,21 @@
     if(method==='yijing'&&out.tag&&out.tag.tone===0&&!out.lead){const said2=(out.rows[1]||{}).text||'',all=said2.includes('照《繫辭》')?[...said2.slice(said2.indexOf('照《繫辭》')).matchAll(/(?:，|；)([^是；，。]+)是/g)].map(x=>x[1]):[],bad=all.some(x=>/凶|吝|厲|(?<!無)不利|無攸利|有悔|勿用/.test(x)),good=all.some(x=>/吉|亨|^利|無不利|悔亡/.test(x)),w=!(bad&&good)&&all.length&&[0,all[0]];if(w)out.tag={name:w[1],tone:/凶|吝|厲|悔(?!亡)|不利|勿/.test(w[1])?-1:/吉|亨|利|無咎|无咎|悔亡/.test(w[1])?1:0};}
     if(method==='name'&&/、/.test(out.lead.split('。')[0]))out.tag=null;
     if(mind){if(out.lead)out.rows.unshift({head:'照現在走下去',text:out.lead});out.lead=mind.text;out.tag={name:['有顧慮','在觀望','有心意'][mind.tone+1],tone:mind.tone};}
+    /* 兩條路、好幾個對象各有自己的牌：蓋印和第一句都要說「偏哪一個」。
+       先前拿其中一張牌的「很順」當整件事的答案，偏向「先不去」時蓋的卻是「很順」。 */
+    {const main=lines.find(l=>/^整體傾向｜/.test(l))||'',pair=method==='tarot'?/^兩條路的眼前和後來｜「([^」]+)」(眼前是[\s\S]*?)；「([^」]+)」(眼前是[\s\S]*?)。(?:說清楚|$)/m.exec(lines.join('\n')):method==='lenormand'?/【兩條路】\n「([^」]+)」：([^；\n]+)；「([^」]+)」：([^。\n]+)。/.exec(body):null,
+      lean=(/牌面偏向「([^」]+)」/.exec(main)||[])[1]||'',short=s=>[...s].length<=4;
+      if(pair&&/^整體傾向｜(?:牌面偏向|兩條路差不多)/.test(main)){
+        const [,A1,a1,B1,b1]=pair,undo=/^(?:先不|不|先停)/.test(B1)&&!/^(?:先不|不|先停)/.test(A1),path=s=>method==='tarot'?withNotes(tidy(s.replace(/（(?:很難|偏難|兩面都有|偏順|很順)）/g,'')),notes,method):s.split('→').map((x,i,L)=>(['先是',i===L.length-1?'最後走到':'接著','最後走到'][Math.min(i,2)])+withNotes(x.trim(),notes,method)).join('，');
+        out.tag=lean?{name:undo?(lean===A1?'偏向要':'先不要'):short(lean)?lean:lean===A1?'偏前者':'偏後者',tone:1}:{name:'差不多',tone:0};
+        out.lead=lean?'牌面偏向「'+lean+'」'+(method==='tarot'?(/差在走下去的結果/.test(main)?'，差在走下去的結果':'，差在眼前的條件'):'')+'。'+(/兩邊走下去都不輕鬆/.test(main)?'兩邊走下去都不輕鬆，這是比較之下的選擇。':/兩邊走下去都不差/.test(main)?'兩邊走下去都不差，偏的只是比較省力的那一邊。':''):'兩條路差不多，牌面沒有替你選，要看你最在意的是哪一件事。';
+        const twist=/眼前和以後的方向不同[^。]*。/.exec(main);if(twist)out.lead+=tidy(you(twist[0]));
+        out.detail='';out.rows=[{head:'「'+A1+'」這條路',text:end(path(a1))},{head:'「'+B1+'」這條路',text:end(path(b1))}].concat(out.rows.filter(r=>r.head!=='兩條路'));}
+      else{const each=[...main.replace(/^整體傾向｜/,'').matchAll(/「([^」]+)」(偏成，看得到好結果|偏有望|偏成|還沒定，兩邊都有可能|還沒定|偏難|照現在走下去難成|照這樣走下去難成)(?:（結果位|，收在)([^；]*?)(?=；|。$|$)/g)].map(m=>({e:m[1],w:m[2].split('，')[0],v:/偏成/.test(m[2])?2:/偏有望/.test(m[2])?1:/還沒定/.test(m[2])?0:/偏難/.test(m[2])?-1:-2,c:m[3].replace(/）$/,'').replace(/（(?:很難|偏難|兩面都有|偏順|很順|本身沒有順逆|旁邊[^）]*)$/,'')}));
+        if(each.length>1){const pickOne=/選誰|選哪|哪(?:一)?(?:個|家|間|份|位|裡|邊|所|科)|誰比較/.test((/【原問題】\s*([^\n]*)/.exec(body)||[])[1]||''),best=each.slice().sort((x,y)=>y.v-x.v),clear=best[0].v>best[1].v;
+          out.rows=each.map(x=>({head:'「'+x.e+'」',text:end(x.w.replace(/^照[^難]*難成$/,'照現在走下去難成')+'，'+(method==='tarot'?'走到最後是':'最後走到')+withNotes(x.c,notes,method))})).concat(out.rows);out.detail='';
+          out.tag=pickOne&&clear?{name:short(best[0].e)?best[0].e:'有先後',tone:1}:{name:pickOne?'差不多':'分開看',tone:0};
+          out.lead=pickOne?clear?'放在一起比，牌面最順的是「'+best[0].e+'」。先後說的是走向，要付出什麼看下面各自那一段。':'放在一起比，牌面沒有分出先後，要看你最在意的是哪一件事。':'你問了'+'兩三四五六'[Math.min(each.length,6)-2]+'件事，各有各的答案，分開看比較清楚。';}}}
     // 有「合起來」的，先說合起來，細目放後面
     const sum=/^([\s\S]*?)[；。]\s*合起來([^。；，]{1,8})(?:，([^。；]*))?。([\s\S]*)$/.exec(out.lead);if(sum){out.lead='合起來'+sum[2]+'。';out.detail=end(tidy(sum[1]))+(sum[3]?end(tidy(sum[3])):'')+sum[4];}
     if(method==='ootk')out.lead=out.lead.replace(/^結局順。/,'走到最後是順的。').replace(/^結局/,'走到最後');
@@ -144,6 +166,12 @@
     if(!out.lead&&NATAL.test(method)){const at=h=>out.rows.find(r=>r.head===h),r=/我(?:到底)?(?:是|算)?(?:什麼|怎麼?)樣的人|個性|性格|天賦|優點|缺點/.test(q)&&at('你這個人')||at('你手上的本錢')||at('這一題看哪裡')||at('傳統上怎麼說')||at('你這個人');if(r){out.rows=out.rows.filter(x=>x!==r);const trait=/樣的人|個性|性格|天賦|優點|缺點/.test(q);out.lead=r.head==='你手上的本錢'?'你手上的本錢：'+r.text:trait?r.text.replace(/整個看下來[^。]*。/,''):r.text;if(!out.tag)out.tag={name:'本命',tone:0};}}
     // 兩個選項只起了一次：照「一事一占」的老規矩，告訴他怎麼才比得出來
     {const two=/沒有替「([^」]+)」和「([^」]+)」分別起盤/.exec(body);if(two)out.rows.push({head:'想比較兩邊',text:(NATAL.test(method)?'命盤說的是你這個人和這段時間，不替選項打分數。改用塔羅或雷諾曼，一次就能分成兩條路；':'替「'+two[1]+'」和「'+two[2]+'」各起一次，一次只問一件事，再把兩次放在一起看；')+(NATAL.test(method)?'也可以替「'+two[1]+'」和「'+two[2]+'」各起一卦。':'或改用塔羅、雷諾曼，一次就能分成兩條路。')});}
+    /* 現實裡有更急的事（像詐騙、高薪出國、要不要把孩子生下來）：畫面最前面先講這件事，盤上的話退到後面，
+       不能讓「很順」兩個字壓過它。 */
+    if(NATAL.test(method)){out.lead=soften(out.lead);out.detail=soften(out.detail);out.rows.forEach(r=>{r.text=soften(r.text);});out.rows=out.rows.filter(r=>r.text&&r.text.length>3);}
+    const first=/^先顧安全：第一段就把這件事講清楚：(.*?)盤上順不順，都不影響這一段/m.exec(body),later=[...body.matchAll(/^順帶補一句：([^\n]*)$|第一件先講這個：([^\n]*?)接著|^做法裡一定要講到這件事，不能放在最後帶過：([^\n]*)$/gm)].map(x=>(x[1]||x[2]||x[3]).trim());
+    if(first){out.rows=[{head:'盤上的話先放著',text:/孕產兒/.test(first[1])?'盤上只看得出你這段時間的力氣，和誰幫得上忙，不拿來替你決定。':/113/.test(first[1])?'人先平安最要緊。感情和姻緣要不要走下去，等安全了再說。':/護照/.test(first[1])?'盤上順或不順，說的不是那份工作是真是假。先確認清楚，再回來看盤。':'盤上順或不順，說的不是對方可不可信。先把這件事查清楚，再回來看盤。'}];out.lead=first[1].trim();out.detail='';out.tag={name:'先停一下',tone:-1};out.urgent=true;}
+    later.forEach(t=>out.rows.push({head:'現實裡可以先做的',text:t}));
     if(!out.lead&&!out.rows.length)return null;
     // 排的是家人的生辰：盤上的話講的是那個人，不能對著問的人說「你」
     const kin=/這張盤排的是他([^，。]{1,4})的生辰[^。]*。下面資料裡寫的「他」都是指他/.exec(body);

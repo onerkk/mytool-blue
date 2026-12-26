@@ -179,13 +179,15 @@
   function foldPanel(packet,visits,question) {
     const look=root.JYFirstLook?.read?.(packet.body,visits[0].method);
     if(!look)return '';
-    const want=PICKS[visits[0].method], first=(want?want.map(h=>look.rows.find(x=>x.head===h)).filter(Boolean):look.rows).slice(0,4), rest=look.rows.filter(x=>!first.includes(x));
+    // 現實裡先做的事、怎麼比較兩邊，一定攤在外面，不收進「盤上還看到這些」
+    const must=look.rows.filter(x=>/^(?:現實裡可以先做的|想比較兩邊|盤上的話先放著)$/.test(x.head)), base=look.rows.filter(x=>!must.includes(x));
+    const want=PICKS[visits[0].method], first=(want?want.map(h=>base.find(x=>x.head===h)).filter(Boolean):base).slice(0,4).concat(must), rest=look.rows.filter(x=>!first.includes(x));
     const lead=look.lead||(/〔健康〕/.test(packet.body)?'身體的事先看醫師；這張盤只看得出作息和心情的傾向。':'');
-    return '<div class="jc-fold"><div class="fd-top">'+(look.tag?'<span class="fd-seal" data-tone="'+look.tag.tone+'" data-len="'+[...look.tag.name].length+'" role="img" aria-label="傾向：'+esc(look.tag.name)+'"><i>'+esc(look.tag.name)+'</i></span>':'')+
+    return '<div class="jc-fold'+(look.urgent?' fd-urgent':'')+'"><div class="fd-top">'+(look.tag?'<span class="fd-seal" data-tone="'+look.tag.tone+'" data-len="'+[...look.tag.name].length+'" role="img" aria-label="傾向：'+esc(look.tag.name)+'"><i>'+esc(look.tag.name)+'</i></span>':'')+
       (question?'<p class="fd-ask">'+question+'</p>':'')+(lead?'<p class="fd-lead">'+esc(lead)+'</p>':'')+(look.detail?'<p class="fd-detail">'+esc(look.detail)+'</p>':'')+'</div>'+
       (first.length?'<dl class="fd-rows">'+first.map(foldRow).join('')+'</dl>':'')+
       (rest.length?'<details class="fd-more"><summary>盤上還看到這些</summary><dl class="fd-rows">'+rest.map(foldRow).join('')+'</dl></details>':'')+
-      '<p class="fd-tail">這是盤上最先看到的幾句。把完整的一份貼給你的 AI，它會照這張盤，從頭到尾解給你聽。</p></div>'+
+      '<p class="fd-tail">'+(look.urgent?'先把上面這件事處理好。想看盤上的話，完整的一份在這裡，不急。':'這是盤上最先看到的幾句。把完整的一份貼給你的 AI，它會照這張盤，從頭到尾解給你聽。')+'</p></div>'+
       '<div class="fd-go"><button type="button" class="jy-plaque" data-consult-prompt>複製完整提示詞</button><p class="fd-status" role="status"></p><textarea hidden readonly data-consult-prompt-manual aria-label="可手動複製的完整提示詞"></textarea>'+
       '<div class="fd-ai" role="group" aria-label="複製後打開你的 AI">'+AIS.map(([n,u])=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+n+'</a>').join('')+'</div></div>';
   }
@@ -216,7 +218,7 @@
     const bead=pick&&BEAD[pick.name], shop=packet.projection.shopFooter===true?'<aside class="jc-shop" aria-label="依這次的盤配的選品">'+
       (bead?'<figure class="jc-bead"><img src="assets/desk/beads/'+bead+'.webp" width="500" height="372" loading="lazy" decoding="async" alt="'+esc(pick.name)+'手串示意圖"><figcaption>示意圖，實品以賣場照片為準</figcaption></figure>':'')+
       (pick?'<p class="jc-pick"><small>'+(pick.basis||pick.cardBasis?'照這次的盤和這一題':'照這一題最要顧的事')+'，替你配的是</small><strong>'+esc(pick.name)+'</strong></p>'+
-        '<ul>'+(pick.basis?'<li><b>盤上</b>'+esc(pick.basis)+'，配屬'+esc(pick.element)+'的材質</li>':pick.cardBasis?'<li><b>'+(/籤/.test(pick.cardBasis)?'籤上':'牌上')+'</b>'+esc(pick.cardBasis.replace(/(提醒|勸)他/,'$1你'))+'</li>':'')+'<li><b>這一題</b>最需要'+esc(pick.need)+'</li><li><b>寓意</b>'+esc(pick.sign)+'</li></ul>'+
+        '<ul>'+(pick.basis?'<li><b>盤上</b>'+esc(pick.basis)+'</li>':pick.cardBasis?'<li><b>'+(/籤/.test(pick.cardBasis)?'籤上':/^這次的卦/.test(pick.cardBasis)?'卦上':'牌上')+'</b>'+esc(pick.cardBasis.replace(/(提醒|勸)他/,'$1你'))+'</li>':'')+'<li><b>這一題</b>最需要'+esc(pick.need)+'</li><li><b>寓意</b>'+esc(pick.sign)+'</li></ul>'+
         '<p class="jc-note">五行與寓意是傳統說法，當作提醒自己的信物，不是療效或保證。</p>':'<p>想把這次提醒留在身邊？水晶、天鐵與龍宮舍利可作為象徵信物，購買並非解讀的一部分。</p>')+
       '<a data-consult-shop href="https://shopee.tw/a50h95648d?tab=shop" target="_blank" rel="noopener noreferrer">'+(pick?'到靜月之光蝦皮賣場找'+esc(pick.name):'逛靜月之光水晶能量館｜蝦皮')+' ↗</a></aside>':'';
     const fold=foldPanel(packet,visits,question), wrap=body=>fold?'<details class="fd-deep"'+(r.deep?' open':'')+'><summary>攤開整張盤，逐處對照</summary>'+body+'</details>':body;

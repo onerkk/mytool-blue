@@ -7,6 +7,7 @@
 #jy-ask button.ask-close{position:absolute;right:10px;top:8px;font-size:21px;width:44px;padding:0}
 #jy-ask button.ask-go,#jy-ask section button:first-of-type{background:linear-gradient(115deg,#ffedc7,#ddb363);color:#211c14;width:100%;font-weight:bold}
 #jy-ask [hidden]{display:none!important}
+#jy-ask .ask-urgent{margin:4px 0 14px;padding:12px 14px;border:1px solid #d07a5c;border-left-width:5px;border-radius:4px;background:#3b1a13;color:#ffe7dc;font-weight:600;line-height:1.75}
 #jy-ask .ask-birth{display:flex;gap:9px;align-items:center;min-height:46px;cursor:pointer}
 #jy-ask input{width:18px;height:18px;accent-color:#efcf89}
 #jy-ask section{border-top:1px solid #dfc49060;padding-top:14px;outline:none}

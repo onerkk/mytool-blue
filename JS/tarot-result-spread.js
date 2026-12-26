@@ -11,7 +11,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function drawn() { try { return typeof drawnCards !== 'undefined' && Array.isArray(drawnCards) ? drawnCards : []; } catch (_) { return []; } }
   function spreadDef() {
-    try { var id = typeof getCurrentSpread === 'function' ? getCurrentSpread() : null; return id && root.SPREAD_DEFS && root.SPREAD_DEFS[id] || null; } catch (_) { return null; }
+    // 牌位名稱以這一次實際用的牌陣為準：問好幾件事、比好幾個對象時，張數和名稱跟固定表不一樣
+    try { if (typeof getCurrentSpreadDef === 'function') { var now = getCurrentSpreadDef(); if (now) return now; } var id = typeof getCurrentSpread === 'function' ? getCurrentSpread() : null; return id && root.SPREAD_DEFS && root.SPREAD_DEFS[id] || null; } catch (_) { return null; }
   }
   function face(card) { try { return typeof getTarotCardImage === 'function' ? getTarotCardImage(card) : ''; } catch (_) { return ''; } }
   function backImage() {
@@ -25,7 +26,8 @@
   }
   function posInfo(def, i, card) {
     var p = def && def.positions && def.positions[i];
-    var label = p ? (p.name || '') : '', meaning = p ? (p.zh || '') : '';
+    var label = p ? String(p.name || '').replace(/^\d+\.\s*/, '') : '', meaning = p ? (p.zh || '') : '';
+    if (meaning === label) meaning = '';
     if (!label && card && card.pos) { var m = String(card.pos).replace(/^\d+\.\s*/, ''); label = m.slice(0, 8); meaning = m; }
     return { label: label || ('第' + (i + 1) + '張'), meaning: meaning };
   }
@@ -36,12 +38,16 @@
     var old = doc.getElementById(ID); if (old) old.remove();
     var sec = doc.createElement('section'); sec.id = ID; sec.className = 'jy-ts' + (big ? ' is-big' : ''); sec.setAttribute('aria-label', '本次牌陣');
     var title = (def && def.zh ? def.zh : '本次牌陣') + '・' + cards.length + ' 張';
+    // 一次問好幾件事：每一件自己一段，先寫是哪一件，牌位名稱就不必每張重複題目
+    var groupOf = function (i) { var b = def && /^multi_/.test(def.id || '') && def.positions && def.positions[i] && def.positions[i].binding; return b && b.eventId ? { id: b.eventId, text: String(b.entity || b.question || '') } : null; }, last = '';
     var h = '<div class="jy-ts-head"><span class="jy-ts-eyebrow">本次牌陣</span><h2>' + esc(title) + '</h2>' +
       '<p>' + (big ? '牌面已全部展開。' : '牌會依序翻開。') + '輕觸任一張，看這個位置想告訴你的事。</p></div><div class="jy-ts-grid">';
     cards.forEach(function (c, i) {
-      var p = posInfo(def, i, c), up = c.isUp !== false, showFace = big || reduced();
+      var p = posInfo(def, i, c), up = c.isUp !== false, showFace = big || reduced(), g = groupOf(i);
+      if (g && g.id !== last) { last = g.id; h += '<h3 class="jy-ts-group">' + esc(g.text) + '</h3>'; }
+      if (g && p.label.indexOf(g.text + '・') === 0) p.label = p.label.slice(g.text.length + 1);
       h += '<button type="button" class="jy-ts-card' + (showFace ? ' is-open' : '') + (up ? '' : ' is-rv') + '" data-i="' + i + '" aria-label="' + esc('第' + (i + 1) + '張・' + p.label + '：' + c.n + (up ? '正位' : '逆位')) + '">' +
-        '<span class="jy-ts-pos">' + String(i + 1).padStart(2, '0') + ' · ' + esc(p.label) + '</span>' +
+        '<span class="jy-ts-pos' + (g ? ' is-plain' : '') + '">' + (g ? '' : String(i + 1).padStart(2, '0') + ' · ') + esc(p.label) + '</span>' +
         '<span class="jy-ts-face" style="' + (showFace ? '' : 'background:' + esc(back || 'linear-gradient(150deg,#f3e3bd,#c9a35f)') + ' center/cover no-repeat') + '">' +
         '<img alt="" decoding="async" src="' + esc(showFace ? face(c) : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=') + '" data-face="' + esc(face(c)) + '"></span>' +
         '<span class="jy-ts-name">' + esc(c.n) + '<em>' + (up ? '正位' : '逆位') + '</em></span></button>';

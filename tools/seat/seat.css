@@ -570,6 +570,8 @@ $gate::before,$gate::after{display:none}
 .mh-hall button[aria-pressed=true]:not(.mh-sound,[data-foley-toggle]),.mh-hall [role=tab][aria-selected=true]{border-color:#f3d9a099;background:linear-gradient(180deg,#b23322,#8e2214);color:#ffe9c4;box-shadow:inset 0 1px 0 #ffb99a55,0 2px 8px #0008}
 
 /* 命盤：題目問的是家人時，問清楚這次排的是誰的生辰 */
+.jy-seat .fd-urgent .fd-lead{padding:14px 16px;border:1px solid #a8432f;border-left-width:5px;border-radius:4px;background:#fbeee4;color:#5a1c10;font:600 18.5px/1.75 var(--song)}
+.jy-urgent{margin:14px 0 6px;padding:14px 16px;border:1px solid #a8432f;border-left-width:5px;border-radius:4px;background:#fbeee4;color:#5a1c10;font:600 16.5px/1.75 var(--song);text-align:left}.jy-urgent[hidden]{display:none!important}
 .jy-owner{margin:12px 0 4px;text-align:left}.jy-owner[hidden]{display:none!important}
 .jy-owner p{margin:0 0 8px;font:600 16px/1.5 var(--song)}
 .jy-owner-row{display:flex;gap:10px}

@@ -14,20 +14,20 @@
 
   // ── 每個牌陣的圖示 / 點綴色(rgb) / 中文名 / 適合的問題 ──
   var META = {
-    three_card:   { icon: 'fa-grip-lines',   accent: '201,168,76',  cn: '三牌陣',        suited: '單一明確問題、要快速答案 ・ 例：「他會回我嗎」「這件事成不成」' },
-    five_card:    { icon: 'fa-border-all',   accent: '223,195,115', cn: '五牌陣',        suited: '一般問題、原因與下一步；門檻題會改用促成／阻礙的牌位 ・ 例：「生意卡住該怎麼辦」' },
+    three_card:   { icon: 'fa-grip-lines',   accent: '201,168,76',  cn: '三牌陣',        suited: '一件事，想快點有個答案 ・ 例：「他會回我嗎」「這件事成不成」' },
+    five_card:    { icon: 'fa-border-all',   accent: '223,195,115', cn: '五牌陣',        suited: '一般的問題，想知道為什麼和下一步 ・ 例：「生意卡住該怎麼辦」' },
     relationship: { icon: 'fa-heart',        accent: '251,113,133', cn: '關係牌陣',      suited: '我與某個特定對象 ・ 例：「我跟他會走下去嗎」「主管怎麼看我」' },
-    either_or:    { icon: 'fa-code-branch',  accent: '96,165,250',  cn: '二選一',        suited: '兩條路選一條 ・ 例：「留下還是離職」「A 還是 B」（各看發展再比）' },
+    either_or:    { icon: 'fa-code-branch',  accent: '96,165,250',  cn: '二選一',        suited: '兩條路選一條，各抽各的牌再比 ・ 例：「留下還是離職」' },
     cross:        { icon: 'fa-plus',         accent: '251,191,36',  cn: '十字牌陣',      suited: '卡關、糾結、想找原因 ・ 例：「為什麼一直談不成」「到底卡在哪」' },
-    timeline:     { icon: 'fa-clock',        accent: '96,165,250',  cn: '相對時間線',    suited: '看階段先後與轉折；沒有外部日曆錨時不換算月份或日期' },
-    celtic_cross: { icon: 'fa-cross',        accent: '139,92,246',  cn: '凱爾特十字',    suited: '重要的事想看完整全局（10張深入）・ 例：「這段感情的整體狀況與走向」' },
-    horseshoe:    { icon: 'fa-archway',      accent: '96,165,250',  cn: '七張馬蹄形',    suited: '中等複雜事件、同時看盲點與環境 ・ 例：「這件事我忽略了什麼，接下來該怎麼做」' },
-    tree_of_life: { icon: 'fa-sitemap',      accent: '52,211,153',  cn: '生命之樹',      suited: '內在課題、重複模式、靈性方向 ・ 例：「為什麼我總是遇到同一種人」' },
-    zodiac:       { icon: 'fa-compass',      accent: '223,195,115', cn: '黃道十二宮',    suited: '一整年逐領域掃描 ・ 例：「我今年的整體運勢」（12宮＋年度主軸）' },
-    minor_arcana: { icon: 'fa-list-ul',      accent: '212,168,87',  cn: '小阿卡那',      suited: '日常具體小事（只用56張小牌）・ 例：「錢包找得回來嗎」「包裹會準時到嗎」' },
-    fifteen_card: { icon: 'fa-shapes',       accent: '139,92,246',  cn: '金色黎明十五張', suited: '多面向結構與三元組互動 ・ 牌義、宮廷牌與元素尊貴統一依 Book T' },
-    mathers_21:   { icon: 'fa-table-cells',  accent: '201,168,76',  cn: 'Mathers 二十一張', suited: '隔七取牌、三排敘事與首尾配對 ・ 沿用歷史程序，牌義依選定方式' },
-    mathers_horseshoe: { icon: 'fa-archway', accent: '212,168,87', cn: 'Mathers 五十四張', suited: '三輪分堆、長篇連續敘事與配對 ・ 沿用歷史程序，牌義依選定方式' }
+    timeline:     { icon: 'fa-clock',        accent: '96,165,250',  cn: '時間線',        suited: '想知道事情的先後和轉折；看得到順序，不會給日期' },
+    celtic_cross: { icon: 'fa-cross',        accent: '139,92,246',  cn: '凱爾特十字',    suited: '重要的事，想一次看完整 ・ 例：「這段感情的整體狀況與走向」' },
+    horseshoe:    { icon: 'fa-archway',      accent: '96,165,250',  cn: '七張馬蹄形',    suited: '牽涉比較多，想連沒注意到的地方一起看 ・ 例：「這件事我忽略了什麼，接下來該怎麼做」' },
+    tree_of_life: { icon: 'fa-sitemap',      accent: '52,211,153',  cn: '生命之樹',      suited: '自己身上一直重複的事，想往心裡看 ・ 例：「為什麼我總是遇到同一種人」' },
+    zodiac:       { icon: 'fa-compass',      accent: '223,195,115', cn: '黃道十二宮',    suited: '一整年，生活各方面一次看 ・ 例：「我今年的整體運勢」' },
+    minor_arcana: { icon: 'fa-list-ul',      accent: '212,168,87',  cn: '小牌牌陣',      suited: '日常的小事，只用五十六張小牌 ・ 例：「錢包找得回來嗎」「包裹會準時到嗎」' },
+    fifteen_card: { icon: 'fa-shapes',       accent: '139,92,246',  cn: '金色黎明十五張', suited: '進階：同一件事從五個角度看，照金色黎明的讀法' },
+    mathers_21:   { icon: 'fa-table-cells',  accent: '201,168,76',  cn: 'Mathers 二十一張', suited: '進階：十九世紀的老牌陣，三排牌像讀故事一樣讀' },
+    mathers_horseshoe: { icon: 'fa-archway', accent: '212,168,87', cn: 'Mathers 五十四張', suited: '進階：十九世紀的老牌陣，牌多，適合想慢慢看的時候' }
   };
   var GROUPS = [
     { label: '常用', ids: ['three_card', 'five_card', 'relationship', 'either_or', 'cross', 'timeline', 'horseshoe', 'celtic_cross'] },
@@ -36,7 +36,7 @@
 
   if(window.JYTarotFoundation){
     var added=[];Object.keys(window.JYTarotFoundation.METHODS).forEach(function(id){var m=window.JYTarotFoundation.METHODS[id];if(m.picker){META[id]=m.picker;added.push(id);}});
-    GROUPS.push({label:'主題與分題',ids:added});
+    GROUPS.push({label:'特定主題・一次問好幾件',ids:added});
   }
   var previewInput=null;
   function questionInput(){
@@ -106,7 +106,7 @@
     return '<button type="button" class="jym-item" data-id="auto" onclick="selectSpread(\'auto\')">'
       + '<span class="jym-orb" style="background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.05));border-color:rgba(201,168,76,.4);color:var(--c-gold)"><i class="fas fa-wand-magic-sparkles"></i></span>'
       + '<span class="jym-body"><span class="jym-name">自動判斷 <span class="jym-count" style="color:var(--c-success,#34d399);background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.25)">推薦</span></span>'
-      + '<span class="jym-desc">依你輸入的問題，智慧選出最適合的牌陣</span></span>'
+      + '<span class="jym-desc">照你寫的問題，替你挑最合適的牌陣</span></span>'
       + '<i class="fas fa-check jym-check"></i></button>';
   }
 
@@ -167,7 +167,7 @@
         if (iconEl) iconEl.className = 'fas ' + autoMeta.icon;
       } else {
         nameEl.textContent = '自動判斷';
-        if (subEl) subEl.textContent = '依你的問題智慧選擇最適合的牌陣';
+        if (subEl) subEl.textContent = '照你寫的問題，替你挑最合適的牌陣';
         if (iconEl) iconEl.className = 'fas fa-wand-magic-sparkles';
       }
     } else {
