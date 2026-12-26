@@ -8,7 +8,7 @@
   if(window._jyWheelStageLoaded)return;window._jyWheelStageLoaded=true;
   var VER=(function(){try{var s=document.currentScript&&document.currentScript.src||'';var m=s.match(/[?&]v=([^&]+)/);return m?m[1]:'1';}catch(_){return '1';}})();
   function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
-  function snd(key,vol,delay){try{if(window.JYFoley&&window.JYFoley.play)window.JYFoley.play(key,{scope:'wheel3d',volume:vol==null?.7:vol,delay:delay||0,throttle:60});}catch(_){}}
+  function snd(key,vol,delay,more){try{if(window.JYFoley&&window.JYFoley.play){var o={scope:'wheel3d',volume:vol==null?.7:vol,delay:delay||0,throttle:60};for(var k in more||{})o[k]=more[k];window.JYFoley.play(key,o);}}catch(_){}}
   function webgl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(_){return false;}}
   var loading=false,failed=false,origPlay=null,active=null;
   var SCENES_V='b103991578c3';
@@ -37,16 +37,16 @@
     $('.pil3d-back').addEventListener('click',function(){close(false);});
     var cfg=kind==='ziwei'?{kind:'ziwei',palaces:opts.palaces||[]}:kind==='liuren'?{kind:'liuren',chart:opts.chart||{}}:{kind:'meihua',up:opts.nums&&opts.nums.up,lo:opts.nums&&opts.nums.lo,dong:opts.nums&&opts.nums.dong};
     var LC=opts.chart||{},LMG=(LC.monthGeneral&&LC.monthGeneral.branch)||'',LMN=(LC.monthGeneral&&LC.monthGeneral.name)||'',LHR=LC.hourBranch||'';
-    if(kind==='liuren'){cfg.onLock=function(){buzz([30,50,90]);snd('wood',.85);snd('bamboo',.5,.2);say('月將加時，天盤定住了。','「'+LMG+'」落在「'+LHR+'」上。點一下，立四課。');btn.style.display='';btn.textContent='替我排完';};cfg.onTurn=function(d){if(d<.2)buzz(8);};cfg.onLand=function(){snd('wood',.55);};}
-    cfg.onStep=function(i,n,texts){buzz([25,40,50]);snd(kind==='ziwei'?'stems':'wood',.7);var t=(texts||[]).filter(Boolean);say(t[0]||'',t.slice(1).join('　')||(i<n?'再點一下，繼續。':''));if(i>=n)btn.style.display='none';};
-    cfg.onDone=function(){S.done=true;buzz([40,60,40,60,110]);snd('bamboo',.6);say(X.done[0],X.done[1]);btn.style.display='';btn.textContent=X.go;btn.onclick=function(){close(true);};};
+    if(kind==='liuren'){cfg.onLock=function(){buzz([30,50,90]);if(window.JYFoley)window.JYFoley.stop('wheel3d');snd('seal',.95);snd('bamboo',.5,.16);say('月將加時，天盤定住了。','「'+LMG+'」落在「'+LHR+'」上。點一下，立四課。');btn.style.display='';btn.textContent='替我排完';};cfg.onTurn=function(d){if(d<.2)buzz(8);/* 天盤在地盤上轉動的木軸聲 */snd('wheel',.6,0,{throttle:1250,duration:1.4,offset:Math.random()*2});};cfg.onLand=function(){snd('seal',.7);};}
+    cfg.onStep=function(i,n,texts){buzz([25,40,50]);snd(kind==='ziwei'?'bamboo':'wood',.7);if(kind==='ziwei')snd('bowl',.16,.05,{duration:1.6});var t=(texts||[]).filter(Boolean);say(t[0]||'',t.slice(1).join('　')||(i<n?'再點一下，繼續。':''));if(i>=n)btn.style.display='none';};
+    cfg.onDone=function(){S.done=true;buzz([40,60,40,60,110]);snd('bowl',.34);say(X.done[0],X.done[1]);btn.style.display='';btn.textContent=X.go;btn.onclick=function(){close(true);};};
     try{S.scene=(rite(kind)?window.JYRite.wheel:window.JYWheelSceneModule.create)($('.pil3d-host'),cfg);
       S.scene.onLost(function(){if(rite(kind))rite.bad=true;else failed=true;S.closed=true;S.timers.forEach(clearTimeout);try{S.scene.dispose();}catch(_){}if(layer.parentNode)layer.parentNode.removeChild(layer);if(active===S)active=null;if(kind==='liuren'){settle({finished:false});return;}var r=origPlay.call(window.JYRitual,kind,opts);if(r&&r.finished&&typeof r.finished.then==='function')r.finished.then(function(v){settle({finished:!!v});},function(){settle({finished:false});});else settle({finished:true});});}
     catch(e){S.closed=true;if(layer.parentNode)layer.parentNode.removeChild(layer);return false;}
     active=S;requestAnimationFrame(function(){layer.classList.add('on');});
     window.addEventListener('deviceorientation',function(e){if(S.closed||!S.scene||e.gamma==null)return;S.scene.tilt(e.gamma/30,((e.beta||45)-45)/34);});
     if(kind==='liuren')say('月將'+(LMN?LMN+'（'+LMG+'）':LMG)+'，占時'+LHR+'。','左右拖動，把天盤上發亮的「'+LMG+'」轉到地盤發亮的「'+LHR+'」上。');else say(X.intro[0],X.intro[1]);
-    btn.textContent=X.auto;btn.onclick=function(){btn.style.display='none';if(kind==='liuren'&&!S.scene.locked){S.scene.auto();return;}(function next(){if(S.closed||S.done)return;var i=S.scene.next();if(i>=0&&i<S.scene.total())later(next,kind==='ziwei'?1500:2100);})();};
+    btn.textContent=X.auto;btn.onclick=function(){btn.style.display='none';if(kind==='liuren'&&!S.scene.locked){snd('wheel',.6,0,{duration:2.4});S.scene.auto();return;}(function next(){if(S.closed||S.done)return;var i=S.scene.next();if(i>=0&&i<S.scene.total())later(next,kind==='ziwei'?1500:2100);})();};
     return true;
   }
   function patch(){

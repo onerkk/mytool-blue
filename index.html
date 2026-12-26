@@ -389,7 +389,7 @@
 <link rel="stylesheet" href="CSS/oracle-result.css?v=20261024h71bc774ccd">
 <link rel="stylesheet" href="CSS/celestial-craft.css?v=20261024hfd1298c33c">
 <link rel="stylesheet" href="CSS/relationship.css?v=20261024hc38c989d0b">
-<link rel="stylesheet" href="CSS/recorded-audio.css?v=20261024hcc3c36badf">
+<link rel="stylesheet" href="CSS/recorded-audio.css?v=20261226hc455068bbd">
 <link rel="stylesheet" href="CSS/astro-bridge.css?v=20261024h3197e8e7f2">
 <link rel="stylesheet" href="CSS/gua-room.css?v=20261223h55a85406cd">
 <link rel="stylesheet" href="CSS/ui-upgrade-20260924.css?v=20261024hb5139b7bdf">
@@ -414,9 +414,9 @@
 <script src="JS/moon-gallery.js?v=20261212h7906ead520" defer></script>
 <link rel="stylesheet" href="CSS/ask.css?v=20261212hb51a5eebae">
 <script src="JS/ask.js?v=20261212h59cd6ca07d" defer></script>
-<link rel="stylesheet" href="CSS/hall.css?v=20261222hdc3959962a">
-<script src="JS/hall.js?v=20261222hafa14ff5c7" defer></script>
-<script src="JS/rite-view.js?v=20261223h581ced8897" defer></script>
+<link rel="stylesheet" href="CSS/hall.css?v=20261226h1d92d5cda2">
+<script src="JS/hall.js?v=20261226h9903ab7f23" defer></script>
+<script src="JS/rite-view.js?v=20261226hf2a2976a8d" defer></script>
 </head>
 <body class="jy-atelier">
 <noscript>
@@ -712,7 +712,7 @@
     <p class="text-dim text-xs" style="text-align:center" id="t-remain-text">已選 <strong id="t-remain-picked" class="text-gold">0</strong> / 10 張</p>
 
     <div class="text-center jy-autodraw-top" style="margin:8px 0 10px">
-      <button type="button" class="jy-foley-button" data-foley-toggle data-foley-preview="card" data-foley-scope="tarot-cards" aria-pressed="true">♫ 音效開</button>
+      <button type="button" class="jy-foley-button" data-foley-toggle data-foley-preview="card" data-foley-scope="tarot-cards" aria-pressed="true">♫ 聲音開</button>
       <button class="btn btn-outline btn-sm" onclick="autoDraw()" style="opacity:.6"><i class="fas fa-bolt"></i> 快速抽牌</button>
     </div>
 
@@ -1446,7 +1446,8 @@
 <!-- ★ v75 修正：tarot.js 必須在 tarot_upgrade.js 之前載入，
      否則 tarot_upgrade/ui.js 的 initTarotDeck override chain 會被 tarot.js 晚載入後覆蓋，
      導致 detectSpreadType 永遠失效、所有牌陣都跑 10 張凱爾特十字 -->
-<script src="JS/recorded-audio.js?v=20261024h5618ccb860" defer></script>
+<script src="JS/recorded-audio.js?v=20261226ha60c861566" defer></script>
+<script src="JS/ambience.js?v=20261226h622f51ea05" defer></script>
 <!-- 題意模型：看得懂「真正在問的那一句」屬於哪類事、想知道什麼。要在下面各解讀模組之前載入。 -->
 <script src="JS/question-model.js?v=20261226h3b293cb293" defer></script>
 <script src="JS/reading-workflow.js?v=20261226hc1bd7ba22a" defer></script>
@@ -1512,7 +1513,7 @@
 <script src="JS/ai-analysis.js?v=20261226h12ead972c7" defer></script>
 <!-- ★ v70.5：七維度氣色面相/手相功能下架，移除 photo-upload.js 載入（塔羅/開鑰不需照片） -->
 <!-- 舊版付費 API 擴充模組不屬於本機排盤與提示詞流程。 -->
-<script src="JS/oracle.js?v=20261226hbb90ea560e" defer></script>
+<script src="JS/oracle.js?v=20261226h2ef5df652a" defer></script>
 <script src="JS/lenormand.js?v=20261226hefbc9136a0" defer></script>
 <!-- display3：手機靜態背景；出生選單先備妥內容再開啟，避免初始化錯誤與重複繪圖。 -->
 <script src="JS/ink-flow.js?v=20261024h2fea3fbc5f" defer></script>
@@ -1525,9 +1526,9 @@
 <script src="JS/ziwei-standalone.js?v=20261226ha8f064639d" defer></script>
 <script src="JS/bazi-standalone.js?v=20261121h3a483f0e00" defer></script>
 <script src="JS/vedic-picker.js?v=20261024h95b894763a" defer></script>
-<script src="JS/vedic-ritual.js?v=20261223h2a3789a9d0" defer></script>
+<script src="JS/vedic-ritual.js?v=20261226h050d62a1f1" defer></script>
 <script src="JS/vedic-standalone.js?v=20261223hc4a0c61097" defer></script>
-<script src="JS/western-ritual.js?v=20261223hdfb900224c" defer></script>
+<script src="JS/western-ritual.js?v=20261226h77e5987960" defer></script>
 <script src="JS/western-standalone.js?v=20261223h64941b5278" defer></script>
 <!-- v87_0(2026/6/26)：八字完整功能套件——單盤六主題、八種角色情境合盤、雙向十神與跨盤作用、五行互補、雙方歲運同步、本地五軸32型人格、歷史/匯出。第三方未公開私有演算法不冒充搬運，採本地可檢查規則重建。 -->
 <!-- v87_1(2026/6/26)：恢復原版八字 UI 為預設入口；保留原自訂日期、時間、出生地點選擇器。完整合盤／人格／工具改由原版頁面的次要按鈕開啟，不再以原生 date/time 輸入覆蓋主入口。 -->
@@ -1547,10 +1548,10 @@
 <script src="JS/tool-guide.js?v=20261024h808550ed25" defer></script>
 <script src="JS/guide.js?v=20261110h4327af8575" defer></script>
 <script src="JS/first-guide.js?v=20261212haab83c4975" defer></script>
-<script src="JS/oracle-ambience.js?v=20261223h24e94bcec1" defer></script>
+<script src="JS/oracle-ambience.js?v=20261226ha80c5e114e" defer></script>
 <script src="JS/tarot-stage.js?v=20261223h1c0197f011" defer></script>
-<script src="JS/pillar-stage.js?v=20261223hf9ceee32e4" defer></script>
-<script src="JS/wheel-stage.js?v=20261223hbdafbc1793" defer></script>
+<script src="JS/pillar-stage.js?v=20261226hb1c8f49c61" defer></script>
+<script src="JS/wheel-stage.js?v=20261226h8e4a250e45" defer></script>
 <script src="JS/consultation-view.js?v=20261222h3eb70feed8" defer></script>
 <script src="JS/known-facts.js?v=20261122h088f092b30" defer></script>
 <script src="JS/render_upgrade.js?v=20261024h26d8be775b" defer></script>
@@ -1740,7 +1741,7 @@
     <div class="jy-footer-colophon">
       <p>© 2025–2026 靜月之光</p>
       <p>命理分析僅供參考，不構成醫療、法律或財務建議。</p>
-      <p id="jy-build" data-build="jy-main-c11ea3d562" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build c11ea3d562</p>
+      <p id="jy-build" data-build="jy-main-500f7761b7" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build 500f7761b7</p>
     </div>
   </div>
 </footer>

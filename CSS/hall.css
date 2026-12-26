@@ -20,7 +20,7 @@ html.mh-lock,html.mh-lock body{overflow:hidden!important}
 #hook-screen .mh-hero .mh-enter:active{transform:translateY(2px) scale(.985)}
 .mh-ring{width:22px;height:22px;border-radius:50%;border:3px solid #5a3413;box-shadow:inset 0 1px 2px #0007,0 1px #fff6;position:relative;flex:none;transform-origin:50% -4px}
 .mh-ring::before{content:"";position:absolute;left:50%;top:-8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#5a3413}
-.mh-knock .mh-ring{animation:mh-knock .3s ease-in-out 2}
+.mh-knock .mh-ring{animation:mh-knock .52s ease-in-out 2}
 @keyframes mh-knock{35%{transform:rotate(-26deg)}70%{transform:rotate(9deg)}}
 #hook-screen .mh-hero .at-primary{grid-column:1/-1;order:1;width:100%;min-height:50px;max-width:none;margin:0!important;border-radius:16px!important;background:linear-gradient(#1b2743e6,#0e1628ee)!important;color:#fdeccb!important;border:1px solid #e2c48a80!important;box-shadow:inset 0 1px #ffffff2b,0 10px 26px #0008!important;font-size:16px;font-weight:500}
 #hook-screen .mh-hero .at-primary::before,#hook-screen .mh-hero .at-primary::after{display:none!important}

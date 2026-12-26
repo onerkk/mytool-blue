@@ -1,116 +1,592 @@
 {
-  "verified": "2026-09-22",
-  "synthesized": false,
-  "playbackRate": 1,
-  "recordings": [
+ "verified": "2026-12-26",
+ "synthesized": false,
+ "playbackRate": 1,
+ "recordings": [
+  {
+   "file": "assets/audio/stems-recorded.mp3",
+   "start": 1.9,
+   "duration": 1.22,
+   "gain": 0.630601172064906,
+   "sha256": "27159d87bc95f8317f169d1a76b57eda7b211ca6b4326dc1653c9e07b78e111a",
+   "bytes": 25645,
+   "author": "breadparticles",
+   "source": "https://freesound.org/people/breadparticles/sounds/575329/",
+   "preview": "https://cdn.freesound.org/previews/575/575329_9246516-hq.mp3",
+   "license": "CC0-1.0",
+   "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
+  },
+  {
+   "file": "assets/audio/bamboo-recorded.mp3",
+   "start": 7.0,
+   "duration": 0.36,
+   "gain": 0.5045496315426509,
+   "sha256": "32b63a05a8a0f9393aad77a16f314c45da4bf801d6c34b21a185fe22421b3258",
+   "bytes": 8404,
+   "author": "breadparticles",
+   "source": "https://freesound.org/people/breadparticles/sounds/575329/",
+   "preview": "https://cdn.freesound.org/previews/575/575329_9246516-hq.mp3",
+   "license": "CC0-1.0",
+   "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
+  },
+  {
+   "file": "assets/audio/shuffle-recorded.mp3",
+   "start": 2.28,
+   "duration": 0.6,
+   "gain": 0.6433952339178828,
+   "sha256": "88f565c30ade6049120fe2646b4ae94a2c70db553ead699e81eb5248ce32b038",
+   "bytes": 13106,
+   "author": "Nox_Sound",
+   "source": "https://freesound.org/people/Nox_Sound/sounds/562179/",
+   "preview": "https://cdn.freesound.org/previews/562/562179_9250976-hq.mp3",
+   "license": "CC0-1.0",
+   "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
+  },
+  {
+   "file": "assets/audio/card-recorded.mp3",
+   "start": 8.36,
+   "duration": 0.73,
+   "gain": 1.2543843417952296,
+   "sha256": "e5bb4edf7b9110209d3adaf0d7f41768c45c85c336538d95ec4b802d9fb89548",
+   "bytes": 15718,
+   "author": "Cultureshock007",
+   "source": "https://freesound.org/people/Cultureshock007/sounds/719539/",
+   "preview": "https://cdn.freesound.org/previews/719/719539_7382637-hq.mp3",
+   "license": "CC0-1.0",
+   "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
+  },
+  {
+   "file": "assets/audio/wood-recorded.mp3",
+   "start": 0.68,
+   "duration": 1.23,
+   "gain": 0.7969948248418793,
+   "sha256": "538fb01d8ebbcd20de9ddd7c88b42c154a79594ac22fc12f2055825796b61fd9",
+   "bytes": 26167,
+   "author": "RossBell",
+   "source": "https://freesound.org/people/RossBell/sounds/389431/",
+   "preview": "https://cdn.freesound.org/previews/389/389431_5103176-hq.mp3",
+   "license": "CC0-1.0",
+   "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
+  },
+  {
+   "file": "assets/audio/paper-recorded.mp3",
+   "start": 0,
+   "duration": 0.85,
+   "gain": 0.9768966220081486,
+   "sha256": "3f028206f8386958552e2f1744904024cf50157d672e5d6b6588736023285e86",
+   "bytes": 18330,
+   "author": "LilMati",
+   "source": "https://freesound.org/people/LilMati/sounds/397551/",
+   "preview": "https://cdn.freesound.org/previews/397/397551_6142149-hq.mp3",
+   "license": "CC0-1.0",
+   "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
+  },
+  {
+   "file": "assets/audio/bowl-recorded.mp3",
+   "start": 0,
+   "duration": 5.5,
+   "gain": 0.7543841076559271,
+   "sha256": "c8ea70c1fa0c5873d9cf4e9cc63465966e712a0371f487a2f2425af6ba66fe01",
+   "bytes": 111326,
+   "author": "dersinnsspace",
+   "source": "https://freesound.org/people/dersinnsspace/sounds/421829/",
+   "preview": "https://cdn.freesound.org/previews/421/421829_8224400-hq.mp3",
+   "license": "CC0-1.0",
+   "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
+  },
+  {
+   "file": "assets/audio/coins-recorded.mp3",
+   "author": "Jesús Lastra (jalastram)",
+   "source": "https://freesound.org/people/jalastram/sounds/223343/",
+   "license": "CC0-1.0",
+   "processing": "Original HQ preview encoding, unchanged; playback starts at 90 ms",
+   "bytes": 18318,
+   "sha256": "0b46840d5362fac5a594ed9082248103e0af57c64fe00ee6eb2f8b0010700cb2"
+  },
+  {
+   "file": "assets/audio/coins-recorded.ogg",
+   "author": "Jesús Lastra (jalastram)",
+   "source": "https://freesound.org/people/jalastram/sounds/223343/",
+   "license": "CC0-1.0",
+   "processing": "Original HQ preview encoding, unchanged; playback starts at 90 ms",
+   "bytes": 22674,
+   "sha256": "b50d2fb176db0d0bde36a5f502b7841ce2b88095715b3e0b46f7c9dcb0dc798f"
+  },
+  {
+   "file": "assets/audio/amb-courtyard.mp3",
+   "bytes": 389232,
+   "sha256": "d5a03f3a7b1812954aaa93b19d1847bfdaa8bd2ab94b0461118e104bd581284c",
+   "seconds": 32.4,
+   "sources": [
     {
-      "file": "assets/audio/stems-recorded.mp3",
-      "start": 1.9,
-      "duration": 1.22,
-      "gain": 0.630601172064906,
-      "sha256": "27159d87bc95f8317f169d1a76b57eda7b211ca6b4326dc1653c9e07b78e111a",
-      "bytes": 25645,
-      "author": "breadparticles",
-      "source": "https://freesound.org/people/breadparticles/sounds/575329/",
-      "preview": "https://cdn.freesound.org/previews/575/575329_9246516-hq.mp3",
-      "license": "CC0-1.0",
-      "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
-    },
-    {
-      "file": "assets/audio/bamboo-recorded.mp3",
-      "start": 7.0,
-      "duration": 0.36,
-      "gain": 0.5045496315426509,
-      "sha256": "32b63a05a8a0f9393aad77a16f314c45da4bf801d6c34b21a185fe22421b3258",
-      "bytes": 8404,
-      "author": "breadparticles",
-      "source": "https://freesound.org/people/breadparticles/sounds/575329/",
-      "preview": "https://cdn.freesound.org/previews/575/575329_9246516-hq.mp3",
-      "license": "CC0-1.0",
-      "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
-    },
-    {
-      "file": "assets/audio/shuffle-recorded.mp3",
-      "start": 2.28,
-      "duration": 0.6,
-      "gain": 0.6433952339178828,
-      "sha256": "88f565c30ade6049120fe2646b4ae94a2c70db553ead699e81eb5248ce32b038",
-      "bytes": 13106,
-      "author": "Nox_Sound",
-      "source": "https://freesound.org/people/Nox_Sound/sounds/562179/",
-      "preview": "https://cdn.freesound.org/previews/562/562179_9250976-hq.mp3",
-      "license": "CC0-1.0",
-      "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
-    },
-    {
-      "file": "assets/audio/card-recorded.mp3",
-      "start": 8.36,
-      "duration": 0.73,
-      "gain": 1.2543843417952296,
-      "sha256": "e5bb4edf7b9110209d3adaf0d7f41768c45c85c336538d95ec4b802d9fb89548",
-      "bytes": 15718,
-      "author": "Cultureshock007",
-      "source": "https://freesound.org/people/Cultureshock007/sounds/719539/",
-      "preview": "https://cdn.freesound.org/previews/719/719539_7382637-hq.mp3",
-      "license": "CC0-1.0",
-      "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
-    },
-    {
-      "file": "assets/audio/wood-recorded.mp3",
-      "start": 0.68,
-      "duration": 1.23,
-      "gain": 0.7969948248418793,
-      "sha256": "538fb01d8ebbcd20de9ddd7c88b42c154a79594ac22fc12f2055825796b61fd9",
-      "bytes": 26167,
-      "author": "RossBell",
-      "source": "https://freesound.org/people/RossBell/sounds/389431/",
-      "preview": "https://cdn.freesound.org/previews/389/389431_5103176-hq.mp3",
-      "license": "CC0-1.0",
-      "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
-    },
-    {
-      "file": "assets/audio/paper-recorded.mp3",
-      "start": 0,
-      "duration": 0.85,
-      "gain": 0.9768966220081486,
-      "sha256": "3f028206f8386958552e2f1744904024cf50157d672e5d6b6588736023285e86",
-      "bytes": 18330,
-      "author": "LilMati",
-      "source": "https://freesound.org/people/LilMati/sounds/397551/",
-      "preview": "https://cdn.freesound.org/previews/397/397551_6142149-hq.mp3",
-      "license": "CC0-1.0",
-      "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
-    },
-    {
-      "file": "assets/audio/bowl-recorded.mp3",
-      "start": 0,
-      "duration": 5.5,
-      "gain": 0.7543841076559271,
-      "sha256": "c8ea70c1fa0c5873d9cf4e9cc63465966e712a0371f487a2f2425af6ba66fe01",
-      "bytes": 111326,
-      "author": "dersinnsspace",
-      "source": "https://freesound.org/people/dersinnsspace/sounds/421829/",
-      "preview": "https://cdn.freesound.org/previews/421/421829_8224400-hq.mp3",
-      "license": "CC0-1.0",
-      "processing": "crop, gain, 6 ms fade-in, 30 ms fade-out (bowl: 700 ms), mono 44100 Hz MP3 160 kb/s; no pitch shift"
-    },
-    {
-      "file": "assets/audio/coins-recorded.mp3",
-      "author": "Jesús Lastra (jalastram)",
-      "source": "https://freesound.org/people/jalastram/sounds/223343/",
-      "license": "CC0-1.0",
-      "processing": "Original HQ preview encoding, unchanged; playback starts at 90 ms",
-      "bytes": 18318,
-      "sha256": "0b46840d5362fac5a594ed9082248103e0af57c64fe00ee6eb2f8b0010700cb2"
-    },
-    {
-      "file": "assets/audio/coins-recorded.ogg",
-      "author": "Jesús Lastra (jalastram)",
-      "source": "https://freesound.org/people/jalastram/sounds/223343/",
-      "license": "CC0-1.0",
-      "processing": "Original HQ preview encoding, unchanged; playback starts at 90 ms",
-      "bytes": 22674,
-      "sha256": "b50d2fb176db0d0bde36a5f502b7841ce2b88095715b3e0b46f7c9dcb0dc798f"
+     "title": "Crickets At Night - Raw sound",
+     "author": "Defelozedd94",
+     "source": "https://freesound.org/people/Defelozedd94/sounds/522299/",
+     "preview": "https://cdn.freesound.org/previews/522/522299_9084007-hq.mp3",
+     "license": "CC0-1.0"
     }
-  ]
+   ],
+   "processing": "高通 180 Hz、循環接縫；MP3 編碼；不變調、不變速、不合成",
+   "loop": 32.0
+  },
+  {
+   "file": "assets/audio/amb-temple.mp3",
+   "bytes": 473472,
+   "sha256": "3dc93a84f2bf6c9b8596ac2fd42055c85faa7c4eb2cfc6c5feb5e278b64ca609",
+   "seconds": 39.4,
+   "sources": [
+    {
+     "title": "Taiwan Taipei temple.wav",
+     "author": "Martin.Sadoux",
+     "source": "https://freesound.org/people/Martin.Sadoux/sounds/415385/",
+     "preview": "https://cdn.freesound.org/previews/415/415385_8177280-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "高通 70 Hz、循環接縫；MP3 編碼；不變調、不變速、不合成",
+   "loop": 39.0
+  },
+  {
+   "file": "assets/audio/amb-bamboo.mp3",
+   "bytes": 389232,
+   "sha256": "f28bf7bced8478a57bea7cc21326660c91f65aaaf2a342162c4461a981bfe37c",
+   "seconds": 32.4,
+   "sources": [
+    {
+     "title": "Amb - Bamboos creaking and rustling with the wind",
+     "author": "nyoz",
+     "source": "https://freesound.org/people/nyoz/sounds/615748/",
+     "preview": "https://cdn.freesound.org/previews/615/615748_2355118-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "高通 90 Hz、循環接縫；MP3 編碼；不變調、不變速、不合成",
+   "loop": 32.0
+  },
+  {
+   "file": "assets/audio/amb-night.mp3",
+   "bytes": 389232,
+   "sha256": "50f91e214b19cb312aedcc3dcf6bae4d137f8f06d82df2b15e016c0e7f47315f",
+   "seconds": 32.4,
+   "sources": [
+    {
+     "title": "Night wind, trees ans crickets 2",
+     "author": "fran_marenco",
+     "source": "https://freesound.org/people/fran_marenco/sounds/853993/",
+     "preview": "https://cdn.freesound.org/previews/853/853993_3557494-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "高通 90 Hz、循環接縫；MP3 編碼；不變調、不變速、不合成",
+   "loop": 32.0
+  },
+  {
+   "file": "assets/audio/amb-garden.mp3",
+   "bytes": 377568,
+   "sha256": "1ee271fffd71b84490cbdeeb3f0956ea8001b98313124cf9576217334005e7e4",
+   "seconds": 31.4,
+   "sources": [
+    {
+     "title": "Fountain_1.wav",
+     "author": "skyko",
+     "source": "https://freesound.org/people/skyko/sounds/169250/",
+     "preview": "https://cdn.freesound.org/previews/169/169250_1391822-hq.mp3",
+     "license": "CC0-1.0"
+    },
+    {
+     "title": "Crickets At Night - Raw sound",
+     "author": "Defelozedd94",
+     "source": "https://freesound.org/people/Defelozedd94/sounds/522299/",
+     "preview": "https://cdn.freesound.org/previews/522/522299_9084007-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "兩段實錄疊合、循環接縫；MP3 編碼；不變調、不變速、不合成",
+   "loop": 31.0
+  },
+  {
+   "file": "assets/audio/amb-candle.mp3",
+   "bytes": 420768,
+   "sha256": "365bf4b6da50521024449afd5f8130b75e4a43e87f7893a3bbc0492ee0df3acf",
+   "seconds": 35.0,
+   "sources": [
+    {
+     "title": "Candle double wood wick flame stereo 02.wav",
+     "author": "roisin.gleeson",
+     "source": "https://freesound.org/people/roisin.gleeson/sounds/680475/",
+     "preview": "https://cdn.freesound.org/previews/680/680475_12896641-hq.mp3",
+     "license": "CC0-1.0"
+    },
+    {
+     "title": "Crickets At Night - Raw sound",
+     "author": "Defelozedd94",
+     "source": "https://freesound.org/people/Defelozedd94/sounds/522299/",
+     "preview": "https://cdn.freesound.org/previews/522/522299_9084007-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "兩段實錄疊合、循環接縫；MP3 編碼；不變調、不變速、不合成",
+   "loop": 34.6
+  },
+  {
+   "file": "assets/audio/amb-study.mp3",
+   "bytes": 374544,
+   "sha256": "bf355c90d3b204f43d4879a83b9ab34f5d3a8eb4471ec257322740379d730f0e",
+   "seconds": 31.171,
+   "sources": [
+    {
+     "title": "Old clock ticking",
+     "author": "giddster",
+     "source": "https://freesound.org/people/giddster/sounds/414469/",
+     "preview": "https://cdn.freesound.org/previews/414/414469_1738686-hq.mp3",
+     "license": "CC0-1.0"
+    },
+    {
+     "title": "Crickets At Night - Raw sound",
+     "author": "Defelozedd94",
+     "source": "https://freesound.org/people/Defelozedd94/sounds/522299/",
+     "preview": "https://cdn.freesound.org/previews/522/522299_9084007-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "滴答取整數對循環，和庭院夜蟲疊合；MP3 編碼；不變調、不變速、不合成",
+   "loop": 30.7714
+  },
+  {
+   "file": "assets/audio/amb-ghat.mp3",
+   "bytes": 365472,
+   "sha256": "e76d720bd3576818bfda35812dda08635988b48ae81f5b398360c284a764ad20",
+   "seconds": 30.4,
+   "sources": [
+    {
+     "title": "Tambura_Eb_fat.aiff",
+     "author": "Kaczinski",
+     "source": "https://freesound.org/people/Kaczinski/sounds/506312/",
+     "preview": "https://cdn.freesound.org/previews/506/506312_408747-hq.mp3",
+     "license": "CC0-1.0"
+    },
+    {
+     "title": "Candle double wood wick flame stereo 02.wav",
+     "author": "roisin.gleeson",
+     "source": "https://freesound.org/people/roisin.gleeson/sounds/680475/",
+     "preview": "https://cdn.freesound.org/previews/680/680475_12896641-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "兩段實錄疊合、循環接縫；MP3 編碼；不變調、不變速、不合成",
+   "loop": 30.0
+  },
+  {
+   "file": "assets/audio/knock.mp3",
+   "bytes": 22256,
+   "sha256": "92945b67618351dd28765797bd6e25bcc9d25609f658fbbff73ad639cb35eb44",
+   "seconds": 1.82,
+   "sources": [
+    {
+     "title": "old door knocker",
+     "author": "thulitt",
+     "source": "https://freesound.org/people/thulitt/sounds/610987/",
+     "preview": "https://cdn.freesound.org/previews/610/610987_2698133-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/gate.mp3",
+   "bytes": 57365,
+   "sha256": "75c648aa16eaf2a0e281a95fb21ad06071eb6775a20663cf6ff10ba3bfe96f11",
+   "seconds": 4.75,
+   "sources": [
+    {
+     "title": "big wooden door open close.wav",
+     "author": "Denis Chapon",
+     "source": "https://freesound.org/people/Denis%20Chapon/sounds/191814/",
+     "preview": "https://cdn.freesound.org/previews/191/191814_1868374-hq.mp3",
+     "license": "CC0-1.0"
+    },
+    {
+     "title": "Gate door drawbridge wooden creaky opens closes hinge.wav",
+     "author": "WavJunction.com",
+     "source": "https://freesound.org/people/WavJunction.com/sounds/456763/",
+     "preview": "https://cdn.freesound.org/previews/456/456763_9514571-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "兩段實錄疊合（厚木門開啟＋木門樞紐）、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/steps.mp3",
+   "bytes": 47334,
+   "sha256": "636ef15a5993aba02ffffd91cd389699795312afbe2d67d49c03378302d42fcb",
+   "seconds": 3.9,
+   "sources": [
+    {
+     "title": "footsteps shoes walk hard floor stone patio nice.flac",
+     "author": "kyles",
+     "source": "https://freesound.org/people/kyles/sounds/637555/",
+     "preview": "https://cdn.freesound.org/previews/637/637555_612689-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/match.mp3",
+   "bytes": 17241,
+   "sha256": "9667fd7002506f5ec1a3e139ecc4867cb604f27ce745ea7bcc98641c5326f10b",
+   "seconds": 1.4,
+   "sources": [
+    {
+     "title": "Match strike 03",
+     "author": "scalywhale",
+     "source": "https://freesound.org/people/scalywhale/sounds/423811/",
+     "preview": "https://cdn.freesound.org/previews/423/423811_2549846-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/lid.mp3",
+   "bytes": 20689,
+   "sha256": "e7b2df04cca1f63c5b8adf02590819f099388978f9d93258a42cf1ca34be9b22",
+   "seconds": 1.68,
+   "sources": [
+    {
+     "title": "Opening & putting down lid back down onto a ornate metal container",
+     "author": "randbsoundbites",
+     "source": "https://freesound.org/people/randbsoundbites/sounds/844289/",
+     "preview": "https://cdn.freesound.org/previews/844/844289_16968183-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/bell.mp3",
+   "bytes": 67396,
+   "sha256": "276c09026af3c28efa87bbf0a9dd4fd49642f217a95b7f8bd4a0eee0e3c10c15",
+   "seconds": 5.57,
+   "sources": [
+    {
+     "title": "Bell at Daitokuji temple,kyoto.wav",
+     "author": "nahmandub",
+     "source": "https://freesound.org/people/nahmandub/sounds/131348/",
+     "preview": "https://cdn.freesound.org/previews/131/131348_1513948-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/ghanta.mp3",
+   "bytes": 57678,
+   "sha256": "fb83d022c90a6d757c4567442ce9fa580cc1ad9a0199c0a38a5c336e0852e2e6",
+   "seconds": 4.78,
+   "sources": [
+    {
+     "title": "Indian Temple Bell.WAV",
+     "author": "ganiket",
+     "source": "https://freesound.org/people/ganiket/sounds/466652/",
+     "preview": "https://cdn.freesound.org/previews/466/466652_9226170-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/mokugyo.mp3",
+   "bytes": 11912,
+   "sha256": "6324e468dc79f7076b95c16e21d01df467845323a3f69af8b588fe3ea5baea0e",
+   "seconds": 0.95,
+   "sources": [
+    {
+     "title": "Mokugyo.wav",
+     "author": "jonopodmore",
+     "source": "https://freesound.org/people/jonopodmore/sounds/607215/",
+     "preview": "https://cdn.freesound.org/previews/607/607215_541139-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/jiao-1.mp3",
+   "bytes": 16614,
+   "sha256": "ec23a17bc14f0589c37bed47e14465edf1707b9a4526494aec2f6420a8d4af30",
+   "seconds": 1.35,
+   "sources": [
+    {
+     "title": "Taiwan Taipei temple.wav",
+     "author": "Martin.Sadoux",
+     "source": "https://freesound.org/people/Martin.Sadoux/sounds/415385/",
+     "preview": "https://cdn.freesound.org/previews/415/415385_8177280-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、高通 420 Hz、以前段背景做頻譜減法、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/jiao-2.mp3",
+   "bytes": 14733,
+   "sha256": "8c3420ceee4ccd309d0855a39e91ff90c956bc1fc295258d9ea15c97e8435119",
+   "seconds": 1.18,
+   "sources": [
+    {
+     "title": "Taiwan Taipei temple.wav",
+     "author": "Martin.Sadoux",
+     "source": "https://freesound.org/people/Martin.Sadoux/sounds/415385/",
+     "preview": "https://cdn.freesound.org/previews/415/415385_8177280-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、高通 420 Hz、以前段背景做頻譜減法、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/jiao-3.mp3",
+   "bytes": 14420,
+   "sha256": "a692bf5590ab9d74430f20807443bf0fba4806a85ddcc10d8080a578a9f077c4",
+   "seconds": 1.16,
+   "sources": [
+    {
+     "title": "Taiwan Taipei temple.wav",
+     "author": "Martin.Sadoux",
+     "source": "https://freesound.org/people/Martin.Sadoux/sounds/415385/",
+     "preview": "https://cdn.freesound.org/previews/415/415385_8177280-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、高通 420 Hz、以前段背景做頻譜減法、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/shake.mp3",
+   "bytes": 57051,
+   "sha256": "f986ddc7fcb879a6ff30065b3730cd91dc721f7355865e79f8a216dc6ed9ff0d",
+   "seconds": 4.72,
+   "sources": [
+    {
+     "title": "Ama Temple Ceremony with Omikuji",
+     "author": "al.barbosa",
+     "source": "https://freesound.org/people/al.barbosa/sounds/149070/",
+     "preview": "https://cdn.freesound.org/previews/149/149070_1257975-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、高通 260 Hz、以搖完後的背景做頻譜減法；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/stick.mp3",
+   "bytes": 8150,
+   "sha256": "b65b25fbf8784b5d54ccb62847b3f2998bc391bb93124507fc5485b35ce7bf17",
+   "seconds": 0.64,
+   "sources": [
+    {
+     "title": "arrows clattering",
+     "author": "Fenodyrie",
+     "source": "https://freesound.org/people/Fenodyrie/sounds/841529/",
+     "preview": "https://cdn.freesound.org/previews/841/841529_6371307-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/brush.mp3",
+   "bytes": 29780,
+   "sha256": "60ffc435137cd232b8179962161f52fb040e648b74046bcfc49ddf6e297db644",
+   "seconds": 2.45,
+   "sources": [
+    {
+     "title": "Parchment - Draw & paint",
+     "author": "Vrymaa",
+     "source": "https://freesound.org/people/Vrymaa/sounds/753281/",
+     "preview": "https://cdn.freesound.org/previews/753/753281_13973196-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/scroll.mp3",
+   "bytes": 30407,
+   "sha256": "85986506697563a6fd5980430f8281341cfceb72c7158af39b2d7685e8e36834",
+   "seconds": 2.5,
+   "sources": [
+    {
+     "title": "Parchment - Unroll",
+     "author": "Vrymaa",
+     "source": "https://freesound.org/people/Vrymaa/sounds/753282/",
+     "preview": "https://cdn.freesound.org/previews/753/753282_13973196-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/wheel.mp3",
+   "bytes": 43572,
+   "sha256": "ba124e5605d8fba12304ed9c11bb5aa90fad9261bafa3865c142e29749d7c3e6",
+   "seconds": 3.6,
+   "sources": [
+    {
+     "title": "MECHRolr_Turning A Wooden Wheel 01_KVV_FREE",
+     "author": "KVV_Audio",
+     "source": "https://freesound.org/people/KVV_Audio/sounds/715478/",
+     "preview": "https://cdn.freesound.org/previews/715/715478_12846320-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡入淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/seal.mp3",
+   "bytes": 5642,
+   "sha256": "74e03028a9d3014ac26009104f3b3bf98f7996da42e7f85588e21f352d0dc04d",
+   "seconds": 0.43,
+   "sources": [
+    {
+     "title": "Sello.wav",
+     "author": "sbaneat",
+     "source": "https://freesound.org/people/sbaneat/sounds/393061/",
+     "preview": "https://cdn.freesound.org/previews/393/393061_6231982-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/tea.mp3",
+   "bytes": 57992,
+   "sha256": "b45660cdf2ee09ef6f0a8d788eb000bcecb497256a4da923e483171c4dc22c21",
+   "seconds": 4.8,
+   "sources": [
+    {
+     "title": "Pouring water on tea.wav",
+     "author": "itinerantmonk108",
+     "source": "https://freesound.org/people/itinerantmonk108/sounds/553466/",
+     "preview": "https://cdn.freesound.org/previews/553/553466_2397507-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、淡入淡出；MP3 編碼；不變調、不變速、不合成"
+  },
+  {
+   "file": "assets/audio/room.mp3",
+   "bytes": 14420,
+   "sha256": "dceca5ac0c4ba83a0e270b37e9999d9f70fbbaa0b1b8c0a506baa6fbd14d2a37",
+   "seconds": 1.15,
+   "sources": [
+    {
+     "title": "IR Hall Close",
+     "author": "ana.conser",
+     "source": "https://freesound.org/people/ana.conser/sounds/853195/",
+     "preview": "https://cdn.freesound.org/previews/853/853195_17886086-hq.mp3",
+     "license": "CC0-1.0"
+    }
+   ],
+   "processing": "剪裁、濾波、縮短尾音；MP3 編碼；不變調、不變速、不合成"
+  }
+ ],
+ "builder": "tools/audio/build.py"
 }

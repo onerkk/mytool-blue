@@ -1,0 +1,285 @@
+[
+ {
+  "file": "assets/audio/amb-courtyard.mp3",
+  "bytes": 389232,
+  "sha256": "d5a03f3a7b1812954aaa93b19d1847bfdaa8bd2ab94b0461118e104bd581284c",
+  "seconds": 32.4,
+  "loop": 32.0,
+  "from": [
+   522299
+  ],
+  "processing": "高通 180 Hz、循環接縫"
+ },
+ {
+  "file": "assets/audio/amb-temple.mp3",
+  "bytes": 473472,
+  "sha256": "3dc93a84f2bf6c9b8596ac2fd42055c85faa7c4eb2cfc6c5feb5e278b64ca609",
+  "seconds": 39.4,
+  "loop": 39.0,
+  "from": [
+   415385
+  ],
+  "processing": "高通 70 Hz、循環接縫"
+ },
+ {
+  "file": "assets/audio/amb-bamboo.mp3",
+  "bytes": 389232,
+  "sha256": "f28bf7bced8478a57bea7cc21326660c91f65aaaf2a342162c4461a981bfe37c",
+  "seconds": 32.4,
+  "loop": 32.0,
+  "from": [
+   615748
+  ],
+  "processing": "高通 90 Hz、循環接縫"
+ },
+ {
+  "file": "assets/audio/amb-night.mp3",
+  "bytes": 389232,
+  "sha256": "50f91e214b19cb312aedcc3dcf6bae4d137f8f06d82df2b15e016c0e7f47315f",
+  "seconds": 32.4,
+  "loop": 32.0,
+  "from": [
+   853993
+  ],
+  "processing": "高通 90 Hz、循環接縫"
+ },
+ {
+  "file": "assets/audio/amb-garden.mp3",
+  "bytes": 377568,
+  "sha256": "1ee271fffd71b84490cbdeeb3f0956ea8001b98313124cf9576217334005e7e4",
+  "seconds": 31.4,
+  "loop": 31.0,
+  "from": [
+   169250,
+   522299
+  ],
+  "processing": "兩段實錄疊合、循環接縫"
+ },
+ {
+  "file": "assets/audio/amb-candle.mp3",
+  "bytes": 420768,
+  "sha256": "365bf4b6da50521024449afd5f8130b75e4a43e87f7893a3bbc0492ee0df3acf",
+  "seconds": 35.0,
+  "loop": 34.6,
+  "from": [
+   680475,
+   522299
+  ],
+  "processing": "兩段實錄疊合、循環接縫"
+ },
+ {
+  "file": "assets/audio/amb-study.mp3",
+  "bytes": 374544,
+  "sha256": "bf355c90d3b204f43d4879a83b9ab34f5d3a8eb4471ec257322740379d730f0e",
+  "seconds": 31.171,
+  "loop": 30.7714,
+  "from": [
+   414469,
+   522299
+  ],
+  "processing": "滴答取整數對循環，和庭院夜蟲疊合"
+ },
+ {
+  "file": "assets/audio/amb-ghat.mp3",
+  "bytes": 365472,
+  "sha256": "e76d720bd3576818bfda35812dda08635988b48ae81f5b398360c284a764ad20",
+  "seconds": 30.4,
+  "loop": 30.0,
+  "from": [
+   506312,
+   680475
+  ],
+  "processing": "兩段實錄疊合、循環接縫"
+ },
+ {
+  "file": "assets/audio/knock.mp3",
+  "bytes": 22256,
+  "sha256": "92945b67618351dd28765797bd6e25bcc9d25609f658fbbff73ad639cb35eb44",
+  "seconds": 1.82,
+  "from": [
+   610987
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/gate.mp3",
+  "bytes": 57365,
+  "sha256": "75c648aa16eaf2a0e281a95fb21ad06071eb6775a20663cf6ff10ba3bfe96f11",
+  "seconds": 4.75,
+  "from": [
+   191814,
+   456763
+  ],
+  "processing": "兩段實錄疊合（厚木門開啟＋木門樞紐）、淡出"
+ },
+ {
+  "file": "assets/audio/steps.mp3",
+  "bytes": 47334,
+  "sha256": "636ef15a5993aba02ffffd91cd389699795312afbe2d67d49c03378302d42fcb",
+  "seconds": 3.9,
+  "from": [
+   637555
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/match.mp3",
+  "bytes": 17241,
+  "sha256": "9667fd7002506f5ec1a3e139ecc4867cb604f27ce745ea7bcc98641c5326f10b",
+  "seconds": 1.4,
+  "from": [
+   423811
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/lid.mp3",
+  "bytes": 20689,
+  "sha256": "e7b2df04cca1f63c5b8adf02590819f099388978f9d93258a42cf1ca34be9b22",
+  "seconds": 1.68,
+  "from": [
+   844289
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/bell.mp3",
+  "bytes": 67396,
+  "sha256": "276c09026af3c28efa87bbf0a9dd4fd49642f217a95b7f8bd4a0eee0e3c10c15",
+  "seconds": 5.57,
+  "from": [
+   131348
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/ghanta.mp3",
+  "bytes": 57678,
+  "sha256": "fb83d022c90a6d757c4567442ce9fa580cc1ad9a0199c0a38a5c336e0852e2e6",
+  "seconds": 4.78,
+  "from": [
+   466652
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/mokugyo.mp3",
+  "bytes": 11912,
+  "sha256": "6324e468dc79f7076b95c16e21d01df467845323a3f69af8b588fe3ea5baea0e",
+  "seconds": 0.95,
+  "from": [
+   607215
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/jiao-1.mp3",
+  "bytes": 16614,
+  "sha256": "ec23a17bc14f0589c37bed47e14465edf1707b9a4526494aec2f6420a8d4af30",
+  "seconds": 1.35,
+  "from": [
+   415385
+  ],
+  "processing": "剪裁、高通 420 Hz、以前段背景做頻譜減法、淡出"
+ },
+ {
+  "file": "assets/audio/jiao-2.mp3",
+  "bytes": 14733,
+  "sha256": "8c3420ceee4ccd309d0855a39e91ff90c956bc1fc295258d9ea15c97e8435119",
+  "seconds": 1.18,
+  "from": [
+   415385
+  ],
+  "processing": "剪裁、高通 420 Hz、以前段背景做頻譜減法、淡出"
+ },
+ {
+  "file": "assets/audio/jiao-3.mp3",
+  "bytes": 14420,
+  "sha256": "a692bf5590ab9d74430f20807443bf0fba4806a85ddcc10d8080a578a9f077c4",
+  "seconds": 1.16,
+  "from": [
+   415385
+  ],
+  "processing": "剪裁、高通 420 Hz、以前段背景做頻譜減法、淡出"
+ },
+ {
+  "file": "assets/audio/shake.mp3",
+  "bytes": 57051,
+  "sha256": "f986ddc7fcb879a6ff30065b3730cd91dc721f7355865e79f8a216dc6ed9ff0d",
+  "seconds": 4.72,
+  "from": [
+   149070
+  ],
+  "processing": "剪裁、高通 260 Hz、以搖完後的背景做頻譜減法"
+ },
+ {
+  "file": "assets/audio/stick.mp3",
+  "bytes": 8150,
+  "sha256": "b65b25fbf8784b5d54ccb62847b3f2998bc391bb93124507fc5485b35ce7bf17",
+  "seconds": 0.64,
+  "from": [
+   841529
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/brush.mp3",
+  "bytes": 29780,
+  "sha256": "60ffc435137cd232b8179962161f52fb040e648b74046bcfc49ddf6e297db644",
+  "seconds": 2.45,
+  "from": [
+   753281
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/scroll.mp3",
+  "bytes": 30407,
+  "sha256": "85986506697563a6fd5980430f8281341cfceb72c7158af39b2d7685e8e36834",
+  "seconds": 2.5,
+  "from": [
+   753282
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/wheel.mp3",
+  "bytes": 43572,
+  "sha256": "ba124e5605d8fba12304ed9c11bb5aa90fad9261bafa3865c142e29749d7c3e6",
+  "seconds": 3.6,
+  "from": [
+   715478
+  ],
+  "processing": "剪裁、淡入淡出"
+ },
+ {
+  "file": "assets/audio/seal.mp3",
+  "bytes": 5642,
+  "sha256": "74e03028a9d3014ac26009104f3b3bf98f7996da42e7f85588e21f352d0dc04d",
+  "seconds": 0.43,
+  "from": [
+   393061
+  ],
+  "processing": "剪裁、淡出"
+ },
+ {
+  "file": "assets/audio/tea.mp3",
+  "bytes": 57992,
+  "sha256": "b45660cdf2ee09ef6f0a8d788eb000bcecb497256a4da923e483171c4dc22c21",
+  "seconds": 4.8,
+  "from": [
+   553466
+  ],
+  "processing": "剪裁、淡入淡出"
+ },
+ {
+  "file": "assets/audio/room.mp3",
+  "bytes": 14420,
+  "sha256": "dceca5ac0c4ba83a0e270b37e9999d9f70fbbaa0b1b8c0a506baa6fbd14d2a37",
+  "seconds": 1.15,
+  "from": [
+   853195
+  ],
+  "processing": "剪裁、濾波、縮短尾音"
+ }
+]

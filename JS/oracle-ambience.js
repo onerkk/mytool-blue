@@ -45,6 +45,7 @@
   document.head.appendChild(css);
 
   function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
+  function foley(key,o){try{if(window.JYFoley){o=o||{};o.scope='oracle';window.JYFoley.play(key,o);}}catch(_){}}
   var wrap=null,host=null,scene=null,loading=false,failed=false,lastPhase='',seenLand=null,RITUAL={praying:1,allowAsk:1,allowThrowing:1,throwing:1,shaking:1,rising:1,drawn:1,shengjia:1};
   function webgl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(_){return false;}}
   var SCENES_V='b103991578c3';
@@ -79,13 +80,13 @@
           else if(ph==='allowThrowing'||ph==='throwing'){scene.phase('toss');buzz(35);}
           else if(ph==='shaking'){scene.phase('shake');buzz([40,70,40,70,40,70,40]);}
           else if(ph==='rising'){scene.phase('rise',{label:txt('.orc-stick-label')});buzz([12,60,30]);}
-          else if(ph==='drawn'){scene.phase('drawn',{label:txt('.orc-card-banner-num')});buzz([20,30,50]);}
-          else if(ph==='shengjia'){scene.phase('finale');buzz([40,60,40,60,120]);}
+          else if(ph==='drawn'){scene.phase('drawn',{label:txt('.orc-card-banner-num')});foley('stick',{delay:.92,volume:.85});buzz([20,880,50]);}
+          else if(ph==='shengjia'){scene.phase('finale');foley('bell',{volume:.75});buzz([40,60,40,60,120]);}
         }
         var land=wrap.querySelector('#orc-jiao-zone .orc-land-jiao');
         if(land&&seenLand!==land){seenLand=land;var imgs=wrap.querySelectorAll('#orc-jiao-zone .orc-land-img'),faces=[];for(var i=0;i<2;i++){var src=imgs[i]?(imgs[i].getAttribute('src')||''):'';faces.push(/jiao-flat/.test(src));}
           var r=faces[0]!==faces[1]?'holy':(faces[0]?'laugh':'dark');scene.phase('land',{faces:faces,result:r,yaw:(Date.now()%7)/10});
-          setTimeout(function(){buzz(r==='holy'?[24,50,60]:r==='dark'?[24,50,120]:[24,50,30]);},440);}
+          foley('jiao',{delay:.43,volume:1,throttle:0});setTimeout(function(){buzz(r==='holy'?[24,50,60]:r==='dark'?[24,50,120]:[24,50,30]);},440);}
       }
     }
     hint();
@@ -125,10 +126,12 @@
         var P=cap.querySelector('p'),S=cap.querySelector('small'),B=cap.querySelector('button'),done=false,timers=[];praying=cap;
         function say(a,b){P.textContent=a;S.textContent=b||'';}
         function end(okay){if(done)return;done=true;timers.forEach(clearTimeout);if(cap.parentNode)cap.parentNode.removeChild(cap);praying=null;try{if(okay){if(typeof opts.onComplete==='function')opts.onComplete();}else if(typeof opts.onCancel==='function')opts.onCancel();}catch(_){}settle(!!okay);}
-        say('點香，站到神明面前。','');buzz(20);
+        say('點香，站到神明面前。','');buzz(20);foley('match',{volume:.85});
+        // 稟告的時候，木魚慢慢敲
+        for(var mk=0;mk<9;mk++)timers.push(setTimeout(function(){foley('mokugyo',{volume:.34,pan:-.4,throttle:0});},2700+mk*1150));
         timers.push(setTimeout(function(){say('在心裡稟告：你是誰、住哪裡、想問什麼事。','一次只問一件事。');},2600));
         timers.push(setTimeout(function(){B.disabled=false;},3600));
-        B.addEventListener('click',function(){buzz([20,40,30]);end(true);});
+        B.addEventListener('click',function(){buzz([20,40,30]);foley('bell',{volume:.6});end(true);});
         var watch=setInterval(function(){if(done){clearInterval(watch);return;}var ph=wrap.getAttribute('data-oracle-phase');if(ph!=='praying'||wrap.style.display==='none'){clearInterval(watch);end(false);}},400);
       });
       return {finished:fin};

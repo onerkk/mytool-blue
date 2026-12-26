@@ -13,7 +13,8 @@
   // 大廳十六面：0 是門，其餘順時針
   var BAY=['','name','personality','vedic','western','compat','ziwei','bazi','tarot','ootk','lenormand','oracle','liuyao','yijing','meihua','liuren'];
   var CATS=[['抽牌求籤',[8,9,10,11],8],['卜卦問事',[12,13,14,15],12],['認識自己',[1,2],1],['命盤合參',[3,4,5,6,7],7]];
-  var VOICE={tarot:['shuffle',.55],ootk:['coins',.35],lenormand:['card',.7],oracle:['bamboo',.6],liuyao:['coins',.7],yijing:['stems',.6],meihua:['paper',.5],liuren:['wood',.6],name:['paper',.6],personality:['bowl',.45],vedic:['bowl',.5],western:['wood',.45],compat:['stems',.45],ziwei:['bowl',.5],bazi:['stems',.55]};
+  // 每一席的聲音：[音檔, 音量, 只播前幾秒]
+  var VOICE={tarot:['shuffle',.6],ootk:['card',.6],lenormand:['card',.7],oracle:['shake',.55,1.5],liuyao:['coins',.7],yijing:['stems',.6],meihua:['paper',.5],liuren:['wheel',.6,1.6],name:['brush',.6,1.7],personality:['bowl',.45],vedic:['ghanta',.42,2.6],western:['wheel',.5,1.5],compat:['bowl',.4],ziwei:['wheel',.55,1.5],bazi:['wood',.5]};
   var TALE={tarot:'星星、月亮、太陽立在案上，牌已經洗好。',ootk:'一把古銅鑰匙，四疊等你開啟的牌。',lenormand:'一封蠟封的信，五張小牌先走了出來。',oracle:'竹籤、筊杯與漢代博山爐，先靜一靜。',liuyao:'三枚開元通寶，六次落定一件心事。',yijing:'竹簡上是乾坤二卦，旁邊四十九根蓍草。',meihua:'青花龍瓶裡一枝梅，花落處就是卦。',liuren:'月將加時，天盤轉到此刻。',name:'紙、筆、硯都備好了，寫下你的名字。',personality:'紫晶與五枚水晶，照見五個面向的你。',vedic:'蓮臺上九顆寶石，是九曜的位置。',western:'一七七一年的渾天儀，指著你出生的天空。',compat:'兩面玉璧，用一條紅線繫著。',ziwei:'十二宮刻在星盤上，等你的命宮亮起。',bazi:'年、月、日、時，四根玉柱立著你的時辰。'};
   var RM=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
   function clamp(v,a,b){return v<a?a:v>b?b:v;}
@@ -21,7 +22,8 @@
   function ease(t){t=clamp(t,0,1);return t*t*(3-2*t);}
   function wrap(a){a=(a+PI)%(2*PI);if(a<0)a+=2*PI;return a-PI;}
   function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
-  function snd(key,vol,delay){try{if(window.JYFoley)window.JYFoley.play(key,{scope:'hall',volume:vol==null?.6:vol,delay:delay||0,throttle:80});}catch(_){}}
+  function snd(key,vol,delay,more){try{if(window.JYFoley){var o={scope:'hall',volume:vol==null?.6:vol,delay:delay||0,throttle:80};for(var k in more||{})o[k]=more[k];window.JYFoley.play(key,o);}}catch(_){}}
+  function voice(tool,k,delay){var v=VOICE[tool];if(v)snd(v[0],v[1]*k,delay,v[2]?{duration:v[2]}:null);}
   function info(tool){
     if(tool==='personality')return {name:'五軸人格',ask:'我在壓力下，會怎麼回應？',need:'只要生日'};
     var c=(window.JYMethodCatalog||[]).filter(function(m){return m[0]===tool;})[0];
@@ -215,8 +217,8 @@
   function sheet(on){ui.sheet.hidden=!on;(on?ui.sheet.querySelector('.mh-sheet-x'):layer.querySelector('.mh-list')).focus({preventScroll:true});}
   function enter(){
     if(mode!=='gate'||!st)  { if(!st||mode==='off'){var x=document.getElementById('at-explore');if(x)x.scrollIntoView({behavior:RM.matches?'auto':'smooth'});} return; }
-    if(ui.go.dataset.busy)return;ui.go.dataset.busy='1';hero.classList.add('mh-knock');buzz([18,90,24]);snd('wood',.85);snd('wood',.7,.24);
-    var min=new Promise(function(r){setTimeout(r,RM.matches?60:620);});
+    if(ui.go.dataset.busy)return;ui.go.dataset.busy='1';hero.classList.add('mh-knock');buzz([18,480,24]);/* 獅首門環叩兩下，等人應門 */snd('knock',.95,.24,{duration:1.05});
+    var min=new Promise(function(r){setTimeout(r,RM.matches?60:1250);});
     Promise.all([preload(),min]).then(function(){delete ui.go.dataset.busy;hero.classList.remove('mh-knock');walk();},function(){delete ui.go.dataset.busy;hero.classList.remove('mh-knock');var x=document.getElementById('at-explore');if(x)x.scrollIntoView({behavior:'smooth'});});
   }
   function toLayer(){
@@ -226,7 +228,7 @@
   }
   function walk(){
     toLayer();var s=st.s,c={tx:s.tx,ty:s.ty,sx:s.sx,sy:s.sy};view.yaw=PI;view.pitch=0;view.vy=0;view.zoom=0;bay=8;s.foc=PI;s.lit=0;
-    snd('wood',.5,.1);snd('bowl',.42,1.5);
+    /* 門閂、門樞、腳步，進到廳裡遠遠一聲鐘 */snd('gate',.9,0,{offset:.78});if(!RM.matches)snd('steps',.42,1.15);snd('bell',.26,RM.matches?.5:3.7);
     if(RM.matches){s.y=0;s.z=EYE;s.pitch=0;s.door=1;arrive();return;}
     tween(1900,function(u){s.door=1-Math.pow(1-u,2.6);});
     tween(4300,function(u){
@@ -271,7 +273,7 @@
     ui.card.classList.remove('in');void ui.card.offsetWidth;
     if(!tool){ui.tale.textContent='來時的門還開著，月光照進來了。';ui.h.textContent='歸月';ui.ask.textContent='今晚先到這裡，也很好。';ui.need.textContent='';ui.sit.textContent='走出命館';}
     else{var i=info(tool);ui.tale.textContent=TALE[tool]||'';ui.h.textContent=i.name;ui.ask.textContent=i.ask;ui.need.textContent=i.need;ui.sit.textContent='坐下來';}
-    ui.card.classList.add('in');if(!first){buzz(9);var v=VOICE[tool];if(v)snd(v[0],v[1]*.7,.18);}
+    ui.card.classList.add('in');if(!first){buzz(9);voice(tool,.7,.18);}
     // 把這一席所在的高解析拼圖優先載入
     tile(Math.min(3,Math.floor(((wrap(bay*PI/8)/(2*PI)+.5)*4)%4)));kick();
   }
@@ -292,7 +294,7 @@
   // 坐下來：靠向圓窗，月光漫開，進入這一席
   function sit(){
     if(mode!=='hall')return;var tool=BAY[bay];if(!tool){leave();return;}
-    mode='sit';layer.classList.remove('on');layer.classList.add('sitting');buzz([14,40,30]);var v=VOICE[tool];if(v)snd(v[0],v[1]);snd('bowl',.4,.25);store('mh-last',tool);
+    mode='sit';layer.classList.remove('on');layer.classList.add('sitting');buzz([14,40,30]);voice(tool,1);store('mh-last',tool);
     var s=st.s,b={tx:s.tx,ty:s.ty,sy:s.sy,p:s.pitch,y:s.yaw,x:s.x,Y:s.y};s.vc=[.90,.93,1];
     tween(RM.matches?200:1050,function(u){var w=u*u*(3-2*u);s.tx=mix(b.tx,b.tx*.34,w);s.ty=mix(b.ty,b.ty*.34,w);s.sy=mix(b.sy,0,w);s.pitch=mix(b.p,.030,w);s.yaw=b.y+wrap(bay*PI/8-b.y)*w;s.x=mix(b.x,Math.sin(bay*PI/8)*1.6,w);s.y=mix(b.Y,Math.cos(bay*PI/8)*1.6,w);s.veil=Math.pow(clamp((u-.35)/.65,0,1),1.6);},function(){
       fromHall=true;layer.classList.add('fade');mode='away';halt();document.documentElement.classList.remove('mh-lock');
@@ -318,7 +320,7 @@
     try{if(!(history.state&&history.state.jyHall))history.pushState({jyHall:1},'','');}catch(_){}
   }
   function leave(pop){
-    if(!st||!layer||mode==='gate'||mode==='leave')return;mode='leave';layer.classList.remove('on');var s=st.s;s.vc=[.02,.03,.07];snd('wood',.5);buzz(16);
+    if(!st||!layer||mode==='gate'||mode==='leave')return;mode='leave';layer.classList.remove('on');var s=st.s;s.vc=[.02,.03,.07];snd('steps',.34,0,{duration:1.3});snd('gate',.6,.9,{offset:.78,duration:2.2});buzz(16);
     tween(RM.matches?120:420,function(u){s.veil=u;},function(){
       gate.appendChild(st.canvas);layer.hidden=true;document.documentElement.classList.remove('mh-lock');mode='gate';view.zoom=0;s.x=0;s.y=CAM0.y;s.z=CAM0.z;s.yaw=PI;s.pitch=CAM0.pitch;s.gx=s.gy=0;s.out=1;s.lit=0;s.haveC=0;want=-1;window.scrollTo({top:0,behavior:'instant'});fit();
       tween(1500,function(u){s.door=1-ease(u);});tween(520,function(u){s.veil=1-u;});if(ui.go)ui.go.focus({preventScroll:true});

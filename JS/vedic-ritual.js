@@ -8,7 +8,7 @@
   function loadScene(){return root.JYRite&&root.JYRite.has('vedic')&&root.JYRite.able()?Promise.resolve():Promise.reject(Error('scene unavailable'));}
   function fallback(chart){return '<div class="vdr-fallback" aria-hidden="true"><div class="vdr-fallback-rings"><i></i><i></i><i></i><b>✧</b></div><div class="vdr-fallback-core"><span>JANMA KUNDALI</span><b>'+esc(chart.lagna?.signName||chart.planets.Moon.signName)+'</b><small>'+esc(chart.planets.Moon.nakshatra.name)+'</small></div><div class="vdr-fallback-plinth"></div></div>';}
   function play(chart,options={}){
-    const foley=root.JYFoley,scope='vedic';if(foley){foley.prepare(['bowl','paper']);foley.unlock(['bowl','paper']);}
+    const foley=root.JYFoley,scope='vedic';if(foley){foley.prepare(['ghanta','match','bamboo','bowl']);foley.unlock(['ghanta','match','bamboo','bowl']);}
     if(active)active.cancel();
     let done,scene=null,frame=0,dead=false,elapsed=0,lastTime=performance.now(),lastPaint=0,stage=-1,started=false;
     const still=!!options.reduced,entry=D.activeElement,modal=D.createElement('dialog'),C=root.JYVedic,n=chart.planets.Moon.nakshatra;
@@ -19,7 +19,7 @@
     function end(outcome){if(dead)return;dead=true;foley?.stop(scope);cancelAnimationFrame(frame);scene?.dispose();modal.close?.();modal.remove();D.removeEventListener('visibilitychange',visibility);if(entry?.isConnected&&!entry.disabled)entry.focus({preventScroll:true});active=null;done(outcome);}
     active={finished,cancel:()=>end(false),getSceneState:()=>scene?.getDiagnostics()||null};
     function setStage(p){
-      const index=p<.22?0:p<.47?1:p<.76?2:3;if(index!==stage){stage=index;modal.dataset.stage=String(index);if(foley)foley.play(index===0?'bowl':'paper',{scope,volume:index===0?.25:.5});
+      const index=p<.22?0:p<.47?1:p<.76?2:3;if(index!==stage){stage=index;modal.dataset.stage=String(index);if(foley)foley.play(['ghanta','match','bamboo','bowl'][index],{scope,volume:[.6,.5,.5,.34][index]});
         const names=['穿過星光之門','讓九曜，緩緩醒來','循著你的星空軌跡','十二宮，為你展開'];
         const captions=[(chart.input.location||'出生的座標')+' · 時間留下的光',n.name+' · 第 '+n.pada+' 足','月亮 '+chart.planets.Moon.signName+' · '+(chart.lagna?'上升 '+chart.lagna.signName:'出生時間待確認'),chart.lagna?'你的出生星位，匯成此刻的命盤':'時間未知 · 先保留穩定星位'];
         modal.querySelector('#vdr-title').textContent=names[index];modal.querySelector('#vdr-caption').textContent=captions[index];

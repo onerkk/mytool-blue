@@ -59,9 +59,9 @@
       settle({finished:!!finished});
     }
     $('.pil3d-back').addEventListener('click',function(){close(false);});
-    try{S.scene=(rite(RK)?window.JYRite.pillar:window.JYPillarSceneModule.create)($('.pil3d-host'),{groups:groups,onLand:function(){buzz([34,30,70]);snd('wood',.95);},
-      onLight:function(i,n,p){if(rite(RK)){buzz(16);snd('stems',.5,.1);}else{buzz([25,40,60]);snd('wood',.8);snd('stems',.5,.25);}p=p||{};var k=p.pi==null?i%4:p.pi,v=p.val||'',who=pair?(p.gi?'乙方 ':'甲方 '):'';say(who+NAMES[k]+(v&&v!=='未定'?'：'+v:''),MEAN[k]+(n<total?'　還有 '+(total-n)+' 根':''));if(n>=total){btn.style.display='none';}},
-      onAllLit:function(){S.done=true;buzz([40,60,40,60,120]);snd('bamboo',.6);later(function(){if(pair)say('兩個人的四柱都立起來了。','同一根柱連起來看：日柱對日柱，是你們兩個人本身。');else say('四柱立齊了。','年、月、日、時，合起來就是你的命盤。');btn.style.display='';btn.textContent=pair?'看我們的合盤':'看我的命盤';btn.onclick=function(){close(true);};},1500);}});
+    try{S.scene=(rite(RK)?window.JYRite.pillar:window.JYPillarSceneModule.create)($('.pil3d-host'),{groups:groups,onLand:function(){buzz([34,30,70]);snd('seal',.95);},
+      onLight:function(i,n,p){if(rite(RK)){buzz(16);snd('bamboo',.55,.05);}else{buzz([25,40,60]);snd('wood',.8);snd('stems',.5,.25);}p=p||{};var k=p.pi==null?i%4:p.pi,v=p.val||'',who=pair?(p.gi?'乙方 ':'甲方 '):'';say(who+NAMES[k]+(v&&v!=='未定'?'：'+v:''),MEAN[k]+(n<total?'　還有 '+(total-n)+' 根':''));if(n>=total){btn.style.display='none';}},
+      onAllLit:function(){S.done=true;buzz([40,60,40,60,120]);snd('bowl',.34);later(function(){if(pair)say('兩個人的四柱都立起來了。','同一根柱連起來看：日柱對日柱，是你們兩個人本身。');else say('四柱立齊了。','年、月、日、時，合起來就是你的命盤。');btn.style.display='';btn.textContent=pair?'看我們的合盤':'看我的命盤';btn.onclick=function(){close(true);};},1500);}});
       S.scene.onLost(function(){if(rite(RK))rite.bad=true;else failed=true;S.closed=true;S.timers.forEach(clearTimeout);try{S.scene.dispose();}catch(_){}if(layer.parentNode)layer.parentNode.removeChild(layer);if(active===S)active=null;var r=origPlay.call(window.JYRitual,kind||'bazi',opts);if(r&&r.finished&&typeof r.finished.then==='function')r.finished.then(function(v){settle({finished:!!v});},function(){settle({finished:false});});else settle({finished:true});});}
     catch(e){S.closed=true;if(layer.parentNode)layer.parentNode.removeChild(layer);return false;}
     active=S;requestAnimationFrame(function(){layer.classList.add('on');});

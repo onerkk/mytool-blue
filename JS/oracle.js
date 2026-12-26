@@ -2822,9 +2822,13 @@ var _oracleEpoch=0,_oracleTimers=new Set(),_oracleShakePending=false;
 function _oracleVisible(){return _wrap&&_wrap.style.display!=='none';}
 function _oracleCancelPending(){_oracleEpoch++;_oracleShakePending=false;_oracleTimers.forEach(clearTimeout);_oracleTimers.clear();if(_prayTimer){clearInterval(_prayTimer);_prayTimer=null;}if(window.JYFoley)window.JYFoley.stop('oracle');}
 function _oracleLater(fn,ms){var epoch=_oracleEpoch,id=setTimeout(function(){_oracleTimers.delete(id);if(epoch===_oracleEpoch&&_oracleVisible())fn(epoch);},ms);_oracleTimers.add(id);return id;}
-function _playThrow(){if(window.JYFoley){window.JYFoley.unlock(['wood']);window.JYFoley.play('wood',{scope:'oracle',delay:.72,volume:.8});}}
+function _oracle3D(){return !!(_wrap&&_wrap.classList.contains('orc-3d'));}
+// 立體供桌上，筊落地的聲音由場景在碰到桌面的那一刻播放；平面備援才照固定時間播
+function _playThrow(){if(window.JYFoley){window.JYFoley.unlock(['jiao']);if(!_oracle3D())window.JYFoley.play('jiao',{scope:'oracle',delay:1.2,volume:.9});}}
+// 筊落地後要多久才停穩（毫秒）
+function _oracleSettle(){return _oracle3D()?1180:460;}
 function _playHoly(){/* The landed wooden blocks already sounded; no synthetic success jingle. */}
-function _playShake(){if(window.JYFoley){window.JYFoley.play('stems',{scope:'oracle',volume:.8});window.JYFoley.play('stems',{scope:'oracle',delay:.95,volume:.72,throttle:0});}}
+function _playShake(){if(window.JYFoley)window.JYFoley.play('shake',{scope:'oracle',volume:.9,duration:2.15});}
 
 function $(id){return document.getElementById(id)}
 function _rc(r){if(r.indexOf('上上')>=0)return{c:'#8b1a1a',bg:'rgba(212,175,55,0.18)',bd:'rgba(139,26,26,0.5)'};if(r.indexOf('下下')>=0)return{c:'#e74c3c',bg:'rgba(231,76,60,0.12)',bd:'rgba(231,76,60,0.35)'};if(r.indexOf('上')>=0)return{c:'var(--c-gold)',bg:'rgba(201,168,76,0.12)',bd:'rgba(201,168,76,0.35)'};if(r.indexOf('下')>=0)return{c:'#e74c3c',bg:'rgba(231,76,60,0.12)',bd:'rgba(231,76,60,0.35)'};return{c:'#95a5a6',bg:'rgba(149,165,166,0.12)',bd:'rgba(149,165,166,0.35)'}}
@@ -3031,7 +3035,7 @@ h+=_oracleResultHTML({poem:_poem,numberLabel:'第'+(CN[_poem.n]||_poem.n)+'籤',
 if(window.JYNativeAnalysis)h+=window.JYNativeAnalysis.render('oracle',_poem);
 }
 
-h+='</div>';w.innerHTML=h;if(window.JYFoley){window.JYFoley.prepare(['wood','stems','paper']);window.JYFoley.sync();}
+h+='</div>';w.innerHTML=h;if(window.JYFoley){window.JYFoley.prepare(['jiao','shake','stick','match','mokugyo','scroll']);window.JYFoley.sync();}
 if(window.JYCinemaUI)window.JYCinemaUI.oracle(w,_phase);
 if(_phase==='poem'&&previousPhase!=='poem')w.scrollTop=0;
 }
@@ -3139,40 +3143,33 @@ var aJR=_allowResult==='holy'?IMG.jiaoRound:_allowResult==='laugh'?IMG.jiaoFlatR
 var zone=document.getElementById('orc-jiao-zone');
 if(zone){zone.innerHTML='<div class="orc-land-jiao orc-land-drop-L"><img src="'+aJL+'" alt="" class="orc-land-img"></div><div class="orc-land-jiao orc-land-drop-R"><img src="'+aJR+'" alt="" class="orc-land-img"></div>';}
 var lb=document.getElementById('orc-throw-label');
-// v63b: 視覺分層 — 主筊筊狀態大字 + 神諭副文小字
-// v67:笑筊/陰筊文案神格化(模仿七王爺「為什麼」+「神明個性」)
+// 筊停穩了才說結果：立體供桌上落地加搖晃約一秒，平面備援約半秒
 var albMain=_allowResult==='holy'?'聖筊':_allowResult==='laugh'?'笑筊':'陰筊';
-var _laughReasons=['這次未得到允杯，可以先停一口呼吸'];
-var _yinReasons=['這次未得到允杯，請按自己的步調決定是否繼續'];
-var albSub=_allowResult==='holy'?'依本次儀式規則，可以進入搖籤'
-  :_allowResult==='laugh'?('笑筊 — '+_laughReasons[Math.floor(Math.random()*_laughReasons.length)])
-  :('陰筊 — '+_yinReasons[Math.floor(Math.random()*_yinReasons.length)]);
+var albSub=_allowResult==='holy'?'神明答應了，可以搖籤':_allowResult==='laugh'?'神明一笑，話還沒有問清楚':'神明還沒有答應';
 var aco=_allowResult==='holy'?'#ffd700':'#e67e22';
+_oracleLater(function(){
 if(lb){
   lb.innerHTML='<span class="orc-jiao-status">'+albMain+'</span>'+
     '<span class="orc-jiao-count">'+albSub+'</span>';
   lb.style.color=aco;
 }
-// Step 3: at 1.8s, fade in button(或進入今日靜心畫面)
 _oracleLater(function(){
-// ═══ v66:連三次無聖筊 → 進入「今日靜心」鎖定畫面 ═══
 /* 當日鎖定已取消：未得聖筊就再稟明、再擲杯 */
 var ui=document.getElementById('orc-throw-ui');
 if(ui){
 if(_allowResult==='holy'){ui.innerHTML='<button class="orc-btn-primary" onclick="_oracleStartShake()">搖 籤</button>';}
 else{
-  // v66:顯示剩餘次數提示
-  var hint='<div class="orc-toss-hint">未得聖筊。請在心中把所求之事再稟明一次，再擲杯。</div>';
-  ui.innerHTML=hint+'<button class="orc-btn-primary" onclick="_oracleAllowThrow()">再 擲 杯</button>';
+  ui.innerHTML='<div class="orc-toss-hint">把要問的事在心裡再稟告一次，再擲杯。</div><button class="orc-btn-primary" onclick="_oracleAllowThrow()">再 擲 杯</button>';
 }
 ui.style.opacity='1';}
-},600);
+},480);
+},_oracleSettle());
 },1200);
 };
 window._oracleStartShake=async function(){
   if(!_oracleVisible()||_oracleShakePending||_phase==='shaking'||_phase==='rising')return;
   var epoch=_oracleEpoch;_oracleShakePending=true;
-  if(window.JYFoley)window.JYFoley.unlock(['stems']);
+  if(window.JYFoley)window.JYFoley.unlock(['shake','stick']);
   // v65u: lock/pending 機制 + 已否決排除
   // 重要:不能讓 lock/pending 給出已被使用者否決的籤
   var lockedPoem=null;
@@ -3225,7 +3222,7 @@ window._oracleStartShake=async function(){
   if(epoch!==_oracleEpoch||!_oracleVisible())return;_oracleShakePending=false;
   _drawAt=Date.now();
   _phase='shaking';_render();_playShake();
-  var sc=0;_prayTimer=setInterval(function(){sc++;var d2=_getWrap().querySelector('.orc-dots');if(d2){var s2='';for(var j=0;j<(sc%4);j++)s2+='．';d2.textContent=s2}if(sc>=5){clearInterval(_prayTimer);_prayTimer=null;_phase='rising';_render();if(window.JYFoley)window.JYFoley.play('bamboo',{scope:'oracle',volume:.55});_oracleLater(function(){_phase='drawn';_render()},2200)}},400)
+  var sc=0;_prayTimer=setInterval(function(){sc++;var d2=_getWrap().querySelector('.orc-dots');if(d2){var s2='';for(var j=0;j<(sc%4);j++)s2+='．';d2.textContent=s2}if(sc>=5){clearInterval(_prayTimer);_prayTimer=null;_phase='rising';_render();if(window.JYFoley)window.JYFoley.play('bamboo',{scope:'oracle',volume:.6});_oracleLater(function(){_phase='drawn';_render()},2200)}},400)
 };
 window._oracleThrow=function(){_phase='throwing';_render();_playThrow();
 _oracleLater(async function(epoch){
@@ -3238,7 +3235,7 @@ if(zone){zone.innerHTML='<div class="orc-land-jiao orc-land-drop-L"><img src="'+
 var lb=document.getElementById('orc-throw-label');
 var txt=_throwResult==='holy'?'聖筊':_throwResult==='laugh'?'笑筊':'陰筊';
 var co=_throwResult==='holy'?'#ffd700':_throwResult==='laugh'?'#e67e22':'#7f8c8d';
-// v63b: 視覺分層 — 主筊筊狀態大字 + 計數小字輔助 + 中文襯線質感
+_oracleLater(function(){
 if(lb){
   lb.innerHTML='<span class="orc-jiao-status">'+txt+'</span>'+
     '<span class="orc-jiao-count">'+_holy+' / 3 聖筊</span>';
@@ -3250,20 +3247,16 @@ if(ui){
 if(_throwResult==='holy'&&_holy>=3){ui.innerHTML='<button class="orc-btn-primary" onclick="_oracleViewPoem()">查看籤詩</button>';}
 else if(_throwResult==='holy'){ui.innerHTML='<button class="orc-btn-primary" onclick="_oracleContinue()">繼續擲筊</button>';}
 else{
-  // Keep ritual wording consistent with the actual cumulative retry counter.
-  var msgMain=_throwResult==='laugh'?'笑筊':'陰筊';
   var msgSub=_throwResult==='laugh'
-    ? '神明一笑，這支籤未獲確認。請把所求之事再想清楚，重新求籤。'
+    ? '神明一笑，這支籤還不是給你的答案。把所求之事再想清楚，重新求籤。'
     : '不是這支籤。請重新求籤。';
   ui.innerHTML=
-    '<div class="orc-jiao-msg-block">'+
-      '<div class="orc-jiao-msg-main">'+msgMain+'</div>'+
-      '<div class="orc-jiao-msg-sub">'+msgSub+'</div>'+
-    '</div>'+
+    '<div class="orc-jiao-msg-block"><div class="orc-jiao-msg-sub">'+msgSub+'</div></div>'+
     '<button class="orc-btn-outline orc-jiao-btn-retry" onclick="_oracleRedraw()">重 新 求 籤</button>';
 }
 ui.style.opacity='1';}
-},600);
+},480);
+},_oracleSettle());
 },1200);};
 window._oracleContinue=function(){_throwResult=null;_oracleThrow()};
 window._oracleViewPoem=function(){
