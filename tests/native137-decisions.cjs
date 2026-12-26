@@ -39,7 +39,7 @@ for(const [method,chart] of Object.entries(charts)){
  const t=P.build(method,chart,q);
  assert.match(t,/落筆前核對/);
  assert.match(t,/分清適不適合提出/);
- assert.match(t,/禁止使用任何 AI 記憶/);
+ assert.match(t,/不動用其他對話的記憶/);
  assert.doesNotMatch(t,/。。以下/);
  assert.equal(t.split('shopee.tw').length,2,method);
 }

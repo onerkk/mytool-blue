@@ -117,16 +117,17 @@ try{
  const {forReading,...olderAdjudicator}=savedAdjudicator,{summary,...olderDepth}=savedDepth;
  c.JYBaziAdjudication=olderAdjudicator;c.JYNativeDepthContract=olderDepth;
  ok(c.JYNativeAnalysis.prompt('bazi',x.b,x.q,{supplement:true}).includes('jy.native-analysis/1'),'new supplement safely falls back with older helper exports');
- ok(c.JYPromptPacket.build('bazi',x.b,x.q).includes('八格成敗救應'),'new brief safely falls back with older adjudicator');
+ ok(/他這個人的底子｜日主[^\n]*格局屬/.test(c.JYPromptPacket.build('bazi',x.b,x.q)),'new brief safely falls back with older adjudicator');
 }finally{c.JYBaziAdjudication=savedAdjudicator;c.JYNativeDepthContract=savedDepth;}
 for(const [method,chart]of Object.entries(x.charts)){
  const before=JSON.stringify(chart),q=method==='name'?'這些名字如何比較？':x.q;
  const analysis=c.JYNativeAnalysis.analyze(method,chart,{question:q});
  ok(analysis.computationAudit.status!=='invalid',method+' arithmetic/structural audit');
  const prompt=c.JYPromptPacket.build(method,chart,q,{notes:'只採本次資料'});
- ok(prompt.includes('禁止使用任何 AI 記憶')&&prompt.includes('其他對話或舊盤'),method+' memory isolation survives actual brief path');
- ok(prompt.includes('本法正統取法')&&prompt.includes('反證')&&prompt.includes('另一種解釋'),method+' scoped synthesis instruction');
- ok(prompt.includes(analysis.depthContract.version),method+' actual depth contract is delivered');
+ ok(prompt.includes('不動用其他對話的記憶'),method+' memory isolation survives actual brief path');
+ ok(prompt.includes('本法正統取法')&&prompt.includes('有方向相反的也要比過輕重'),method+' scoped synthesis instruction');
+ // 版本代碼只給程式用，不耗使用者的額度；提示詞要有的是真的算出來的起斷。
+ ok(analysis.depthContract.version&&!prompt.includes(analysis.depthContract.version)&&prompt.includes('【本題起斷（'),method+' computed reading is delivered without internal codes');
  ok(prompt.includes('shopee.tw/a50h95648d'),method+' relevant shop ending remains');
  eq(JSON.stringify(chart),before,method+' analysis/export do not mutate the chart');
 }

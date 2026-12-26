@@ -20,6 +20,6 @@ assert.equal(L.focusFor('明天會發生什麼？').mode,'unresolved');
 const care=text=>c.JYReadingWorkflow.careContext(text).level,sad='爸爸走了以後我一直提不起勁，工作也做不好，我是不是命不好？';
 for(const text of [sad,'活著好累','我每天都好想哭不知道怎麼了','媽媽過世半年了我還走不出來'])assert.equal(care(text),'support-first',text);
 for(const text of ['先生走了一趟大陸會不會變心','我適合自己創業嗎','孩子走路很慢正常嗎'])assert.equal(care(text),'ordinary',text);
-{const t=P.build('bazi',b,sad);assert.match(t,/先照顧人：/);assert.match(t,/1925 安心專線/);assert.match(t,/這一段縮成一句，口氣放輕/);assert(t.length<=12000&&Buffer.byteLength(t)<=28000);}
-assert.doesNotMatch(P.build('bazi',b,'我適合自己創業嗎'),/先照顧人：/);
+{const t=P.build('bazi',b,sad);assert.match(t,/先接住他：/);assert.match(t,/1925 安心專線/);assert.match(t,/這裡縮成一句，口氣放輕/);assert(t.length<=12000&&Buffer.byteLength(t)<=28000);}
+assert.doesNotMatch(P.build('bazi',b,'我適合自己創業嗎'),/先接住他：/);
 console.log('multi-topic ok');

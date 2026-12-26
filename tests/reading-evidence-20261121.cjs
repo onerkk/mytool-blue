@@ -18,18 +18,18 @@ function block(body, prefix) {
 const compound = '我副業什麼時候每月淨賺10萬？我該先降成本嗎？';
 for (const [method, chart] of Object.entries(fixtures.charts)) {
   const body = packet.build(method, chart, compound);
-  const tasks = block(body, '原句子題核對');
+  const tasks = block(body, '他問了這幾件');
   assert.ok(body.includes(JSON.stringify(compound)), method);
   assert.ok(tasks.includes('每月淨賺達到10萬，分清單次和持續達標'), method);
-  assert.ok(tasks.includes('子題2「我該先降成本嗎」'), method);
+  assert.ok(tasks.includes('2「我該先降成本嗎」'), method);
   assert.doesNotMatch(tasks, /\[\s*object\s+Object\s*\]/i);
   assert.equal(packet.get(body).parts.length, 1, method);
   assert.ok(packet.chars(body) <= packet.limits.characters && packet.utf8(body) <= packet.limits.utf8Bytes, method);
 }
 assert.equal(Object.keys(fixtures.charts).length, 15);
 const single = packet.build('tarot', fixtures.tarot, '我的 Etsy 副業什麼時候每月淨賺10萬？');
-assert.ok(block(single, '原句子題核對').includes('我的 Etsy 副業什麼時候每月淨賺10萬」'));
-assert.ok(block(single, '原句子題核對').includes('每月淨賺達到10萬'));
+assert.ok(block(single, '他問了這幾件').includes('我的 Etsy 副業什麼時候每月淨賺10萬」'));
+assert.ok(block(single, '他問了這幾件').includes('每月淨賺達到10萬'));
 
 const transfer = '我該留在原部門還是申請轉調？';
 // 命盤類的本命依據寫在起斷段，不再另抄一塊。
@@ -126,8 +126,8 @@ assert.ok(!missingBook.includes('【RWS牌義'));
 assert.match(packet.build('ootk', fixtures.ootk, '我該怎麼做？'), /已放棄，不補造/);
 
 for (const [method, expected] of Object.entries({
-  oracle: /不把典故說成他的遭遇/, yijing: /主辭與參照的傳文/, personality: /每一組都要連好處和代價一起說/,
-  meihua: /未定單位時只談階段/, name: /不拿來評/, lenormand: /沒有出現就直接讀整條線/
+  oracle: /不把典故說成他的遭遇/, yijing: /主辭定方向，參辭補充限制或轉機|這一句占辭/, personality: /每一組都要連好處和代價一起說/,
+  meihua: /沒有單位就只談階段/, name: /不拿來評/, lenormand: /沒有出現就直接讀整條線/
 })) {
   assert.match(block(packet.build(method, fixtures.charts[method], '這件事我能如何著手？'), '本法正統取法'), expected);
 }

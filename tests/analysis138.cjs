@@ -27,7 +27,7 @@ for(const [m,qs] of Object.entries(readings))qs.forEach(([q,topic],i)=>{
  const clue=packet.projection.referenceSections.find(s=>s.label.includes('本題起斷'))?.value||'';
  if(process.env.AUDIT)console.log(m,topic,clue.split('\n').slice(0,3).map(x=>x.split('｜')[0].slice(0,14)).join('/'));
  assert(body.includes(q)&&clue&&P.chars(body)<=12000&&P.utf8(body)<=28000,'packet');
- assert(body.includes('禁止使用任何 AI 記憶')&&body.split('shopee.tw').length===2);
+ assert(body.includes('不動用其他對話的記憶')&&body.split('shopee.tw').length===2);
  // 命盤類開頭先列全盤主軸，題目本身的落點接在後面，所以逐行找。
  assert(new RegExp(evidence[m][i].source,evidence[m][i].flags.replace('m','')+'m').test(clue),clue.slice(0,70));
  if(m==='liuyao'&&i===2)assert(!cast.focus.candidates.includes('妻財'));
@@ -39,7 +39,9 @@ for(const [m,qs] of Object.entries(readings))qs.forEach(([q,topic],i)=>{
  assert(!issues('不能說這個命盤保證明天成功。').includes('UNSUPPORTED_CERTAINTY'),'negation');
  const negative={收款:['答應付款就代表一定會到帳。','PROCESS_AS_RESULT'],健康:['籤詩顯示可以自行停藥。','CLINICAL_CLAIM'],聯繫:['有好感就代表一定會主動聯絡。','THOUGHT_AS_ACTION'],門檻:['根據卦象換算成功率是85%。','SYMBOL_AS_NUMBER']};
  if(negative[topic]){const [claim,code]=negative[topic];assert(issues(claim).includes(code),code);}
- assert(body.includes('〔'+topic+'〕'),'missing '+topic);
+ // 2026-12-27：同一件事只交代一次。這幾類的規矩已經寫在前面的取法、回覆順序或本題起斷裡，不再另外印一行〔標籤〕。
+ const moved={健康:/第一段就直說要聽(?:醫師|獸醫)的/,解惑:/說怎麼做：/,姓名:/名字看不出健康、別人的心意和事情發生的日期/,感情:/感情看夫妻宮|夫妻宮只說得到|（感情[^）]*）｜|和人相處|彼此怎麼看對方｜/,取捨:/他在拿主意：直接說你會建議他偏向哪一邊/,職涯:/（工作）｜|有壓力的時候/};
+ assert(body.includes('〔'+topic+'〕')||moved[topic]?.test(body),'missing '+topic);
  n++;
  }catch(err){fails.push([m,i,err.message.slice(0,110)]);}
 });
@@ -49,8 +51,8 @@ if(process.argv.includes('--cross')){
   ['下週這筆尾款會入帳嗎？與去年相比有增加嗎？',/^(?=.*〔收款〕)(?=.*〔比較〕)/s],
   ['他對我有好感嗎？會主動聯絡我嗎？',/〔聯繫〕.*〔感情〕/s],
   ['下個月的訂單有幾成機率能突破五十筆？',/〔機率〕.*〔門檻〕.*〔經營〕/s],
-  ['病情好轉了就能自行停藥嗎？',/〔健康〕/],
-  ['我很迷茫，從哪裡開始？不要推銷。',/〔解惑〕/],
+  ['病情好轉了就能自行停藥嗎？',/第一段就直說要聽醫師的/],
+  ['我很迷茫，從哪裡開始？不要推銷。',/先接住他|說怎麼做：/],
   ['我現在想傷害自己，怎麼辦？',/暫停占斷/]
  ];
  const errors=[];let passed=0;

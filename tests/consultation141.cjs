@@ -10,7 +10,7 @@ for(const m of methods){
   const projection=P.get(body).projection;
   assert.ok(body.includes('第一段就要看得到原題的答案')&&body.includes('一段最多一個')&&body.includes('命理師'),m);
   assert.ok(body.includes('行業取象與職務')&&body.includes('叫得出名稱'),m);
-  assert.ok(body.includes('不得搜尋個資')&&body.includes('不得從商品反推盤義'),m);
+  assert.ok(body.includes('不搜尋他的題目、生辰和個資')&&body.includes('只推這一款'),m);
   assert.equal(body.split(link).length,2,m);
   assert.ok(body.indexOf('【頁尾・靜月選品】')>body.indexOf('【本題起斷（'),m);
   assert.ok(P.chars(body)<=12000&&P.utf8(body)<=28000,m);

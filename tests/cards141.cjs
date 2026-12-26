@@ -35,12 +35,16 @@ assert.match(body,/最後單獨留下：愚者/);
 for(const op of Object.values(cast.ootkData.operations)){
   const chain=op.countingPath.map(s=>op.activeCards.find(a=>a.id===s.cardId).name).join(' → ');
   assert.ok(body.split('\n').some(l=>l.startsWith('順著數到：')&&l.replace(/（[^）]*）/g,'')==='順著數到：'+chain+'。'),chain);
-  if(op.operation!==4)for(const pair of op.pairs)if(pair.right)assert.ok(body.replace(/（[^）]*）/g,'').includes(pair.left.name+'＋'+pair.right.name));
+  // 每一輪的配對：列出來的要真的有這一對；最有份量的六對之外和互相抵消的，要寫明還有幾對，不能悄悄少掉。
+  const names=['第一','第二','第三','第四','第五'],at=body.indexOf('【'+names[op.operation-1]+'輪・'),row=/兩頭配對[^\n]*/.exec(body.slice(at))?.[0]||'',flat=row.replace(/（[^）]*）/g,''),real=op.pairs.filter(x=>x.right).map(x=>[x.left.name,x.right.name].sort().join('＋'));
+  const listed=flat.replace(/^兩頭配對：|；另有.*$|。$/g,'').split('；').map(x=>x.split('＋').sort().join('＋')),all=Number(/（(\d+)對裡最有份量的/.exec(row)?.[1]||listed.length),cancelled=Number(/另有(\d+)對互相抵消/.exec(row)?.[1]||0);
+  for(const x of listed)assert.ok(real.includes(x),op.operation+' 沒有這一對 '+x);
+  assert.equal(all+cancelled,real.length,'配對總數要對得上 '+op.operation);
 }
 const partial=JSON.parse(JSON.stringify(cast));
 partial.ootkData.operations.op4.pairs=[];
 partial.ootkData.operations.op4.countingPath=[];
-assert.match(text('ootk',partial,q),/第四輪・收束前的轉折】[^【]*兩頭配對（\d+對裡最有份量的10對）/);
+assert.match(text('ootk',partial,q),/第四輪・收束前的轉折】[^【]*兩頭配對（\d+對裡最有份量的6對）/);
 
 // The eight full lines of the nine-card layout coexist with four short diagonals.
 const nine=draw('nine',list(9,1));

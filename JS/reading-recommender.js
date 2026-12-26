@@ -47,8 +47,8 @@
     else{copy.textContent='這題更適合'+rec.label+'：'+rec.reason+'。';}
     const boundary=root.JYReadingWorkflow?.readingBoundary?.(system,q);
     if(boundary){
-      if(rec.system===system&&/用藥|真實機率|法律結論/.test(boundary))copy.textContent=boundary;
-      else copy.textContent+=' '+boundary;
+      if(rec.system===system&&/^(?:身體的事|看得出這陣子|看得出協商)/.test(boundary))copy.textContent=boundary;
+      else copy.textContent+=boundary;
     }
     host.appendChild(copy);
     var actions=document.createElement('div');actions.className='jy-recommend-actions';

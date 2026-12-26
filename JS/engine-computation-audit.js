@@ -111,7 +111,7 @@
     const rows=A(p.fiveGrids?.grids);check(p.name+'-five-grid-roles',sameSet(rows.map(r=>r.role),Object.keys(expected)),rows.map(r=>r.role));for(const r of rows)check(p.name+'-'+r.role,r.num===expected[r.role],[r.num,expected[r.role]]);
    }
   }else if(kind==='compat'){
-   if(c.dayMasters){check('two-independent-persons',!!c.personA&&!!c.personB,null);for(const k of ['personA','personB']){const p=c[k];check(k+'-pillar-count',A(p?.pillars).length===(p?.unknownTime?3:4),p?.pillars?.length);if(p?.unknownTime)partial(k+'-hour','此方只有三柱，完整合盤条件不能定盤');}}
+   if(c.dayMasters){check('two-independent-persons',!!c.personA&&!!c.personB,null);for(const k of ['personA','personB']){const p=c[k];check(k+'-pillar-count',A(p?.pillars).length===(p?.unknownTime?3:4),p?.pillars?.length);if(p?.unknownTime)partial(k+'-hour','此方只有三柱，完整合盤條件不能定盤');}}
    else {if(!c.personA||!c.personB)partial('pair-hours','至少一方出生時辰未定，部分疊宮與飛化不可計算');check('no-combined-person',!c.dayMasters,null);}
   }else if(kind==='personality'){
    if(c.provisional)partial('birth-hour','三柱參考不構成確定的五軸類型');else {check('five-unique-axes',A(c.axes).length===5&&new Set(c.axes.map(p=>p.key)).size===5,null);check('binary-type-index',Number.isInteger(c.index)&&c.index>=0&&c.index<32,c.index);check('axis-type-index',c.index===A(c.axes).reduce((n,p,i)=>n+(p.rightSelected?2**(4-i):0),0),c.index);}

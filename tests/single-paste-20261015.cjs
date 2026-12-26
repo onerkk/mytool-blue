@@ -6,7 +6,7 @@ const report={release:'20261015paste27',cases:[],failures:[],scope:'Real local e
 const env=environment(),c=env.ctx;['tarot-foundation','prompt-brief','prompt-packet'].forEach(env.load);const x=examples(c),P=c.JYPromptPacket;
 function test(name,fn){try{const detail=fn();report.cases.push({name,status:'passed',...detail});console.log('PASS '+name);}catch(e){report.failures.push({name,message:e.message,characters:e.characters,blocks:e.blocks});console.error('FAIL '+name+': '+e.message);}fs.writeFileSync(path.join(dir,'validation.json'),JSON.stringify(report,null,2));}
 function validate(method,chart,q=x.q,options={}){const before=JSON.stringify(chart),body=P.build(method,chart,q,options),p=P.get(body);assert(p);assert.equal(JSON.stringify(chart),before,'source chart changed');assert.equal(p.deliveryMode,'single-message');assert.equal(p.parts.length,1);assert.equal(p.parts[0],body);assert.equal(p.contentChunks[0],body);assert(P.chars(body)<=12000);assert(P.utf8(body)<=28000);assert(body.includes(JSON.stringify(q)));assert.equal((body.match(/【解讀與查證規則】/g)||[]).length,1);assert(!body.includes('【本段內容開始】'));assert(!body.includes('【完整純文字分析提示詞】'));assert(/【本法正統取法（[^）]+）】/.test(body),'orthodox procedure present');assert(!/本題焦點|本題邊界/.test(body),'no site rule layers');assert(p.readingData.sections.length);assert.equal(p.projection.completeCore,true);
-  for(const part of ['這則回覆怎麼寫','先說中','第一段就要看得到原題的答案','本題起斷','本人自述、引擎實算、傳統解讀三者分開','頁尾・靜月選品']) assert.ok(body.includes(part),method+' '+part);
+  for(const part of ['這則回覆怎麼寫','第一段就要看得到原題的答案','本題起斷','他寫出來的，和盤上看到的','頁尾・靜月選品']) assert.ok(body.includes(part),method+' '+part);
   assert.doesNotMatch(body.slice(body.indexOf('【這則回覆怎麼寫')),/^(?:稱呼|開場|順序)：/m);
   assert.doesNotMatch(body,/各數一遍|用成數講把握|每一句都用肯定句|講了就有年月/);
   assert.equal(c.JYReadingWorkflow.readVerificationFacts({sourcePrompt:body}).status,'available');assert.equal(P.finish(body),body);assert.equal(P.exportPacket(body).fullPrompt,body);fs.writeFileSync(path.join(dir,'after-'+method+'.txt'),body);return {body,p,characters:P.chars(body),bytes:P.utf8(body)};}
@@ -28,12 +28,12 @@ test('full production OOTK preserves every active order, counting step, pair and
    if(ring)assert.ok(block.includes('代表牌在中央，外圈三十六張。從第一張環牌起算'));
    // 數到的牌一張不漏、順序照原程序；意思取自 Book T 白話表。
    assert.equal(bare(line('順著數到：').slice(5)),o.countingPath.map(step=>o.activeCards.find(x=>x.id===step.cardId).name).join(' → '));
-   for(const step of o.countingPath)if(step.cardId!==native.significator.id)assert.ok(block.includes(c.JYNativeCards.bookTPlain[step.cardId][2].replace(/，或一件事的到來、離開$/,'')),op.operation+' '+step.cardName);
-   const both=o.pairs.filter(pair=>pair.right),single=o.pairs.filter(pair=>!pair.right),key=x=>x.left.name+'＋'+x.right.name,shown=[...(line('兩頭配對')||'').replace(/^兩頭配對(?:（[^）]*）)?：/,'').split('；'),...(line('相剋、影響小的配對：')||'').replace(/^[^：]*：/,'').split('、')].map(bare).filter(Boolean);
-   // 每一對都要是原程序真的配到的；第四輪十八對，只列最有份量的十對和相剋的。
+   for(const step of o.countingPath)if(step.cardId!==native.significator.id)assert.ok(block.includes(c.JYNativeCards.bookTPlain[step.cardId][2].replace(/，或一件事的到來、離開$/,'').replace(/；(?:只有心靈或創意|旁邊全是凶牌).*$/,'')),op.operation+' '+step.cardName);
+   const both=o.pairs.filter(pair=>pair.right),single=o.pairs.filter(pair=>!pair.right),key=x=>x.left.name+'＋'+x.right.name,row=line('兩頭配對')||'',shown=row.replace(/^兩頭配對(?:（[^）]*）)?：/,'').replace(/；另有\d+對互相抵消，不列/,'').split('；').map(bare).filter(Boolean);
+   // 每一對都要是原程序真的配到的；超過六對只列最有份量的六對，互相抵消的寫明還有幾對，總數要對得上。
    for(const pair of shown)assert.ok(both.some(x=>key(x)===pair),pair);
-   if(ring)assert.ok(shown.length>=Math.min(10,both.length));else assert.equal(shown.length,both.length);
-   for(const pair of both.filter(x=>x.dignity==='weaken'))assert.ok((line('相剋、影響小的配對：')||'').includes(key(pair)));
+   assert.equal(Number(/（(\d+)對裡最有份量的/.exec(row)?.[1]||shown.length)+Number(/另有(\d+)對互相抵消/.exec(row)?.[1]||0),both.length,op.operation+' 配對總數');
+   for(const pair of both.filter(x=>x.dignity==='weaken'))assert.ok(!shown.includes(key(pair)),key(pair));
    if(single.length)assert.equal(bare(line('最後單獨留下：').slice(7)),single.map(pair=>pair.left.name).join('、'));
    // 強弱只在左右同花色（加強）或左右都相剋（變弱）時才寫，兩側互剋時照本義。
    for(const x of o.dignities.filter(x=>!x.pile&&x.cardId!==native.significator.id)){const id=o.activeCards.find(z=>z.name===x.card)?.id,at=o.countingPath.some(z=>z.cardId===id);if(!at||id===native.significator.id)continue;

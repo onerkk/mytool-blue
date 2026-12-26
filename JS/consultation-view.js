@@ -215,8 +215,8 @@
     const pick=packet.projection.selection;
     const bead=pick&&BEAD[pick.name], shop=packet.projection.shopFooter===true?'<aside class="jc-shop" aria-label="依這次的盤配的選品">'+
       (bead?'<figure class="jc-bead"><img src="assets/desk/beads/'+bead+'.webp" width="500" height="372" loading="lazy" decoding="async" alt="'+esc(pick.name)+'手串示意圖"><figcaption>示意圖，實品以賣場照片為準</figcaption></figure>':'')+
-      (pick?'<p class="jc-pick"><small>照這次的盤和這一題，替你配的是</small><strong>'+esc(pick.name)+'</strong></p>'+
-        '<ul>'+(pick.basis?'<li><b>盤上</b>'+esc(pick.basis)+'，配屬'+esc(pick.element)+'的材質</li>':'')+'<li><b>這一題</b>最需要'+esc(pick.need)+'</li><li><b>寓意</b>'+esc(pick.sign)+'</li></ul>'+
+      (pick?'<p class="jc-pick"><small>'+(pick.basis||pick.cardBasis?'照這次的盤和這一題':'照這一題最要顧的事')+'，替你配的是</small><strong>'+esc(pick.name)+'</strong></p>'+
+        '<ul>'+(pick.basis?'<li><b>盤上</b>'+esc(pick.basis)+'，配屬'+esc(pick.element)+'的材質</li>':pick.cardBasis?'<li><b>'+(/籤/.test(pick.cardBasis)?'籤上':'牌上')+'</b>'+esc(pick.cardBasis.replace(/(提醒|勸)他/,'$1你'))+'</li>':'')+'<li><b>這一題</b>最需要'+esc(pick.need)+'</li><li><b>寓意</b>'+esc(pick.sign)+'</li></ul>'+
         '<p class="jc-note">五行與寓意是傳統說法，當作提醒自己的信物，不是療效或保證。</p>':'<p>想把這次提醒留在身邊？水晶、天鐵與龍宮舍利可作為象徵信物，購買並非解讀的一部分。</p>')+
       '<a data-consult-shop href="https://shopee.tw/a50h95648d?tab=shop" target="_blank" rel="noopener noreferrer">'+(pick?'到靜月之光蝦皮賣場找'+esc(pick.name):'逛靜月之光水晶能量館｜蝦皮')+' ↗</a></aside>':'';
     const fold=foldPanel(packet,visits,question), wrap=body=>fold?'<details class="fd-deep"'+(r.deep?' open':'')+'><summary>攤開整張盤，逐處對照</summary>'+body+'</details>':body;

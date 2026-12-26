@@ -31,7 +31,7 @@ for(const who of ['他','她','對方','前任','主管'])for(const action of ['
 }
 for(const method of W.methods){
  const health=W.readingBoundary(method,'想知道能不能自行停藥？');
- probe(method,/醫療/.test(health)&&/機率/.test(W.readingBoundary(method,'請算出中獎機率')),'limits');
+ probe(method,/聽醫師的/.test(health)&&/機率/.test(W.readingBoundary(method,'請算出中獎機率')),'limits');
 }
 console.log(total-failed.length,'/',total);
 if(failed.length)console.log(failed.length,failed.slice(0,6),failed.slice(-5));

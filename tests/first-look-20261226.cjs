@@ -15,7 +15,11 @@ for(const [q,name] of [['這次面試會不會上？',null],['我會不會被裁
   if(/樂透/.test(q))assert.match(body,/不報號碼/);
 }
 // 六爻求子看子孫，不看本人的世爻
-assert.match(cast('這次試管會成功嗎？'),/孩子的緣分取子孫/);assert.match(cast('老婆這胎會順利嗎？'),/懷孕的太太取妻財/);
+assert.match(cast('這次試管會成功嗎？'),/孩子的緣分＝子孫/);assert.match(cast('老婆這胎會順利嗎？'),/懷孕的太太＝妻財/);
+// 已經懷上的，不能再說「懷不懷得上」，也不能把「容易散」這種字放到孕婦眼前
+{const t=cast('老婆這胎會順利嗎？'),r=look(t,'liuyao');assert.match(r.lead,/這一胎/);assert.doesNotMatch(t.slice(t.indexOf('【本題起斷')),/懷不懷得上|容易散|應期候選/);assert.match(cast('想生第二胎有機會嗎？'),/懷不懷得上/);}
+// 題目裡的人要對到爻上；「女孩子」不是孩子
+assert.match(cast('主管最近一直針對我，我會不會被他弄走？'),/題目裡的主管，和這件事＝官鬼/);assert.doesNotMatch(cast('這個女孩子喜歡我嗎？'),/＝子孫/);
 // 六壬：沒有專章的題也要有傾向，不能退回一段術語
 for(const q of ['要不要買這間房子？','今年整體運勢如何？','簽證會不會過？','我這輩子適合創業嗎？','比賽會贏嗎？']){
   const t=P.build('liuren',ctx.JYLiurenCore.calculate({date:'2026-12-26',time:'10:06',question:q}),q);assert.match(t,/整體傾向｜/,q);clean(look(t,'liuren'),q);

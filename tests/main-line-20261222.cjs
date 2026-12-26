@@ -49,5 +49,5 @@ for(let i=0;i<16;i++){
   const lord7=c.JYWestern.LORDS[Math.floor(w.houses.cusps[6]/30)%12],wt=line(wb,'跟這一題有關的宮位');assert(wt.includes('在')&&wt.includes('第'+w.planets[lord7].house+'宮'),wt+lord7);
   assert(line(wb,'往後幾年'));checked+=8;
 }
-for(const [q,n] of [[love,8],['我今年會升遷嗎',3]]){const b=c.computeBazi(1990,5,5,5,5,'male',o);c.enhanceBazi(b);const t=cut(P.build('bazi',b,q));assert.equal((t.slice(t.indexOf('往後幾年')).match(/20\d\d[甲乙丙丁戊己庚辛壬癸]./g)||[]).length,n,q);}
+for(const [q,n] of [[love,8],['我今年會升遷嗎',3]]){const b=c.computeBazi(1990,5,5,5,5,'male',o);c.enhanceBazi(b);const t=cut(P.build('bazi',b,q));assert.equal((t.slice(t.indexOf('往後幾年')).match(/(?:^|\n|｜)20\d\d[甲乙丙丁戊己庚辛壬癸].（/g)||[]).length,n,q);}
 console.log('主判線核對 '+checked+' 處，全部一致');

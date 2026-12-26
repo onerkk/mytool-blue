@@ -67,7 +67,7 @@ const selectionBasis={
 test('Every15 native bounded-prompt path restores its canonical specific recommendation and exactly one final shop footer',()=>{
  for(const [kind,chart]of Object.entries(f.charts)){
   const body=c.JYPromptPacket.build(kind,chart,'本次工作或關係該如何調整？'),packet=c.JYPromptPacket.get(body);prompts[kind]={characters:Array.from(body).length,bytes:Buffer.byteLength(body),parts:packet.parts.length};
-  require('./single-message-contract.cjs')(packet);assert(body.includes('這一款已經照他的盤和這一題配好')||body.includes('沒有可用來選材'));
+  require('./single-message-contract.cjs')(packet);assert(/這一款已經照(?:他的盤和)?這一題配好/.test(body)||body.includes('沒有可用來選材'));
   assert.equal(body.split('https://shopee.tw/a50h95648d?tab=shop').length-1,1,kind);assert(body.endsWith(c.JYReadingWorkflow.singleFooter),kind);
   const selection=body.split('【頁尾・靜月選品】')[1];
   assert(selection.includes(packet.projection.selection?.name)||(!packet.projection.consultation.some(v=>v.opening?.usable)&&selection.includes('沒有可用來選材')),kind);
@@ -81,12 +81,12 @@ test('Complete Vedic plaintext includes the new calculated three-reference signs
 });
 test('Composite chart export retains A-only selection constraints and deduplicates repeated method guides',()=>{
  const b=c.JYPromptPacket.buildMany([{method:'bazi',chart:f.b,label:'A'},{method:'bazi',chart:f.bb,label:'B'}],'兩人如何相處？');
- assert(b.includes('給A的建議只能用A已覆核的取用'));require('./single-message-contract.cjs')(c.JYPromptPacket.get(b));assert.equal(b.split('這一款已經照他的盤和這一題配好').length-1,1);
+ assert(b.includes('給A的建議只能用A已覆核的取用'));require('./single-message-contract.cjs')(c.JYPromptPacket.get(b));assert.equal(b.split(/這一款已經照(?:他的盤和)?這一題配好/).length-1,1);
 });
 test('Missing or stale shared guide and missing brief renderer retain current recommendation through the packet fallback',()=>{
  const q=c.JY_READING_QUALITY,brief=c.JYPromptBrief;
  try{for(const mode of ['guide-absent','guide-stale','brief-absent']){c.JY_READING_QUALITY=mode==='guide-absent'?undefined:mode==='guide-stale'?{version:'4.7.0',recommendationEnding:()=> 'STALE_RULE'}:q;c.JYPromptBrief=mode==='brief-absent'?undefined:brief;
-  const b=c.JYPromptPacket.build('lenormand',f.ln,'工作如何調整？');require('./single-message-contract.cjs')(c.JYPromptPacket.get(b));assert(b.includes('這一款已經照他的盤和這一題配好'));assert(!b.includes('STALE_RULE'));}
+  const b=c.JYPromptPacket.build('lenormand',f.ln,'工作如何調整？');require('./single-message-contract.cjs')(c.JYPromptPacket.get(b));assert(/這一款已經照(?:他的盤和)?這一題配好/.test(b));assert(!b.includes('STALE_RULE'));}
  }finally{c.JY_READING_QUALITY=q;c.JYPromptBrief=brief;}
 });
 test('Answer review catches generic crystal-only ending and missing invitation; concrete handwritten example passes format checks',()=>{

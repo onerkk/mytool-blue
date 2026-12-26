@@ -24,7 +24,7 @@ for(const [method,expects] of Object.entries({bazi:[/跟這一題有關的星（
 {const {body}=visit('compat');assert.match(body,/彼此怎麼看對方｜男方看女方（正財）：[^\n]*女方看男方（正官）：/);assert.match(body,/容易卡住的地方｜/);assert.match(body,/對方的心意｜[^\n]*不能替對方表態/);assert.doesNotMatch(body,/〔核准〕|口頭答應與正式核准/);}
 {const {body}=visit('personality');assert.match(body,/他的性情（《淵海子平》論性情）｜日主屬木/);assert.match(body,/和人相處：[^\n]*好處是[^\n]*代價是/);}
 const work='我會升遷嗎？';
-assert.match(visit('bazi',work).body,/問工作要分清責任變重和真的拿到職位/);assert.doesNotMatch(visit('bazi',work).body,/對方那一邊｜/);
+assert.match(visit('bazi',work).body,/責任變重和真的拿到職位是兩回事/);assert.doesNotMatch(visit('bazi',work).body,/對方那一邊｜/);
 assert.match(visit('ziwei',work).body,/跟這一題有關的宮位（工作）｜官祿宮（巳）天相/);
 for(const m of ['astro','vedic'])assert.match(visit(m,work).body,/跟這一題有關的宮位（工作）｜第10宮（[^\n]*宮主/);
 assert.equal(visit('bazi',q,x.b,{unknown:true}).line,'');

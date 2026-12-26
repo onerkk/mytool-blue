@@ -17,7 +17,7 @@ for(const id of Object.keys(F.METHODS)){if(id==='ootk'||id==='fifteen_card'||/^m
   let r;try{r=build(id,q);}catch(err){bad.push(id+': '+err.message.slice(0,60));continue;}checked++;
   const {plan,drawn,body}=r,list=block(body,'每個位置的牌').split('\n').slice(1),open=block(body,'本題起斷');
   if(list.length!==plan.count)bad.push(id+': rows '+list.length+'/'+plan.count);
-  drawn.forEach((card,i)=>{const row=list[i]||'';if(!row.startsWith((i+1)+' ')||!row.includes(card.n)||!row.includes(card.isUp?'正位':'逆位'))bad.push(id+': row '+(i+1));if(!/原典：/.test(row)||!/今用/.test(row))bad.push(id+': meaning '+(i+1));if(!/〔(?:很順|偏順|兩面都有|偏難|很難|兩種講法方向相反)〕/.test(row))bad.push(id+': tone '+(i+1));});
+  drawn.forEach((card,i)=>{const row=list[i]||'';if(!row.startsWith((i+1)+' ')||!row.includes(card.n)||!row.includes(card.isUp?'正位':'逆位'))bad.push(id+': row '+(i+1));/* 建議的位置只給「能做什麼」，不附那張牌的吉凶本義，免得把警告讀成建議 */if(!/今用/.test(row)||!/原典：/.test(row)&&!/今用（建議）/.test(row))bad.push(id+': meaning '+(i+1));if(!/〔(?:很順|偏順|兩面都有|偏難|很難|兩種講法方向相反)〕/.test(row))bad.push(id+': tone '+(i+1));});
   if(/位置\d|目前會走到|（目前）|到.{0,4}目前/.test(body))bad.push(id+': weak label');
   if(/https?:\/\/(?!shopee)/.test(body))bad.push(id+': url');
   const t=body.replace(/https?:\/\/\S+/g,''),w=t.match(/(?<![A-Za-z0-9-])[a-z][A-Za-z0-9_]{2,}/);if(w)bad.push(id+': english '+w[0]);if(/\{"|\["|undefined|NaN/.test(t))bad.push(id+': raw data');

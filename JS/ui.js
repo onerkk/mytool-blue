@@ -888,7 +888,7 @@ async function _jyPrepareCompositeAstro(birth) {
       ['JS/vendor/lunar.js?v=20261024hf83873549e', function(){return typeof Solar !== 'undefined';}],
       ['JS/bazi-calendar-core.js?v=20261217h129d54d33d', function(){return !!window.BaziCalendarCore;}],
       ['JS/solar-location.js?v=20261024h4ec96f83c4', function(){return typeof calcTrueSolarTime === 'function';}],
-      ['JS/bazi.js?v=20261226he3b03b763a', function(){return typeof computeBazi === 'function';}],
+      ['JS/bazi.js?v=20261226h70d15fefdc', function(){return typeof computeBazi === 'function';}],
       ['JS/bazi_upgrade.js?v=20261024h443df3631a', function(){return typeof enhanceBazi === 'function';}],
       ['JS/ziwei.js?v=20261028hcc5678a5c6', function(){return typeof computeZiwei === 'function';}]
     ];
@@ -2746,7 +2746,7 @@ function findProductByName(name){
 const ACHIEVEMENTS = [
   {id:'first',name:'初次問卦',icon:'🌱',desc:'完成第一次占卜',need:1},
   {id:'curious',name:'好奇寶寶',icon:'🔍',desc:'累計占卜 3 次',need:3},
-  {id:'seeker',name:'命理换索者',icon:'🧭',desc:'累計占卜 5 次',need:5},
+  {id:'seeker',name:'命理換索者',icon:'🧭',desc:'累計占卜 5 次',need:5},
   {id:'devoted',name:'虔誠信徒',icon:'🙏',desc:'累計占卜 10 次',need:10},
   {id:'master',name:'占卜大師',icon:'🧙',desc:'累計占卜 20 次',need:20},
   {id:'crystal',name:'水晶達人',icon:'💍',desc:'查看水晶百科 5 種以上',need:5,type:'crystal_views'},
@@ -5839,7 +5839,7 @@ showAuraResult = function(){
     // ★ v80.18：紫微獨立頁。模組未載入則即時補載 JS/ziwei-standalone.js（避開 index.html 快取沒更新），絕不再掉回舊 step-0 表單。
     if (typeof window._ziweiStandaloneOpen === 'function') { window._ziweiStandaloneOpen(); return; }
     if (typeof window._jyLazyScript === 'function') {
-      window._jyLazyScript('JS/ziwei-standalone.js?v=20261226hf877918894', function(ok){
+      window._jyLazyScript('JS/ziwei-standalone.js?v=20261226hd9f54a12ce', function(ok){
         if (ok && typeof window._ziweiStandaloneOpen === 'function') window._ziweiStandaloneOpen();
         else alert('紫微獨立頁載入失敗：請確認主機 JS/ 資料夾內已有 ziwei-standalone.js，並強制重新整理一次。');
       });
@@ -5909,7 +5909,7 @@ showAuraResult = function(){
     // ★ v80.18：梅花獨立頁。模組未載入則即時補載 JS/meihua-standalone.js（避開 index.html 快取沒更新），絕不再掉回舊 step-1。
     if (typeof window._meihuaStandaloneOpen === 'function') { window._meihuaStandaloneOpen(); return; }
     if (typeof window._jyLazyScript === 'function') {
-      window._jyLazyScript('JS/meihua-standalone.js?v=20261226h434f35041f', function(ok){
+      window._jyLazyScript('JS/meihua-standalone.js?v=20261226h0b5a39962f', function(ok){
         if (ok && typeof window._meihuaStandaloneOpen === 'function') window._meihuaStandaloneOpen();
         else alert('梅花獨立頁載入失敗：請確認主機 JS/ 資料夾內已有 meihua-standalone.js，並強制重新整理一次。');
       });

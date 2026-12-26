@@ -40,7 +40,7 @@ assert.equal(Object.keys(seen).length,3);
 console.log(JSON.stringify({六爻:Object.fromEntries(Object.entries(tier).map(([k,v])=>[k,v[1]+'/'+v[0]])),應期前三:time[1]+'/'+time[0],八字大運鑑別度:+auc.toFixed(3),兩端盤:edge[1]+'/'+edge[0]}));
 // 接線：六爻提示詞要帶傾向與應期；健康、官司題不可帶成敗傾向；八字感情題不可把引動年份說成會結婚的年份
 const {P}=require('./chart-fixture140.cjs'),cast=(q,values)=>P.build('liuyao',core.calculate({values,calendar:core.calendar({year:2026,month:12,day:23,hour:10,minute:0,timezoneOffset:8}),question:q}),q);
-const lease=cast('這間房子租約談得成嗎',[9,7,8,7,8,8]);assert.match(lease,/整體傾向｜用神父母丑明顯偏有力/);assert.match(lease,/應期候選（由前到後）｜/);
+const lease=cast('這間房子租約談得成嗎',[9,7,8,7,8,8]);assert.match(lease,/整體傾向｜用神父母丑明顯偏有力/);assert.match(lease,/應期候選（條件最重的排前面）｜/);
 assert.match(cast('朋友欠我錢會還嗎',[7,8,9,7,8,6]),/整體傾向｜(?:拉鋸|偏難|偏有望|整體力量)/);
 for(const q of ['我胃痛一直不好會不會好','這場官司會不會贏'])assert.doesNotMatch(cast(q,[9,7,8,7,8,8]),/整體傾向｜/,q);
 {const b=c.computeBazi(1995,3,20,14,30,'female',o);c.enhanceBazi(b);const t=P.build('bazi',b,'我還單身，什麼時候會遇到對的人');assert.match(t,/不可說成那一年會遇到或結婚/);assert.match(t,/靠近「順勢」和「扶抑」的分界/);assert(t.length<=12000&&Buffer.byteLength(t)<=28000);}

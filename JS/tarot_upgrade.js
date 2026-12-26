@@ -978,7 +978,7 @@ enhanceTarot = function(tarot) {
       window._jyLastMathersSignificator = sig ? Object.assign({}, sig, { isSignificator:true, isUp:true }) : null;
       var idx = 0;
       for (var k=0; k<21 && deck.length; k++) {
-        // 原文先取頂牌，再從下一張起數七张；抽出的牌移除後繼續循環。
+        // 原文先取頂牌，再從下一張起數七張；抽出的牌移除後繼續循環。
         if(k>0)idx = (idx + 6) % deck.length;
         var card = deck.splice(idx, 1)[0];
         out.push(_jyCloneCard(card, _jyOrient(card, seed, spreadId, k, false), _jyPos(spreadDef, k), k+1, {

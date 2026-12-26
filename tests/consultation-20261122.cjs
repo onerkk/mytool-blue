@@ -67,7 +67,7 @@ group('凱爾特十字保留全部十位、希望與結果、RWS 方向與並列
   assert.match(body,/小牌集中在聖杯（感情）/);
   for(const [i,label] of positions.entries())assert.equal(body.split((i+1)+' '+label+'｜').length,2,label+' 只寫一次');
   assert.doesNotMatch(body,/按本站規則取金|缺風補金/);
-  assert.match(body,/逆位8張/);
+  assert.match(body,/逆位過半/);
   const opening=api.get(body).projection.referenceSections.find(s=>s.label.includes('本題起斷')).value;
   assert.match(opening,/第10位「最終將至」的星星逆位/);assert.match(opening,/第6位金幣皇后逆位/);assert.doesNotMatch(opening,/第9位/);
 });
@@ -236,7 +236,7 @@ group('十五法各自帶入本盤的可判範圍，初讀、合讀與重讀共�
     if(kind!=='yijing'){
       const crosscheck=body.split('【這則回覆怎麼寫')[1].split('【')[0];
       // 起讀的地方要真的寫在起斷段裡
-      const start=/本題起斷的「([^」]+)」讀起/.exec(crosscheck);assert.ok(start?primary.value.includes(start[1]):crosscheck.includes(plan.consultation[0].opening.anchors[0].label),kind);
+      const start=/本題起斷的「([^」]+)」讀起/.exec(crosscheck);assert.ok(start?primary.value.includes(start[1]):body.includes('從本題起斷那一段讀起'),kind);
       assert.ok(!crosscheck.includes('解釋卦辭'),kind);
     }
     if(!plain)assert.ok(primary.value.includes(c.JYConsultationEvidence.conclusionScope[kind]),kind);
@@ -287,7 +287,7 @@ group('同問交往：渙之師主上九參九五，無咎不許成；咸靜卦�
   const huan=c.JYYijingCore.calculate({values:[8,7,8,8,9,9],question:q}),body=visit('yijing',huan,q).body;
   assert.equal(huan.original.name,'渙');assert.equal(huan.changed.name,'師');
   const focus={value:body.slice(0,body.indexOf('【資料結束】'))};
-  for(const text of ['主讀｜本卦渙上九','參讀｜本卦渙九五','遠害也','正位也','居中、當位','與六三陰陽相應','與九二同陰陽，無正應','沒有直接許成的斷辭','之卦師只記卦變'])
+  for(const text of ['主讀｜本卦渙上九','參讀｜本卦渙九五','遠害也','正位也','站在中間，不偏不倚、位置站對了、沒有人直接呼應','事情走到底了、位置不太對','上下有人呼應','沒有直接許成的斷辭','本卦渙→之卦師'])
     assert.ok(focus.value.includes(text),text);
   assert.match(api.get(body).projection.consultation[0].opening.verdict,/未見兩人成局.*遠害也.*正位也/);
   assert.doesNotMatch(body,/師出以律|丈人吉|渙其群|做決定前可向現實核對/);
@@ -334,15 +334,15 @@ group('十五法先解盤，最後一次蝦皮入口；選品須回扣正文，�
     const {body,v}=visit(method,chart,'我在這份工作還有發展嗎？');
     assert.ok(v.opening.scope,method);
     assert.match(body,/第一段就要看得到原題的答案/);
-    assert.match(body,/本次確有的卦爻、牌位、星宮或原句/);
+    assert.match(body,/你對他的處境和對方的描述只有兩個來源：他寫出來的，和盤上看到的/);
     assert.doesNotMatch(body.slice(0,body.indexOf('【頁尾・靜月選品】')),/shopee\.tw|他也問了行動/,method);
     assert.match(body,/看盤多年的命理師/);
     assert.equal((body.match(/shopee\.tw/g)||[]).length,1,method);
     assert.equal(api.get(body).projection.shopFooter,true);
     const footer=body.split('【頁尾・靜月選品】')[1];
     assert.match(footer,/先把他的事解完/);
-    assert.match(footer,v.opening.usable?/這一款已經照他的盤和這一題配好/:/略過品項/);
-    assert.match(footer,/不得宣稱療效、擋災、辟邪、招財、改運/);
+    assert.match(footer,v.opening.usable?/這一款已經照(?:他的盤和)?這一題配好/:/略過品項/);
+    assert.match(footer,/不說療效、擋災、招財、改運或保證結果/);
     assert.doesNotMatch(api.rereadByMethod(body),/shopee\.tw|蝦皮賣場/,method);
   }
 });

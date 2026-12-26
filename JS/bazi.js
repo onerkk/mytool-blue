@@ -4747,7 +4747,7 @@ function assessBaziSeasonal(facts, reference) {
     if(has('癸')&&!any('丙'))clauses.push({id:'YI_SHEN_GUI_WITHOUT_BING',matched:true,conclusion:'本盤癸已透、丙未見，採七月篇「有癸而無丙」分支說明；先交代現有滋養，不把己丙癸三者全當成缺額'});
   }
   if(facts.dm==='乙'&&month==='子'){
-    clauses.push({id:'YI_ZI_BING_WARMTH',matched:true,conclusion:any('丙')?'所校仲冬乙木先取丙暖；本盘已見丙，續查壬癸、戊與丙的位置及根源':'所校仲冬乙木先取丙暖；本盤未見丙，丁火不能直接當成同一調候條件已滿足'});
+    clauses.push({id:'YI_ZI_BING_WARMTH',matched:true,conclusion:any('丙')?'所校仲冬乙木先取丙暖；本盤已見丙，續查壬癸、戊與丙的位置及根源':'所校仲冬乙木先取丙暖；本盤未見丙，丁火不能直接當成同一調候條件已滿足'});
   }
   return {classicalClauses:window.JYBaziQiongtong?window.JYBaziQiongtong.evaluate(facts):null,policy:'SEASONAL_STEM_CONDITIONS_V2',sourceUrl:reference.sourceUrl,sourceSection:reference.sourceSection,stems:rows,matchedClauses:clauses,
     conclusion:rows.map(function(r){return r.stem+r.element+'：'+r.status;}).join('；')+(clauses.length?'。'+clauses.map(function(c){return c.conclusion;}).join('。'):''),

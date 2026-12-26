@@ -12,7 +12,7 @@
     ['zipingorder','子平真詮20 生克先後','原典校錄','https://www.donglishuzhai.net/chapter/3733.html','四種先後、七明示位置例及兩個重建例；不偽造歷史生辰'],
 
     ['sudarsana','PVR第31章／BPHS第74章三重運期','作者原典教材／原典英譯','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf','20分盤上升月日三參照、12月及144段、各次起始盤位和宮主相位、原生BAV核對；原例歧異及BPHS適用條件分列'],
-    ['tajaka','PVR27–30與Balabhadra《Hayanaratna》2.4–5','作者原典教材／原典學術英譯','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf','年度及当期月／60小時盤、Harsha／Pancha／Dwadasa、歳月主、36Sahams、16Yoga與3年度Dasha；三友敵版本與印例差異並列'],
+    ['tajaka','PVR27–30與Balabhadra《Hayanaratna》2.4–5','作者原典教材／原典學術英譯','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf','年度及當期月／60小時盤、Harsha／Pancha／Dwadasa、歳月主、36Sahams、16Yoga與3年度Dasha；三友敵版本與印例差異並列'],
     ['pvr20','PVR第6章20分盤','作者原典教材','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf','D5／D6／D8／D11補入全部原生分盤作用；Example15的D8末句與推導不符採公式'],
     ['horarylight','GraemeTobyn2007傳光／集光與空間禁止','作者技術研究','https://www.skyscript.co.uk/tobyn2.html','最後分離及首次成相三傳光、集光接納、空間近度與同距合相優先；未解的同距非合相保留'],
     ['vedictransit','P.V.R. Narasimha Rao：Ch25–26行運','作者技術原文','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf','Vedha與兩父子例外、入座時Murthi、27Tara及11特殊宿、PAV Kakshya、原BAV乘消減Pinda、20分盤雙向啟動'],
@@ -22,7 +22,7 @@
     ['renyuan','《三命通會》卷二論人元司事','原典校錄','https://zh.wikisource.org/zh-hant/三命通會/卷二','正文5/5/20、7/23、7/5/18表；同章異表、墓氣與藏干不混換'],
     ['ziwei','iztro 作者運限文件','作者文件／原始碼','https://iztro.com/zh_TW/posts/horoscope','十二宮與流運定位；不同流派的四化、閏月、換日政策分開'],
     ['astronomy','Don Cross：Astronomy Engine','作者原始碼','https://github.com/cosinekitty/astronomy','地心視位置與獨立星曆比較'],
-    ['swiss','Swiss Ephemeris Programmer Manual','資料發布者文件','https://www.astro.com/swisseph/swephprg.htm','獨立星曆、宫位數值覆核；沒有納入 Swiss 程式庫'],
+    ['swiss','Swiss Ephemeris Programmer Manual','資料發布者文件','https://www.astro.com/swisseph/swephprg.htm','獨立星曆、宮位數值覆核；沒有納入 Swiss 程式庫'],
     ['dignity','Deborah Houlding：Essential Dignity Tables','作者方法與原表','https://www.skyscript.co.uk/essential_dignities.html','七曜五項尊貴；Ptolemaic、Egyptian界表分開，作者例題獨立驗算'],
     ['ruler','Deborah Houlding：House Ruler','作者方法說明','https://www.skyscript.co.uk/glossary/house-ruler/','傳統七曜宮主、落宮與相位'],
     ['return','Skyscript：Returns','作者方法說明','https://www.skyscript.co.uk/glossary/R','太陽回到本命黃經，已開始年度與未開始年度分開'],
@@ -33,7 +33,7 @@
     ['liuren','《六壬大全》畢法賦','原典校錄','https://zh.wikisource.org/zh/六壬大全_(四庫全書本)/卷09','三傳遞生互克、旬空與各方向條件'],
     ['battle','《六壬大全》卷十殃咎課','原典校錄','https://zh.wikisource.org/zh-hant/六壬大全/10','神克將內戰、將克神外戰'],
     ['liurenguide1','《六壬指南注解》神煞賦前篇','原典校錄','https://shuyuan.zhiming.life/read/六壬指南注解/30','歲神、月神方圖及正二至臘月表；具名異表與錯字另稽核'],
-    ['liurenguide2','《六壬指南注解》神煞賦中篇','原典校錄','https://shuyuan.zhiming.life/read/六壬指南注解/31','月神順逆四组三合與十二位、旬神及干支神的實際定位'],
+    ['liurenguide2','《六壬指南注解》神煞賦中篇','原典校錄','https://shuyuan.zhiming.life/read/六壬指南注解/31','月神順逆四組三合與十二位、旬神及干支神的實際定位'],
     ['liurenguide3','《六壬指南注解》神煞賦後篇及庄氏辨訛','原典校錄','https://shuyuan.zhiming.life/read/六壬指南注解/32','日干支神、官鬼及天目等辨訛；定位與四課三傳年命上神實際命中分列'],
     ['liurenzuizhi','《六壬大全》卷五出軍凶日','原典校錄','https://zh.wikisource.org/zh-hant/六壬大全/5','罪至正午至十二巳完整月序；第十月辰，具名另表解決《指南》轉錄胡字'],
     ['liuyao','《增刪卜易》元神忌神','原典校錄','https://zh.wikisource.org/zh-hant/增刪卜易/10','用神、元忌仇、月日動變與生克有效條件'],
@@ -54,7 +54,7 @@
     ['kumazaki1935','熊崎健翁《運に乗る法》1935','國會圖書館原圖','https://dl.ndl.go.jp/pid/1094933/1/25','正文46–54頁81數全表與循環逐頁覆核；保留正負條件，現代簡表與編輯練習分開'],
     ['liurenclasses7','《六壬大全》課經卷七','原典校錄','https://zh.wikisource.org/zh-hant/六壬大全/7','九宗門與三光三陽三奇六儀時泰龍德'],
     ['liurenclasses8','《六壬大全》課經卷八','原典校錄','https://zh.wikisource.org/zh-hant/六壬大全/8','官爵至閉口；行年丙寅順壬申逆及德孕旺孕算例'],
-    ['liurenclasses9','《六壬大全》課經卷九','原典校錄','https://zh.wikisource.org/zh-hant/六壬大全/9','遊子至災厄；古法月宿、四立四離、迍福逐條条件'],
+    ['liurenclasses9','《六壬大全》課經卷九','原典校錄','https://zh.wikisource.org/zh-hant/六壬大全/9','遊子至災厄；古法月宿、四立四離、迍福逐條條件'],
     ['liurenclasses10','《六壬大全》課經卷十','原典校錄','https://zh.wikisource.org/zh-hant/六壬大全/10','殃咎至物類；間傳24型及無祿絕嗣、雜狀物類分族'],
     ['namebook','熊崎健翁《姓名の神秘》國會圖書館書目','原著書目','https://ndlsearch.ndl.go.jp/books/R100000039-I2971289','書目核對不等於取得全文或逐條覆核81數'],
     ["qiongtong","《窮通寶鑑》十干十二月","原典校錄","https://zh.wikisource.org/wiki/窮通寶鑑","120入口615段引用、490不同來源段落；每段每句與或若分支保留，背景及未量化前提不冒稱全文語義判定"],
@@ -72,7 +72,7 @@
     ["horaryorbs","Deborah Houlding行星光圈表","作者技術原文","https://www.skyscript.co.uk/aspectorbs.html","兩具名行星光圈取半；傳統相位和現代容許度分開"],
     ["horaryvoid","Deborah Houlding月亮空亡的定義","作者技術原文","https://www.skyscript.co.uk/voc.html","完整月亮入座至出座UTC時窗；五個具名操作化模型分列，保留光圈及精確版本；不是全歷史空亡定義的唯一復刻"],
     ["horaryreception","Skyscript Reception","作者技術原文","https://www.skyscript.co.uk/glossary/reception/","主星接納來客方向，實際尊貴位置與古典相位條件"],
-    ["horarymoonentry","Deborah Houlding：When the Moon Translates Light or becomes Void","作者技術原文","https://www.skyscript.co.uk/moon2.html","Schoner具名解讀的換座前進入相位光圈；全座區間不受一般卜卦1日視窗截斷，與精確及全座合相模型分列；历史語义另列"]
+    ["horarymoonentry","Deborah Houlding：When the Moon Translates Light or becomes Void","作者技術原文","https://www.skyscript.co.uk/moon2.html","Schoner具名解讀的換座前進入相位光圈；全座區間不受一般卜卦1日視窗截斷，與精確及全座合相模型分列；歷史語義另列"]
     ,["horarydenials1","Graeme Tobyn：Perfection and its denial I (2007)","作者技術研究原文","https://www.skyscript.co.uk/tobyn2.html","轉逆、換座、Lilly時間序禁止及三類截光形式核對；空間等距版本不混算"]
     ,["horarydenials2","Graeme Tobyn：Perfection and its denial II (2007)","作者技術研究原文","https://www.skyscript.co.uk/tobyn3.html","嚴格中介輕重、駐留逆行B→A時序，返光燃燒／逆行與雙逆follower例外；近駐留質性及現實角色待判"]
     ,["ditiansui","《滴天髓》清濁／源流／通隔","原典校錄","https://zh.wikisource.org/wiki/滴天髓","清濁不以五行單一或財官印數量判；須看格局安頓、氣勢、阻隔及澄濁條件，故只對可觀測條件做有限域裁決"]
@@ -103,19 +103,19 @@
   const r14Reviewed={"iztroconfig": "2026-10-04官方配置表；上游可選項與本地實作能力分開，已排盤政策不能被解讀選項覆蓋", "pvrofficial": "PVR17.2.3三套Ashtottari適用性與15.3六力用途；主運與條件運及Yoga原生／補充表分層", "pvr": "PVR第11、15、17章格局、六力及條件運的作用框架；本次未逐頁覆核全部515頁", "swiss": "官方宮制代碼與極區宮位錯誤處理規格；既有167份獨立參照由測試另行重跑", "liuyao26": "旬空原典條件與本地逐爻有效性；伏神的月日作用須取伏神本身資料", "liuren3": "卷三行人行年與空亡財物條件；提供annualBranch即應讀取，天地上下雙空須兩端皆成立", "horarydenials2": "作者受阻形式與質性前提；原生id/profile/conditions/qualitativeRemaining及有限時窗完整傳遞", "waite": "Part3原典牌位與正逆位；不以另外體系覆蓋RWS", "bookt": "Liber78原典計數、配對與實際操作有效性", "lenormand": "出版者GrandTableau方法；4乘9與本站8乘4加4幾何獨立", "oracle": "北港朝天宮官方求籤與三聖筊程序；來源明示為程序參考", "oraclefull": "東海龍門天聖宮官方第一籤頁；本次沒有重新逐首爬取60首", "unihan": "UnicodeUAX38現行規格；現代kTotalStrokes不得冒稱康熙姓名筆畫", "zipingrescue": "子平真詮成敗救應原文；選格原生formation/failure/taboo/rescue完整保留", "renyuan": "三命通會卷二曆法、人元與歲運原典入口；計算另由既有邊界測試覆核", "meihua": "梅花易數卷一本互變與卦數規則入口；原體不得隨變卦更換"};
   records.forEach(r=>{if(r14Reviewed[r.id]){r.checkedAt='2026-10-04';r.lastReviewedRelease='20261004native14';r.r14ReviewScope=r14Reviewed[r.id];}});
   const r18Reviewed={
-    zipingrescue:'第9章成敗帶忌救應原文；不由身弱或單一成敗條文下终身判決',
+    zipingrescue:'第9章成敗帶忌救應原文；不由身弱或單一成敗條文下終身判決',
     iztroconfig:'現行2.6.2配置與實例隔離文件；本地2.6.1參照及具名政策仍保留，未冒稱已升級套件',
     ziwei:'官方運限接口與流曜範圍；本命及限流來源分層',
-    astronomy:'作者README的地心位置、精度範圍與独立驗證說明；本地仍固定2.1.19',
+    astronomy:'作者README的地心位置、精度範圍與獨立驗證說明；本地仍固定2.1.19',
     swissapi:'官方Programming Interface的UT/TT、UTC及極區宮制失敗／退回規格；不是本輪重算全部星曆資料',
     pvrofficial:'作者教材第15.2–15.3章：不同力量參數不可互換，六力與AV用途分開；不是515頁全文重讀',
     liuyao26:'旬空章原文與生扶、動空、月破前提；見空不能一律作廢',
     meihua:'卷一卦數、體用、互卦與年月日時起例；不將本次體用擴成終身原局',
     yijingwings:'乾卦卦爻辭、彖象、用九及文言；不是本輪重讀全部64卦',
     yizhu:'《御纂周易折中》所錄考變占第四0至6動爻及三爻二十組合主貞悔；替代無法取讀的原URL',
-    waite:'Part3作者原文與組合条件；不以單牌名稱確證人生事件',
+    waite:'Part3作者原文與組合條件；不以單牌名稱確證人生事件',
     bookt:'Liber78原文的五次操作段與既有方法分流；完成程序不等於現實預測驗證',
-    lenormand:'出版者GrandTableau4×9、宮位與騎士步原文；同盤幾何不是独立事件證據',
+    lenormand:'出版者GrandTableau4×9、宮位與騎士步原文；同盤幾何不是獨立事件證據',
     oracle:'北港朝天宮官方線上求籤程序與三聖筊',
     oraclefull:'東海龍門天聖宮第一籤詩與事項欄；沒有冒稱本輪重爬全部60首',
     unihan:'現行UAX38筆畫字段與來源性質；現代筆畫不能冒稱康熙姓名數理'
