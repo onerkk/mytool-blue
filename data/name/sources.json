@@ -1,11 +1,14 @@
 {
-  "version": "20261001-name1",
+  "version": "20261226-name2",
   "characters": 102998,
   "kangxiResolved": 63696,
   "modernResolved": 102998,
   "kangxiAmbiguous": 0,
-  "kangxiPolicy": "Unicode 14.0.0 kRSKangXi 的康熙部首原筆畫＋餘筆畫；多條分類僅在總數相同時採用。這是可核的部首還原口徑，未宣稱逐字核對康熙原書。",
-  "modernPolicy": "Unicode 17.0.0 kTotalStrokes；有台灣 IRG_T alternate 時優先，否則標作 Unicode 現代筆畫，未宣稱教育部逐字核對。",
+  "kangxiIndexResidualCorrected": 210,
+  "kangxiPolicy": "Unicode 14.0.0 kRSKangXi 的康熙部首原筆畫＋餘筆畫；多條分類僅在總數相同時採用。康熙全形不會少於現代筆畫，部首餘筆畫低於現代總筆畫者屬字典排序位置而非實際筆畫（如政攴4＋正5＝9），改取現代總筆畫，共210字。未宣稱逐字核對康熙原書。",
+  "modernPolicy": "國家標準 CNS 11643 全字庫的筆畫數（台灣標準字形，與教育部《重編國語辭典修訂本》一萬一千多字核對，相同者超過 99%）；全字庫沒有收的字才用 Unicode 17.0.0 kTotalStrokes。",
+  "modernTaiwanDiffers": 9358,
+  "readingPolicy": "國語讀音取國家標準 CNS 11643 全字庫的注音；名字與姓氏裡常有兩種念法的字另列候選；全字庫沒有收的字才用 Unicode 漢語拼音。",
   "unknownPolicy": "無康熙資料、多候選總數不同或未知字不以現代筆畫猜算；允許使用者核對後覆核。",
   "sources": [
     {
@@ -17,9 +20,18 @@
       "sha256": "f7a48b2b545acfaa77b2d607ae28747404ce02baefee16396c5d2d7a8ef34b5e"
     },
     {
+      "url": "https://www.cns11643.gov.tw/opendata/Properties.zip",
+      "sha256": "3d56ef14cc8099893245dac58fe4718d2fa64812b9159352a98a4588ad3efa5c",
+      "note": "CNS_stroke.txt；政府資料開放授權條款"
+    },
+    {
+      "url": "https://www.cns11643.gov.tw/opendata/MapingTables.zip",
+      "sha256": "4502fcf7b433d679dee51127298929543ec7f4aa99be93cd219df1552bc3d2bf"
+    },
+    {
       "url": "https://www.unicode.org/reports/tr38/",
       "note": "kRSKangXi 已於15.1移除，因此本版使用可再現的14.0快照；現代筆畫不是康熙姓名筆畫。"
     }
   ],
-  "license": "Unicode License V3; see data/name/UNICODE-LICENSE.txt"
+  "license": "Unicode License V3 (see data/name/UNICODE-LICENSE.txt); stroke counts from CNS 11643 under 政府資料開放授權條款第1版"
 }

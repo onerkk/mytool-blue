@@ -32,23 +32,21 @@ assert.ok(block(single, '原句子題核對').includes('我的 Etsy 副業什麼
 assert.ok(block(single, '原句子題核對').includes('每月淨賺達到10萬'));
 
 const transfer = '我該留在原部門還是申請轉調？';
-const relevant = {  astro: /10宮.*宮主金星/, vedic: /10宮.*水星掌7、10宮/ };
-for (const [method, expected] of Object.entries(relevant)) {
-  const body = packet.build(method, fixtures.charts[method], transfer);
-  assert.match(block(body, '原題對應的本命依據'), expected);
-  assert.ok(!body.includes('【行業取象表'), method);
-}
-// 八字、紫微的本命依據寫在起斷段，不再另抄一塊。
+// 命盤類的本命依據寫在起斷段，不再另抄一塊。
 const start = (method, chart) => packet.build(method, chart, transfer).split('【本題起斷（')[1].split('【資料結束】')[0];
 assert.match(start('bazi', fixtures.charts.bazi), /跟這一題有關的星（工作）｜官殺[^；]*透在月干正官/);
 assert.match(start('ziwei', fixtures.charts.ziwei), /跟這一題有關的宮位（工作）｜官祿宮（巳）天相/);
+assert.match(start('astro', fixtures.charts.astro), /跟這一題有關的宮位（工作）｜第10宮（[^\n]*宮主金星/);
+assert.match(start('vedic', fixtures.charts.vedic), /跟這一題有關的宮位（工作）｜第10宮（[^\n]*宮主水星就坐在自己宮裡/);
+for (const m of ['bazi', 'ziwei', 'astro', 'vedic']) { const t = packet.build(m, fixtures.charts[m], transfer); assert.ok(!t.includes('【行業取象表') && !t.includes('原題對應的本命依據'), m); }
 assert.notEqual(start('bazi', fixtures.bb), start('bazi', fixtures.b));
 for (const [question, expected, excluded] of [[transfer, 10, 7], ['我的子女緣如何？', 7, 10]]) {
   const body = packet.build('vedic', fixtures.v, question);
   const declared = packet.get(body).readingData.sections.find(s => s.label === '分盤分析範圍').data.detailedDivisions;
   assert.ok(declared.includes(expected) && !declared.includes(excluded));
-  const printed = [...block(body, '與本題相關的分盤').matchAll(/^D(\d+)\//gm)].map(row => Number(row[1]));
-  assert.deepEqual(printed, plain(declared));
+  // 細盤只留管這一題的那一張
+  assert.match(body, new RegExp('細盤再核一次｜[^\\n]*（D' + expected + '）'));
+  assert.ok(!body.includes('（D' + excluded + '）'));
 }
 const unknown = c.JYWestern.compute({ ...fixtures.input, unknownTime: true });
 const provisional = packet.build('astro', unknown, transfer);
@@ -128,8 +126,8 @@ assert.ok(!missingBook.includes('【RWS牌義'));
 assert.match(packet.build('ootk', fixtures.ootk, '我該怎麼做？'), /已放棄，不補造/);
 
 for (const [method, expected] of Object.entries({
-  oracle: /不把典故說成他的遭遇/, yijing: /主辭與參照的傳文/, personality: /該軸採用哪項輸入/,
-  meihua: /未定單位時只談階段/, name: /候選讀音/, lenormand: /沒有出現就直接讀整條線/
+  oracle: /不把典故說成他的遭遇/, yijing: /主辭與參照的傳文/, personality: /每一組都要連好處和代價一起說/,
+  meihua: /未定單位時只談階段/, name: /不拿來評/, lenormand: /沒有出現就直接讀整條線/
 })) {
   assert.match(block(packet.build(method, fixtures.charts[method], '這件事我能如何著手？'), '本法正統取法'), expected);
 }

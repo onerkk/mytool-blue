@@ -15,30 +15,21 @@ function visit(method,question=q,chart=x.charts[method],options={}){
   assert.doesNotMatch(body,/undefined|NaN|\[object Object\]/);
   return {body,line:body.split('\n').find(row=>row.includes('本盤取捨｜'))||''};
 }
-for(const [method,expect] of Object.entries({
-  astro:/第7宮主月亮落第3宮/,
-  vedic:/第7宮主水星落第10宮/,
-  compat:/日主間木剋土.*甲方年支與乙方日支的六合、相破只涉及一方日支/,
-  personality:/獨行／協作.*自己決定.*一起商量/
-})){
-  const {line,body}=visit(method);
-  assert.match(line,expect,method+' '+line);
-  assert.match(line,/不代答|不能代替任何一方表態|分數不衡量對方意願/,method);
-  assert.doesNotMatch(body,/〔核准〕|口頭答應與正式核准/);
-  if(method==='astro'||method==='vedic')assert.match(body,/4宮 · /);
-}
-// 八字、紫微改成一段一件事：對方的意思不能從本人的盤替他說，要另起一行講明。
-for(const [method,expects] of Object.entries({bazi:[/跟這一題有關的星（感情）｜財星（另一半那顆星）[^\n]*夫妻宮是日支酉/],ziwei:[/跟這一題有關的宮位（感情）｜夫妻宮（亥）武曲[^\n]*破軍[^\n]*陀羅/,/旁邊要一起看的｜田宅宮/]})){
+// 命盤類改成一段一件事：對方的意思不能從本人的盤替他說，要另起一行講明。
+for(const [method,expects] of Object.entries({bazi:[/跟這一題有關的星（感情）｜財星（另一半那顆星）[^\n]*夫妻宮是日支酉/],ziwei:[/跟這一題有關的宮位（感情）｜夫妻宮（亥）武曲[^\n]*破軍[^\n]*陀羅/,/旁邊要一起看的｜田宅宮/],
+  astro:[/跟這一題有關的宮位（感情和伴侶）｜第7宮（[^\n]*宮主月亮在雙魚第3宮/,/旁邊要一起看的｜第4宮/],vedic:[/跟這一題有關的宮位（感情和伴侶）｜第7宮（[^\n]*宮主水星坐到第10宮/,/旁邊要一起看的｜第4宮/,/代表這件事的星｜金星/]})){
   const {body}=visit(method);for(const expect of expects)assert.match(body,expect,method);
   assert.match(body,/對方那一邊｜[^\n]*不能代替對方表態/,method);assert.doesNotMatch(body,/〔核准〕|口頭答應與正式核准/);
 }
+{const {body}=visit('compat');assert.match(body,/彼此怎麼看對方｜男方看女方（正財）：[^\n]*女方看男方（正官）：/);assert.match(body,/容易卡住的地方｜/);assert.match(body,/對方的心意｜[^\n]*不能替對方表態/);assert.doesNotMatch(body,/〔核准〕|口頭答應與正式核准/);}
+{const {body}=visit('personality');assert.match(body,/他的性情（《淵海子平》論性情）｜日主屬木/);assert.match(body,/和人相處：[^\n]*好處是[^\n]*代價是/);}
 const work='我會升遷嗎？';
 assert.match(visit('bazi',work).body,/問工作要分清責任變重和真的拿到職位/);assert.doesNotMatch(visit('bazi',work).body,/對方那一邊｜/);
 assert.match(visit('ziwei',work).body,/跟這一題有關的宮位（工作）｜官祿宮（巳）天相/);
-for(const m of ['astro','vedic'])assert.match(visit(m,work).line,/第10宮主/);
+for(const m of ['astro','vedic'])assert.match(visit(m,work).body,/跟這一題有關的宮位（工作）｜第10宮（[^\n]*宮主/);
 assert.equal(visit('bazi',q,x.b,{unknown:true}).line,'');
 assert.equal(visit('astro',q,c.JYWestern.compute({...x.input,unknownTime:true})).line,'');
-assert.match(visit('personality','我在壓力下容易放棄嗎？').line,/不足以定傾向/);
+assert.match(visit('personality','我在壓力下容易放棄嗎？').body,/有壓力的時候：兩種都有可能/);
 const actual=require('./fixtures/compat-real-ui-20261021.json').list[1].chart;
 assert.match(visit('compat',q,actual).line,/甲方引動乙方的夫妻宮，廉貞化忌.*反向同宮的武曲化權/);
 const zpair=question=>c.JYRelationshipCore.createZiweiPair(x.z,null,{scenarioId:'friendship',question});

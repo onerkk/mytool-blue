@@ -51,19 +51,19 @@ const q='電話報名時哪個名字更好念？';
 const chart=E.compare({...args,question:q,baselineName:'陳弘林',overrides:{樂:{reading:'ㄩㄝˋ',stroke:16}}});
 const snapshot=JSON.stringify(chart), rendered=JYNamePrompt.build(chart);
 assert.equal(JSON.stringify(chart),snapshot);
-assert.match(rendered,/樂\/16（本人覆核）\/15\/15\/本人確認 ㄩㄝˋ\/lè、yuè/u);
-assert.match(rendered,/本人填寫讀音\/候選讀音/);
-assert.match(rendered,/依上列讀法的聲調：2、4/);
-assert.match(rendered,/同姓不靠天格分高下/);
+assert.match(rendered,/樂 ㄩㄝˋ（本人確認）/u);
+assert.match(rendered,/「樂」照本人填的 16 畫/);
+assert.match(rendered,/照台灣標準字形寫共 \d+ 畫/);
+assert.match(rendered,/同姓都一樣，不拿來評/);
 assert.equal((rendered.match(/shopee\.tw\/a50h95648d/g)||[]).length,1);
-assert.match(JYNamePrompt.build(E.analyze({surname:'王',given:'安',question:'這兩個字好寫嗎？'})), /現代字表合計 ?10 ?畫/);
+assert.match(JYNamePrompt.build(E.analyze({surname:'王',given:'安',question:'這兩個字好寫嗎？'})), /照台灣標準字形寫共 10 畫/);
 
 // Heavy input formerly threw SINGLE_PROMPT_CORE_OVER_BUDGET before rendering.
 const many=E.compare({surname:'歐陽',candidates:['樂之源','雨淋淋','美玲玉','佩珊水','月明禮'],
   baselineName:'歐陽弘林林',birthDate:'1983-08-25',overrides:{樂:{reading:'ㄩㄝˋ'},雨:{reading:'ㄩˇ'}},question:q});
 const all=JYNamePrompt.build(many);
 assert.ok(Buffer.byteLength(all)<=JYSinglePaste.limits.utf8Bytes);
-for(const n of many.names) for(const section of ['字音形義','主讀數理','另一套筆畫','其他方法狀態']) {
-  assert.ok(all.includes(n.name+section), n.name+section);
+for(const n of many.names) for(const section of ['・叫和寫','・數理','・生肖字形']) {
+  assert.ok(all.includes(n.name+section)||all.includes(n.name+'（原名）'+section), n.name+section);
 }
 console.log('姓名學 141 通過。含四種五格、國語讀音、原名辨識、筆畫覆核與六個姓名的一次貼上。');

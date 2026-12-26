@@ -5,7 +5,7 @@ const o={timezoneOffset:8,trueSolarTime:false,dayBoundaryMode:'MIDNIGHT_00',refe
 const b=c.computeBazi(1945,3,9,7,20,'male',o);c.enhanceBazi(b);const z=c.computeZiwei(1945,3,9,7,'male',{minute:20,timezoneOffset:8,referenceDate:o.referenceDate});
 for(const [m,x] of [['bazi',b],['ziwei',z]]){const t=P.build(m,x,q);assert.match(t,/跟這一題有關的(?:星|宮位)（感情）/,m);assert.match(t,/跟這一題有關的星（工作，他也問了這件，要另外答）|他也問了工作，要另外答｜官祿宮/,m);assert.match(t,/往後幾年[^\n]*1990/,m);assert.doesNotMatch(t.slice(t.indexOf('往後幾年｜')<0?t.indexOf('往後幾年（'):t.indexOf('往後幾年｜')).split('【資料結束】')[0],/202\d/,m);assert(t.length<=12000&&Buffer.byteLength(t)<=28000,m);}
 const only=P.build('bazi',b,'我想知道感情會怎麼走');assert.doesNotMatch(only,/他也問了這件/);
-assert.match(P.build('astro',chart('astro',q,1),q),/題目落點（工作，他也問了這件，要另外答）/);
+assert.match(P.build('astro',chart('astro',q,1),q),/他也問了工作，要另外答｜第10宮/);
 // 定盤核對要和喜忌同一套，不能前面說喜木、後面說走木運吃力；過去只能用問的；年份不可說成會發生什麼。
 const vm=require('node:vm'),ten=vm.runInContext('tenGod',c),G='甲乙丙丁戊己庚辛壬癸',E='木木火火土土金金水水',M={子:'癸',丑:'己',寅:'甲',卯:'乙',辰:'戊',巳:'丙',午:'丁',未:'己',申:'庚',酉:'辛',戌:'戊',亥:'壬'};let seen=0;
 for(let i=0;i<40;i++){const x=c.computeBazi(1950+i,1+i%12,1+i*7%28,i*5%24,30,i%2?'male':'female',{...o,referenceDate:'2026-12-23T04:00:00Z'});c.enhanceBazi(x);const t=P.build('bazi',x,'我適合自己創業嗎'),m=t.match(/定盤核對｜([^\n]*)/);if(!m)continue;seen++;

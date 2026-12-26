@@ -38,10 +38,16 @@ for(let i=0;i<16;i++){
   const t=new Date(Date.UTC(1955+rnd(50),rnd(12),1+rnd(28),rnd(24),rnd(60))),l=new Date(+t+288e5).toISOString();
   const inp={utc:t.toISOString(),reference:ref,latitude:25.04,longitude:121.54,civil:{date:l.slice(0,10),time:l.slice(11,16),timezone:'Asia/Taipei'}};
   const v=c.JYVedic.compute(inp),w=c.JYWestern.compute({...inp,chartPurpose:'natal'}),vb=cut(P.build('vedic',v,love)),wb=cut(P.build('astro',w,love));
-  const cur=v.dasha.current,nm=k=>v.planets[k].name;assert(line(vb,'走到哪步運').includes('主運'+nm(cur.maha.lord))&&line(vb,'走到哪步運').includes('副運'+nm(cur.antar.lord)),line(vb,'走到哪步運'));
-  assert(line(vb,'題目落點').includes('第7宮'+v.houses[6].signName));
-  const pf=w.profection;assert(line(wb,'走到哪步運').includes('滿'+pf.age+'歲）小限第'+pf.house+'宮'),line(wb,'走到哪步運')+pf.house);
-  assert(line(wb,'往後幾年'));checked+=4;
+  const cur=v.dasha.current,nm=k=>v.planets[k].name,ym=ms=>new Date(ms+288e5).toISOString().slice(0,7);
+  assert(line(vb,'現在的主運').includes('｜'+nm(cur.maha.lord)+'，'+ym(cur.maha.start)+' 到 '+ym(cur.maha.end)),line(vb,'現在的主運'));assert(line(vb,'現在的副運').includes(nm(cur.antar.lord)+'，'+ym(cur.antar.start)+' 到 '+ym(cur.antar.end)),line(vb,'現在的副運'));
+  // 宮主落宮要和引擎一致，古書那句話要取自同一格
+  const h7=v.houses[6],at7=v.planets[h7.lord].house,say=c.JYNativeAnalysis.vedicLords[6][at7-1][1],topic7=line(vb,'跟這一題有關的宮位');assert(topic7.includes('第7宮（')&&topic7.includes('是'+h7.signName+'，宮主'+nm(h7.lord))&&topic7.includes('古書說：'+say),topic7);
+  const pf=w.profection,left=(Date.parse(pf.window.endExclusive)-Date.parse(ref))/864e5;
+  if(Math.abs(left-60)>2){const next=left<60?1:0,now=line(wb,next?'他問的這一年':'今年走到哪裡');assert(now.includes('滿'+(pf.age+next)+'歲，重心在第'+((pf.house-1+next)%12+1)+'宮'),now+' '+pf.age+' '+pf.house);
+    // 起點是出生地的生日，不是 UTC 日期
+    assert(now.includes('-'+l.slice(5,10)+' 起一年'),now+' '+l);}
+  const lord7=c.JYWestern.LORDS[Math.floor(w.houses.cusps[6]/30)%12],wt=line(wb,'跟這一題有關的宮位');assert(wt.includes('在')&&wt.includes('第'+w.planets[lord7].house+'宮'),wt+lord7);
+  assert(line(wb,'往後幾年'));checked+=8;
 }
 for(const [q,n] of [[love,8],['我今年會升遷嗎',3]]){const b=c.computeBazi(1990,5,5,5,5,'male',o);c.enhanceBazi(b);const t=cut(P.build('bazi',b,q));assert.equal((t.slice(t.indexOf('往後幾年')).match(/20\d\d[甲乙丙丁戊己庚辛壬癸]./g)||[]).length,n,q);}
 console.log('主判線核對 '+checked+' 處，全部一致');

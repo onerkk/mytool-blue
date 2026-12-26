@@ -223,19 +223,20 @@ group('十五法的心意核對區分他人的心思、本人陳述與條件句'
 group('十五法各自帶入本盤的可判範圍，初讀、合讀與重讀共用同一筆資料',()=>{
   const charts={...f.charts,ootk:require('../docs/qa-single-paste27/ootk-fixture.json')};
   const native={tarot:/第[12]位・/,ootk:/整體傾向.*｜/,lenormand:/第[0-9、]+位｜.*→/,bazi:/他這個人的底子｜日主/,
-    ziwei:/官祿/,astro:/10宮.*宮主/,vedic:/10宮.*掌/,liuren:/整體傾向.*｜/,liuyao:/整體傾向.*｜/,yijing:/主讀.*｜/,
-    meihua:/整體傾向.*｜[\s\S]+原書斷語/,oracle:/整體傾向.*｜/,name:/各字筆畫/,compat:/雙方日主｜/,personality:/本模型選擇/};
+    ziwei:/官祿/,astro:/第10宮（[^\n]*宮主/,vedic:/第10宮（[^\n]*古書說/,liuren:/整體傾向.*｜/,liuyao:/整體傾向.*｜/,yijing:/主讀.*｜/,
+    meihua:/整體傾向.*｜[\s\S]+原書斷語/,oracle:/整體傾向.*｜/,name:/・數理｜人格\d+/,compat:/彼此怎麼看對方｜/,personality:/他的性情（《淵海子平》論性情）｜/};
   assert.deepEqual(Object.keys(charts).sort(),Object.keys(native).sort());
   for(const [kind,chart] of Object.entries(charts)){
     const {body}=visit(kind,chart,question,records),[primary]=focusBlocks(body),plan=api.get(body).projection;
     assert.ok(plan.coreBlocks.includes(primary.label),kind);
     assert.match(primary.value,native[kind],kind);
     // 六爻、六壬、梅花、易經：盤面資料已在前面寫過一次，起斷段只寫整理後的判斷，不再重抄。
-    const plain=/^(?:liuyao|liuren|meihua|yijing|tarot|lenormand|oracle|ootk|bazi)$/.test(kind);
+    const plain=/^(?:liuyao|liuren|meihua|yijing|tarot|lenormand|oracle|ootk|bazi|ziwei|astro|vedic|compat|name|personality)$/.test(kind);
     if(!plain)assert.ok(plan.consultation[0].opening.anchors.every(a=>primary.value.includes(a.label+'｜'+a.detail)),kind);
     if(kind!=='yijing'){
       const crosscheck=body.split('【這則回覆怎麼寫')[1].split('【')[0];
-      assert.ok(crosscheck.includes(plan.consultation[0].opening.anchors[0].label),kind);
+      // 起讀的地方要真的寫在起斷段裡
+      const start=/本題起斷的「([^」]+)」讀起/.exec(crosscheck);assert.ok(start?primary.value.includes(start[1]):crosscheck.includes(plan.consultation[0].opening.anchors[0].label),kind);
       assert.ok(!crosscheck.includes('解釋卦辭'),kind);
     }
     if(!plain)assert.ok(primary.value.includes(c.JYConsultationEvidence.conclusionScope[kind]),kind);
@@ -258,17 +259,17 @@ group('十五法同題換盤：起斷必須跟隨正逆、順序、主客、時�
     ootk:[require('../docs/qa-single-paste27/ootk-fixture.json'),/程序未成立/,/整體傾向｜結局/],
     lenormand:[{...f.ln,cards:f.ln.cards.slice().reverse()},/牌2 → 牌5 → 牌8/,/牌8 → 牌5 → 牌2/],
     bazi:[f.bb,/日主乙/,/日主戊/],
-    compat:[c.BaziSuiteCore.createCompatibility(f.bb,f.b,{scenarioId:'couple'}),/甲方對乙方：木剋土/,/甲方對乙方：土受木所剋/],
-    ziwei:[c.computeZiwei(1983,8,25,22,'male',{minute:55,referenceDate:f.instant}),/命宮 · 乙丑｜天府廟/,/命宮 · 辛酉｜空宮；借對宮太陽、天梁/],
+    compat:[c.BaziSuiteCore.createCompatibility(f.bb,f.b,{scenarioId:'couple'}),/彼此怎麼看對方｜男方看女方（正財）/,/彼此怎麼看對方｜女方看男方（正官）/],
+    ziwei:[c.computeZiwei(1983,8,25,22,'male',{minute:55,referenceDate:f.instant}),/他這個人的底子｜命宮天府〔廟〕/,/他這個人的底子｜命宮沒有主星，借對面[^\n]*太陽[^\n]*天梁/],
     meihua:[c.calcMH(2,4,3,{timestamp:f.instant}),/收尾・變卦用 · 巽：木對體金，體克它/,/收尾・變卦用 · 離：火對體金，它克體/],
     oracle:[{n:2,g:secondSlip.ganzhi,p:secondSlip.canonicalPoem,sourceUrl:secondSlip.poemSource},/日出便見風雲散/,/於今此景正當時/],
-    vedic:[c.JYVedic.compute(unknown),/木星掌1、4宮/,/分盤宮位與精確運期不能確定/],
-    astro:[c.JYWestern.compute(unknown),/摩羯宮頭，宮主土星/,/四角與宮位不能確定/],
+    vedic:[c.JYVedic.compute(unknown),/他這個人的底子｜上升射手/,/分盤宮位與精確運期不能確定/],
+    astro:[c.JYWestern.compute(unknown),/他這個人的底子｜上升摩羯/,/四角與宮位不能確定/],
     liuyao:[c.JYLiuyaoCore.calculate({question:q,values,calendar:{day:'甲子',monthBranch:'辰'}}),/本卦困（/,/本卦渙（/],
     yijing:[c.JYYijingCore.calculate({question:q,values}),/主讀｜本卦困九四/,/主讀｜本卦渙上九/],
-    name:[c.JYNameEngine.compare({surname:'林',candidates:['弘林','沐洪'],baselineName:'林政軒',question:q}),/陳16、政9、軒10；人格 25/,/林8、政9、軒10；人格 17/],
+    name:[c.JYNameEngine.compare({surname:'林',candidates:['弘林','沐洪'],baselineName:'林政軒',question:q}),/陳政軒[^\n]*・數理｜人格25（/,/林政軒[^\n]*・數理｜人格17（/],
     liuren:[c.JYLiurenCore.calculate({question:q,date:'2026-10-01',time:'05:06'}),/初傳（起頭） 卯（官鬼、太常/,/初傳（起頭） 戌（[^）]*玄武/],
-    personality:[c.BaziSuiteCore.buildPersonality(f.bb,{}),/官印訊號 7，食傷比劫訊號 3/,/官印訊號 5，食傷比劫訊號 5/]
+    personality:[c.BaziSuiteCore.buildPersonality(f.bb,{}),/日主屬木[^\n]*盤上金最重/,/日主屬土/]
   };
   assert.deepEqual(Object.keys(cases).sort(),Object.keys(f.charts).sort());
   for(const [method,[other,expectFirst,expectSecond]] of Object.entries(cases)){
