@@ -125,8 +125,8 @@ assert.ok(!missingBook.includes('【RWS牌義'));
 assert.match(packet.build('ootk', fixtures.ootk, '我該怎麼做？'), /已放棄，不補造/);
 
 for (const [method, expected] of Object.entries({
-  oracle: /典故只有題名/, yijing: /主辭與參照的傳文/, personality: /該軸採用哪項輸入/,
-  meihua: /未定單位時只談階段/, name: /候選讀音/, lenormand: /主題牌未抽到/
+  oracle: /不把典故說成他的遭遇/, yijing: /主辭與參照的傳文/, personality: /該軸採用哪項輸入/,
+  meihua: /未定單位時只談階段/, name: /候選讀音/, lenormand: /沒有出現就直接讀整條線/
 })) {
   assert.match(block(packet.build(method, fixtures.charts[method], '這件事我能如何著手？'), '本法正統取法'), expected);
 }

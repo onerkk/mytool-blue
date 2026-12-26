@@ -30,19 +30,17 @@ assert.equal(nc.tarot(tc).flanks.length,0);
 const q='這次面試能錄取嗎？',cast=chart('ootk',q,1);
 const body=text('ootk',cast,q);
 assert.doesNotMatch(body,/三十六牌環，代表牌在第|愚者＋愚者|兩側同性|即問題所屬之宮/);
-assert.match(body,/代表牌權杖國王在中央/);
-assert.match(body,/單獨留下，沒有配對：愚者/);
-assert.match(body,/計數牌的實際鄰牌/);
-assert.match(body,/兩側抵銷/);
+assert.match(body,/代表牌在中央，外圈三十六張。從第一張環牌起算/);
+assert.match(body,/最後單獨留下：愚者/);
 for(const op of Object.values(cast.ootkData.operations)){
   const chain=op.countingPath.map(s=>op.activeCards.find(a=>a.id===s.cardId).name).join(' → ');
-  assert.ok(body.includes('計數路徑：'+chain));
-  for(const pair of op.pairs)if(pair.right)assert.ok(body.includes(pair.left.name+'＋'+pair.right.name));
+  assert.ok(body.split('\n').some(l=>l.startsWith('順著數到：')&&l.replace(/（[^）]*）/g,'')==='順著數到：'+chain+'。'),chain);
+  if(op.operation!==4)for(const pair of op.pairs)if(pair.right)assert.ok(body.replace(/（[^）]*）/g,'').includes(pair.left.name+'＋'+pair.right.name));
 }
 const partial=JSON.parse(JSON.stringify(cast));
 partial.ootkData.operations.op4.pairs=[];
 partial.ootkData.operations.op4.countingPath=[];
-assert.match(text('ootk',partial,q),/配對（18組）/);
+assert.match(text('ootk',partial,q),/第四輪・收束前的轉折】[^【]*兩頭配對（\d+對裡最有份量的10對）/);
 
 // The eight full lines of the nine-card layout coexist with four short diagonals.
 const nine=draw('nine',list(9,1));

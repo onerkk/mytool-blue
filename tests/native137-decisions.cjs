@@ -23,12 +23,12 @@ assert.equal(L.recommend(q).id,'choice');
 const cards=[9,1,11,22,18,35,25,32,29].map((id,i)=>({id,name:['花束','騎士','鞭子','十字路口','狗','錨','戒指','月亮','淑女'][i]}));
 const draw=spreadType=>{const methodData=L.instantiate(spreadType,q);return {spreadType,methodData,expectedCount:methodData.count,cards:cards.slice(0,methodData.count)};};
 const dual=draw('choice'),text=P.build('lenormand',dual,q);
-assert.match(text,/第1至3位 A＝"請假在家".*第5至7位 B＝"不請假".*今晚/);
-assert.match(P.build('lenormand',dual,'我應該搬家嗎？'),/缺少與本題相符/);
+assert.match(text,/「請假在家」：花束→騎士→鞭子；「不請假」：狗→錨→戒指。共用的背景：第4張十字路口/);assert.match(text,/今晚/);
+assert.match(P.build('lenormand',dual,'我應該搬家嗎？'),/抽牌前沒有先把這一題的選項對到哪一路[^\n]*不自行指定選項/);
 const nine=P.build('lenormand',draw('nine'),q);
-assert.match(nine,/第3、6、9位｜鞭子 → 錨 → 淑女/);
-assert.match(nine,/同伴支持與職責牽繫/);
-assert.doesNotMatch(nine,/第1至3位 A＝/);
+assert.match(nine,/中間一橫列：十字路口→狗→錨；中間一直欄：騎士→狗→月亮/);
+assert.match(nine,/5 狗〔偏順〕[^\n]*信得過的人[^\n]*同事/);
+assert.doesNotMatch(nine,/【兩條路】/);
 const check=answer=>ctx.JYReadingWorkflow.checkChartText(nine,answer).writing.map(i=>i.code);
 for(const [answer,code] of [['淑女就是你主管。','UNBOUND_PERSON'],['請假成功也會無法放鬆。','UNSTATED_REST'],['左欄代表請假，右欄代表上班。','INVENTED_BRANCHES']]) {
  assert(check(answer).includes(code),code);

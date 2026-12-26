@@ -222,7 +222,7 @@ group('十五法的心意核對區分他人的心思、本人陳述與條件句'
 });
 group('十五法各自帶入本盤的可判範圍，初讀、合讀與重讀共用同一筆資料',()=>{
   const charts={...f.charts,ootk:require('../docs/qa-single-paste27/ootk-fixture.json')};
-  const native={tarot:/第[12]位・/,ootk:/第1輪・.*計數/,lenormand:/第[0-9、]+位｜.*→/,bazi:/日柱｜.*日主/,
+  const native={tarot:/第[12]位・/,ootk:/整體傾向.*｜/,lenormand:/第[0-9、]+位｜.*→/,bazi:/日柱｜.*日主/,
     ziwei:/官祿/,astro:/10宮.*宮主/,vedic:/10宮.*掌/,liuren:/整體傾向.*｜/,liuyao:/整體傾向.*｜/,yijing:/主讀.*｜/,
     meihua:/整體傾向.*｜[\s\S]+原書斷語/,oracle:/整體傾向.*｜/,name:/各字筆畫/,compat:/雙方日主｜/,personality:/本模型選擇/};
   assert.deepEqual(Object.keys(charts).sort(),Object.keys(native).sort());
@@ -231,7 +231,7 @@ group('十五法各自帶入本盤的可判範圍，初讀、合讀與重讀共�
     assert.ok(plan.coreBlocks.includes(primary.label),kind);
     assert.match(primary.value,native[kind],kind);
     // 六爻、六壬、梅花、易經：盤面資料已在前面寫過一次，起斷段只寫整理後的判斷，不再重抄。
-    const plain=/^(?:liuyao|liuren|meihua|yijing|tarot|lenormand|oracle)$/.test(kind);
+    const plain=/^(?:liuyao|liuren|meihua|yijing|tarot|lenormand|oracle|ootk)$/.test(kind);
     if(!plain)assert.ok(plan.consultation[0].opening.anchors.every(a=>primary.value.includes(a.label+'｜'+a.detail)),kind);
     if(kind!=='yijing'){
       const crosscheck=body.split('【這則回覆怎麼寫')[1].split('【')[0];
@@ -255,7 +255,7 @@ group('十五法同題換盤：起斷必須跟隨正逆、順序、主客、時�
   const secondSlip=c.JYOracleRegister.get(2);
   const cases={
     tarot:[{...f.tarot,cards:f.tarot.cards.map(card=>({...card,isUp:!card.isUp}))},/權杖王牌（逆位）/,/權杖王牌（正位）/],
-    ootk:[require('../docs/qa-single-paste27/ootk-fixture.json'),/程序未成立/,/計數起段/],
+    ootk:[require('../docs/qa-single-paste27/ootk-fixture.json'),/程序未成立/,/整體傾向｜結局/],
     lenormand:[{...f.ln,cards:f.ln.cards.slice().reverse()},/牌2 → 牌5 → 牌8/,/牌8 → 牌5 → 牌2/],
     bazi:[f.bb,/日主乙/,/日主戊/],
     compat:[c.BaziSuiteCore.createCompatibility(f.bb,f.b,{scenarioId:'couple'}),/甲方對乙方：木剋土/,/甲方對乙方：土受木所剋/],

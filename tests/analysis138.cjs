@@ -13,7 +13,7 @@ const evidence={
  meihua:Array(3).fill(/整體傾向｜.*原書斷語/s),
  tarot:[/轉職.*留在原公司/s,/照現在走下去/,/第\d+位/],
  lenormand:[/整體傾向｜.*收尾是/,/整體傾向｜.*收尾是/,/整體傾向｜牌面偏向/],
- ootk:Array(3).fill(/第1輪.*第5輪/s),
+ ootk:Array(3).fill(/整體傾向｜結局[^\n]*第一輪[^\n]*第五輪/),
  oracle:[/./,/功名「/,/整體傾向｜/],
  name:Array(3).fill(/陳弘林.*陳沐洪/s),
  compat:Array(3).fill(/雙方日主/),

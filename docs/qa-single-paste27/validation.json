@@ -4,68 +4,64 @@
     {
       "name": "bazi real exporter",
       "status": "passed",
-      "characters": 9437,
-      "bytes": 23715,
+      "characters": 8857,
+      "bytes": 23721,
       "notExpanded": []
     },
     {
       "name": "ziwei real exporter",
       "status": "passed",
-      "characters": 10222,
-      "bytes": 26479,
+      "characters": 9924,
+      "bytes": 26449,
       "notExpanded": []
     },
     {
       "name": "astro real exporter",
       "status": "passed",
-      "characters": 9768,
-      "bytes": 22663,
+      "characters": 9147,
+      "bytes": 22344,
       "notExpanded": []
     },
     {
       "name": "vedic real exporter",
       "status": "passed",
-      "characters": 11684,
-      "bytes": 24851,
-      "notExpanded": [
-        "逐項作用與相反依據"
-      ]
+      "characters": 11369,
+      "bytes": 25398,
+      "notExpanded": []
     },
     {
       "name": "liuren real exporter",
       "status": "passed",
-      "characters": 8050,
-      "bytes": 20169,
-      "notExpanded": [
-        "實際命中神煞"
-      ]
+      "characters": 3075,
+      "bytes": 8937,
+      "notExpanded": []
     },
     {
       "name": "liuyao real exporter",
       "status": "passed",
-      "characters": 4723,
-      "bytes": 12705,
+      "characters": 3180,
+      "bytes": 9240,
       "notExpanded": []
     },
     {
       "name": "yijing real exporter",
       "status": "passed",
-      "characters": 3667,
-      "bytes": 9849,
+      "characters": 2912,
+      "bytes": 8484,
       "notExpanded": []
     },
     {
       "name": "meihua real exporter",
       "status": "passed",
-      "characters": 4044,
-      "bytes": 11321,
+      "characters": 2825,
+      "bytes": 8223,
       "notExpanded": []
     },
     {
       "name": "name real exporter",
       "status": "passed",
-      "characters": 7137,
-      "bytes": 18805,
+      "characters": 6570,
+      "bytes": 18066,
       "notExpanded": [
         "方法矩陣"
       ]
@@ -73,49 +69,49 @@
     {
       "name": "compat real exporter",
       "status": "passed",
-      "characters": 6503,
-      "bytes": 16149,
+      "characters": 5752,
+      "bytes": 15300,
       "notExpanded": []
     },
     {
       "name": "personality real exporter",
       "status": "passed",
-      "characters": 3485,
-      "bytes": 9711,
+      "characters": 3255,
+      "bytes": 9387,
       "notExpanded": []
     },
     {
       "name": "tarot real exporter",
       "status": "passed",
-      "characters": 3227,
-      "bytes": 8783,
+      "characters": 2811,
+      "bytes": 8199,
       "notExpanded": []
     },
     {
       "name": "lenormand real exporter",
       "status": "passed",
-      "characters": 3517,
-      "bytes": 9429,
+      "characters": 2918,
+      "bytes": 8340,
       "notExpanded": []
     },
     {
       "name": "ootk real exporter",
       "status": "passed",
-      "characters": 2856,
-      "bytes": 7872,
+      "characters": 2586,
+      "bytes": 7502,
       "notExpanded": []
     },
     {
       "name": "oracle real exporter",
       "status": "passed",
-      "characters": 3366,
-      "bytes": 9249,
+      "characters": 2712,
+      "bytes": 7888,
       "notExpanded": []
     },
     {
       "name": "provided financial question retains both outcomes and exact wording",
       "status": "passed",
-      "characters": 10330
+      "characters": 9776
     },
     {
       "name": "Vedic all twenty AV tables round-trip exactly; rescue checks remain explicit",
@@ -125,24 +121,24 @@
     {
       "name": "two charts share one instruction block and retain both entire palace tables",
       "status": "passed",
-      "characters": 10814
+      "characters": 10777
     },
     {
       "name": "eighty explicit annual rows are never replaced by a top-N sample",
       "status": "passed",
       "years": 80,
-      "characters": 11010
+      "characters": 10693
     },
     {
       "name": "provided Yijing cast retains selected text and all six moving statuses",
       "status": "passed",
-      "characters": 3733
+      "characters": 2783
     },
     {
       "name": "full production OOTK preserves every active order, counting step, pair and odd card",
       "status": "passed",
       "operations": 5,
-      "characters": 7299
+      "characters": 4409
     },
     {
       "name": "Unicode or oversized old exports fail before clipboard and never split",

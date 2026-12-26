@@ -20,20 +20,28 @@ test('full production OOTK preserves every active order, counting step, pair and
  const payload=JSON.parse(fs.readFileSync(path.join(dir,'ootk-fixture.json'))),q=payload.question,{body,p}=validate('ootk',payload,q);
  const native=p.readingData.sections.find(s=>s.label==='本次完整操作與牌籤作用').data;
  assert.equal(native.operations.length,5);
- const names={op1:'第一輪（當下狀態）',op2:'第二輪（展開與推進）',op3:'第三輪（進一步發展）',op4:'第四輪（收束前的轉折）',op5:'第五輪（結局）'};
+ const names={op1:'第一輪・現在的狀況',op2:'第二輪・事情怎麼展開',op3:'第三輪・再往下怎麼走',op4:'第四輪・收束前的轉折',op5:'第五輪・結局'};
+ const bare=t=>t.replace(/（[^）]*）/g,'').replace(/。$/,'');
  for(const op of native.operations){
    const o=op.data,block=body.split('【'+names[op.operation]+'】\n')[1].split('\n\n【')[0];assert(block);
-   const line=k=>block.split('\n').find(r=>r.startsWith(k));
-   const ring=op.operation==='op4';
-   const expected=ring?o.activeCards.filter(x=>x.id!==native.significator.id):o.activeCards;
-   const order=line(ring?'外圈牌序':'牌序').split('：')[1];
-   assert.equal(order,expected.map(x=>x.name).join('、'));
-   if(ring)assert.ok(block.includes('代表牌'+native.significator.name+'在中央'));
-   assert.equal(line('計數路徑').split('：')[1],o.countingPath.map(step=>o.activeCards.find(x=>x.id===step.cardId).name).join(' → '));
-   const pairs=o.pairs.filter(pair=>pair.right),single=o.pairs.filter(pair=>!pair.right);
-   if(pairs.length)assert.equal(line('配對（').split('：')[1].replace(/（[^）]*）/g,''),pairs.map(pair=>pair.left.name+'＋'+pair.right.name).join('、'));
-   if(single.length)assert.equal(line('單獨留下').split('：')[1],single.map(pair=>pair.left.name).join('、'));
+   const line=k=>block.split('\n').find(r=>r.startsWith(k)),ring=op.operation==='op4';
+   if(ring)assert.ok(block.includes('代表牌在中央，外圈三十六張。從第一張環牌起算'));
+   // 數到的牌一張不漏、順序照原程序；意思取自 Book T 白話表。
+   assert.equal(bare(line('順著數到：').slice(5)),o.countingPath.map(step=>o.activeCards.find(x=>x.id===step.cardId).name).join(' → '));
+   for(const step of o.countingPath)if(step.cardId!==native.significator.id)assert.ok(block.includes(c.JYNativeCards.bookTPlain[step.cardId][2].replace(/，或一件事的到來、離開$/,'')),op.operation+' '+step.cardName);
+   const both=o.pairs.filter(pair=>pair.right),single=o.pairs.filter(pair=>!pair.right),key=x=>x.left.name+'＋'+x.right.name,shown=[...(line('兩頭配對')||'').replace(/^兩頭配對(?:（[^）]*）)?：/,'').split('；'),...(line('相剋、影響小的配對：')||'').replace(/^[^：]*：/,'').split('、')].map(bare).filter(Boolean);
+   // 每一對都要是原程序真的配到的；第四輪十八對，只列最有份量的十對和相剋的。
+   for(const pair of shown)assert.ok(both.some(x=>key(x)===pair),pair);
+   if(ring)assert.ok(shown.length>=Math.min(10,both.length));else assert.equal(shown.length,both.length);
+   for(const pair of both.filter(x=>x.dignity==='weaken'))assert.ok((line('相剋、影響小的配對：')||'').includes(key(pair)));
+   if(single.length)assert.equal(bare(line('最後單獨留下：').slice(7)),single.map(pair=>pair.left.name).join('、'));
+   // 強弱只在左右同花色（加強）或左右都相剋（變弱）時才寫，兩側互剋時照本義。
+   for(const x of o.dignities.filter(x=>!x.pile&&x.cardId!==native.significator.id)){const id=o.activeCards.find(z=>z.name===x.card)?.id,at=o.countingPath.some(z=>z.cardId===id);if(!at||id===native.significator.id)continue;
+     const own=line('順著數到：').split(' → ').find(z=>z.startsWith(x.card+'（'))||'',both2=[x.leftDignity,x.rightDignity];
+     if(x.neutralizedByContraryFlanks)assert.ok(!own.includes('〔'),x.card);
+     else if(both2.every(z=>z==='strengthen')||both2.every(z=>z==='weaken'))assert.ok(own.includes('〔'),x.card);}
  }
+ assert.match(body,/整體傾向｜結局[^\n]*第一輪[^\n]*第五輪/);
  return {operations:5,characters:P.chars(body)};
 });
 test('Unicode or oversized old exports fail before clipboard and never split',()=>{assert.throws(()=>P.build('tarot',x.tarot,'😀'.repeat(12000)),e=>e.code==='SINGLE_PROMPT_CORE_OVER_BUDGET');assert.throws(()=>P.finish('甲'.repeat(12000)),e=>/OVER_BUDGET/.test(e.code));assert.throws(()=>P.split('甲'.repeat(12000)),e=>/OVER_BUDGET/.test(e.code));assert.equal(P.split('😀'.repeat(100))[0],'😀'.repeat(100));});

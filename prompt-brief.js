@@ -480,7 +480,7 @@ function isFinancialAmountQuestion(question) {
     personality:'依靜月自訂的五軸模型挑一條和原題最近的線索，說清該軸採用哪項輸入，哪些訊號讓你這麼看。用一個可由本人核對的具體情境，說明同一做法何時有幫助、何時會吃力。兩邊持平或待核對，就說明兩種可能，不用類型代碼硬選一邊。這份生辰分類沒有心理量表的測量效度。',
     tarot:'依偉特（RWS）牌和本次牌陣的位置取義。先看位置再看牌：位置問什麼，那張牌就只回答什麼。每張牌有原典和今用兩種講法，方向一樣就合成一句；方向相反時，看這個位置和前後的牌，挑講得通的那一個講，不要兩個都講。逆位的意思已經寫好，不再翻轉一次。牌名後面的順或難，是這張牌本身的方向；好牌落在卡住的位置，多半是太過頭或用錯地方。先講結果位，再用前面的牌說明怎麼走到那裡，最後落到他能做的那一張。人物牌先看他扮演的角色，不硬指年齡、性別和外貌。時間只照牌位寫明的期限講。',
     lenormand:'依小雷諾曼的讀法，牌和牌接起來才有意思：前一張是主題，後一張形容它，整條線連成一句話。先看跟這一題直接有關的牌有沒有出現，再看它左右兩張是幫它還是拖它，最後看收尾的那一張；沒有出現就直接讀整條線。順牌旁邊有阻牌要打折，阻牌旁邊有順牌代表過得去。牌不分正逆，先後只看順序，沒有日期。蛇和狐狸只說要提防，不指控誰背叛或詐騙；紳士、淑女沒有事前指定就不認定是誰。只有大牌陣才看宮位和距離。',
-    ootk:'依本次金色黎明開鑰版本，代表牌落點說明所處領域，計數讀事情怎麼走，配對補充轉折。實際相鄰的牌才增強或牽制本義，兩側抵銷就回到該牌本義。倒置只影響面向，不讀偉特逆位。從第一輪的當下處境看後續怎麼發展，第四輪牌環看收束前的轉折，不換算日期。第五輪有效時合看整條路徑與配對來答結果，不能只抓最後一張。停下或待確認的部分說清楚，無須逐輪報數。',
+    ootk:'依金色黎明《Book T》的開鑰法（五輪塔羅）。每一輪先看代表牌落在哪個範圍，那就是這一輪在講的事；再把順著數到的牌接成一段連續的故事；配對用來補細節，相剋的配對不重要。左右的牌只改變一張牌的強弱，壞牌被加強是更壞，不是變好。國王多半是一件事或一個人的到來、離開，皇后和騎士是真的有關的人，侍者是旁人的看法；沒有事前指定就不認定是誰。答案以第五輪為準，前面幾輪說明為什麼會走到那裡，第四輪看最後的轉折。五輪只有先後，不換算日期。停下或待確認的輪次照實說，無須逐輪報數。',
     mathers:'依 Mathers《The Tarot》(1888) 原書推演：依該書的發牌與配對程序（第一法馬蹄依 A、C、E 組讀組內故事與首尾配對；第三法 66 張依大圓與代表牌），每張牌依本次正逆位取原書牌義，把組內與配對串成完整敘事，判吉凶、程度與建議。',
     oracle:'依原詩四句的先後解。先把整首說成一個畫面，再挑真正改變答案的那一句，說它在他問的這件事上是要等什麼、守什麼，還是可以動。白話只是字面意思，要落到他的處境才算解完。附記是籤上各事項的意思，只看這一題的；附記和詩的語氣不同，就說清楚哪個先、哪個後。不補典故的情節，也不把典故說成他的遭遇。籤只勸進退，不給日期。',
   };
@@ -854,14 +854,16 @@ function isFinancialAmountQuestion(question) {
      原本牌義寫三次，分路牌陣還被翻成「地支」。大牌陣三十六張另有列、欄、宮位，照原來的寫法。 */
   const LN_TOPIC={love:'love',career:'work',wealth:'money'},LN_NAME={love:'感情',work:'工作',money:'錢'};
   function lnTopic(text,fallback){const t=/感情|愛情|桃花|婚姻|姻緣/.test(text)?'love':/工作|事業|職場|職涯/.test(text)?'work':/財|錢|收入|生意/.test(text)?'money':'';return t||LN_TOPIC[root.JYReadingWorkflow?.questionProfile?.(text)?.cardTopic]||fallback||'';}
-  function lnParts(d,c){const spread=String(c.spreadType||c.spread||d.spreadType||''),md=c.methodData||d.methodData||{},R=A(d.records);
+  function lnParts(d,c,question){const spread=String(c.spreadType||c.spread||d.spreadType||''),md=c.methodData||d.methodData||{},R=A(d.records);
     if(spread==='branches'&&A(md.branches).length)return md.branches.map((b,i)=>({name:b.entity||b.question||'第'+(i+1)+'路',ix:[0,1,2].map(j=>i*3+j)}));
-    if(spread==='choice'&&R.length===7){const o=A(md.questionPlan?.options);return [{name:o[0]||'前一條路',ix:[0,1,2]},{name:o[1]||'後一條路',ix:[4,5,6]}];}
+    if(spread==='choice'&&R.length===7){const plan=md.questionPlan,opts=A(plan?.options),bound=opts.length===2&&String(plan.originalQuestion||'').trim()===String(question||'').trim(),o=bound?opts:[];
+      // 抽牌前沒有把兩路對到這一題的選項，就不能事後指定哪一路是哪一個。
+      return [{name:o[0]||'前面三張這一路',ix:[0,1,2],bound},{name:o[1]||'後面三張這一路',ix:[4,5,6],bound}];}
     return [{name:'',ix:R.map((_,i)=>i)}];}
   function lnTone(R,ix){const t=ix.map(i=>R[i].plain?.t||0),last=t[t.length-1],mid=t.length%2?t[(t.length-1)/2]:0,rest=t.reduce((a,b)=>a+b,0)-last-(t.length%2?mid:0);return last*2+mid*1.5+rest*.5;}
   const LN_WORD=v=>v>=3?'偏成':v>=1.5?'偏有望':v>-1.5?'還沒定':v>-3?'偏難':'照這樣走下去難成';
   function lenormandPlainWriter(ctx,d,c){
-    const R=A(d.records),add=ctx.add,q=String(ctx.data.question||''),spread=String(c.spreadType||c.spread||d.spreadType||''),base=lnTopic(q,''),parts=lnParts(d,c);
+    const R=A(d.records),add=ctx.add,q=String(ctx.data.question||''),spread=String(c.spreadType||c.spread||d.spreadType||''),base=lnTopic(q,''),parts=lnParts(d,c,q);
     const ZHS={two:'兩張',three:'三張線',five:'五張線',seven:'七張線',nine:'九宮格',choice:'二選一（前三張一路、後三張一路，中間那張兩邊共用）',branches:'分路（每件事三張，各自成線）'}[spread]||c.spreadZh||'自訂牌陣';
     add('牌陣',ZHS+'，'+R.length+'張。雷諾曼不分正逆，看牌和牌怎麼接。');
     const topicOf=i=>{const p=parts.find(x=>x.name&&x.ix.includes(i));return p&&spread==='branches'?lnTopic(p.name,base):base;};
@@ -870,7 +872,7 @@ function isFinancialAmountQuestion(question) {
     add('每張牌（位置 牌名〔傳統上的順逆〕）',R.map(line).join('\n'));
     const join=ix=>ix.map(i=>R[i].name).join('→');
     if(spread==='two')add('怎麼接',R[0].name+'是主題，'+R[1].name+'形容它：讀成一件事，不是兩件。');
-    else if(spread==='choice')add('兩條路',parts.map((p,k)=>'「'+p.name+'」：'+join(p.ix)).join('；')+'。共用的背景：第4張'+R[3].name+'。兩路各自讀成一句再比，第3張和第5張不相接。'+(c.methodData?.questionPlan?.implicitChoice||d.methodData?.questionPlan?.implicitChoice?'後一條路只是「先不做」的對照，不代表他已經決定。':''));
+    else if(spread==='choice')add('兩條路',parts.map((p,k)=>'「'+p.name+'」：'+join(p.ix)).join('；')+'。共用的背景：第4張'+R[3].name+'。'+(parts[0].bound?'':'抽牌前沒有先把這一題的選項對到哪一路，只能分別說兩路各是什麼光景，不自行指定選項，也不宣布哪個選項更好。')+'兩路各自讀成一句再比，第3張和第5張不相接。'+(parts[0].bound&&(c.methodData?.questionPlan?.implicitChoice||d.methodData?.questionPlan?.implicitChoice)?'後一條路只是「先不做」的對照，不代表他已經決定。':''));
     else if(spread==='branches')add('分路',parts.map(p=>'「'+p.name+'」：'+join(p.ix)).join('；')+'。每一路自己讀成一句，彼此不相接。');
     else if(spread==='nine')add('九宮格怎麼看','中心是第5張'+R[4].name+'，整件事繞著它。中間一橫列：'+join([3,4,5])+'；中間一直欄：'+join([1,4,7])+'；兩條斜線：'+join([0,4,8])+'、'+join([2,4,6])+'；四個角（外圍條件）：'+[0,2,6,8].map(i=>R[i].name).join('、')+'。左右欄沒有事先分給兩個選項，也不代表過去和未來。');
     else if(R.length>=3)add('怎麼接','整條線：'+join(parts[0].ix)+'。後一張形容前一張，連成一句話；中間的'+R[(R.length-1)/2|0].name+'是重心，最後的'+R[R.length-1].name+'是收尾。首尾和對稱的牌互相呼應：'+A(d.mirror).map(m=>R[m.a-1].name+'↔'+R[m.b-1].name).join('、')+'。');
@@ -900,6 +902,78 @@ function isFinancialAmountQuestion(question) {
     const used=new Set([0,1,2,...R.slice(g.main).map((_,k)=>g.main+k)]);const ids=LN_AREA.flatMap(a=>a[2]);R.forEach((r,i)=>{if(g.lines.some(x=>x.text.includes(r.name))||i===g.me||g.me>=0&&g.near(g.me).some(([k])=>k===i))used.add(i);});
     add('牌義（只列上面用到的）',[...used].sort((a,b)=>a-b).map(i=>R[i].name+'〔'+({'-2':'很難','-1':'偏難','0':'看旁邊','1':'偏順','2':'很順'})[R[i].plain.t]+'〕'+R[i].plain.n).join('；')+'。');
   }
+  /* 2026-12-26 開鑰資料改寫：一輪一段，數到的牌當場附意思，配對只附短詞。
+     原本先列七十多張長牌義，每輪再列牌序、配對、鄰牌，同一張牌最多出現五次；整輪的花色多寡、第三輪對應的大牌反而沒有寫出來。
+     程序與輕重依 Regardie《The Golden Dawn》〈The Opening of the Key〉與〈Tabulated Rules〉。 */
+  const OOTK_ROUND={op1:['第一輪','現在的狀況'],op2:['第二輪','事情怎麼展開'],op3:['第三輪','再往下怎麼走'],op4:['第四輪','收束前的轉折'],op5:['第五輪','結局']};
+  const OOTK_PILE={fire:['火堆','工作、打拚的事'],water:['水堆','感情和開心的事'],air:['風堆','煩惱、損失、爭執的事'],earth:['土堆','錢和實際的事']};
+  const OOTK_HOUSE=['他自己的身心和生活方式','錢和手上的資源','溝通、學習、兄弟姊妹和附近往來','家裡、住處和長輩','戀愛、孩子和開心的事','日常工作和身體','伴侶、合作對象，也包括檯面上的對手','共有的錢、親密，和不得不變的事','遠方、進修和信念','事業、名聲和職位','朋友、團體和心願','藏在背後的事，也是自己跟自己過不去的地方'];
+  const OOTK_SEPH={王冠:'事情的源頭和最高的目標',智慧:'一股往前推的原動力',理解:'限制和沉重，原書舉例落在這裡是傷感和考驗',慈悲:'擴展、有資源、有人肯給',嚴厲:'收緊、割捨、衝突，要拿出勇氣',美:'事情找到中心，慢慢平衡',勝利:'感情和渴望',榮耀:'想法、溝通和盤算',基礎:'底子和想像，還沒完全落到現實',王國:'落到現實，看得到、摸得到的結果'};
+  const OOTK_ZH=x=>String(x).replace(/Princes／Knights/g,'騎士').replace(/Knights／Kings/g,'國王').replace(/Princesses／Pages/g,'侍者').replace(/Queens/g,'皇后').replace(/Ace/g,'王牌').replace(/([權聖寶金大]\S)多數：/,'$1最多：').replace('有強於問卜者個人控制的力量','有他自己控制不了的力量').replace(/成為主要背景/,'是主要的底色').replace(/^宮廷牌多數：.*/,'人物牌最多：這一輪要打交道的人很多').replace(/^(?:Ace|王牌) ?多數：.*/,'王牌最多：力量很足').replace(/。$/,'').replace(/(三張|四張)\s*/,'$1');
+  const ootkRows=(...o)=>o.find(v=>Array.isArray(v)&&v.length)||[];
+  // 左右同花色才加強，左右都相剋才變弱；左右彼此相剋，或一邊相剋一邊相合，就照本義。
+  function ootkForce(x){if(!x||x.neutralizedByContraryFlanks)return 0;const L=[x.leftDignity,x.rightDignity],s=L.filter(v=>v==='strengthen').length,w=L.filter(v=>v==='weaken').length;return s===2?2:s===1&&!w?1:w===2?-1:0;}
+  // 國王迎著數牌的方向看，是人或事要來；順著看，是要離開。侍者順著看是旁人贊成，迎著看是不贊成。正面朝前或第四輪環形不套。
+  function ootkFace(row,card,dir){
+    if(!row||!card||!/^(?:left|right)$/.test(card.physicalFacing||'')||!/^(?:left|right)$/.test(dir||''))return row;
+    const same=card.physicalFacing===dir,rank=card.rank;
+    if(rank==='king')return [row[0],row[1],row[2].replace(/，或一件事的到來、離開$/,'')+(same?'；臉朝著離開的方向，有人或事要走、要淡掉':'；迎面看過來，有人或事要到來')];
+    if(rank==='page')return [same?1:-1,row[1]+(same?'，贊成':'，不贊成'),row[2]+(same?'；這一輪是贊成的':'；這一輪是不贊成的')];
+    return row;
+  }
+  function ootkRound(op,d){
+    const o=op.data||op,T0=root.JYNativeCards?.bookTPlain||{},T=op.operation==='op4'?T0:Object.assign({},T0,Object.fromEntries(A(o.activeCards).filter(x=>T0[x.id]&&x.id!==d.significator?.id).map(x=>[x.id,ootkFace(T0[x.id],x,o.countDirection)]))),sig=d.significator?.id,cards=A(o.activeCards),byName=new Map(cards.map(x=>[x.name,x.id])),id=x=>x==null||x===''?null:typeof x==='object'?x.id:typeof x==='number'||/^\d+$/.test(x)?Number(x):byName.get(x)??null,nm=i=>cards.find(x=>x.id===i)?.name||'未記錄';
+    const path=ootkRows(o.ringCountingPath,o.countingPath,o.countingSteps,o.counting).map(p=>p.cardId??p.id),dig=new Map(ootkRows(o.dignities,o.elementalDignities).filter(x=>!x.pile).map(x=>[x.cardId??id(x.card),x]));
+    const force=i=>op.operation==='op4'&&i===sig?0:ootkForce(dig.get(i)),mul=f=>({'2':1.5,'1':1.25,'0':1,'-1':.4})[f];
+    const pairs=ootkRows(o.ringPairing,o.pairs,o.ringPairs,o.pairing).map(p=>({a:id(p.left??p.card1),b:id(p.right??p.card2),rel:p.dignity,single:p.single})).map(p=>({...p,single:p.single||p.a==null||p.b==null}));
+    const seen=[...new Set(path)].filter(i=>i!==sig&&T[i]),live=pairs.filter(p=>!p.single&&T[p.a]&&T[p.b]);
+    const pathTone=seen.length?seen.reduce((n,i)=>n+T[i][0]*mul(force(i)),0)/seen.length:0,wt=live.reduce((n,p)=>n+(p.rel==='weaken'?.3:1),0),pairTone=wt?live.reduce((n,p)=>n+(T[p.a][0]+T[p.b][0])/2*(p.rel==='weaken'?.3:1),0)/wt:0;
+    return {o,T,sig,cards,id,nm,path,seen,force,pairs,tone:seen.length?pathTone*.6+pairTone*.4:pairTone};
+  }
+  const OOTK_WORD=v=>v>=.8?'順':v>=.3?'偏順，中間有小波折':v>-.3?'好壞都有，還沒定':v>-.8?'偏難':'很難';
+  const ootkForceWord=(f,t)=>f>0?(t>0?'更好':t<0?(f===2?'更嚴重':'加重'):'加強'):f<0?(t>0?'打折':t<0?'減輕':'變弱'):'';
+  function ootkPlain(ctx,d){
+    const add=ctx.add,b=d.context?.predeclaredBindings||{},sig=d.significator,recur=new Map();
+    add('代表牌',(sig?.name||'未記錄')+'，代表問的人。牌不分正逆，左右兩邊的牌才決定它強還是弱：同花色的鄰牌讓它更強，好的更好、壞的更壞；兩邊都相剋就變弱。');
+    for(const op of A(d.operations)){
+      const [no,stage]=OOTK_ROUND[op.operation]||[op.operation,''],raw=op.data||op,title=no+'・'+stage;
+      if(op.valid!==true){add(title+'：未完成或無效，不補造',raw.abandonReason||'程序未成立');continue;}
+      if(op.abandoned){add(title+'：已放棄，不補造',raw.abandonReason||'本輪已停止。');continue;}
+      const r=ootkRound(op,d),{o,T,nm,path,force}=r,where=o.activePile??o.activeHouse??o.activeSign??o.activeSephirah,L=[];
+      if(!Number.isInteger(r.sig)||!r.cards.some(x=>x.id===r.sig)||!path.length){add(title+'：程序記錄不足','這一輪缺少可核對的代表牌或計數路徑，只記操作狀態。');continue;}
+      if(op.operation==='op1'){const P=OOTK_PILE[where];L.push('代表牌落在'+(P?P[0]+'：'+P[1]:'未記錄的牌堆')+(b.expectedPile&&where?(b.expectedPile===where?'（符合預選）':'（預選為'+(OOTK_PILE[b.expectedPile]?.[0]||b.expectedPile)+'）'):'')+'。');
+        if(A(d.layerEvidence).find(x=>x.operation==='op1')?.readingStatus==='context-mainline-pending')L.push('第一輪主線待確認，只作背景，不能單憑這輪定論。');}
+      else if(op.operation==='op2')L.push('代表牌落在第'+(where||'?')+'宮：'+(OOTK_HOUSE[where-1]||'範圍未記錄')+(b.primaryHouse&&where?(Number(where)===Number(b.primaryHouse)?'（符合預選）':'（預選為第'+b.primaryHouse+'宮）'):'')+'。');
+      else if(op.operation==='op3'){const tr={牡羊:4,金牛:5,雙子:6,巨蟹:7,獅子:8,處女:9,天秤:11,天蠍:13,射手:14,摩羯:15,水瓶:17,雙魚:18}[where];L.push('代表牌落在'+(where?where+'座':'未記錄的星座')+(o.signTrump?'，對應大牌「'+o.signTrump+'」'+(T[tr]?'：'+T[tr][2]:''):'')+(b.expectedSign!=null&&b.expectedSign!==''&&String(b.expectedSign)!==String(where)&&typeof b.expectedSign==='string'?'（預選為'+b.expectedSign+'）':'')+'。');}
+      else if(op.operation==='op4')L.push('代表牌在中央，外圈三十六張。'+(path[0]===r.sig?'從中央起算。':'從第一張環牌起算。'));
+      else if(op.operation==='op5')L.push('代表牌落在生命樹的「'+(o.sephirahZh||where||'未記錄')+'」：'+(OOTK_SEPH[o.sephirahZh]||o.sephirahMeaning||'範圍未記錄')+'。');
+      if(A(o.openingCards).length)L.push('四堆最底的牌，是對這件事的第一印象：'+o.openingCards.map(x=>{const i=x.card?.id,t=T[i],rel=x.pileDignity?.relation;return (OOTK_PILE[x.pile]?.[0]||x.pile)+' '+(x.card?.name||'未記錄')+(t?'（'+t[1]+(rel==='strengthen'?'，有力':rel==='weaken'?'，力量弱':'')+'）':'');}).join('、')+'。');
+      const ob=A(o.bookTMajorities?.observations);if(ob.length)L.push('整輪看起來：'+ob.map(OOTK_ZH).join('；')+'。');
+      const told=new Set();L.push('順著數到：'+path.map(i=>{const t=T[i],w=i===r.sig?'':ootkForceWord(force(i),t?.[0]||0),first=!told.has(i);told.add(i);if(i!==r.sig){if(!recur.has(i))recur.set(i,new Set());recur.get(i).add(no);}return nm(i)+(i===r.sig?'（問的人）':t&&first?'（'+t[2]+(w?'〔'+w+'〕':'')+'）':'');}).join(' → ')+'。');
+      const word=i=>nm(i)+(i===r.sig?'（問的人）':T[i]&&!told.has(i)?'（'+T[i][1]+'）':''),P=r.pairs,heavy=x=>Math.abs((T[x.a]?.[0]||0)+(T[x.b]?.[0]||0))*(x.rel==='strengthen'?1.3:1),all=P.filter(x=>!x.single&&x.rel!=='weaken').sort((x,y)=>heavy(y)-heavy(x)),main=all.slice(0,10),weak=P.filter(x=>!x.single&&x.rel==='weaken'),one=P.filter(x=>x.single);
+      if(main.length)L.push('兩頭配對'+(all.length>main.length?'（'+all.length+'對裡最有份量的'+main.length+'對）':'')+'：'+main.map(x=>word(x.a)+'＋'+word(x.b)).join('；')+'。');
+      if(weak.length)L.push('相剋、影響小的配對：'+weak.map(x=>nm(x.a)+'＋'+nm(x.b)).join('、')+'。');
+      if(one.length)L.push('最後單獨留下：'+one.map(x=>word(x.a??x.b)).join('、')+'。');
+      add(title,L.join('\n'));
+    }
+    const again=[...recur].filter(([,x])=>x.size>1);if(again.length)add('在兩輪以上都數到的牌',again.map(([i,x])=>{const c=A(d.operations).flatMap(op=>A((op.data||op).activeCards)).find(z=>z.id===i);return (c?.name||'未記錄')+'（'+[...x].join('、')+'）';}).join('、')+'。同一件事一直回來，講一次就好，不必每輪重講。');
+  }
+  function ootkMain(d,question,profile){
+    const ok=A(d.operations).filter(op=>op.valid===true&&!op.abandoned&&(op.data||op)).map(op=>({key:op.operation,...ootkRound(op,d)})).filter(r=>Number.isInteger(r.sig)&&r.path.length&&r.cards.some(x=>x.id===r.sig));
+    if(!ok.length||profile?.facets?.clinical)return [];
+    const pend=A(d.layerEvidence).find(x=>x.operation==='op1')?.readingStatus==='context-mainline-pending',use=ok.filter(r=>!(r.key==='op1'&&pend)),end=ok.find(r=>r.key==='op5'),L=[],name=r=>OOTK_ROUND[r.key][0]+'（'+OOTK_ROUND[r.key][1]+'）';
+    const asked=String(question||'').match(/第\s*([一二三四五1-5])\s*輪/),want=asked&&ok.find(r=>r.key==='op'+(Number(asked[1])||'一二三四五'.indexOf(asked[1])+1));
+    if(want)L.push('他點名問的是'+name(want)+'｜這一輪'+OOTK_WORD(want.tone)+'。先回答這一輪，再說它把整件事帶往哪裡。');
+    if(end){const first=use.find(r=>r.key!=='op5');L.push('整體傾向｜結局'+OOTK_WORD(end.tone)+'。'+(first&&first!==end?'走勢是'+use.map(r=>OOTK_ROUND[r.key][0]+OOTK_WORD(r.tone).split('，')[0]).join('、')+'。':'')+(profile?.asks?.dilemma?'他問的是要不要做，把結局當成照這條路走下去的樣子，不替他作決定。':''));}
+    else L.push('整體傾向｜只做到'+OOTK_ROUND[ok.at(-1).key][0]+'，沒有結局可以講；目前這一輪'+OOTK_WORD(ok.at(-1).tone)+'。照實說看到哪裡，不替後面補一個結果。');
+    const pool=use.flatMap(r=>r.seen.map(i=>({r,i,t:r.T[i],v:r.T[i][0]*({'2':1.5,'1':1.25,'0':1,'-1':.4})[r.force(i)]*(r.key==='op5'?1.3:r.key==='op4'?1.1:1)}))),pick=(f,n)=>{const seen=new Set();return pool.filter(f).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)).filter(x=>!seen.has(x.i)&&seen.add(x.i)).slice(0,n);};
+    const bad=pick(x=>x.v<=-.8,2),good=pick(x=>x.v>=.8,2),say=x=>OOTK_ROUND[x.r.key][0]+'的'+x.r.nm(x.i)+'（'+x.t[1]+'）';
+    if(bad.length)L.push('拖住它的｜'+bad.map(say).join('、')+'。');
+    if(good.length)L.push('撐住它的｜'+good.map(say).join('、')+'。');
+    if(profile?.asks?.timing)L.push('時間｜五輪只有先後，沒有月份和日期；說清楚看到什麼變化代表走到下一步。');
+    L.push('方向照這個傾向講，原因從拖住和撐住的牌裡挑；若你認為該反過來，要指得出是哪一輪的哪一段推翻它。');
+    return L;
+  }
   // 籤詩：整首的語氣定方向，這一題的附記定細節；轉折在哪一句要指出來。
   function oracleMain(d,question,profile){
     if(d.tone==null||profile?.facets?.clinical)return [];
@@ -907,7 +981,7 @@ function isFinancialAmountQuestion(question) {
     const W={'-2':'不宜，勉強去做會白費力氣','-1':'先守，現在還不到時候','0':'要等，等對了時機和方法才走得通','1':'走得通，但要一步一步來','2':'很順，可以放心往前'};
     return ['整體傾向｜'+W[d.tone]+'。'+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成現在做合不合適，不替他作決定。':''),
       turn?'關鍵句｜第'+turn.index+'句「'+turn.text+'」。說清楚這一句在他這件事上是要等什麼、守什麼，還是可以動什麼。':'',
-      rel.length?'附記和詩怎麼合｜先看這一題的附記（'+rel.map(x=>x.name+(x.note?'「'+x.note+'」':'')).join('、')+'），它說的是這件事本身；整首詩說的是他現在的處境。兩邊語氣不同，就講清楚哪個先、哪個後。':'',
+      rel.length?'附記和詩怎麼合｜先看這一題的附記（'+rel.map(x=>x.name+(x.note?'「'+x.note+'」':'')).join('、')+'），它說的是這件事本身；整首詩說的是他現在的處境。兩邊語氣不同，就講清楚哪個先、哪個後。'+(/同居|同住|搬(?:去|來|出去)?一起住|搬進.{0,3}(?:家|來)/.test(question||'')&&rel.some(x=>x.name==='婚姻')?'籤上沒有專寫同居這一項，取的是最接近的婚姻，語氣要放輕一點。':'')+(/(?:他|她|對方|伴侶|男友|女友|老公|老婆|先生|太太|爸|媽|父母|家人|老闆|主管|客戶|朋友|同事|房東)[^，。？！]{0,8}(?:答應|同意|點頭|願意|肯不肯|會不會肯)/.test(question||'')?'附記只說這件事順不順，別用婚姻或出行的吉凶替某人答應。':''):'',
       d.supplementSource&&d.supplementSource!==d.source&&rel.length?'別本旁證｜附記取自另一個廟本，和原詩衝突時以原詩為主。':''].filter(Boolean);
   }
   function lenormandMain(d,c,question,profile){
@@ -915,8 +989,8 @@ function isFinancialAmountQuestion(question) {
     if(R.length===36&&R.every(r=>r.plain)&&!profile?.facets?.clinical){const spread=String(c.spreadType||c.spread||d.spreadType||''),g=lnGrand(R,spread,question,c,d),end=R.slice(g.main),tail=end.reduce((n,r,i)=>n+r.plain.t*(i===end.length-1?2:1),0);
       return ['整體傾向｜'+g.lines.map(x=>x.name+g.word(x.v)).join('；')+'。'+(end.length?'結語收在'+end[end.length-1].name+'，'+(tail>=2?'最後走得過去':tail<=-2?'最後還有負擔要扛':'最後好壞都有')+'。':''),'照這個輕重講，先答他點名問的，不必三十六張都帶到。'];}
     if(!R.length||R.length>9||R.some(r=>!r.plain)||profile?.facets?.clinical)return [];
-    const spread=String(c.spreadType||c.spread||d.spreadType||''),parts=lnParts(d,c),rows=[],tag=i=>R[i].name+'（'+({'-2':'很難','-1':'偏難','0':'要看旁邊','1':'偏順','2':'很順'})[R[i].plain.t]+'）';
-    if(spread==='choice'){const [a,b]=parts,x=lnTone(R,a.ix),y=lnTone(R,b.ix);rows.push('整體傾向｜'+(Math.abs(x-y)<1.5?'兩條路差不多，牌面沒有替他選，看他最在意哪一件事':'牌面偏向「'+(x>y?a:b).name+'」')+'。「'+a.name+'」收在'+tag(a.ix[2])+'，「'+b.name+'」收在'+tag(b.ix[2])+'。');return rows;}
+    const spread=String(c.spreadType||c.spread||d.spreadType||''),parts=lnParts(d,c,question),rows=[],tag=i=>R[i].name+'（'+({'-2':'很難','-1':'偏難','0':'要看旁邊','1':'偏順','2':'很順'})[R[i].plain.t]+'）';
+    if(spread==='choice'){const [a,b]=parts,x=lnTone(R,a.ix),y=lnTone(R,b.ix);if(!a.bound)return ['整體傾向｜兩路沒有事先對到選項，不能說牌偏向哪個決定。前面三張收在'+tag(a.ix[2])+'，後面三張收在'+tag(b.ix[2])+'；各自講完是什麼光景就好。'];rows.push('整體傾向｜'+(Math.abs(x-y)<1.5?'兩條路差不多，牌面沒有替他選，看他最在意哪一件事':'牌面偏向「'+(x>y?a:b).name+'」')+'。「'+a.name+'」收在'+tag(a.ix[2])+'，「'+b.name+'」收在'+tag(b.ix[2])+'。');return rows;}
     if(spread==='branches'){rows.push('整體傾向｜'+parts.map(p=>'「'+p.name+'」'+LN_WORD(lnTone(R,p.ix))+'，收在'+tag(p.ix[2])).join('；')+'。');return rows;}
     if(spread==='nine'){const cross=[1,3,5,7].reduce((n,i)=>n+R[i].plain.t,0),v=R[4].plain.t*2+cross*.6+[0,2,6,8].reduce((n,i)=>n+R[i].plain.t,0)*.25;rows.push('整體傾向｜'+LN_WORD(v)+'。重心是中間的'+tag(4)+'，上下左右是'+[1,3,5,7].map(tag).join('、')+'。');}
     else{const last=R.length-1;rows.push('整體傾向｜'+LN_WORD(lnTone(R,parts[0].ix))+'。收尾是'+tag(last)+(R.length>=3?'，中間的重心是'+tag((R.length-1)/2|0):'')+'。');}
@@ -1033,6 +1107,7 @@ function isFinancialAmountQuestion(question) {
     return rows;
   }
   function mainLines(e,question,profile,ctx){
+    if(e.method==='ootk')return ootkMain(e.analysis?.methodData||{},question,profile);
     if(e.method==='oracle')return oracleMain(e.analysis?.methodData||{},question,profile);
     if(e.method==='lenormand')return lenormandMain(e.analysis?.methodData||{},e.chart?.lenormandData||e.chart||{},question,profile);
     if(e.method==='tarot')return tarotMain(ctx.section('本次完整操作與牌籤作用')||e.analysis?.methodData||{},e.chart||{},question,profile);
@@ -2031,72 +2106,7 @@ function isFinancialAmountQuestion(question) {
         add('其餘附記（只按明問的項目解釋）',other.map(x=>x.name+'：'+root.JYNativeCards.oracleFeatureText(x)).join('。'),2);
       return;
     }
-    if(e.method==='ootk'){
-      const dict=new Map();for(const op of A(d.operations).filter(op=>op.valid&&!op.abandoned)){const o=op.data||op;for(const card of [...A(o.activeCards),...A(o.openingCards).map(p=>p.card)])if(card&&card.id!=null&&!dict.has(card.id))dict.set(card.id,card);}
-      // A lone centre card has no partner. Null must never become numeric 0 (the Fool).
-      const firstRows=(...options)=>options.find(v=>Array.isArray(v)&&v.length)||[];
-      const cid=x=>x==null||x===''?null:typeof x==='object'?x.id:
-        typeof x==='number'||/^\d+$/.test(x)?Number(x):[...dict.values()].find(p=>p.name===x)?.id;
-      add('程序、代表牌及預先綁定',{status:d.status,completed:d.completed,notCompleted:d.notCompleted,significator:d.significator,integrity:P(d.integrity,['status','errors','missing']),procedure:d.context?.procedureProfile,countRule:d.context?.countRule,bindings:d.context?.predeclaredBindings,courtMapping:d.context?.sourceContract?.courtMapping});
-      add('Book T核心義：牌號/牌名/元素/計數值/原典核心（每張只列一次）',[...dict.values()].sort((a,b)=>a.id-b.id).map(p=>row([p.id,p.name,p.element,p.countValue,p.coreMeaning||p.bookTTitle||'本次未提供原典牌義'])).join('\n'));
-      const name=x=>dict.get(cid(x))?.name||x?.name||(typeof x==='string'?x:'未記錄');
-      const relWord=x=>({weaken:'削弱',friendly:'友善',strengthen:'增強',neutral:'中性'})[x]||'未記錄';
-      const pileWord=x=>({fire:'火堆',water:'水堆',air:'風堆',earth:'土堆'})[x]||x;
-      const sig=d.significator,sigId=sig?.id,b=d.context?.predeclaredBindings||{};
-      const opNames={op1:'第一輪（當下狀態）',op2:'第二輪（展開與推進）',op3:'第三輪（進一步發展）',op4:'第四輪（收束前的轉折）',op5:'第五輪（結局）'};
-      const pathIds=new Map();
-      A(d.operations).forEach(op=>{const o=op.data||op,key=op.operation,L=[];
-        if(!op.valid){add((opNames[key]||key)+'：未完成或無效，不補造',o.abandonReason||'程序未成立');return;}
-        if(op.abandoned){add((opNames[key]||key)+'：已放棄，不補造',o.abandonReason||'本輪已停止。');return;}
-        const path=firstRows(o.ringCountingPath,o.countingPath,o.countingSteps,o.counting),cards=A(o.activeCards);
-        if(!Number.isInteger(sigId)||!cards.some(c=>c.id===sigId)||!path.length){
-          add((opNames[key]||key)+'：程序記錄不足', '這一輪缺少可核對的代表牌或計數路徑，只記操作狀態。');return;
-        }
-        const dom=o.domainMeaning||o.sephirahMeaning,where=o.activePile??o.activeHouse??o.activeSign??o.activeSephirah;
-        if(key==='op1'){
-          const intended=b.expectedPile;
-          L.push('代表牌'+name(sigId)+'落在'+(pileWord(where)||'未記錄的牌堆')+(dom?'（'+dom+'）':'')+
-            (intended&&where?(intended===where?'，符合預選':'，預選為'+pileWord(intended)):''));
-          if(A(d.layerEvidence).find(x=>x.operation===key)?.readingStatus==='context-mainline-pending')
-            L.push('第一輪主線待確認，只作背景，不能單憑這輪定論。');
-        } else if(key==='op2'){
-          const match=b.primaryHouse&&where&&Number(where)===Number(b.primaryHouse);
-          L.push((where?'代表牌落第'+where+'宮':'宮位未記錄')+(dom?'（'+dom+'）':'')+
-            (!b.primaryHouse||!where?'':match?'，符合預選':'，預選為第'+b.primaryHouse+'宮'));
-        } else if(key==='op3')L.push('代表牌落'+(where||'未記錄的星座')+(dom?'（'+dom+'）':'')+(b.expectedSign&&where!==b.expectedSign?'，預選為'+b.expectedSign:''));
-        else if(key==='op4')L.push('代表牌'+name(sigId)+'在中央，與外圈三十六張分開。'+
-          (path[0].cardId===sigId?'本次從中央起算。':o.countingStart==='first_ring_card'?'本次從第一張環牌起算。':''));
-        else if(key==='op5')L.push('生命樹落在'+(o.sephirahZh||where||'未記錄的位置')+(dom?'（'+dom+'）':''));
-        if(A(o.openingCards).length)L.push('四堆翻面初示牌：'+o.openingCards.map(pc=>pileWord(pc.pile)+' '+name(pc.card)+(pc.pileDignity?.relation?'（'+relWord(pc.pileDignity.relation)+'）':'')).join('、'));
-        const pathSet=new Set(path.map(st=>st.cardId??st.id));
-        for(const id of pathSet){if(!pathIds.has(id))pathIds.set(id,new Set());pathIds.get(id).add(key);}
-        L.push('計數路徑：'+path.map(st=>name(st.cardId??st.id)).join(' → '));
-        const order=key==='op4'?(A(o.ringCards).length?o.ringCards:cards.filter(c=>c.id!==sigId)):cards;
-        L.push((key==='op4'?'外圈':'')+'牌序（'+order.length+'張，完整）：'+order.map(name).join('、'));
-        const pairs=firstRows(o.ringPairing,o.pairs,o.ringPairs,o.pairing);
-        const paired=[],single=[];
-        for(const pair of pairs){
-          const l=pair.left??pair.card1,r=pair.right??pair.card2;
-          if(pair.single||l==null||r==null){if(l!=null||r!=null)single.push(name(l??r));continue;}
-          paired.push(name(l)+'＋'+name(r)+'（'+relWord(pair.dignity)+'）');
-        }
-        if(paired.length)L.push('配對（'+paired.length+'組）：'+paired.join('、'));
-        if(single.length)L.push('單獨留下，沒有配對：'+single.join('、'));
-        // The engine uses card names for flanks and numeric IDs for counting nodes.
-        // Opening pile relations are a separate observation, even for the same card.
-        const flanks=firstRows(o.dignities,o.elementalDignities).filter(x=>!x.pile&&
-          pathSet.has(x.cardId??cid(x.card))&&(x.leftCard!=null||x.rightCard!=null)&&
-          !(key==='op4'&&(x.cardId??cid(x.card))===sigId));
-        if(flanks.length)L.push('計數牌的實際鄰牌（左／右）：'+flanks.map(x=>
-          name(x.cardId??x.card)+'—'+(x.leftCard!=null?name(x.leftCard)+relWord(x.leftDignity):'無')+'／'+
-          (x.rightCard!=null?name(x.rightCard)+relWord(x.rightDignity):'無')+
-          (x.neutralizedByContraryFlanks===true?'（兩側抵銷）':'')).join('；'));
-        add(opNames[key]||key,L.join('\n'));
-      });
-      const recur=[...pathIds].filter(([id,ops])=>ops.size>=2&&id!==sigId).map(([id,ops])=>name(id)+'（'+[...ops].map(k=>k.replace('op','第')+'輪').join('、')+'）');
-      if(recur.length)add('跨輪重現的牌（出現兩輪以上）',recur.join('\n'));
-      return;
-    }
+    if(e.method==='ootk'){ootkPlain(ctx,d);return;}
     if(e.method==='tarot'&&d.sourceProfile!=='mathers_1888'&&A(d.records).length&&A(d.records).length<=15){tarotPlain(ctx,d,c);return;}
     if(e.method==='lenormand'&&A(d.records).length===36&&A(d.records).every(r=>r.plain)){lenormandGrandWriter(ctx,d,c);return;}
     if(e.method==='lenormand'&&A(d.records).length&&A(d.records).length<=9){lenormandPlainWriter(ctx,d,c);return;}
@@ -2733,7 +2743,7 @@ function isFinancialAmountQuestion(question) {
         visit.opening={method:procedure.name,anchors,usable,restricted,lead:usable&&!restricted&&!yi?.verdict&&!(data.sourceCoverage?.requestedRecords>1)?native.plainLead(visit,picked,data.question):'',verdict:yi?.verdict||'',scope:usable?native.conclusionScope[e.method]:'程序未成立或資料未定，只能讀已確認的部分。'};
         const main=usable&&!restricted?mainLines(e,data.question,profile,ctx):[];
         // 六爻、六壬、梅花、易經的盤面已經在前面寫完，這裡不再重抄。
-        const plain=/^(?:liuyao|liuren|meihua|tarot|lenormand|oracle)$/.test(e.method)&&main.length||e.method==='yijing';
+        const plain=/^(?:liuyao|liuren|meihua|tarot|lenormand|oracle|ootk)$/.test(e.method)&&main.length||e.method==='yijing';
         const cues=plain?main.slice():main.concat(anchors.map(p=>p.label+'｜'+p.detail));
         if(!usable)cues.push('程序未成立或資料未定，只說清這次能讀到哪一步。');
         else {

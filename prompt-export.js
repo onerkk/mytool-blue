@@ -586,6 +586,89 @@ function jyDecisionFrames(question){
     op4:{index:4,stage:'累積張力與倒數整合',questionRole:'用三十六牌環的合法計數、配對與元素尊貴讀多股力量如何互相強化、消耗、牽制或形成轉折；指出真正的核心張力與可介入處。'},
     op5:{index:5,stage:'最終落點與態度',questionRole:'讀第五次操作的生命樹落點、合法計數、配對與尊貴，形成五輪收束後最支持的方向、態度或結果條件；它是傾向而不是事件保證。'}
   };
+  /* 《Book T》各牌的白話：t＝這張牌本身偏好或偏壞（-2 到 2），w＝配對時用的短詞，n＝數到這張時的意思。
+     依 Regardie《The Golden Dawn》所收〈Tabulated Rules〉第 2、4、5 節的小牌、宮廷牌、大牌簡義轉寫。
+     國王（原書 King）指人或事的到來、離開；皇后與騎士多半是真的有關的人；侍者是旁人的意見。
+     國王迎著數牌的方向看是要到來，順著看是要離開；侍者順著看是旁人贊成，迎著看是不贊成（同書〈The Opening of the Key〉），由提示詞端依實際朝向補上。 */
+  const BOOKT_PLAIN={
+    0:[-1,'天真、不實際','想得太理想，落在現實的事情上容易做傻事；只有心靈或創意的題目才算好的開端'],
+    1:[1,'技巧、變通','靠技巧和聰明去變通；旁邊的牌差，就變成耍手段'],
+    2:[0,'起伏、增減','有增有減，一直在變動，好壞要看旁邊的牌'],
+    3:[2,'美好、順利','美好、快樂、事情順利；只有旁邊全是壞牌才會變成享樂過頭'],
+    4:[1,'爭取、企圖','要去爭、去打拚，有企圖心，贏得到但會有衝突'],
+    5:[1,'指點、道理','有人指點、有道理可循，事情得到說明'],
+    6:[0,'一股衝動','一股靈感或衝動推著人行動，不是專講戀愛'],
+    7:[1,'得勝','打贏這一仗，只是不一定長久'],
+    8:[1,'勇氣、韌性','有勇氣和韌性，說做就做；有時就是固執'],
+    9:[1,'想通、指引','冷靜想過之後看明白了，得到指引'],
+    10:[1,'好運','運氣來了，但有一定的限度；有時是被順利沖昏頭'],
+    11:[0,'公平裁量','照規矩衡量，跟法律、合約、公道有關'],
+    12:[-2,'被迫犧牲','被迫犧牲、受罰、損失，由不得自己'],
+    13:[-1,'不得不變','時間到了，不得不改變；旁邊全是凶牌才談到毀壞'],
+    14:[0,'湊合起來做','把幾股力量湊在一起去做，效果好壞看旁邊的牌'],
+    15:[-1,'物質、誘惑','錢和物質的力量很大，也有誘惑，放不下'],
+    16:[-1,'衝撞、爭鬥','爭鬥、衝撞、野心；旁邊的牌差就是危險和垮掉'],
+    17:[1,'希望','有希望、有信心，會有意外的幫忙；有時只是空想'],
+    18:[-1,'疑慮、看不清','心裡不滿、想改變，也有誤會、假話、看不清的地方'],
+    19:[2,'光彩、得利','光彩、得利、有收穫；只有旁邊全是壞牌才變成愛現'],
+    20:[0,'定案','最後的裁定，說定了就不會再改'],
+    21:[0,'事情本身','就是所問的這件事，好壞全看旁邊的牌'],
+    22:[1,'衝勁','衝勁、活力、力量都很足'],
+    23:[1,'主導','能影響別人，主導權在手上'],
+    24:[1,'站穩','已經站穩腳步，期待的事開始實現，帶一點驕傲'],
+    25:[2,'談妥、安頓','事情談妥、安頓下來，辛苦告一段落'],
+    26:[-1,'爭吵、競爭','爭吵、競爭、互不相讓'],
+    27:[2,'得勝、有收穫','爭取之後得勝，有收穫'],
+    28:[0,'有阻力、靠勇氣','有人反對、有阻礙，靠勇氣守得住'],
+    29:[1,'快、訊息','來得又急又快，通常是訊息或急事；去得也快'],
+    30:[1,'有力、撐得住','有力量、有體力，撐得住'],
+    31:[-2,'壓迫、過重','壓力過重，強壓別人或被人強壓，不公平'],
+    32:[0,'旁人熱情看待','旁人的想法：熱情、大膽，愛鼓動人'],
+    33:[0,'衝勁足的年輕男性','動作快、講義氣、有點衝的年輕男性'],
+    34:[0,'有號召力的女性','堅定、親切、有號召力的女性'],
+    35:[0,'果斷的男性','果斷、慷慨、行動快的男性，或一件事的到來、離開'],
+    36:[2,'喜悅、有產出','喜悅、美好，事情有產出'],
+    37:[2,'相愛、投緣','相愛、投緣，或很要好的情誼'],
+    38:[2,'豐足、歡聚','豐足、聚會、開心的事'],
+    39:[0,'好意裡有不自在','得到別人的好意和開心，心裡卻有一點不自在'],
+    40:[-2,'失望、落空','失望，感情落空，或朋友冷淡'],
+    41:[1,'開始如願','願望和開心的事剛剛開始'],
+    42:[-1,'假象、沒兌現','假象、答應的沒兌現，一點好處也留不住'],
+    43:[-1,'到手又放掉','到手的又放掉，興趣淡了'],
+    44:[2,'如願','願望達成，開心滿足'],
+    45:[2,'圓滿、定下來','照心意定下來，圓滿'],
+    46:[0,'旁人體貼看待','旁人的想法：溫和、體貼、好心'],
+    47:[0,'心思深的年輕男性','心思細、外表平靜而內裡強烈的年輕男性'],
+    48:[0,'溫柔善感的女性','溫柔、善感，容易受身邊氣氛影響的女性'],
+    49:[0,'感性隨和的男性','感性、隨和、行動不快的男性，或一件事的到來、離開'],
+    50:[0,'強大的力道','一股被叫出來的強大力道，可以幫人也可以傷人，跟是非公道有關'],
+    51:[0,'和好、暫時平靜','吵過之後和好，暫時平靜，但還有一點緊張'],
+    52:[-2,'傷心、分開','傷心、流淚、分開'],
+    53:[1,'休息、好轉','休息、恢復，情況轉好'],
+    54:[-2,'輸、被說壞話','輸了、有損失，還有人說壞話'],
+    55:[1,'辛苦後成功','辛苦一段之後成功；有時指出遠門'],
+    56:[-1,'搖擺、半途','心意不定、不可靠，只成功一半'],
+    57:[-1,'受限、鑽小事','被綁住，力氣花在小事上'],
+    58:[-2,'痛苦、煎熬','痛苦、煎熬、殘忍的話'],
+    59:[-2,'垮掉、失敗','垮掉、失敗，計畫做不下去'],
+    60:[0,'旁人挑剔看待','旁人的想法：精明、敏銳、愛挑毛病'],
+    61:[0,'點子多的年輕男性','點子多、變得快的年輕男性'],
+    62:[0,'精明的女性','眼光利、獨立、說話直接的女性'],
+    63:[0,'敏捷的男性','腦筋快、下手快的男性，或一件事的到來、離開'],
+    64:[1,'實際的好處','實際的好處：錢、工作、資源'],
+    65:[0,'變動、一來一往','愉快的變動，有得有失，一來一往'],
+    66:[1,'工作、生意','工作、生意、領薪水的事，正在做起來'],
+    67:[1,'穩住、守成','錢和地位穩了，但也不再往前'],
+    68:[-2,'丟工作、缺錢','丟了工作或錢，為錢煩惱'],
+    69:[2,'事業錢財順','工作和錢財上順利'],
+    70:[-1,'白忙','投入多、回收少，白忙一場'],
+    71:[1,'細心、謹慎','靠手藝和細心，一點一點賺；有時因小失大'],
+    72:[2,'進帳、資產','進帳大增，或得到一筆資產'],
+    73:[2,'富足','錢財富足，已經到頂'],
+    74:[0,'旁人務實看待','旁人的想法：實在、認真、肯幫忙'],
+    75:[0,'可靠的年輕男性','穩定、可靠、慢慢來的年輕男性'],
+    76:[0,'務實的女性','務實、大方、會照顧人的女性'],
+    77:[0,'勤懇的男性','勤懇、務實、慢工出細活的男性，或一件事的到來、離開']};
   const OOTK_READING_VERSION='20261005ootk16';
   const OOTK_KEYS=['op1','op2','op3','op4','op5'];
   const firstNonempty=(...values)=>values.find(v=>Array.isArray(v)&&v.length)||[];
@@ -825,7 +908,7 @@ function jyDecisionFrames(question){
     if(p.g!==r.ganzhi||normalize(p.p)!==normalize(r.canonicalPoem)||p.sourceUrl!==r.poemSource)throw Error('籤號、干支、原詩或來源與本版不符，不套用同號解說。');
     return {number:p.n,ganzhi:p.g,poem:p.p,source:p.sourceUrl,sourceNote:p.sourceNote,version:root.JYOracleRegister.version,profile:root.JYOracleRegister.profile,lines:r.canonicalPoem.split(/[\n，。；]/).map(x=>x.trim()).filter(Boolean).map((text,i)=>({index:i+1,text,conditionWords:Array.from(text.matchAll(/若|如|待|須|莫|勿|免|且|但|方|到|逢/g)).map(x=>({word:x[0],offset:x.index}))})),reading:{direction:r.direction,summary:r.summary,premises:r.premises,domainNotes:r.domainNotes},categories:r.categories,plain:ORACLE_PLAIN[p.n]?.[1]||null,tone:ORACLE_PLAIN[p.n]?.[0]??null,storyTitles:r.storyTitles,storyStatus:r.storyStatus,supplementSource:r.supplementSource,sourceAudit:r.sourceAudit,sourceSHA256:r.sourceSHA256,policy:root.JYOracleRegister.policy};
   }
-  root.JYNativeCards=Object.freeze({lenormandPlain:LENORMAND_PLAIN,tarot,lenormand,lenormandTopics,ootk,oracle,oracleTopics,oracleFeatureText,ootkToPrompt,ootkLayerEvidence,ootkReadingVersion:OOTK_READING_VERSION,ootkRules:OOTK_RULES});
+  root.JYNativeCards=Object.freeze({lenormandPlain:LENORMAND_PLAIN,bookTPlain:BOOKT_PLAIN,tarot,lenormand,lenormandTopics,ootk,oracle,oracleTopics,oracleFeatureText,ootkToPrompt,ootkLayerEvidence,ootkReadingVersion:OOTK_READING_VERSION,ootkRules:OOTK_RULES});
 })(typeof window==='undefined'?globalThis:window);
 
 }
@@ -2066,7 +2149,7 @@ function isFinancialAmountQuestion(question) {
     // Only an actual single line permits testing adjacency by array index.
     // Do not apply this to grids, choice branches, compound casts or mirrors.
     const cards=packet.readingFacts?.charts?.length===1&&packet.readingFacts.charts[0].cards;
-    if(packet.method==='lenormand'&&cards?.length&&packet.projection?.referenceSections?.some(x=>x.label.startsWith('線陣讀法'))){
+    if(packet.method==='lenormand'&&cards?.length&&packet.projection?.referenceSections?.some(x=>x.label.startsWith('線陣讀法')||x.label==='怎麼接'&&/^整條線：/.test(x.value))){
       const names=cards.map(c=>c.name),records=packet.readingData?.sections?.find(x=>x.label==='本次完整操作與牌籤作用')?.data?.records||[];
       const explicit=packet.sourceEntries?.[0]?.chart?.cards||[];
       const marker=/(?:指定|代表牌|抽牌前|事前).{0,14}(?:伴侶|女友|男友|主管|同事|客戶|另一半)|(?:伴侶|女友|男友|主管|同事|客戶|另一半).{0,14}(?:指定|代表牌)/;
@@ -2178,7 +2261,7 @@ function isFinancialAmountQuestion(question) {
     if(source && !/資料不足|未能起|無法排|不能判|無法判|缺少.{0,6}資料/.test(body)){
       const cards=facts.flatMap(f=>f.cards||[]).map(c=>c.name).filter(Boolean);
       // 起斷段現在寫的是白話結論，實際的干支、神將、卦象列在前面的資料段，所以整份資料一起認。
-      const chartText=/^(?:liuren|meihua|liuyao|yijing)$/.test(method)?(packet.projection.referenceSections||[]).filter(s=>!/取法|規則|查核/.test(s.label)).map(s=>s.value).join('\n'):source.value;
+      const chartText=/^(?:liuren|meihua|liuyao|yijing|oracle)$/.test(method)?(packet.projection.referenceSections||[]).filter(s=>!/取法|規則|查核/.test(s.label)).map(s=>s.value).join('\n'):source.value;
       const terms=cards.length?cards:cues[method]?chartText.match(cues[method])||[]:[];
       // A reader may name the actual branch/trigram with its element instead of a technical label.
       // Derive aliases only from positions printed in this consultation, never from the answer.

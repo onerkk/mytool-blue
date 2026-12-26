@@ -1069,7 +1069,7 @@ function isFinancialAmountQuestion(question) {
     // Only an actual single line permits testing adjacency by array index.
     // Do not apply this to grids, choice branches, compound casts or mirrors.
     const cards=packet.readingFacts?.charts?.length===1&&packet.readingFacts.charts[0].cards;
-    if(packet.method==='lenormand'&&cards?.length&&packet.projection?.referenceSections?.some(x=>x.label.startsWith('線陣讀法'))){
+    if(packet.method==='lenormand'&&cards?.length&&packet.projection?.referenceSections?.some(x=>x.label.startsWith('線陣讀法')||x.label==='怎麼接'&&/^整條線：/.test(x.value))){
       const names=cards.map(c=>c.name),records=packet.readingData?.sections?.find(x=>x.label==='本次完整操作與牌籤作用')?.data?.records||[];
       const explicit=packet.sourceEntries?.[0]?.chart?.cards||[];
       const marker=/(?:指定|代表牌|抽牌前|事前).{0,14}(?:伴侶|女友|男友|主管|同事|客戶|另一半)|(?:伴侶|女友|男友|主管|同事|客戶|另一半).{0,14}(?:指定|代表牌)/;
@@ -1181,7 +1181,7 @@ function isFinancialAmountQuestion(question) {
     if(source && !/資料不足|未能起|無法排|不能判|無法判|缺少.{0,6}資料/.test(body)){
       const cards=facts.flatMap(f=>f.cards||[]).map(c=>c.name).filter(Boolean);
       // 起斷段現在寫的是白話結論，實際的干支、神將、卦象列在前面的資料段，所以整份資料一起認。
-      const chartText=/^(?:liuren|meihua|liuyao|yijing)$/.test(method)?(packet.projection.referenceSections||[]).filter(s=>!/取法|規則|查核/.test(s.label)).map(s=>s.value).join('\n'):source.value;
+      const chartText=/^(?:liuren|meihua|liuyao|yijing|oracle)$/.test(method)?(packet.projection.referenceSections||[]).filter(s=>!/取法|規則|查核/.test(s.label)).map(s=>s.value).join('\n'):source.value;
       const terms=cards.length?cards:cues[method]?chartText.match(cues[method])||[]:[];
       // A reader may name the actual branch/trigram with its element instead of a technical label.
       // Derive aliases only from positions printed in this consultation, never from the answer.
