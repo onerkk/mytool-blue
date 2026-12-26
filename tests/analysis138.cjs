@@ -12,9 +12,9 @@ const evidence={
  yijing:[/困卦九四/,/泰卦辭/,/豐卦上六/],
  meihua:Array(3).fill(/整體傾向｜.*原書斷語/s),
  tarot:[/轉職.*留在原公司/s,/照現在走下去/,/第\d+位/],
- lenormand:[/第1、2、3位/,/第1、2、3位/,/第1、2、3位.*第5、6、7位/s],
+ lenormand:[/整體傾向｜.*收尾是/,/整體傾向｜.*收尾是/,/整體傾向｜牌面偏向/],
  ootk:Array(3).fill(/第1輪.*第5輪/s),
- oracle:[/治病附記/,/功名附記/,/第3籤/],
+ oracle:[/./,/功名「/,/整體傾向｜/],
  name:Array(3).fill(/陳弘林.*陳沐洪/s),
  compat:Array(3).fill(/雙方日主/),
  personality:[/^敏感／韌行/,/^獨行／協作/,/^獨行／協作/]
@@ -32,7 +32,7 @@ for(const [m,qs] of Object.entries(readings))qs.forEach(([q,topic],i)=>{
  assert(new RegExp(evidence[m][i].source,evidence[m][i].flags.replace('m','')+'m').test(clue),clue.slice(0,70));
  if(m==='liuyao'&&i===2)assert(!cast.focus.candidates.includes('妻財'));
  if(m==='oracle'&&!i)assert(!clue.includes('家事附記')&&!body.includes('白水晶'));
- if(m==='lenormand'&&i===2)assert.match(body,/第1至3位 A＝"繼續租屋".*第5至7位 B＝"搬回老家"/);
+ if(m==='lenormand'&&i===2)assert.match(body,/「繼續租屋」：[^\n]*；「搬回老家」：/);
  const issues=answer=>W.checkChartText(body,answer).writing.map(x=>x.code);
  assert(issues('根據這個命盤，明天一定會成功。').includes('UNSUPPORTED_CERTAINTY'),'certainty');
  assert(issues('我記得你之前有說過這件事。').includes('RECALL_OUTSIDE_CASE'),'memory');

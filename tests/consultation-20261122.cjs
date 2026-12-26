@@ -162,16 +162,18 @@ group('雷諾曼三十六張可由舊牌號還原，新舊盤同義，保留自�
   const read=chart=>visit('lenormand',chart,q);
   const before=read(saved),anchor=before.v.opening.anchors[0].detail;
   assert.match(anchor,/信 → 山 → 鑰匙。信：文字訊息.*山：阻礙.*鑰匙：重要/);
-  assert.ok(before.body.includes('依原有牌號查本站小雷諾曼牌表'));
+  const cardRows=b=>b.slice(b.indexOf('【每張牌'),b.indexOf('【本題起斷'));
+  assert.match(cardRows(before.body),/山〔很難〕　阻擋、拖延、過不去/);
   const fresh={...saved,cards:saved.cards.map(({id})=>({id,name:deck[id-1].name,meaning:deck[id-1].meaning,guard:deck[id-1].guard}))};
   assert.equal(read(fresh).v.opening.anchors[0].detail,anchor);
-  assert.ok(!read(fresh).body.includes('依原有牌號查本站小雷諾曼牌表'));
+  assert.equal(cardRows(read(fresh).body),cardRows(before.body));
   const variant={spreadType:'three',deckProfile:'自訂版',cards:[{id:27,name:'信',meaning:{scope:'本版只取邀請'}},{id:21,name:'獨峰'},{id:33,name:'鑰匙',keywords:['本版只取入口']}]};
   const custom=read(variant);
   assert.match(custom.v.opening.anchors[0].detail,/本版只取邀請.*本版只取入口/);
   assert.doesNotMatch(custom.v.opening.anchors[0].detail,/障礙|封鎖|關鍵條件/);
+  assert.doesNotMatch(cardRows(custom.body),/阻擋、拖延|解得開/,'自訂牌義不套本站講法');assert.match(cardRows(custom.body),/本版只取邀請/);
   assert.equal(c.JYNativeCards.lenormand(variant).records[1].meaning,null);
-  assert.ok(api.rereadByMethod(before.body).includes(anchor));
+  assert.ok(api.rereadByMethod(before.body).includes('整體傾向｜'));
 });
 group('十五種問法的明示盤面錯引可在本機核對，假設與白話保留給本人',()=>{
   const work=c.JYReadingWorkflow,charts={...f.charts};
@@ -222,14 +224,14 @@ group('十五法各自帶入本盤的可判範圍，初讀、合讀與重讀共�
   const charts={...f.charts,ootk:require('../docs/qa-single-paste27/ootk-fixture.json')};
   const native={tarot:/第[12]位・/,ootk:/第1輪・.*計數/,lenormand:/第[0-9、]+位｜.*→/,bazi:/日柱｜.*日主/,
     ziwei:/官祿/,astro:/10宮.*宮主/,vedic:/10宮.*掌/,liuren:/整體傾向.*｜/,liuyao:/整體傾向.*｜/,yijing:/主讀.*｜/,
-    meihua:/整體傾向.*｜[\s\S]+原書斷語/,oracle:/第1籤・第1句｜/,name:/各字筆畫/,compat:/雙方日主｜/,personality:/本模型選擇/};
+    meihua:/整體傾向.*｜[\s\S]+原書斷語/,oracle:/整體傾向.*｜/,name:/各字筆畫/,compat:/雙方日主｜/,personality:/本模型選擇/};
   assert.deepEqual(Object.keys(charts).sort(),Object.keys(native).sort());
   for(const [kind,chart] of Object.entries(charts)){
     const {body}=visit(kind,chart,question,records),[primary]=focusBlocks(body),plan=api.get(body).projection;
     assert.ok(plan.coreBlocks.includes(primary.label),kind);
     assert.match(primary.value,native[kind],kind);
     // 六爻、六壬、梅花、易經：盤面資料已在前面寫過一次，起斷段只寫整理後的判斷，不再重抄。
-    const plain=/^(?:liuyao|liuren|meihua|yijing)$/.test(kind);
+    const plain=/^(?:liuyao|liuren|meihua|yijing|tarot|lenormand|oracle)$/.test(kind);
     if(!plain)assert.ok(plan.consultation[0].opening.anchors.every(a=>primary.value.includes(a.label+'｜'+a.detail)),kind);
     if(kind!=='yijing'){
       const crosscheck=body.split('【這則回覆怎麼寫')[1].split('【')[0];
@@ -270,7 +272,7 @@ group('十五法同題換盤：起斷必須跟隨正逆、順序、主客、時�
   };
   assert.deepEqual(Object.keys(cases).sort(),Object.keys(f.charts).sort());
   for(const [method,[other,expectFirst,expectSecond]] of Object.entries(cases)){
-    const whole=/^(?:liuyao|liuren|meihua|yijing)$/.test(method),part=body=>whole?body.slice(0,body.indexOf('【資料結束】')):focusBlocks(body)[0].value;
+    const whole=/^(?:liuyao|liuren|meihua|yijing|oracle|tarot|lenormand)$/.test(method),part=body=>whole?body.slice(0,body.indexOf('【資料結束】')):focusBlocks(body)[0].value;
     const first=part(visit(method,f.charts[method],q).body);
     const changed=visit(method,other,q),second=part(changed.body);
     assert.match(first,expectFirst,method);assert.match(second,expectSecond,method);

@@ -478,10 +478,10 @@ function isFinancialAmountQuestion(question) {
     compat:'依兩張八字各自的日主、月令、日支與本題角色看相處。先看日支彼此，再分辨哪個作用只牽動一方的年月時柱。甲看乙與乙看甲各用自己的日主取十神。回到本題，說清一方的做法可能如何被另一方接住，在哪裡容易卡住。跨盤合沖是相處線索，不能把兩張盤合成一局，或由相生相剋指定誰付出、誰控制、誰是命定配偶。問何時才比較兩人都有資料的共同時段，不預設承諾或婚期。',
     personality:'依靜月自訂的五軸模型挑一條和原題最近的線索，說清該軸採用哪項輸入，哪些訊號讓你這麼看。用一個可由本人核對的具體情境，說明同一做法何時有幫助、何時會吃力。兩邊持平或待核對，就說明兩種可能，不用類型代碼硬選一邊。這份生辰分類沒有心理量表的測量效度。',
     tarot:'依偉特（RWS）牌和本次牌陣的位置取義。先看位置再看牌：位置問什麼，那張牌就只回答什麼。每張牌有原典和今用兩種講法，方向一樣就合成一句；方向相反時，看這個位置和前後的牌，挑講得通的那一個講，不要兩個都講。逆位的意思已經寫好，不再翻轉一次。牌名後面的順或難，是這張牌本身的方向；好牌落在卡住的位置，多半是太過頭或用錯地方。先講結果位，再用前面的牌說明怎麼走到那裡，最後落到他能做的那一張。人物牌先看他扮演的角色，不硬指年齡、性別和外貌。時間只照牌位寫明的期限講。',
-    lenormand:'依本次小雷諾曼牌陣，把實際相鄰的牌連成一句話，交代後一張如何改變前一張，回到提問者想知道的結果。代表牌要有事前指定。主題牌須本次抽到且符合語境，如心談好感，戒指談約定，信談通知，三者不能互相替代。主題牌未抽到就回到實際牌路。蛇與狐狸不單憑圖案指控背叛或詐騙。只有大牌陣論落宮，鏡像與騎士步只補充近鄰，距離沒有固定時間單位。',
+    lenormand:'依小雷諾曼的讀法，牌和牌接起來才有意思：前一張是主題，後一張形容它，整條線連成一句話。先看跟這一題直接有關的牌有沒有出現，再看它左右兩張是幫它還是拖它，最後看收尾的那一張；沒有出現就直接讀整條線。順牌旁邊有阻牌要打折，阻牌旁邊有順牌代表過得去。牌不分正逆，先後只看順序，沒有日期。蛇和狐狸只說要提防，不指控誰背叛或詐騙；紳士、淑女沒有事前指定就不認定是誰。只有大牌陣才看宮位和距離。',
     ootk:'依本次金色黎明開鑰版本，代表牌落點說明所處領域，計數讀事情怎麼走，配對補充轉折。實際相鄰的牌才增強或牽制本義，兩側抵銷就回到該牌本義。倒置只影響面向，不讀偉特逆位。從第一輪的當下處境看後續怎麼發展，第四輪牌環看收束前的轉折，不換算日期。第五輪有效時合看整條路徑與配對來答結果，不能只抓最後一張。停下或待確認的部分說清楚，無須逐輪報數。',
     mathers:'依 Mathers《The Tarot》(1888) 原書推演：依該書的發牌與配對程序（第一法馬蹄依 A、C、E 組讀組內故事與首尾配對；第三法 66 張依大圓與代表牌），每張牌依本次正逆位取原書牌義，把組內與配對串成完整敘事，判吉凶、程度與建議。',
-    oracle:'依原詩前後語意，抓一句真正改變答案的籤句，說它在問的這件事上要等什麼、守什麼，或為何可進。附記只看切題項目。只有標籤時，不推造廟方原文、先後或期限。典故只有題名時不補故事，更不能當作本人經歷。標明不同廟本的旁證，遇到衝突以本次原詩為主。'
+    oracle:'依原詩四句的先後解。先把整首說成一個畫面，再挑真正改變答案的那一句，說它在他問的這件事上是要等什麼、守什麼，還是可以動。白話只是字面意思，要落到他的處境才算解完。附記是籤上各事項的意思，只看這一題的；附記和詩的語氣不同，就說清楚哪個先、哪個後。不補典故的情節，也不把典故說成他的遭遇。籤只勸進退，不給日期。',
   };
   /* 2026-12-22 warm143：上一版把規則寫成核對清單，回答像審查報告，問完也不知道該怎麼辦。
      改回「看盤多年、信得過的自己人在回訊息」，溫度逐段成立；事實界線保留在第三條。規則裡不放範例句。 */
@@ -849,6 +849,85 @@ function isFinancialAmountQuestion(question) {
         rows.push('往後幾年（年度小限碰到這一題的年份）｜'+(hit.length?hit.map(x=>x.text+(x.n===h?'，正好走到這一宮':'，年主就是這一宮的宮主')).join('；')+'。'+TIMING_NOTE:'這幾年的小限都沒有直接碰到'+(later?'，下一次是'+later.text:'')+'。小限只是其中一層，要和資料裡的行運、次限合看，不能只憑這一層說沒有。')+(past?'剛過去的一次是'+past.text+'，可以拿來讓他對照。':''));}}
     return rows;
   }
+  /* 2026-12-26 雷諾曼資料改寫：每張牌一行，後一張怎麼形容前一張直接寫出來，再照線、兩路、分路、九宮的讀法收成傾向。
+     原本牌義寫三次，分路牌陣還被翻成「地支」。大牌陣三十六張另有列、欄、宮位，照原來的寫法。 */
+  const LN_TOPIC={love:'love',career:'work',wealth:'money'},LN_NAME={love:'感情',work:'工作',money:'錢'};
+  function lnTopic(text,fallback){const t=/感情|愛情|桃花|婚姻|姻緣/.test(text)?'love':/工作|事業|職場|職涯/.test(text)?'work':/財|錢|收入|生意/.test(text)?'money':'';return t||LN_TOPIC[root.JYReadingWorkflow?.questionProfile?.(text)?.cardTopic]||fallback||'';}
+  function lnParts(d,c){const spread=String(c.spreadType||c.spread||d.spreadType||''),md=c.methodData||d.methodData||{},R=A(d.records);
+    if(spread==='branches'&&A(md.branches).length)return md.branches.map((b,i)=>({name:b.entity||b.question||'第'+(i+1)+'路',ix:[0,1,2].map(j=>i*3+j)}));
+    if(spread==='choice'&&R.length===7){const o=A(md.questionPlan?.options);return [{name:o[0]||'前一條路',ix:[0,1,2]},{name:o[1]||'後一條路',ix:[4,5,6]}];}
+    return [{name:'',ix:R.map((_,i)=>i)}];}
+  function lnTone(R,ix){const t=ix.map(i=>R[i].plain?.t||0),last=t[t.length-1],mid=t.length%2?t[(t.length-1)/2]:0,rest=t.reduce((a,b)=>a+b,0)-last-(t.length%2?mid:0);return last*2+mid*1.5+rest*.5;}
+  const LN_WORD=v=>v>=3?'偏成':v>=1.5?'偏有望':v>-1.5?'還沒定':v>-3?'偏難':'照這樣走下去難成';
+  function lenormandPlainWriter(ctx,d,c){
+    const R=A(d.records),add=ctx.add,q=String(ctx.data.question||''),spread=String(c.spreadType||c.spread||d.spreadType||''),base=lnTopic(q,''),parts=lnParts(d,c);
+    const ZHS={two:'兩張',three:'三張線',five:'五張線',seven:'七張線',nine:'九宮格',choice:'二選一（前三張一路、後三張一路，中間那張兩邊共用）',branches:'分路（每件事三張，各自成線）'}[spread]||c.spreadZh||'自訂牌陣';
+    add('牌陣',ZHS+'，'+R.length+'張。雷諾曼不分正逆，看牌和牌怎麼接。');
+    const topicOf=i=>{const p=parts.find(x=>x.name&&x.ix.includes(i));return p&&spread==='branches'?lnTopic(p.name,base):base;};
+    const line=(r,i)=>{const k=r.plain,own=typeof r.meaning==='string'?r.meaning:[r.meaning?.keywords,r.meaning?.scope].filter(Boolean).join('；'),t=topicOf(i);
+      return (i+1)+' '+r.name+(k?'〔'+({'-2':'很難','-1':'偏難','0':'看旁邊的牌','1':'偏順','2':'很順'})[k.t]+'〕　'+k.n+(t&&k[t]!==k.n?'；'+LN_NAME[t]+'上：'+k[t]:'')+(spread!=='nine'&&parts.some(p=>p.ix.indexOf(i)>0)?'；形容前一張時：'+k.adj:''):'　'+(own||'牌義未記錄'))+(r.binding&&typeof r.binding==='object'&&(r.binding.person||r.binding.entity)?'（事前指定：'+(r.binding.person||r.binding.entity)+'）':'')+(r.presetSig?'（抽牌前就選好放在這裡的焦點，不是抽到的）':'');};
+    add('每張牌（位置 牌名〔傳統上的順逆〕）',R.map(line).join('\n'));
+    const join=ix=>ix.map(i=>R[i].name).join('→');
+    if(spread==='two')add('怎麼接',R[0].name+'是主題，'+R[1].name+'形容它：讀成一件事，不是兩件。');
+    else if(spread==='choice')add('兩條路',parts.map((p,k)=>'「'+p.name+'」：'+join(p.ix)).join('；')+'。共用的背景：第4張'+R[3].name+'。兩路各自讀成一句再比，第3張和第5張不相接。'+(c.methodData?.questionPlan?.implicitChoice||d.methodData?.questionPlan?.implicitChoice?'後一條路只是「先不做」的對照，不代表他已經決定。':''));
+    else if(spread==='branches')add('分路',parts.map(p=>'「'+p.name+'」：'+join(p.ix)).join('；')+'。每一路自己讀成一句，彼此不相接。');
+    else if(spread==='nine')add('九宮格怎麼看','中心是第5張'+R[4].name+'，整件事繞著它。中間一橫列：'+join([3,4,5])+'；中間一直欄：'+join([1,4,7])+'；兩條斜線：'+join([0,4,8])+'、'+join([2,4,6])+'；四個角（外圍條件）：'+[0,2,6,8].map(i=>R[i].name).join('、')+'。左右欄沒有事先分給兩個選項，也不代表過去和未來。');
+    else if(R.length>=3)add('怎麼接','整條線：'+join(parts[0].ix)+'。後一張形容前一張，連成一句話；中間的'+R[(R.length-1)/2|0].name+'是重心，最後的'+R[R.length-1].name+'是收尾。首尾和對稱的牌互相呼應：'+A(d.mirror).map(m=>R[m.a-1].name+'↔'+R[m.b-1].name).join('、')+'。');
+    const pr=c.personRep||d.personRep,cf=c.customFocus||d.customFocus,has=id=>R.findIndex(r=>r.id===id)+1,who=[];
+    if(pr)who.push('代表他本人的是'+pr.name+(has(pr.id)?'，在第'+has(pr.id)+'張；旁邊的牌就是他現在的處境':'，這次沒有抽到，整副牌直接當成他的事來讀'));
+    if(cf)who.push('他指定的焦點是'+cf.name+(has(cf.id)?'，在第'+has(cf.id)+'張':'，這次沒有抽到'));
+    const other=R.filter(r=>(r.id===28||r.id===29)&&pr?.id!==r.id);if(other.length)who.push(other.map(r=>r.name).join('、')+'沒有事前指定是誰，只說牌裡有這麼一個人，不認定身分');
+    if(who.length)add('人物',who.join('；')+'。');
+  }
+  // 大牌陣：先抓題目那張牌，看它落在哪一宮、旁邊圍著什麼，再看離他本人多遠。三十六張不逐張報。
+  const LN_AREA=[[/感情|愛情|桃花|婚姻|姻緣|他|她|對方|喜歡/,'感情',[24,25],'love'],[/工作|事業|職|公司|主管|升|面試|生意|店/,'工作',[35,14],'work'],[/財|錢|收入|薪|貨款|投資/,'錢',[34,15],'money'],[/健康|身體|手術|病/,'身體',[5],''],[/家|房|搬|父|母|小孩|孩子/,'家裡',[4],'']];
+  function lnGrand(R,spread,question,c,d){
+    const w=spread==='grand_nines'?9:8,main=w*4,at=id=>R.findIndex(r=>r.id===id),near=i=>{if(i>=main)return [i-1,i+1].filter(k=>k>=main&&k<R.length).map(k=>[k,1]);const r=i/w|0,q=i%w,out=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if((x||y)&&r+y>=0&&r+y<4&&q+x>=0&&q+x<w)out.push([(r+y)*w+q+x,x&&y?.6:1]);return out;};
+    const score=i=>{const n=near(i),sum=n.reduce((a,[k,f])=>a+R[k].plain.t*f,0),wt=n.reduce((a,[,f])=>a+f,0)||1;return R[i].plain.t+sum/wt*2;},where=i=>i>=main?'尾排第'+(i-main+1)+'張':'第'+((i/w|0)+1)+'列第'+(i%w+1)+'張',word=v=>v>=2?'順':v>=.7?'偏順':v>-.7?'有順有阻':v>-2?'偏難':'難';
+    const pr=c.personRep||d.personRep,me=pr?at(pr.id):-1,dist=i=>me<0||i>=main||me>=main?null:Math.max(Math.abs((i/w|0)-(me/w|0)),Math.abs(i%w-me%w));
+    let areas=LN_AREA.filter(a=>a[0].test(question));if(!areas.length||/整體|各方面|運勢/.test(question)&&areas.length<2)areas=LN_AREA.filter(a=>a[1]!=='身體'); // 沒問身體就不主動談病
+    const lines=areas.map(([,name,ids])=>{const i=at(ids[0]),j=ids[1]?at(ids[1]):-1;if(i<0)return null;const dd=dist(i);return {name,v:score(i),text:name+'看'+R[i].name+'：在'+where(i)+(i<R.length&&R.length===36?'（落在「'+(HOUSE_LN[i]||'')+'」的位置）':'')+'，旁邊是'+near(i).map(([k])=>R[k].name).join('、')+(dd!=null?'；離他本人'+(dd<=1?'很近，是眼前的事':dd<=3?'不遠':'遠，還使不上力'):'')+(j>=0?'。再看'+R[j].name+'：在'+where(j)+'，旁邊是'+near(j).map(([k])=>R[k].name).join('、'):'')+'。'};}).filter(Boolean);
+    return {w,main,lines,word,me,near,where,score};
+  }
+  const HOUSE_LN=['騎士','幸運草','船','房屋','大樹','雲','蛇','棺材','花束','鐮刀','鞭子','鳥','孩子','狐狸','熊','星星','鸛','狗','塔','花園','山','十字路口','老鼠','心','戒指','書','信','紳士','淑女','百合','太陽','月亮','鑰匙','魚','錨','十字架'];
+  function lenormandGrandWriter(ctx,d,c){
+    const R=A(d.records),spread=String(c.spreadType||c.spread||d.spreadType||''),q=String(ctx.data.question||''),g=lnGrand(R,spread,q,c,d),add=ctx.add,rows=[];for(let r=0;r<4;r++)rows.push('第'+(r+1)+'列：'+R.slice(r*g.w,r*g.w+g.w).map(x=>x.name).join('→'));if(g.main<R.length)rows.push('尾排（整件事的結語，自己讀成一句）：'+R.slice(g.main).map(x=>x.name).join('→'));
+    add('牌陣','大牌陣，36張全開。雷諾曼不分正逆，看牌和牌怎麼接。');
+    add('牌面（從左到右、由上而下）',rows.join('\n')+'\n開頭三張定調：'+R.slice(0,3).map(x=>x.name).join('→')+'；四個角框住整件事：'+[0,g.w-1,g.main-g.w,g.main-1].map(i=>R[i].name).join('、')+'。');
+    add('題目落在哪裡（只挑跟他問的有關的）',g.lines.map(x=>x.text).join('\n'));
+    const pr=c.personRep||d.personRep;add('人物',g.me>=0?'代表他本人的是'+pr.name+'，在'+g.where(g.me)+'，旁邊是'+g.near(g.me).map(([k])=>R[k].name).join('、')+'；旁邊的牌就是他現在的處境。':'紳士、淑女沒有事前指定是誰，只說牌裡有這麼一個人，不認定身分。');
+    const used=new Set([0,1,2,...R.slice(g.main).map((_,k)=>g.main+k)]);const ids=LN_AREA.flatMap(a=>a[2]);R.forEach((r,i)=>{if(g.lines.some(x=>x.text.includes(r.name))||i===g.me||g.me>=0&&g.near(g.me).some(([k])=>k===i))used.add(i);});
+    add('牌義（只列上面用到的）',[...used].sort((a,b)=>a-b).map(i=>R[i].name+'〔'+({'-2':'很難','-1':'偏難','0':'看旁邊','1':'偏順','2':'很順'})[R[i].plain.t]+'〕'+R[i].plain.n).join('；')+'。');
+  }
+  // 籤詩：整首的語氣定方向，這一題的附記定細節；轉折在哪一句要指出來。
+  function oracleMain(d,question,profile){
+    if(d.tone==null||profile?.facets?.clinical)return [];
+    const lines=A(d.lines),turn=lines.find((x,i)=>i>0&&/^(?:若|但|只恐|且|如今|不然|過後|莫|雖|還|更)/.test(x.text))||lines.find((x,i)=>i>0&&/若|但|只恐|待|莫|且|防/.test(x.text)),rel=root.JYNativeCards?.oracleTopics?.(question,d.categories,d.number)||[];
+    const W={'-2':'不宜，勉強去做會白費力氣','-1':'先守，現在還不到時候','0':'要等，等對了時機和方法才走得通','1':'走得通，但要一步一步來','2':'很順，可以放心往前'};
+    return ['整體傾向｜'+W[d.tone]+'。'+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成現在做合不合適，不替他作決定。':''),
+      turn?'關鍵句｜第'+turn.index+'句「'+turn.text+'」。說清楚這一句在他這件事上是要等什麼、守什麼，還是可以動什麼。':'',
+      rel.length?'附記和詩怎麼合｜先看這一題的附記（'+rel.map(x=>x.name+(x.note?'「'+x.note+'」':'')).join('、')+'），它說的是這件事本身；整首詩說的是他現在的處境。兩邊語氣不同，就講清楚哪個先、哪個後。':'',
+      d.supplementSource&&d.supplementSource!==d.source&&rel.length?'別本旁證｜附記取自另一個廟本，和原詩衝突時以原詩為主。':''].filter(Boolean);
+  }
+  function lenormandMain(d,c,question,profile){
+    const R=A(d.records);
+    if(R.length===36&&R.every(r=>r.plain)&&!profile?.facets?.clinical){const spread=String(c.spreadType||c.spread||d.spreadType||''),g=lnGrand(R,spread,question,c,d),end=R.slice(g.main),tail=end.reduce((n,r,i)=>n+r.plain.t*(i===end.length-1?2:1),0);
+      return ['整體傾向｜'+g.lines.map(x=>x.name+g.word(x.v)).join('；')+'。'+(end.length?'結語收在'+end[end.length-1].name+'，'+(tail>=2?'最後走得過去':tail<=-2?'最後還有負擔要扛':'最後好壞都有')+'。':''),'照這個輕重講，先答他點名問的，不必三十六張都帶到。'];}
+    if(!R.length||R.length>9||R.some(r=>!r.plain)||profile?.facets?.clinical)return [];
+    const spread=String(c.spreadType||c.spread||d.spreadType||''),parts=lnParts(d,c),rows=[],tag=i=>R[i].name+'（'+({'-2':'很難','-1':'偏難','0':'要看旁邊','1':'偏順','2':'很順'})[R[i].plain.t]+'）';
+    if(spread==='choice'){const [a,b]=parts,x=lnTone(R,a.ix),y=lnTone(R,b.ix);rows.push('整體傾向｜'+(Math.abs(x-y)<1.5?'兩條路差不多，牌面沒有替他選，看他最在意哪一件事':'牌面偏向「'+(x>y?a:b).name+'」')+'。「'+a.name+'」收在'+tag(a.ix[2])+'，「'+b.name+'」收在'+tag(b.ix[2])+'。');return rows;}
+    if(spread==='branches'){rows.push('整體傾向｜'+parts.map(p=>'「'+p.name+'」'+LN_WORD(lnTone(R,p.ix))+'，收在'+tag(p.ix[2])).join('；')+'。');return rows;}
+    if(spread==='nine'){const cross=[1,3,5,7].reduce((n,i)=>n+R[i].plain.t,0),v=R[4].plain.t*2+cross*.6+[0,2,6,8].reduce((n,i)=>n+R[i].plain.t,0)*.25;rows.push('整體傾向｜'+LN_WORD(v)+'。重心是中間的'+tag(4)+'，上下左右是'+[1,3,5,7].map(tag).join('、')+'。');}
+    else{const last=R.length-1;rows.push('整體傾向｜'+LN_WORD(lnTone(R,parts[0].ix))+'。收尾是'+tag(last)+(R.length>=3?'，中間的重心是'+tag((R.length-1)/2|0):'')+'。');}
+    // 這一題真正關心的牌有沒有出現：問心意看心，問約定看戒指，問錢看魚，問消息看信和鳥。
+    const topic=[...new Set(A(root.JYNativeCards?.lenormandTopics?.(question)))].filter(id=>R.some(r=>r.id===id));
+    if(topic.length)rows.push('跟這一題直接有關的牌｜'+topic.slice(0,3).map(id=>{const i=R.findIndex(r=>r.id===id),near=spread==='nine'?[]:[R[i-1],R[i+1]].filter(Boolean);return R[i].name+'在第'+(i+1)+'張'+(near.length?'，旁邊是'+near.map(r=>r.name).join('和'):'');}).join('；')+'。先從這裡回答他的問題。');
+    const bad=R.map((r,i)=>i).filter(i=>R[i].plain.t<0),good=R.map((r,i)=>i).filter(i=>R[i].plain.t>0);
+    if(bad.length)rows.push('卡在哪裡｜'+bad.slice(0,3).map(i=>'第'+(i+1)+'張'+R[i].name).join('、')+'。');
+    if(good.length)rows.push('幫得上忙的｜'+good.slice(0,3).map(i=>'第'+(i+1)+'張'+R[i].name).join('、')+'。');
+    if(profile?.asks?.timing)rows.push('時間｜雷諾曼的先後只看前後順序，沒有日期；說清楚看到什麼變化代表事情動了。');
+    return rows;
+  }
   /* 2026-12-26 塔羅資料改寫：每張牌只寫一次。
      原本同一張牌在牌序、牌義、結構、起斷四個地方各出現一次，佔掉一半額度，也看不出該聽哪一段。
      原典＝偉特《塔羅圖解》（1910）原文；今用＝現在占卜師通行、配合這一類題目的講法，和使用者在畫面上看到的同一套。 */
@@ -953,6 +1032,8 @@ function isFinancialAmountQuestion(question) {
     return rows;
   }
   function mainLines(e,question,profile,ctx){
+    if(e.method==='oracle')return oracleMain(e.analysis?.methodData||{},question,profile);
+    if(e.method==='lenormand')return lenormandMain(e.analysis?.methodData||{},e.chart?.lenormandData||e.chart||{},question,profile);
     if(e.method==='tarot')return tarotMain(ctx.section('本次完整操作與牌籤作用')||e.analysis?.methodData||{},e.chart||{},question,profile);
     const run={bazi:baziMain,ziwei:ziweiMain,vedic:vedicMain,astro:westernMain,liuyao:liuyaoMain,liuren:liurenMain,meihua:meihuaMain}[e.method];
     return run?run(e,question,profile,ctx):[];
@@ -1938,11 +2019,12 @@ function isFinancialAmountQuestion(question) {
     add('模型及五軸（本地模型，不是臨床量表）',[(p.name?'型別：'+p.name+(p.code?'（'+p.code+'）':''):''),A(p.axes).length?'五軸：'+p.axes.map(a=>(a.left||'')+'／'+(a.right||'')+'→'+(a.tie?'兩邊持平':a.uncertain?'待核對':'偏'+(a.rightSelected?a.right:a.left))+(a.evidence?'（'+a.evidence+'）':'')).join('；'):'',A(p.traits).length?'特質：'+p.traits.map(t=>t.name||t.label||t).join('、'):'',A(p.strengths).length?'長處：'+p.strengths.map(t=>t.name||t.label||t).join('、'):'',A(p.watch).length?'要注意：'+p.watch.map(t=>t.name||t.label||t).join('、'):''].filter(Boolean).join('\n'));}
   function cards(ctx){const{a,e,section:s,add}=ctx,c=e.method==='lenormand'?(ctx.c.lenormandData||ctx.c):ctx.c,d=s('本次完整操作與牌籤作用')||a.methodData||{};
     if(e.method==='oracle'){
-      add('籤詩與本次版本',P(d,['number','ganzhi','poem','source','profile','sourceNote','reading','storyTitles','storyStatus']));
-      if(d.supplementSource&&d.supplementSource!==d.source)
-        add('原詩與附記出處不同','原詩依上列版本。分類附記及故事題名另參 '+d.supplementSource+'，只作旁證，不能把附記當成原詩出處的說法。');
-      const relevant=root.JYNativeCards?.oracleTopics?.(ctx.data.question,d.categories,d.number)||[];
-      if(relevant.length)add('本題事項附記（文字線索，非廟方逐字原文）',relevant.map(x=>x.name+'：'+x.detail).join('。'));
+      // 2026-12-26：原詩原本印三次，還帶網址、典故清單和版本號；白話反而一句都沒有。
+      const lines=A(d.lines).map(x=>x.text),r=d.reading||{},relevant=root.JYNativeCards?.oracleTopics?.(ctx.data.question,d.categories,d.number)||[];
+      add('籤詩','第'+d.number+'籤（'+d.ganzhi+'）\n'+lines.map((x,i)=>(i+1)+' '+x).join('\n')+(d.plain?'\n白話：'+d.plain:''));
+      add('這支籤勸人的方向',[r.direction&&r.summary?r.direction+'：'+r.summary:r.summary,r.premises?'要先具備：'+r.premises:'',r.domainNotes?'分寸：'+r.domainNotes:''].filter(Boolean).map(x=>x.replace(/[。；]?$/,'。')).join('\n')+(d.supplementSource&&d.supplementSource!==d.source?'\n原詩與附記出處不同：附記取自別的廟本，只作旁證。':''));
+      const old=[...new Set(relevant.flatMap(x=>A(x.words)))];
+      if(relevant.length)add('本題事項附記（籤上各事項的老說法，只取這一題的）',relevant.map(x=>x.name+'：'+x.detail).join('\n')+(old.length?'\n老話的意思：'+old.join('，')+'。':''));
       const other=A(d.categories).filter(x=>x.present&&!relevant.some(y=>y.name===x.name));
       if(other.length&&/全部附記|所有事項|逐項解籤/.test(ctx.data.question))
         add('其餘附記（只按明問的項目解釋）',other.map(x=>x.name+'：'+root.JYNativeCards.oracleFeatureText(x)).join('。'),2);
@@ -2015,6 +2097,8 @@ function isFinancialAmountQuestion(question) {
       return;
     }
     if(e.method==='tarot'&&d.sourceProfile!=='mathers_1888'&&A(d.records).length&&A(d.records).length<=15){tarotPlain(ctx,d,c);return;}
+    if(e.method==='lenormand'&&A(d.records).length===36&&A(d.records).every(r=>r.plain)){lenormandGrandWriter(ctx,d,c);return;}
+    if(e.method==='lenormand'&&A(d.records).length&&A(d.records).length<=9){lenormandPlainWriter(ctx,d,c);return;}
     add('牌陣與程序',{method:c.methodPlan?.method||c.methodPlan?.id||c.tarotData?.methodPlan?.id,sourceProfile:d.sourceProfile||c.sourceProfile||c.tarotData?.sourceProfile,spread:c.spreadType||c.spread||c.lenormandData?.spreadType||c.tarotData?.spreadZh||c.tarotData?.spreadType,drawProcedure:d.drawProcedure,eventGroups:d.eventGroups,commonContext:d.commonContext});
     const ln=e.method==='lenormand',mathers=d.sourceProfile==='mathers_1888';// 雷諾曼沒有逆位，不印「方向?」讓AI誤以為缺資料
     add(ln?'全部牌序：位置/牌號/牌名/含義/人物事件綁定（雷諾曼不分正逆）':'全部牌序：位置/牌號/牌名/方向/含義/人物事件綁定',A(d.records).map(p=>row(ln?[p.position||p.index,p.id,p.name,p.keywords||p.meaning,p.binding??'—']:[p.position||p.index,p.id,p.name,p.direction,mathers?(p.meaning?'見同序原義':'原義未載'):p.keywords||p.meaning,p.binding??'—'])).join('\n'));
@@ -2624,7 +2708,7 @@ function isFinancialAmountQuestion(question) {
       (writers[e.method]||cards)(ctx);
       if(!safe&&!e.analysis.coverage?.provisional)methodAudit(ctx);
       const a=e.analysis;/* 2026-11-12：資料正常時這一段只有「暫定：否／已核」，沒有資訊；只有暫定、未核或輸入有缺時才送。 */{const prov=!!a.coverage?.provisional,st=a.computationAudit?.status,lim=a.coverage?.limitations;if(prov||hasData(lim)||(st&&!/^(verified|ok|pass|passed|已核)$/i.test(String(st))))ctx.add('資料完整度',{provisional:prov,computation:P(a.computationAudit,['status']),inputLimits:lim});}
-      {const informative=A(a.items).filter(p=>!primaryItems.has(p)).filter(p=>hasData(p.support)||hasData(p.caution)||(p.summary&&!/^依本次原生操作保留作用關係$/.test(String(p.summary).trim()))).filter(p=>!/引擎JSON|原始JSON/.test(JSON.stringify([p.support,p.caution])||'')&&!/^已算$|：已算／/.test(String(p.summary||'').trim()));/* 指向本提示詞沒有附上的資料、或只寫「已算」的項目不送：AI 看不到那些資料，留著只會引它編造 *//* 只有制式佔位句的項目不送（大牌陣曾送出36行同一句），避免稀釋真正的資料 *//* 吠陀：六力、宮力、八分法、五支曆、分盤等項目在前面各有專屬資料段，這裡只留十二宮逐宮作用，不重複送。 *//* 牌卡類（塔羅、雷諾曼、五輪）：這一段若沒有佐證或反證，內容只是把前面牌序表與牌義表的牌義再抄一次，不送。 */const shown=/^(?:liuyao|liuren|meihua)$/.test(e.method)?[]:e.method==='vedic'?informative.filter(p=>/^\d{1,2}宮/.test(String(p.label||''))):(['tarot','lenormand','ootk','mathers','yijing','name','compat'].includes(e.method)&&!informative.some(p=>hasData(p.support)||hasData(p.caution)))?[]:informative;/* 2026-11-12：這幾種方法的逐項段在沒有佐證或反證時，只是把前面的牌義、爻辭或「見上表」再寫一次（已逐一看過內容），不送；五軸人格的逐項段是各軸的實際判定，保留。 */if(shown.length)ctx.add('逐項作用與相反依據',shown.map(p=>({item:p.label,finding:p.summary,support:p.support,caution:p.caution})),6);}
+      {const informative=A(a.items).filter(p=>!primaryItems.has(p)).filter(p=>hasData(p.support)||hasData(p.caution)||(p.summary&&!/^依本次原生操作保留作用關係$/.test(String(p.summary).trim()))).filter(p=>!/引擎JSON|原始JSON/.test(JSON.stringify([p.support,p.caution])||'')&&!/^已算$|：已算／/.test(String(p.summary||'').trim()));/* 指向本提示詞沒有附上的資料、或只寫「已算」的項目不送：AI 看不到那些資料，留著只會引它編造 *//* 只有制式佔位句的項目不送（大牌陣曾送出36行同一句），避免稀釋真正的資料 *//* 吠陀：六力、宮力、八分法、五支曆、分盤等項目在前面各有專屬資料段，這裡只留十二宮逐宮作用，不重複送。 *//* 牌卡類（塔羅、雷諾曼、五輪）：這一段若沒有佐證或反證，內容只是把前面牌序表與牌義表的牌義再抄一次，不送。 */const shown=/^(?:liuyao|liuren|meihua|tarot|lenormand|oracle)$/.test(e.method)?[]:e.method==='vedic'?informative.filter(p=>/^\d{1,2}宮/.test(String(p.label||''))):(['tarot','lenormand','ootk','mathers','yijing','name','compat'].includes(e.method)&&!informative.some(p=>hasData(p.support)||hasData(p.caution)))?[]:informative;/* 2026-11-12：這幾種方法的逐項段在沒有佐證或反證時，只是把前面的牌義、爻辭或「見上表」再寫一次（已逐一看過內容），不送；五軸人格的逐項段是各軸的實際判定，保留。 */if(shown.length)ctx.add('逐項作用與相反依據',shown.map(p=>({item:p.label,finding:p.summary,support:p.support,caution:p.caution})),6);}
       
       /* 2026-11-15 vary111：印度占星的資料段有二十幾張表，Gemini 在事業題讀錯主星、把副運當成二十年、依據行直接貼資料。
          與原題無關的表（事業題裡的火星婚姻位置、當月細段、二十張分盤等）只會稀釋重點；改成依原題只送相關的。題目要求全部時不篩。 */
@@ -2648,7 +2732,7 @@ function isFinancialAmountQuestion(question) {
         visit.opening={method:procedure.name,anchors,usable,restricted,lead:usable&&!restricted&&!yi?.verdict&&!(data.sourceCoverage?.requestedRecords>1)?native.plainLead(visit,picked,data.question):'',verdict:yi?.verdict||'',scope:usable?native.conclusionScope[e.method]:'程序未成立或資料未定，只能讀已確認的部分。'};
         const main=usable&&!restricted?mainLines(e,data.question,profile,ctx):[];
         // 六爻、六壬、梅花、易經的盤面已經在前面寫完，這裡不再重抄。
-        const plain=/^(?:liuyao|liuren|meihua|tarot)$/.test(e.method)&&main.length||e.method==='yijing';
+        const plain=/^(?:liuyao|liuren|meihua|tarot|lenormand|oracle)$/.test(e.method)&&main.length||e.method==='yijing';
         const cues=plain?main.slice():main.concat(anchors.map(p=>p.label+'｜'+p.detail));
         if(!usable)cues.push('程序未成立或資料未定，只說清這次能讀到哪一步。');
         else {
@@ -2682,7 +2766,7 @@ function isFinancialAmountQuestion(question) {
       yijing:'從本次主辭挑出決定進退的一句，把句中的條件落到本人問的處境。參照辭不蓋過主辭。',
       tarot:'先分清牌位在問處境、意願還是結果。用相互呼應或牽制的牌位說明轉折。只有建議位時，不替它補一張結果牌。',
       ootk:'每輪只解已完成且有效的操作，停在哪一輪就說清那一輪留下的疑問。未到第五輪不可借用第五輪定局。',
-      lenormand:'依實際牌序讀成一句切題的話，再用相鄰位置核對。分支各自讀完再比，別把一條路的阻礙搬給另一條。',
+      lenormand:'先把整條線說成一句他聽得懂的話，再講最關鍵的那兩張怎麼互相影響。分成兩路的，各自說完再比，別把一條路的阻礙搬給另一條。',
       oracle:'把籤句的轉折詞說透。若整首詩與所問事項的附記有落差，先解釋兩者各指哪個階段。',
       name:'先看本次名字如何被讀、如何被理解，再看數理。若不同算法會改變排序，說明是哪個字造成差別。',
       compat:'分別說明甲對乙、乙對甲的影響，再落到一個最關鍵的相處情境。以本次關係為準，不將同事或家人當夫妻。',
