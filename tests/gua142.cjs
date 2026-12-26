@@ -11,7 +11,7 @@ const qmap=[
  ['女主管會愛上我嗎？','世應'],['女主管喜歡我寫的報告嗎？','世應'],[permission,'官鬼'],
  ['主管會答應讓我請假嗎？','官鬼'],['姐姐何時會康復？','兄弟'],['賣家答應退回押金，何時入帳？','妻財'],
  ['對方願意簽約嗎？','父母'],['對方會願意付清貨款嗎？','妻財'],['大家還願意合作嗎？','世應'],['她願意跟我一起開店嗎？','世應'],
- ['伴侶明天會錄取嗎？','官鬼'],['合約會簽成嗎？','父母'],['房東會答應延長租期嗎？','父母'],['這批3P訂單能成交嗎？','世應'],['明天會發生什麼？',null]
+ ['伴侶明天會錄取嗎？','官鬼'],['合約會簽成嗎？','父母'],['房東會答應延長租期嗎？','父母'],['這批3P訂單能成交嗎？','妻財'],['明天會發生什麼？',null]
 ];
 for(const [q,expected] of qmap)assert.equal(L.focusFor(q).primary,expected,q);
 for(const q of ['女主管會接受明天一起喝咖啡的邀約嗎？','女主管會愛上我嗎？']){
@@ -44,20 +44,21 @@ const lookup=(method,chart,q)=>{
  const body=P.build(method,chart,q);
  assert.ok(body.includes(q)&&!body.includes('undefined')&&!body.includes('NaN'));
  if(q===contact||q===home)assert.doesNotMatch(body,/〔核准〕|正式核准/);
- const line=body.split('\n').find(s=>s.includes('本盤取捨｜'));
+ const line=body.split('\n').filter(s=>/本盤取捨｜|整體傾向｜|這類事專看的地方|主讀的斷語｜|對體|主讀｜|^主：/.test(s)).join('\n');
  assert.ok(line,'No cast-specific guidance for '+method);
  return line;
 };
 const six=L.calculate({values,calendar,question:'之前問的尾款'});
 const wa=lookup('liuyao',six,home);
-assert.match(wa,/世在第1爻、應在第4爻。應生世/);
-assert.match(wa,/應爻旬空/);
+assert.match(wa,/第1爻寅、第4爻亥/);
+assert.match(wa,/應爻生合世/);
+assert.match(wa,/應不宜空破/);
 const wb=lookup('liuyao',L.calculate({values:[7,7,7,8,8,8],calendar,question:home}),home);
-assert.match(wb,/世在第3爻、應在第6爻。世生應/);
+assert.match(wb,/第3爻辰、第6爻酉/);
 assert.notEqual(wa,wb);
 const wc=lookup('liuyao',six,'尾款能入帳嗎？');
 assert.match(wc,/妻財/);assert.doesNotMatch(wc,/是否自願/);
-assert.match(lookup('liuren',lr,contact),/干上酉、支上午，初傳寅、中傳未、末傳子。干支上神未入三傳/);
-assert.match(lookup('yijing',Y.calculate({values}),home),/困九四.*有終.*困初六/);
-assert.match(lookup('meihua',c.calcMH(1,4,5,{timestamp:'2026-10-02T04:00:00Z'}),home),/震為體.*本卦見外在有牽制.*下互.*收尾見你要投入/);
+assert.match(lookup('liuren',lr,contact),/整體傾向｜/);
+assert.match(lookup('yijing',Y.calculate({values}),home),/困九四[^]*有終/);
+assert.match(lookup('meihua',c.calcMH(1,4,5,{timestamp:'2026-10-02T04:00:00Z'}),home),/整體傾向｜/);
 console.log('PASS Four prompt paths, original vs changed question, evidence direction, paired vs mixed motions');

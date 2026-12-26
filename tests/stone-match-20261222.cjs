@@ -24,6 +24,7 @@ for(let i=0;i<60;i++){
   if(p.basis){assert(!b.unfav.includes(el),'推到忌神 '+p.name+' '+p.basis);assert(p.basis.includes('取'+el));}
 }
 const top=Object.entries(count).sort((a,b)=>b[1]-a[1]);
+if(process.env.SHOW)console.log(top.map(([k,v])=>k+v).join('、'));
 assert(top[0][1]/n<.2,'過度集中在 '+top[0][0]);assert(top.length>=16,'只用到 '+top.length+' 款');
 for(const [q,re] of [['媽媽開刀會順利嗎',/醫療處置不選品/],['他還會回來嗎？不要推銷。',/^(?!.*shopee)/s],['我現在想傷害自己，怎麼辦？',/^(?!.*shopee)/s]])assert.match(P.build('tarot',chart('tarot',q,0),q),re);
 console.log('選品 '+n+' 次，用到 '+top.length+' 款：'+top.map(([k,v])=>k+v).join('、'));

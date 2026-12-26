@@ -129,7 +129,7 @@ group('大六壬及六爻從原題辨認國曆窗口，逐日排除題外候選'
   assert.equal(chart.timing.window.calendarDays,8);
   assert.deepEqual(plain(chart.timing.candidates.map(d=>d.date)),['2026-10-08','2026-10-09','2026-10-12','2026-10-15']);
   const {body}=visit('liuren',chart,q);
-  const table=api.get(body).projection.referenceSections.find(s=>s.label.includes('應期候選日'));
+  const table=api.get(body).projection.referenceSections.find(s=>s.label.includes('期限內逐日的條件'));
   assert.match(table.label,/全列4日/);assert.match(table.value,/2026-10-15[^\n]+用神值日/);
 });
 
@@ -220,20 +220,22 @@ group('十五法的心意核對區分他人的心思、本人陳述與條件句'
 group('十五法各自帶入本盤的可判範圍，初讀、合讀與重讀共用同一筆資料',()=>{
   const charts={...f.charts,ootk:require('../docs/qa-single-paste27/ootk-fixture.json')};
   const native={tarot:/第[12]位・/,ootk:/第1輪・.*計數/,lenormand:/第[0-9、]+位｜.*→/,bazi:/日柱｜.*日主/,
-    ziwei:/官祿/,astro:/10宮.*宮主/,vedic:/10宮.*掌/,liuren:/初傳.*｜/,liuyao:/爻.*｜/,yijing:/主讀.*｜/,
-    meihua:/本卦用.*｜[\s\S]+變卦用/,oracle:/第1籤・第1句｜/,name:/各字筆畫/,compat:/雙方日主｜/,personality:/本模型選擇/};
+    ziwei:/官祿/,astro:/10宮.*宮主/,vedic:/10宮.*掌/,liuren:/整體傾向.*｜/,liuyao:/整體傾向.*｜/,yijing:/主讀.*｜/,
+    meihua:/整體傾向.*｜[\s\S]+原書斷語/,oracle:/第1籤・第1句｜/,name:/各字筆畫/,compat:/雙方日主｜/,personality:/本模型選擇/};
   assert.deepEqual(Object.keys(charts).sort(),Object.keys(native).sort());
   for(const [kind,chart] of Object.entries(charts)){
     const {body}=visit(kind,chart,question,records),[primary]=focusBlocks(body),plan=api.get(body).projection;
     assert.ok(plan.coreBlocks.includes(primary.label),kind);
     assert.match(primary.value,native[kind],kind);
-    assert.ok(plan.consultation[0].opening.anchors.every(a=>primary.value.includes(a.label+'｜'+a.detail)),kind);
+    // 六爻、六壬、梅花、易經：盤面資料已在前面寫過一次，起斷段只寫整理後的判斷，不再重抄。
+    const plain=/^(?:liuyao|liuren|meihua|yijing)$/.test(kind);
+    if(!plain)assert.ok(plan.consultation[0].opening.anchors.every(a=>primary.value.includes(a.label+'｜'+a.detail)),kind);
     if(kind!=='yijing'){
       const crosscheck=body.split('【這則回覆怎麼寫')[1].split('【')[0];
       assert.ok(crosscheck.includes(plan.consultation[0].opening.anchors[0].label),kind);
       assert.ok(!crosscheck.includes('解釋卦辭'),kind);
     }
-    assert.ok(primary.value.includes(c.JYConsultationEvidence.conclusionScope[kind]),kind);
+    if(!plain)assert.ok(primary.value.includes(c.JYConsultationEvidence.conclusionScope[kind]),kind);
     assert.match(body,/第一段就要看得到原題的答案/);
     assert.doesNotMatch(body,/做決定前可向現實核對|做法分成兩三個短段|命理名詞集中在依據行/);
     const again=api.rereadByMethod(body);
@@ -255,23 +257,24 @@ group('十五法同題換盤：起斷必須跟隨正逆、順序、主客、時�
     bazi:[f.bb,/日主乙/,/日主戊/],
     compat:[c.BaziSuiteCore.createCompatibility(f.bb,f.b,{scenarioId:'couple'}),/甲方對乙方：木剋土/,/甲方對乙方：土受木所剋/],
     ziwei:[c.computeZiwei(1983,8,25,22,'male',{minute:55,referenceDate:f.instant}),/命宮 · 乙丑｜天府廟/,/命宮 · 辛酉｜空宮；借對宮太陽、天梁/],
-    meihua:[c.calcMH(2,4,3,{timestamp:f.instant}),/變卦用 · 巽｜金體對木：克/,/變卦用 · 離｜金體對火：受克/],
+    meihua:[c.calcMH(2,4,3,{timestamp:f.instant}),/收尾・變卦用 · 巽：木對體金，體克它/,/收尾・變卦用 · 離：火對體金，它克體/],
     oracle:[{n:2,g:secondSlip.ganzhi,p:secondSlip.canonicalPoem,sourceUrl:secondSlip.poemSource},/日出便見風雲散/,/於今此景正當時/],
     vedic:[c.JYVedic.compute(unknown),/木星掌1、4宮/,/分盤宮位與精確運期不能確定/],
     astro:[c.JYWestern.compute(unknown),/摩羯宮頭，宮主土星/,/四角與宮位不能確定/],
-    liuyao:[c.JYLiuyaoCore.calculate({question:q,values,calendar:{day:'甲子',monthBranch:'辰'}}),/第1爻｜明現世應寅木/,/第2爻｜明現世應辰土/],
-    yijing:[c.JYYijingCore.calculate({question:q,values}),/主讀・困卦九四/,/主讀・渙卦上九/],
+    liuyao:[c.JYLiuyaoCore.calculate({question:q,values,calendar:{day:'甲子',monthBranch:'辰'}}),/本卦困（/,/本卦渙（/],
+    yijing:[c.JYYijingCore.calculate({question:q,values}),/主讀｜本卦困九四/,/主讀｜本卦渙上九/],
     name:[c.JYNameEngine.compare({surname:'林',candidates:['弘林','沐洪'],baselineName:'林政軒',question:q}),/陳16、政9、軒10；人格 25/,/林8、政9、軒10；人格 17/],
-    liuren:[c.JYLiurenCore.calculate({question:q,date:'2026-10-01',time:'05:06'}),/初傳 · 卯太常/,/初傳 · 戌玄武/],
+    liuren:[c.JYLiurenCore.calculate({question:q,date:'2026-10-01',time:'05:06'}),/初傳（起頭） 卯（官鬼、太常/,/初傳（起頭） 戌（[^）]*玄武/],
     personality:[c.BaziSuiteCore.buildPersonality(f.bb,{}),/官印訊號 7，食傷比劫訊號 3/,/官印訊號 5，食傷比劫訊號 5/]
   };
   assert.deepEqual(Object.keys(cases).sort(),Object.keys(f.charts).sort());
   for(const [method,[other,expectFirst,expectSecond]] of Object.entries(cases)){
-    const first=focusBlocks(visit(method,f.charts[method],q).body)[0].value;
-    const changed=visit(method,other,q),second=focusBlocks(changed.body)[0].value;
+    const whole=/^(?:liuyao|liuren|meihua|yijing)$/.test(method),part=body=>whole?body.slice(0,body.indexOf('【資料結束】')):focusBlocks(body)[0].value;
+    const first=part(visit(method,f.charts[method],q).body);
+    const changed=visit(method,other,q),second=part(changed.body);
     assert.match(first,expectFirst,method);assert.match(second,expectSecond,method);
     assert.doesNotMatch(second,expectFirst,method);
-    assert.ok(api.rereadByMethod(changed.body).includes(second),method);
+    assert.ok(api.rereadByMethod(changed.body).includes(focusBlocks(changed.body)[0].value),method);
   }
 });
 
@@ -279,8 +282,8 @@ group('同問交往：渙之師主上九參九五，無咎不許成；咸靜卦�
   const q='我和她會走到交往嗎？';
   const huan=c.JYYijingCore.calculate({values:[8,7,8,8,9,9],question:q}),body=visit('yijing',huan,q).body;
   assert.equal(huan.original.name,'渙');assert.equal(huan.changed.name,'師');
-  const [focus]=focusBlocks(body);
-  for(const text of ['主讀・渙卦上九','參讀・渙卦九五','遠害也','正位也','居中、當位','與六三陰陽相應','與九二同陰陽，無正應','沒有直接許成的斷辭','之卦師只記卦變'])
+  const focus={value:body.slice(0,body.indexOf('【資料結束】'))};
+  for(const text of ['主讀｜本卦渙上九','參讀｜本卦渙九五','遠害也','正位也','居中、當位','與六三陰陽相應','與九二同陰陽，無正應','沒有直接許成的斷辭','之卦師只記卦變'])
     assert.ok(focus.value.includes(text),text);
   assert.match(api.get(body).projection.consultation[0].opening.verdict,/未見兩人成局.*遠害也.*正位也/);
   assert.doesNotMatch(body,/師出以律|丈人吉|渙其群|做決定前可向現實核對/);
@@ -289,8 +292,8 @@ group('同問交往：渙之師主上九參九五，無咎不許成；咸靜卦�
   assert.ok(check(body,unsupported).includes('YIJING_CLAIM_EXCEEDS_SELECTED_TEXT'));
   assert.ok(!check(body,'無咎是遠害後免咎，不能由此斷有機會交往。').length);
   const xian=c.JYYijingCore.calculate({values:[8,8,7,7,7,8],question:q}),alternate=visit('yijing',xian,q).body;
-  assert.match(focusBlocks(alternate)[0].value,/咸卦卦辭.*取女吉/);
-  assert.doesNotMatch(focusBlocks(alternate)[0].value,/沒有直接許成的斷辭/);
+  assert.match(alternate,/本卦咸卦辭[^\n]*取女吉/);
+  assert.doesNotMatch(alternate,/沒有直接許成的斷辭/);
   assert.ok(!check(alternate,unsupported).includes('YIJING_CLAIM_EXCEEDS_SELECTED_TEXT'));
   const quote='「柔上而剛下，二氣感應以相與」';
   assert.ok(check(alternate,'這卦的象傳說：'+quote+'。').includes('YIJING_QUOTE_SOURCE_彖傳'));
@@ -303,14 +306,14 @@ group('同問交往：渙之師主上九參九五，無咎不許成；咸靜卦�
   assert.match(api.get(visit('yijing',xian,'我們會結婚嗎？').body).projection.consultation[0].opening.verdict,/問成婚/);
   for(const [values,main,extra] of [[[7,7,7,8,8,8],'小往大來','包荒'],[[8,8,8,7,7,7],'大往小來','包承']]){
     const chart=c.JYYijingCore.calculate({values,question}),staticBody=visit('yijing',chart).body;
-    assert.ok(focusBlocks(staticBody)[0].value.includes(main));
+    assert.ok(staticBody.includes(main));
     assert.ok(!staticBody.includes(extra));
     const study=visit('yijing',chart,'請列出完整爻辭，逐爻解讀。').body;
     assert.ok(study.includes(extra)&&!study.includes('【之卦全文'));
   }
   for(const values of [[7,6,9,6,8,8],Array(6).fill(9),Array(6).fill(6)]){
     const chart=c.JYYijingCore.calculate({values,question});
-    const source=focusBlocks(visit('yijing',chart).body)[0].value;
+    const source=visit('yijing',chart).body;
     chart.reading.selections.forEach(s=>assert.ok(source.includes(s.text),s.label));
   }
 });
@@ -342,10 +345,10 @@ group('十五法先解盤，最後一次蝦皮入口；選品須回扣正文，�
 
 group('年終：換卦會換財爻，金額與去年比較各自保留，初讀重讀一致',()=>{
   const q='過年前會領多少新台幣的年終獎金？與上一年度相比是增加、持平還是減少？只依卦象，不要一般職場建議。';
-  for(const [values,evidence] of [[[8,7,7,7,7,7],/伏藏妻財寅木/],[[9,7,7,7,7,6],/明現妻財子水/]]){
+  for(const [values,evidence] of [[[8,7,7,7,7,7],/伏[^\n]*妻財[^\n]*寅|妻財[^\n]*寅[^\n]*伏/],[[9,7,7,7,7,6],/子妻財|妻財子/]]){
     const chart=c.JYLiuyaoCore.calculate({values,question:q,calendar:{day:'甲子',monthBranch:'辰'}});
     const {body}=visit('liuyao',chart,q),p=api.get(body).projection;
-    assert.match(focusBlocks(body)[0].value,evidence);
+    assert.match(body,evidence);
     assert.ok(body.includes(JSON.stringify(q)));
     assert.equal(p.questionLimits.length,2);
     assert.match(p.questionLimits[0],/沒有可核對的實際數據及算法/);

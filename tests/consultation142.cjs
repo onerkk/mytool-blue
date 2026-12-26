@@ -15,14 +15,14 @@ let count=0;
 for(const m of methods)for(const [q,tags] of checks){
   const body=P.build(m,chart(m,q,0),q),packet=P.get(body),criteria=packet.projection.criteria;
   const id=m+' '+q;
-  assert.ok(body.includes('本盤取捨｜')&&body.includes('一段最多一個'),id);
+  assert.ok(/本盤取捨｜|整體傾向｜|成敗傾向｜|主讀的斷語｜/.test(body)&&body.includes('一段最多一個'),id);
   assert.ok(P.chars(body)<=12000&&P.utf8(body)<=28000,id);
   assert.equal(body.split(link).length,2,id);
   const reread=P.rereadByMethod(body);
   for(const tag of tags)for(const t of [criteria,body,reread])assert.ok(t.includes('〔'+tag+'〕'),id+' '+tag);
   for(const tag of ['親密意願','核准','伴侶意願','邀約','合作'])if(!tags.includes(tag))assert.ok(!criteria.includes('〔'+tag+'〕'),id+' '+tag);
   if(!tags.includes('核准'))assert.doesNotMatch(body,/正式核准/,id);
-  assert.ok(reread.includes('本盤取捨｜')&&!reread.includes(link),id);
+  assert.ok(/本盤取捨｜|整體傾向｜|成敗傾向｜|主讀的斷語｜/.test(reread)&&!reread.includes(link),id);
   if(tags[0]==='親密意願'){
     const visit=packet.projection.consultation[0],point=visit.points[0];
     const revised=P.followUp(body,{source:visit.source||visit.title,location:point.label,evidence:point.detail,note:'對方剛才明說不願意。'});
@@ -40,11 +40,12 @@ assert.ok(!focus('合約會簽成嗎？').includes('relationship'));
 assert.ok(!focus('女友的主管會同意她請假嗎？').includes('relationship'));
 assert.ok(focus('男友同意我去旅行嗎？主管會批准假單嗎？').includes('relationship'));
 const q='朋友會答應我的邀約嗎？';
-for(const [spreadType,n,expected] of [['three',3,'how-to-read-three-card'],['five',5,'five-card-line/'],['seven',7,'five-card-and-seven-card'],['nine',9,'nine-card-portrait'],['grand',36,'lenormand-the-grand-tableau']]){
+// 規則來源網址只留在站內頁尾，不放進使用者要貼的提示詞；各牌陣的讀法仍要對得上張數。
+for(const [spreadType,n,expected] of [['three',3,'三張線'],['five',5,'五張'],['seven',7,'七張'],['nine',9,'九宮格'],['grand',36,'大牌陣']]){
   const raw={spreadType,cards:Array.from({length:n},(_,i)=>({id:i+1}))};
   const body=P.build('lenormand',raw,q);
   assert.ok(body.includes(expected),spreadType);
-  if(n<36)assert.doesNotMatch(body,/prismavisions/);
+  assert.deepEqual([...body.matchAll(/https?:\/\/[^\s)]+/g)].map(m=>m[0]).filter(u=>!u.includes('shopee.tw')),[],spreadType+' no reference urls');
 }
 for(const [method,i,yes,no] of [['liuren',1,'子水生寅木，到了巳火卻受壓。','申金的作用比較強。'],['meihua',2,'巽木能生離火，起初外在有助力。','坎水得助。']]){
   const body=P.build(method,chart(method,q,i),q);

@@ -8,7 +8,7 @@ function unpack(text){const p=P.get(text);assert(p);assert.equal(text,p.body);as
 for(const [kind,chart]of Object.entries(x.charts))test(kind+' full chart unchanged, complete text, bounded optional parts and actual core facts',()=>{
  const before=JSON.stringify(chart),nativeBefore=JSON.stringify(c.JYNativeAnalysis.analyze(kind,chart)),text=P.build(kind,chart,x.q),{p,data}=unpack(text);
  assert.equal(JSON.stringify(chart),before);assert.equal(JSON.stringify(c.JYNativeAnalysis.analyze(kind,chart)),nativeBefore);
- assert.equal(data.question,x.q);assert.equal(data.method,kind);assert(text.includes('jy.native-analysis/1'));assert(text.includes('"method":"'+kind+'"'));
+ assert.equal(data.question,x.q);assert.equal(data.method,kind);assert(!text.includes('jy.native-analysis/1'),'internal stamps stay out of the paste');
  p.parts.forEach((part,i)=>{assert(P.chars(part)<=12000);assert(P.utf8(part)<=28000);assert.equal(part,p.body);assert(!part.includes('undefined'));});
  const sections=data.sections,by=label=>sections.find(s=>s.label===label)?.data;
  if(kind==='bazi'){assert.equal(by('四柱、節令與換日依據').pillars.length,4);assert(by('大運與所問年度').annualSegments.every(y=>y.year>=2026&&y.year<=2029));assert(new Set(by('大運與所問年度').annualSegments.map(y=>y.year)).size===4);}

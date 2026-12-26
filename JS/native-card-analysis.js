@@ -215,8 +215,98 @@ function jyQuestionProfile(question){
     else if(/房東|房客|租客/.test(q)&&facets.message)domain='move';
     else if((facets.career||/公司|人資|同事|老闆/.test(q))&&domain==='love'&&facets.message)domain='career';
   }
+  // 2026-12-26 題意模型：上面的規則是「看到某個詞就算數」，用 673 題真人提問盲測有 12.7% 判錯主題
+  // （「攤牌」的攤變成擺攤做生意、「跟他未來的發展」變成工作題）。主題與問法改由模型看「真正在問的那一句」決定，
+  // 規則只保留句型細節（誰答應誰、期限、金額）。模型沒載入時照舊用規則。
+  var seen=jyQuestionModel(q);
+  var topic='';
+  if(seen){var fixed=jyApplyModel(q,seen,domain,asks,facets);domain=fixed.domain;topic=fixed.topic;}
   var CARD_TOPIC={love:'love',career:'career',business:'wealth',wealth:'wealth',health:'health',move:'general',general:'general'};
-  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],asks:asks,facets:facets,decisions:decisions};
+  return {question:q,domain:domain,cardTopic:CARD_TOPIC[domain],topic:topic,topicSure:seen?seen.topicP:0,ask:seen?seen.ask:'',horizon:jyHorizon(q),asks:asks,facets:facets,decisions:decisions};
+}
+function jyQuestionModel(q){
+  var g=typeof globalThis!=='undefined'?globalThis:typeof window!=='undefined'?window:{},m=g.JYQuestionModel||(g.window&&g.window.JYQuestionModel);
+  if(!m&&typeof module!=='undefined'&&typeof require==='function'){try{m=require('./question-model.js');}catch(_){try{m=require('../question-model.js');}catch(__){m=null;}}}
+  if(!q||!m||!m.predict)return null;
+  // 「卡在哪裡、問題出在哪」問的是原因，「落在哪個階段」問的是時間，都不是在找東西的位置。
+  // 「合約會簽成」的「約會」連在一起會被當成約會，先換成「合約能」。
+  var plain=q.replace(/([合契租續簽預違解履訂婚立條公借延特退限制節]約)會/g,'$1能').replace(/(?:卡|問題|癥結|錯|差|毛病|出問題)(?:到底|究竟|是)?(?:就)?(?:出|卡|差|錯)?在(?:哪裡|哪裏|哪兒|哪邊|哪)(?!個|一|間|家|座|張)/g,'原因是什麼').replace(/(?:落在|會在|是在|在|是)哪(?:個|一)?(?:個)?(?:階段|時期|年紀|年齡|歲數|時間|段時間)/g,'是什麼時候');
+  return m.predict(plain);
+}
+// 他問的時間有多長：短期（半年內）、這一年或下一年、一輩子的底子。只看明講的字，沒講就是 open。
+function jyHorizon(q){
+  if(/一輩子|這輩子|一生|終生|命中|命格|天生|長期|長遠|下半輩子|後半輩子|晚年|老運|未來(?:五|六|七|八|九|十|二十|三十|5|6|7|8|9|10|20|30)年|幾歲|這些年|大方向/.test(q))return 'life';
+  if(/今天|今晚|明天|後天|這週|這周|本週|下週|下周|這禮拜|這星期|下禮拜|下星期|週末|這個月|本月|下個月|月底|這幾天|最近|近期|這陣子|半年|(?:[一二兩三四五六1-6]|幾)個?月(?!份)/.test(q))return 'short';
+  if(/今年|明年|後年|年底|年初|上半年|下半年|這一年|一年內|整年|20\d\d|流年|未來[一兩二三1-3]年|這幾年|幾年內/.test(q))return 'year';
+  return 'open';
+}
+function jyApplyModel(q,seen,domain,asks,facets){
+  var P=Object.create(null);seen.topics.concat(seen.asks).forEach(function(x){P[x.name]=x.p;});
+  var t=seen.topic,sure=seen.topicP;
+  // 伴侶答不答應同居、親密的事：字面像在講「人」，問的是兩個人的感情。
+  if((facets.partnerDecision||facets.intimacyConsent)&&/people|family|thing|self|abroad|housing|money/.test(t))t='love';
+  // 「公司同事會愛上我嗎」：身分是同事，問的是感情。
+  if(/愛上|喜歡上|暗戀|告白|交往|復合|曖昧|心動|動心|追求我|追我|(?:跟|和|與)[^，,。？?]{0,8}在一起(?!工作|上班|共事|做)/.test(seen.askClause||q)&&/^(?:people|career|self|family)$/.test(t)&&!/該不該跟.{0,6}合作/.test(q)){t='love';P.love=Math.max(P.love||0,.8);}
+  var work=/主管|上司|老闆|老板|同事|同仁|部屬|下屬|前輩|公司|職場|店長|組長|課長|經理/.test(q);
+  var MAP={love:'love',career:'career',study:'career',business:'business',money:'wealth',health:'health',housing:'move',abroad:'move'};
+  var RULE={love:['love'],career:['career','study'],business:['business'],wealth:['money'],health:['health'],move:['housing','abroad']};
+  // 模型拿不準時，規則的判斷若也在模型前三名，就採規則的。
+  if(sure<.45&&RULE[domain]){var alt=seen.topics.slice(0,3).find(function(x){return RULE[domain].indexOf(x.name)>=0;});if(alt)t=alt.name;}
+  // 「想辭職回家照顧生病的媽媽」問的是工作要不要放下，「這幾年運勢很差何時好轉」問的是運，都不是在問病。
+  if(t==='health'&&!/手術|開刀|檢查|化療|病情|症狀|康復|痊癒|復原|吃藥|看醫生|看診|住院/.test(q)){
+    if(/辭職|離職|辭掉|留職停薪|不做了|放下工作/.test(q)){t='career';P.career=Math.max(P.career||0,.6);}
+    else if(/運勢|運氣|走運|轉運|好運|壞運|衰運|低潮|流年|大運|不順/.test(q)){t='self';P.self=Math.max(P.self||0,.6);}
+  }
+  // 「店家今天會回我訊息嗎」：對象是店家、客服這種辦事的人，不是感情。
+  if(t==='love'&&P.love<.6&&/店家|客服|賣家|買家|廠商|供應商|客戶|客人|房東|房客|租客|房仲|快遞|物流|銀行|醫院|學校|平台/.test(q)&&!/愛|喜歡|交往|曖昧|桃花|告白|約會|感情/.test(q)){t=/房東|房客|租客|房仲/.test(q)?'housing':/醫院/.test(q)?'health':/學校/.test(q)?'study':'business';P.love=0;P[t]=Math.max(P[t]||0,.5);}
+  if(facets.payment&&/career|business/.test(t)&&/訂金|押金|尾款|退款|退錢|退費|退給我|貨款|帳款|定金/.test(q)&&!/生意|店(?!家)|創業/.test(q))t='money';
+  // 「房東會同意退押金嗎」：人和房子是背景，問的是一筆錢回不回得來。
+  if(facets.payment&&/housing|people|thing|family/.test(t)&&/押金|尾款|還錢|還我|退款|退錢|貨款|訂金|帳款|欠款|薪水|欠(?:我|他|她|錢)?.{0,3}[一二兩三四五六七八九十百千萬\d]/.test(q))t='money';
+  // 「車子賣三十五萬賣得掉嗎」：主題是一件東西，錢與買賣的線索仍沿用規則看到的。
+  var d=MAP[t]||(t==='thing'&&/^(?:wealth|business|career)$/.test(domain)?domain:'general');
+  // 跟女同事約看展是私下的邀約，不算工作的事。
+  if(facets.invitation||facets.partnerDecision)work=false;
+  if(t==='people'&&work)d='career';
+  // 「我跟他能長久共事嗎」：沒有感情的線索，問的是一起做事。
+  if(t==='love'&&facets.workRelation&&!facets.romance&&!facets.partnerDecision&&/共事|合作|合夥|搭檔|一起(?:工作|做事|上班|開店|創業)/.test(q)){t='career';d=facets.trade?'business':'career';P.love=0;}
+  if(t==='family'&&(P.love>.25||/老公|老婆|先生(?!們)|太太|男友|女友|婚/.test(seen.askClause)))d='love';
+  function keep(name,min,topics){var p=0;topics.forEach(function(x){p+=P[x]||0;});if(topics.indexOf(t)>=0)facets[name]=true;else if(facets[name]&&p<min)facets[name]=false;}
+  var partnerAsk=facets.partnerDecision||facets.intimacyConsent;
+  // 伴侶是當事人，但問的是合作、付款或核准時，不把它讀成感情題。
+  if(!partnerAsk&&!((facets.cooperation||facets.payment||facets.permission)&&!facets.romance))keep('romance',.18,['love']);
+  if(!facets.romance)facets.workplaceRomance=false;
+  if((t==='career'||t==='people'&&work)&&!facets.invitation&&!facets.partnerDecision)facets.career=true;else if(facets.career&&!work&&P.career+P.study+P.business<.15)facets.career=false;
+  keep('study',.15,['study']);if(/留學|進修|考證照|讀研|念研究所|讀研究所/.test(q))facets.study=true;keep('trade',.15,['business']);keep('legal',.15,['legal']);keep('relocation',.12,['housing']);
+  if(t==='health')facets.health=true;else if(facets.clinical&&P.health<.08)facets.clinical=false;
+  if(t==='family')facets.family=true;
+  // 「熱情不見了、工作丟了」不是在找東西：抽象的事不進尋物。
+  var abstract=/(?:工作|信心|自信|方向|目標|動力|希望|安全感|收入|熱情|感覺|感情|愛|快樂|笑容|默契|耐心|勇氣|自己|人生|職位|機會|客人|客戶|訂單|股票|錢)(?:好像|都|又|也|突然|慢慢)?(?:弄丟|丟|不見|找不到|掉|沒)了/.test(q)&&!/手錶|手機|錢包|皮夾|證件|護照|鑰匙|戒指|項鍊|包包|行李|貓|狗|身分證|存摺|耳環|眼鏡/.test(q);
+  if(abstract&&/^(?:lost|missing|thing)$/.test(t)){t=/工作|職位/.test(q)?'career':/收入|錢|股票/.test(q)?'money':/感情|愛|默契/.test(q)?'love':/客人|客戶|訂單/.test(q)?'business':'self';d=MAP[t]||'general';facets.lost=false;P.lost=P.missing=0;}
+  if(t==='lost'||t==='missing')facets.lost=true;else if(facets.lost&&(P.lost||0)+(P.missing||0)+(P.pet||0)<.15)facets.lost=false;
+  facets.missing=t==='missing'||(P.missing||0)>.3;facets.pet=t==='pet'||t==='missing'&&/貓|狗|毛孩|毛小孩|寵物|鸚鵡|兔|鼠|鳥/.test(q);facets.spirit=t==='spirit'||(P.spirit||0)>.35;facets.abroad=t==='abroad'||(P.abroad||0)>.3;facets.people=t==='people';
+  if(t==='money'&&/借|欠|還我|還錢|退款|退費|刷退|押金|尾款|貨款|理賠|薪水|獎金|年終|遺產|補助/.test(q))facets.payment=true;
+  // 問法：模型看得出來的補上，明顯不是的拿掉。
+  var a=seen.ask,p=seen.askP;
+  if(a==='timing'&&p>.5)asks.timing=true;
+  if(a==='why'&&p>.5)asks.why=true;
+  if(a==='how'&&p>.5)asks.how=true;
+  if(a==='mind'&&p>.45)asks.mind=true;
+  if(a==='vocation'&&p>.55&&/career|study|business|self|abroad/.test(t))asks.vocation=true;
+  // 「離開工廠我又不知道能做什麼」：沒有問號，心裡問的還是往哪一行去。
+  if(/^(?:career|self|business|study)$/.test(t)&&/適合(?:做|當|走|往|從事)?(?:什麼|哪)|(?:不知道|不曉得|想不到)[^，,。]{0,6}(?:能|可以|該|要|適合)做(?:什麼|哪)|還能做什麼|能轉(?:去|到)?(?:哪|什麼)/.test(q))asks.vocation=true;
+  if(a==='choice'&&p>.55)asks.choice=true;
+  if(a==='decision'&&p>.55&&!asks.vocation)asks.dilemma=asks.decision=true;
+  if(a==='outcome'&&p>.5)asks.outcome=true;
+  if(a==='overview'&&p>.6)asks.overview=true;
+  if(a==='where'&&p>.5)asks.where=true;
+  if(asks.mind&&!/love|people|family|pet|spirit|career/.test(t))asks.mind=false;
+  if(asks.statement&&/outcome|timing|decision|choice|where/.test(a)&&p>.7)asks.statement=false;
+  // 「今年考得上嗎」「三個月內的感情運」是眼前的事，不是一輩子的命盤題。
+  var h=jyHorizon(q);
+  if(asks.longTerm&&h!=='life'&&!asks.vocation&&!asks.existential){
+    if(h==='short'||a==='outcome'&&/study|career|money|business|legal|health|housing|abroad|lost|missing|thing/.test(t))asks.longTerm=false;
+  }
+  return {domain:d,topic:t};
 }
 
 // Keep the verb 會 in 合約會簽成嗎 from joining the preceding noun as 約會.

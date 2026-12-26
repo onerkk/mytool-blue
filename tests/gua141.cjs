@@ -97,7 +97,7 @@ for(let upper=1;upper<=8;upper++)for(let lower=1;lower<=8;lower++)for(let line=1
 }
 assert.equal(Object.keys(checks).length,64);
 const mh=prompt('meihua',c.calcMH(8,7,2,{timestamp:stamp}),'這次工作順利嗎？');
-assert.match(mh,/謙六二：鳴謙，貞吉/);
+assert.match(mh,/謙六二[：　]鳴謙，貞吉/);
 assert(!mh.includes('大有九二'));
-assert.match(mh,/先看上互震/);
+assert.match(mh,/上互 · 震/);
 console.log('PASS Meihua 64 × 6 body, changed hexagram and mutual trigrams, '+mixed+' mixed cases, actual Qian (謙) prompt');

@@ -40,7 +40,7 @@ for(const [id,[i,q]] of Object.entries(cases)){
   const m=id.replace(/B$/,'');
   const cast=m==='lenormand'?{spreadType:'five',cards:(id==='lenormand'?[20,23,14,19,36]:[20,2,14,25,33]).map(id=>({id}))}:charts[m]||chart(m,q,i);
   const t=P.build(m,cast,q),file=path.join(root,'in',id+'.txt');
-  assert.ok(t.includes('本盤取捨｜'),id);
+  assert.ok(/本盤取捨｜|整體傾向｜|主讀的斷語｜/.test(t),id);
   if(!review){fs.writeFileSync(file,t,{flag:'wx'});console.log(id,t.length);continue;}
   const answer=archive?archive.split('<!-- sample142 '+id+' -->\n')[1].split('<!-- end142 -->')[0]:fs.readFileSync(path.join(root,'out',id+'.txt'),'utf8');
   const result=W.checkChartText(t,answer);

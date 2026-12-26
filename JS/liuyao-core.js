@@ -334,6 +334,35 @@ function isFinancialAmountQuestion(question) {
     if(/姊丈|姐夫|妹夫/.test(q)){out=out.filter(function(x){return x.relative!=='兄弟';});out.push({relative:'世',role:'姊丈妹夫：作者案語以世爻取用',match:(q.match(/姊丈|姐夫|妹夫/)||[])[0],source:TARGET_SOURCE,variant:'章末作者驗例；前段兄弟通則另保留',alternative:'兄弟'});}
     return out.filter(function(x,i,a){return a.findIndex(function(y){return y.relative===x.relative&&y.role===x.role;})===i;});
   }
+  /* 2026-12-26：這一題的主用神，由「真正在問的那件事」決定（《增刪卜易》用神章與各專章）。
+   * 先前只看句中出現哪些詞，「老公跟同事借錢沒還」會把老公（官鬼）和錢（妻財）並列成兩個主用神；
+   * 「弟弟離家出走」也不會取到弟弟。題意不夠清楚時回傳 null，照原本的字面規則取用。 */
+  var KIN=[['父母',/祖父|祖母|爺爺|奶奶|阿公|阿嬤|外公|外婆|爸爸|媽媽|爸媽|父母|父親|母親|岳父|岳母|公公|婆婆|老師|伯父|叔叔|叔父|姑姑|阿姨|舅舅|長輩|爸|媽(?!祖)/],['子孫',/兒子|女兒|孩子|小孩|小朋友|寶寶|寶貝|幼兒|嬰兒|晚輩|學生(?!證)|孫子|孫女|姪|侄|外甥|女婿|貓|狗|毛孩|寵物|鸚鵡|兔/],['兄弟',/哥哥|弟弟|姊姊|姐姐|妹妹|兄弟|姊妹|姐妹|[堂表](?:哥|弟|姊|姐|妹)|(?<=我)(?:哥|弟|姊|姐|妹)/],['妻財',/老婆|太太|妻子|女友|女朋友|前妻|前女友/],['官鬼',/老公|丈夫|先生(?!們)|男友|男朋友|前夫|前男友/]];
+  function kinOf(text){var hit=null,at=1e9;KIN.forEach(function(k){var m=String(text||'').match(k[1]);if(m&&m.index<at){at=m.index;hit={relative:k[0],word:m[0]};}});return hit;}
+  function leadTarget(question,frames){
+    var W=root.JYReadingWorkflow,p=W&&W.questionProfile&&W.questionProfile(question);if(!p||!p.topic||!(p.topicSure>=.5))return null;
+    var q=String(question||''),f=p.facets||{},kin=kinOf(q),t=p.topic;
+    function to(relativeName,role){return {id:'lead-'+t,domain:{money:'wealth',business:'wealth',study:'career'}[t]||t,relative:relativeName,role:role,score:150,evidence:[{label:'依題意取用',weight:150,match:t}]};}
+    if(f.invitation&&!f.permission&&!f.cooperation&&!f.payment)return [to('世應','我和對方')]; // 私下邀約，對方是應爻，不論他的頭銜
+    if((q.match(/[？?]/g)||[]).length>1&&frames.length>1)return null; // 一次問兩件以上，照原樣並列
+    if(/許可|簽證|執照|證件|合約|契約|公文|核准函/.test(q)&&!/^(?:study|legal|lost|love|health)$/.test(t))return [to('父母','文件與許可')];
+    switch(t){
+      case 'missing':return [kin?to(kin.relative,kin.word+'（要找的人）'):to('應','要找的那個人（關係疏的人看應爻）')];
+      case 'pet':return [to('子孫','毛孩')];
+      case 'money':return [to('妻財','錢財')];
+      case 'business':return f.cooperation||f.bond||/合作|合夥|搭檔|股東|拆夥/.test(q)?[to('世應','我和合夥的人'),to('妻財','生意與錢財')]:[to('妻財','生意與錢財')];
+      case 'study':return /論文|作文|報告|作業|成績|分數|文憑|畢業|學分|檢定/.test(q)&&!/錄取|考上|上榜|名次/.test(q)?[to('父母','文章與成績'),to('官鬼','及格與名次')]:[to('官鬼','名次與錄取'),to('父母','考卷與成績')];
+      case 'career':return f.workRelation&&!f.career?null:[to('官鬼','工作與職位')];
+      // 《易冒》「賣地同脫貨」，《增刪卜易》「凡占金銀買賣都以妻財為用神」：賣房看賣得的錢，買房、租住才以父母爻看屋。
+      case 'housing':if(/(?:賣|脫手|出售|售出|成交|出脫)/.test(q)&&!/買/.test(q))return [to('妻財','賣得的錢與買方出的價'),to('父母','要賣的房子')];
+        return /搬(?!家公司)|租約|住/.test(q)&&!/買|賣|租(?:得|不)|簽|貸/.test(q)||/房|屋|宅|套房|公寓|大樓|店面|地/.test(q)?[to('父母','房屋與居所')]:null;
+      case 'abroad':return /簽證|申請|核准|護照|文件/.test(q)?[to('父母','證件與申請')]:[to('世','出門的人')];
+      case 'health':return kin?[to(kin.relative,kin.word+'（身體不適的人）')]:[to('世','本人的身體')];
+      case 'family':return kin?[to(kin.relative,kin.word)]:null;
+      case 'legal':return [to('世應','我方與對方'),to('官鬼','官司本身')];
+      default:return null;
+    }
+  }
   function focusFor(question, selected) {
     var allowed=['auto','世','應','世應','妻財','官鬼','父母','兄弟','子孫'];
     if (selected && allowed.indexOf(selected)<0) throw new Error('用神設定無效');
@@ -344,15 +373,17 @@ function isFinancialAmountQuestion(question) {
     if(canonical.some(function(x){return x.variant;})){frames=frames.filter(function(f){return f.relative!=='兄弟';});parsed.frames=frames;}
     if(canonical.some(function(x){return x.ambiguous;}))parsed.ambiguity='原章列法不同；依問事身份分支，不能強制唯一';
     if(!frames.length)return {mode:'unresolved',status:'unresolved',primary:null,candidates:[],targets:[],intent:parsed,note:'原問句未能可靠映射到傳統用神；引擎停止自動猜測，不以世應作萬用備援。'};
-    var targets=frames.map(function(f){return structuredTarget(f.relative,f.role,'primary',f.id);}),candidates=[];
+    var lead=leadTarget(question,frames);
+    var targets=lead?lead.map(function(f){return structuredTarget(f.relative,f.role,'primary',f.id);}).concat(frames.filter(function(f){return !lead.some(function(x){return x.relative===f.relative;});}).map(function(f){return structuredTarget(f.relative,f.role,'context',f.id);})):frames.map(function(f){return structuredTarget(f.relative,f.role,'primary',f.id);}),candidates=[];
+    if(lead){parsed.lead=lead.map(function(f){return f.relative;});frames=lead.concat(frames.filter(function(f){return !lead.some(function(x){return x.relative===f.relative;});}));}
     frames.forEach(function(f){if(candidates.indexOf(f.relative)<0)candidates.push(f.relative);});
     if(frames.some(function(f){return f.domain==='career';}))targets.push(structuredTarget('世','本人承受與出勤取捨','context','self-capacity'));
     if(frames.some(function(f){return f.domain==='wealth';}))targets.push(structuredTarget('世','問卜者承接','context','self-receipt'));
     if(/健康|身體|開刀|就醫|用藥|停藥|病情|生病|疾病|症狀|手術|治療|康復|痊癒|住院|疼痛|不舒服/.test(parsed.question))targets.push(structuredTarget('官鬼','病勢參照，不能作診斷','context','illness-factor'));
     var intimate=parsed.facets&&parsed.facets.intimacy,coverageNote=intimate&&intimate.present?
       (intimate.additionalParticipantMentioned?'本題含明示性行為及額外參與者；一般雙方互動已映射為世應，但額外參與者尚未有角色對應，不能據此視為其同意或事件已完整解析。':'本題含明示性情境；一般雙方互動已映射為世應，但這不等同性意願、同意或事件發生已完整解析。'):null;
-    return {mode:'resolved',status:frames.length>1?'multiple':'resolved',primary:frames[0].relative,candidates:candidates,targets:targets,intent:parsed,
-      note:coverageNote||('引擎先解析事件，再依事件映射用神；'+(frames.length>1?'本題含多個可分辨事項，分列處理。':'雙方互動已解析；其他未映射的結果層仍須按原問句核對。'))};
+    return {mode:'resolved',status:(lead?lead:frames).length>1?'multiple':'resolved',primary:frames[0].relative,candidates:candidates,targets:targets,intent:parsed,
+      note:coverageNote||('引擎先解析事件，再依事件映射用神；'+((lead||frames).length>1?'本題含多個可分辨事項，分列處理。':'雙方互動已解析；其他未映射的結果層仍須按原問句核對。'))};
   }
   // Zeng Shan Bu Yi rule profile. Conditions are retained; no additive fortune score.
   var RULE_SOURCE='https://zh.wikisource.org/zh-hant/增刪卜易';
@@ -363,7 +394,9 @@ function isFinancialAmountQuestion(question) {
   function assessLine(line,date,lines){
     var s=line.states,monthStrong=['比和','生'].includes(s.monthRelation)&&!s.monthBroken;
     var helpers=lines.filter(function(x){return x.position!==line.position&&x.moving&&!x.states.monthBroken&&(!x.states.void||x.states.daySame||x.states.dayClash)&&(!x.transition||x.transition.returnRelation!=='克')&&relation(x.element,line.element)==='生';}).map(function(x){return x.position;});
-    var supported=monthStrong||s.daySame||s.dayRelation==='生'||helpers.length>0;
+    // 《日辰章》：「爻之衰弱，能生扶合拱，如時雨以滋苗」；《月將章》同例。同類的日辰是拱扶，靜爻逢日月來合是合起，都算有撐。
+    var dayHelps=s.daySame||s.dayRelation==='生'||s.dayRelation==='比和'&&!s.dayClash||!line.moving&&s.dayCombine;
+    var supported=monthStrong||!!s.monthCombine||dayHelps||helpers.length>0;
     var opposed=s.monthBroken||s.monthRelation==='克'||s.dayRelation==='克';
     var state=supported?(opposed?'supported-with-pressure':'supported'):'unsupported';
     var dayEffect='none';
@@ -565,7 +598,7 @@ function isFinancialAmountQuestion(question) {
     function put(key,value,text){if(value)items.push({key:key,value:value,points:Math.round(value*VERDICT_WEIGHTS[key]*100)/100,text:text});}
     put('month',m-(broken(b)?1.5:0),broken(b)?name+'逢月破':m===2?name+'臨月建':m===1?'月建'+mo+'生扶'+name:'月建'+mo+'克'+name);
     put('day',d,d===2?name+'臨日辰':d===1?'日辰'+day+'生扶'+name:'日辰'+day+'克'+name);
-    put('yuan',pw[0],'原神發動來生');put('ji',-pw[1],'忌神發動來克');
+    put('yuan',pw[0],pw[0]<=.5?'原神發動來生，但它自己受制，力道不大':'原神發動來生');put('ji',-pw[1],pw[1]<=.5?'忌神雖然發動來克，但它自己也受制，力道不大':'忌神發動來克');
     put('backGen',t&&t.returnRelation==='生'?1:0,'動而化回頭生');put('backKe',t&&t.returnRelation==='克'?-near:0,'動而化回頭克');
     put('adv',t&&t.advance?1:0,'化進神');put('ret',t&&t.retreat?-(base(b)>0?.3:1):0,'化退神');
     put('voidWeak',isVoid&&base(b)+pw[0]<=0?-1:0,name+'旬空又無生扶');put('dayBreak',real&&!u.moving&&zhiClash(b)===day&&base(b)<=0?-1:0,name+'衰而逢日沖，為日破');
@@ -602,6 +635,136 @@ function isFinancialAmountQuestion(question) {
     add(BIRTH_OF[e],'用神長生');
     var moving=L.filter(function(l){return l.moving;});if(moving.length===1){add(moving[0].branch,'獨發之爻逢值');add(zhiJoin(moving[0].branch),'獨發之爻逢合');}
     return Object.keys(F).map(function(z){var away=mod(ZHI.indexOf(z)-ZHI.indexOf(day),12)||12;return {branch:z,daysAway:away,reasons:F[z],weight:F[z].reduce(function(n,k){return n+TIMING_WEIGHTS[k];},0)-1.9*away/12};}).sort(function(x,y){return y.weight-x.weight;}).slice(0,3).map(function(x){return {branch:x.branch,daysAway:x.daysAway,reasons:x.reasons};});
+  }
+  /* 2026-12-26 專章取法：同一個用神，問欠款、問行人、問考試，看的地方不一樣。
+   * 每一條都是《增刪卜易》該章的明文，條件由盤面直接核對，成立才回傳。text 是給解讀用的白話，rule 是章名與原文短句。 */
+  function topicKind(question){
+    var W=root.JYReadingWorkflow,p=W&&W.questionProfile&&W.questionProfile(question)||{},f=p.facets||{},t=p.topic||'',q=String(question||'');
+    if(t==='legal'||f.legal)return 'legal';
+    if(t==='missing')return 'traveler';
+    if(/(?:何時|什麼時候|幾時|會不會|會|能)[^，,。？?]{0,6}(?:回來|回家|到家|回國)/.test(q)&&/爸|媽|他|她|兒子|女兒|弟|哥|姊|妹|老公|老婆|先生|太太/.test(q)&&!/復合|挽回|分手|前男友|前女友|前任/.test(q)&&t!=='money'&&t!=='love')return 'traveler';
+    if(/借|欠/.test(q)&&(t==='money'||f.payment)&&/還|討|要得回|拿得回|收得回|追/.test(q))return 'debt';
+    if(/(?:貸款|信貸|房貸|核貸)|(?:跟|向|找).{0,8}借|借得到|周轉/.test(q)&&(t==='money'||f.permission))return 'borrow';
+    if(t==='study')return 'exam';
+    if(t==='career'&&!/想法|怎麼看我/.test(q))return 'post';
+    if(t==='business')return 'shop';
+    if(t==='money')return 'wealth';
+    if(t==='housing')return /賣/.test(q)&&!/買/.test(q)?'sellhouse':'house';
+    if(t==='abroad')return /簽證|申請|核准|護照/.test(q)?'':'journey';
+    if(t==='love')return 'marriage';
+    if(t==='people'&&/吵|爭|翻臉|鬧|對立|競爭|搶|針對|排擠|搞我/.test(q))return 'dispute';
+    return '';
+  }
+  function topicRules(chart,question,kind){
+    kind=kind||topicKind(question);if(!kind)return {kind:'',rules:[]};
+    var L=chart.lines,A=chart.interpretation.lines,S=chart.structures||{},shi=L.find(function(l){return l.role==='世';}),ying=L.find(function(l){return l.role==='應';}),out=[];
+    if(!shi||!ying)return {kind:kind,rules:[]};
+    var ctl=function(a,b){return CONTROLS[a.element]===b.element;},gen=function(a,b){return GENERATES[a.element]===b.element;},join=function(a,b){return zhiJoin(a.branch)===b.branch;};
+    var asm=function(l){return A[l.position-1];},act=function(l){return l.moving||asm(l).dayEffect==='hidden-movement';},dead=function(l){return !!(l.states.void&&!l.states.daySame&&!l.states.dayClash||l.states.monthBroken&&!l.states.daySame);},weak=function(l){return asm(l).strength==='unsupported';},hurt=function(l){return l.moving&&l.transition&&l.transition.returnRelation==='克';};
+    var has=function(r){return L.filter(function(l){return l.relative===r;});},moving=function(r){return L.filter(function(l){return l.relative===r&&act(l)&&!hurt(l);});},strong=function(r){return has(r).some(function(l){return !weak(l)&&!dead(l);})||[chart.calendar.monthBranch,chart.calendar.day[1]].some(function(b){return relative(chart.original.palace.element,zhiEl(b))===r;});};
+    var good=function(l){return !weak(l)&&!dead(l);},add=function(tone,text,rule){out.push({tone:tone,text:text,rule:rule});};
+    var toShi=function(r){return has(r).filter(function(l){return l!==shi&&(act(l)||good(l))&&(gen(l,shi)||join(l,shi));});},hitShi=function(r){return has(r).filter(function(l){return l!==shi&&act(l)&&!hurt(l)&&ctl(l,shi);});};
+    var flip=S.sixClash&&S.changedSixCombine,loosen=S.sixCombine&&S.changedSixClash;
+    if(kind==='debt'){
+      if(shi.relative==='兄弟')add(-1,'他這一方坐在耗財的位置上，開口去要也不容易拿到','索債章：兄弟持世，索財不予');
+      if(ying.relative==='兄弟')add(-1,'欠錢的那一方坐在耗財的位置，手邊緊，或不想拿出來','索債章：應臨兄者亦忌');
+      if(ying.relative==='官鬼'&&ctl(ying,shi))add(-1,'逼急了對方會翻臉，要先把憑據留好','索債章：應鬼克身，防負義');
+      if(ying.relative==='妻財'&&(gen(ying,shi)||join(ying,shi)))add(1,'欠錢的那一方有心還','索債章：應財生世，定懷忠');
+      if(dead(ying))add(-1,'對方眼下拿不出來，或避著不談','借貸章：應空破，難遂我心');
+    }
+    if(kind==='borrow'){
+      if(shi.relative==='兄弟')add(-1,'條件對他不利，開口也難','借貸章：世逢兄，何須開口');
+      if(dead(ying))add(-1,'對方那一邊沒有著落','借貸章：應空破，難遂我心');
+      if(has('妻財').length&&has('妻財').every(dead))add(-1,'錢的位置落空','借貸章：財若空破，休指望');
+      if(moving('子孫').length&&strong('妻財')||moving('妻財').length&&strong('妻財'))add(1,'有源頭、有錢流動，可以開口','借貸章：子興財發，可相求');
+      if(moving('兄弟').length&&!moving('官鬼').length)add(-1,'有耗財的力量在動','借貸章：兄弟切不可動');
+    }
+    if(kind==='wealth'||kind==='shop'){
+      var bro=moving('兄弟').length,son=moving('子孫').length,cai=moving('妻財').length,gui=moving('官鬼').length;
+      if(strong('妻財')&&strong('子孫')&&!bro)add(1,'錢和財源都有力','求財章：財旺福興，公私稱意');
+      if(bro&&son)add(1,'原本會分掉錢的力量，反而轉去養財源','求財章：兄弟與子孫同動，有望');
+      else if(bro&&gui)add(1,'有規矩或壓力管住花錢的那一邊，還求得到','求財章：兄與財動，官鬼亦動，堪求');
+      else if(bro)add(-1,'有人或有事在分走這筆錢','求財章：兄弟發動，阻隔破耗');
+      if(!has('妻財').length&&!has('子孫').length||has('妻財').concat(has('子孫')).length&&has('妻財').concat(has('子孫')).every(function(l){return dead(l)||weak(l);}))add(-1,'財和財源都沒有力，現在硬求只會白忙','求財章：財福俱無，守株待兔');
+      if(kind==='shop'){
+        if(gen(ying,shi)||join(ying,shi))add(1,'客人會來，也留得住','開店章：應爻生合世，生客成故舊');
+        if(ctl(ying,shi))add(-1,'客人或合作的對象不好應付，容易吃虧','開店章：應爻克世，我被他瞞');
+        if(loosen)add(-1,'開頭熱鬧，後面容易冷下來','開店章：六合變沖，久則蕭條');
+        if(flip)add(1,'停過、冷過之後會再做起來','開店章：沖中變合，再重興');
+      }
+    }
+    if(kind==='exam'){
+      if(strong('父母')&&strong('官鬼'))add(1,'考卷和名次兩邊都有力','童試章：父旺官興');
+      if(moving('子孫').length)add(-1,'心思被別的事分走，直接傷到名次','童試章：子孫動克官');
+      if(moving('妻財').length)add(-1,'錢或雜事干擾到讀書和作答','童試章：財動克父');
+      if(shi.relative==='子孫'||shi.relative==='妻財')add(-1,'他自己的心不全在考試上','童試章：子孫、財持世不宜');
+      if(dead(shi))add(-1,'這一次的底子還不夠穩','童試章：世空破，再奮芸窗');
+      if(L.some(function(l){return l.relative==='父母'&&l.moving&&l.transition.advance;}))add(1,'後段答得比前段好','童試章：父化進神，愈出愈奇');
+      if(L.some(function(l){return l.relative==='父母'&&l.moving&&l.transition.retreat;}))add(-1,'前面順，後面容易後繼無力','童試章：父化退神，場中日短');
+    }
+    if(kind==='post'){
+      if(shi.relative==='子孫'||moving('子孫').length)add(-1,'剋職位的力量在動，升遷、錄取這類事會被擋','升選章：子孫持世或動，難望升遷');
+      if(shi.relative==='官鬼'&&good(shi))add(1,'位子就在他手上，站得住','升選章：旺官持世');
+      if(toShi('官鬼').length)add(1,'位子朝著他來','升選章：官星生合世爻');
+      if(has('官鬼').length&&has('官鬼').every(dead))add(-1,'這個位子現在落空','升選章：官位空破');
+      if(dead(shi))add(-1,'他這邊還接不住，先守住手上的','謀差章：世陷空，不如守己');
+      if(strong('官鬼')&&strong('妻財')&&!moving('子孫').length&&!moving('兄弟').length)add(1,'位子和待遇兩邊都有力','謀差章：財與官星皆旺');
+    }
+    if(kind==='traveler'){
+      var rel=chart.interpretation.targets&&chart.interpretation.targets.filter(function(x){return x.priority==='primary';})[0],key=rel&&rel.relative,use=key==='應'?ying:L.filter(function(l){return l.relative===key;}).sort(function(a,b){return (b.moving?2:0)-(a.moving?2:0);})[0],hid=!use&&L.map(function(l){return l.hidden&&l.hidden.relative===key?l:null;}).filter(Boolean)[0];
+      if(use){
+        var ill=dead(use)||hurt(use)||weak(use)&&asm(use).tombs.length;
+        add(ill?-1:1,ill?'人在外面不太安穩，要盡快聯絡上':'人在外面沒有大礙','行人章：用神有無墓絕空破受傷');
+        if(use.moving&&use.changed.relative==='官鬼')add(-1,'外頭有事絆著他，要留意安全','行人章：動化鬼，在外有災');
+        if(ctl(use,shi))add(1,'他會往回走','行人章：用神克世，人必歸');else if(ctl(shi,use))add(-1,'他眼下還沒有回頭的意思','行人章：世克用神，且無歸志');
+        if(use.moving&&use.transition.retreat)add(1,'他正往回走','行人章：用神化退而歸');
+        if(use.moving&&use.transition.advance)add(-1,'他還在往外走','行人章：動化進神不返');
+        if(use.moving&&(use.states.dayCombine||zhiJoin(use.branch)===use.changed.branch))add(-1,'被事情或人留住了','行人章：動逢合，有事阻隔');
+      }else if(hid)add(0,'人一時藏著不露面，等'+hid.hidden.branch+'日前後才有動靜','行人章：伏藏，才出現之日');
+      if(shi.states.void)add(1,'等的這一方落空，反而是人快到的樣子','行人章：世爻空，行人即至');
+    }
+    if(kind==='legal'||kind==='dispute'){
+      if(ctl(ying,shi)&&good(ying))add(-1,'對方站的位置比較有利','爭競章：應克世，他勝');else if(ctl(shi,ying)&&good(shi))add(1,'他這一邊站得比較穩','爭競章：世克應，我贏');
+      if(dead(shi)||shi.moving&&shi.transition.retreat)add(-1,'他自己心裡先退了','爭競章：世空破、動化退，我心怯');
+      if(shi.relative==='子孫'||moving('子孫').length)add(1,'事情有化開、鬧不大的餘地','防非避訟章：子孫持世或動，不成非');
+      if(hitShi('官鬼').length)add(-1,'公門或規定那一邊會找上他','防非避訟章：鬼克世');
+      if(S.sixClash)add(1,'容易散掉，不會拖太久','爭競章：六沖必散');if(S.sixCombine)add(-1,'容易纏住、拖長','爭競章：六合必成');
+      if(moving('官鬼').length&&moving('父母').length)add(1,'文件和公門兩邊都動，有理可以說','詞訟章：官父同興，公庭有理');
+    }
+    if(kind==='house'||kind==='sellhouse'){
+      if(kind==='house'){
+        if(moving('妻財').length)add(-1,'這一間會讓錢吃緊，可以多看別處','買宅章：財動克父，他方另求');
+        if(shi.relative==='父母'&&good(shi)||toShi('父母').length)add(1,'房子跟他合得來，住得安穩','買宅章：父爻旺相，持世生世');
+        if(hitShi('官鬼').length)add(-1,'住進去容易有煩心事','買宅章：鬼動傷身，不宜行');
+        if(hitShi('父母').length)add(-1,'房子反過來壓著他','買宅章：父動克世，不宜行');
+        if(dead(shi)||has('父母').length&&has('父母').every(dead))add(-1,'眼下時機還沒到','買宅章：世父空破，不宜行');
+        if(S.sixCombine||flip)add(1,'談得成，也能長久','買宅章：爻逢六合，終見亨通');
+      }else{
+        if(strong('妻財'))add(1,'正是可以脫手的時候','賣貨章：財旺當時可脫');else add(-1,'價錢現在撐不起來，急著賣會吃虧','賣貨章：財衰須停');
+        if(gen(ying,shi)||join(ying,shi))add(1,'買方有意思','開店章：應生合世');if(dead(ying))add(-1,'買方還沒有真正出現','借貸章：應空破');
+      }
+      if(S.sixClash&&!flip)add(-1,kind==='sellhouse'?'談到一半容易散，要盡快落訂':'住不久，或談到一半容易變卦','買宅章：六沖不久');
+      if(shi.moving&&shi.transition.retreat)add(-1,'勉強做成了，之後也容易後悔','買宅章：世動化退，終須退悔');if(shi.moving&&shi.transition.advance)add(1,'做成之後會愈來愈穩','買宅章：世動化進，綿長');
+    }
+    if(kind==='journey'){
+      if(good(shi))add(1,'他自己狀況穩，可以走','出行章：世爻旺相宜行');else if(dead(shi))add(-1,'還不是出門的時候','出行章：空亡宜止');
+      if(ctl(shi,ying))add(1,'去的地方對他有利','出行章：世克應，所向通達');if(ctl(ying,shi))add(-1,'去的地方不好應付','出行章：應克世，不利');
+      if(moving('官鬼').length)add(-1,'路上容易有事，行程要留餘裕','出行章：官鬼動，憂阻');
+      if(shi.relative==='子孫'||moving('子孫').length)add(1,'有解難的力量跟著','出行章：化子孫更吉');
+      if(shi.moving&&(shi.states.dayCombine||zhiJoin(shi.branch)===shi.changed.branch))add(-1,'會被事情絆住，走不開','出行章：動而逢合，阻滯');
+      if(S.sixClash&&!good(shi))add(-1,'計畫容易臨時生變','出行章：六沖，去不成');
+    }
+    if(kind==='marriage'){
+      if(gen(ying,shi)||join(ying,shi))add(1,'對方的心是朝著他的','婚姻章：應爻生合世');else if(ctl(ying,shi))add(-1,'對方給他的壓力比較大','婚姻章：應爻不宜克世');
+      if(dead(ying))add(-1,'對方現在心不在這裡，或還沒有真的走近','婚姻章：應不宜空破');
+      if(flip)add(1,'散了還會再聚，這一條書裡屢次應驗','六合章：六沖變六合，散而復聚');
+      else if(S.sixCombine&&!loosen)add(1,'能走得久','六合章：六合，始終相合');else if(loosen)add(-1,'先好後淡','六合章：六合變六沖');
+      else if(S.sixClash)add(-1,'兩個人碰在一起容易衝，不好久','六沖章：六沖主散');
+      var mid=L.filter(function(l){return l.position>Math.min(shi.position,ying.position)&&l.position<Math.max(shi.position,ying.position)&&act(l)&&!hurt(l);});
+      if(mid.length&&mid.some(function(l){return ctl(l,shi)||ctl(l,ying);}))add(-1,'中間有人或有事隔著','間爻動而克世應，有阻隔');
+    }
+    var seen={};out=out.filter(function(x){if(seen[x.rule])return false;seen[x.rule]=1;return true;});
+    return {kind:kind,rules:out,source:RULE_SOURCE};
   }
   function calculate(input) {
     input=input||{};
@@ -641,7 +804,7 @@ function isFinancialAmountQuestion(question) {
   }
   var api={version:'1.4.0',hexagram:hexagram,najia:najia,relative:relative,relation:relation,relationDirection:relationDirection,voidBranches:voidBranches,branchLinks:branchLinks,
     fromCoins:fromCoins,toss:toss,localTimeAt:localTimeAt,calendar:calendar,calculate:calculate,focusFor:focusFor,resolveQuestionIntent:resolveQuestionIntent,canonicalTargets:canonicalTargets,calendarSegments:calendarSegments,
-    assessLine:assessLine,lifeStage:lifeStage,parseWindow:parseWindow,interpretation:interpretation,verdict:verdict,trigramData:copy(TRIGRAMS),labels:LABELS.slice()};
+    assessLine:assessLine,lifeStage:lifeStage,parseWindow:parseWindow,interpretation:interpretation,verdict:verdict,topicKind:topicKind,topicRules:topicRules,trigramData:copy(TRIGRAMS),labels:LABELS.slice()};
   root.JYLiuyaoCore=freeze(api);
   if(typeof module!=='undefined'&&module.exports)module.exports=root.JYLiuyaoCore;
 })(typeof window!=='undefined'?window:globalThis);

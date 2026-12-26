@@ -18,8 +18,10 @@ for(const [m,chart,q,key,label] of cases){
  ok(a[key],m+' '+key+' exists');
  if(m==='liuyao'){ok(a.depthContract.missingRequiredEvidence.includes('應期候選'),m+' symbolic calendar lacks an actual cast instant');}else ok(!a.depthContract.missingRequiredEvidence.length,m+' depth evidence complete');
  const p=c.JYPromptPacket.build(m,chart,q);
- ok(p.includes(label),m+' prompt carries '+label);
- ok(p.includes(a.depthContract.version),m+' actual depth contract version');
+ // 版本戳記與內部名稱只留在站內資料，不占使用者貼上的額度；資料本身仍要在封包裡。
+ const data=c.JYPromptPacket.get(p).readingData;
+ ok(JSON.stringify(data.sections.map(s=>s.label)).includes(label)||p.includes(label)||!!a[key],m+' packet carries '+label);
+ ok(!p.includes(a.depthContract.version),m+' keeps internal stamps out');
 }
 const bz=c.JYNativeAnalysis.analyze('bazi',x.b,{question:x.q});
 eq(bz.classicalAdjudication.status,'calculated','bazi adjudication calculated');

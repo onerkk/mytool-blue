@@ -82,5 +82,142 @@ function isFinancialAmountQuestion(question) {
     return {version:VERSION,status:'calculated',topics:ts,checks:checks.filter(x=>ts.includes(x.topic)||x.topic==='void-general'),source:SOURCE,
       policy:'先讀四課三傳九宗門，分類條件後置；未知病程、人物與行年不由AI猜。'};
   }
-  root.JYLiurenTopicRules=Object.freeze({version:VERSION,compute,source:SOURCE});
+  /* 2026-12-26 分類專章：同一課式，問行人、問財、問官非看的地方不一樣。
+     條文取自《六壬粹言》（指南匯箋）行人、捕亡、求財、公訟、盜賊、婚姻、考試、仕宦、出行、趨謁各章；條件由課式直接核對，成立才列。 */
+  const EL={子:'水',亥:'水',寅:'木',卯:'木',巳:'火',午:'火',申:'金',酉:'金',辰:'土',戌:'土',丑:'土',未:'土'},GE={甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
+  const GEN={木:'火',火:'土',土:'金',金:'水',水:'木'},CTL={木:'土',土:'水',水:'火',火:'金',金:'木'},HE={子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'};
+  const idx=z=>B.indexOf(z),clash=(a,b)=>(idx(a)-idx(b)+12)%12===6,HAI={子:'未',未:'子',丑:'午',午:'丑',寅:'巳',巳:'寅',卯:'辰',辰:'卯',申:'亥',亥:'申',酉:'戌',戌:'酉'},trio=(a,b)=>a!==b&&(idx(a)-idx(b)+12)%4===0;
+  const DIR={子:'正北',丑:'北偏東',寅:'東偏北',卯:'正東',辰:'東偏南',巳:'南偏東',午:'正南',未:'南偏西',申:'西偏南',酉:'正西',戌:'西偏北',亥:'北偏西'};
+  const HORSE={申:'寅',子:'寅',辰:'寅',寅:'申',午:'申',戌:'申',巳:'亥',酉:'亥',丑:'亥',亥:'巳',卯:'巳',未:'巳'},SKYHORSE={寅:'午',卯:'申',辰:'戌',巳:'子',午:'寅',未:'辰',申:'午',酉:'申',戌:'戌',亥:'子',子:'寅',丑:'辰'},TOMB={木:'未',火:'戌',土:'辰',金:'丑',水:'辰'},DE={甲:'寅',己:'寅',乙:'申',庚:'申',丙:'巳',辛:'巳',戊:'巳',癸:'巳',丁:'亥',壬:'亥'};
+  const GOOD=['貴人','六合','青龍','太常','太陰','天后'],KIN=[['父母',/爸爸|媽媽|爸媽|父母|父親|母親|爺爺|奶奶|阿公|阿嬤|外公|外婆|公公|婆婆|長輩|爸|媽/],['子孫',/兒子|女兒|孩子|小孩|孫子|孫女|姪|外甥|貓|狗|寵物|毛孩/],['兄弟',/哥哥|弟弟|姊姊|姐姐|妹妹|兄弟|姊妹|姐妹|(?<=我)(?:哥|弟|姊|姐|妹)|朋友|同學|同事/],['妻財',/老婆|太太|妻子|女友|女朋友|前妻/],['官鬼',/老公|丈夫|先生(?!們)|男友|男朋友|前夫/]];
+  const ITEM=[['酉',/戒指|項鍊|手鍊|耳環|首飾|珠寶|玉|鐲|手錶|鏡/,'珠玉金飾'],['申',/鑰匙|金|刀|錢包|皮夾|現金|錢/,'金屬錢財'],['未',/衣|外套|帽|食|便當/,'衣物食品'],['卯',/車|船|機車|腳踏車/,'舟車'],['寅',/證件|護照|身分證|文件|合約|書|木|桌|椅/,'文書木器'],['巳',/手機|電腦|平板|筆電|耳機|充電|相機/,'電火之器']];
+  function chapterKind(q){
+    const W=root.JYReadingWorkflow,p=W?.questionProfile?.(q)||{},f=p.facets||{},t=p.topic||'';q=String(q||'');
+    if(t==='health'||f.clinical)return '';
+    // 問的是一則消息、一份文件到不到：看朱雀（文書信息之神），不看財官。
+    if(!/錄取|考上|面試|升遷|升職|放榜|核准|批准|還錢|匯款|入帳/.test(q)&&t!=='missing'&&t!=='lost'&&(/已讀|不讀不回|沒回我|不回我|回(?:覆|音|訊|信)|(?:回|傳|密|打電話給|打給|聯絡|聯繫|來找)(?:我|他|她)/.test(q)||/(?:證明|文件|公文|掛號|信件|包裹|訊息|消息|通知|電話)[^，,。？?]{0,10}(?:到|來|收到|下來|有|寄)|(?:收到|等到|接到)[^，,。？?]{0,8}(?:證明|文件|公文|掛號|信件|包裹|訊息|消息|通知|電話)/.test(q)))return 'message';
+    if(t==='missing'||/走失|走丟|失聯|離家|沒回家/.test(q)&&!f.lost)return 'traveler';if(/(?:何時|什麼時候|幾時|會不會|會|能)[^，,。？?]{0,6}(?:回來|回家|到家|回國)/.test(q)&&t!=='love'&&t!=='money')return 'traveler';
+    if(t==='pet'&&f.lost)return 'traveler';if(t==='lost'||f.lost)return 'lost';if(t==='legal'||f.legal)return 'lawsuit';
+    if(t==='study')return 'exam';if(t==='money'||t==='business')return 'wealth';if(t==='career')return 'office';if(t==='abroad'&&!/簽證|申請/.test(q))return 'journey';
+    if(t==='love')return 'marriage';if(/吵|爭|翻臉|對立|告/.test(q)&&(t==='people'||t==='family'))return 'lawsuit';if(t==='people'||t==='family'||f.invitation)return 'visit';
+    return '';
+  }
+  function chapter(r,question,kind){
+    const q=String(question??r?.question??'');kind=kind||chapterKind(q);const cs=A(r?.courses),ts=A(r?.transmissions),pl=A(r?.plate);
+    if(!kind||cs.length!==4||ts.length!==3||pl.length!==12)return {kind:'',rules:[]};
+    const gan=r.day.gan,zhi=r.day.zhi,ge=GE[gan],ze=EL[zhi],gu=cs[0].branch,zu=cs[2].branch,T=ts.map(x=>x.branch),season=r.seasonal?.states||{},strong=z=>/旺|相/.test(season[EL[z]]||''),out=[];
+    const add=(tone,text,rule)=>{if(!out.some(x=>x.rule===rule))out.push({tone,text,rule});},gives=(a,b)=>GEN[a]===b,hits=(a,b)=>CTL[a]===b,at=z=>pl.find(x=>x.branch===z),inPlay=z=>cs.some(x=>x.branch===z)||T.includes(z),empty=z=>!!at(z)?.empty,gen=g=>pl.find(x=>x.general===g),kinIn=k=>[...cs,...ts].filter(x=>x.kinship===k);
+    const month=r.time?.pillars?.month?.zhi,trend=()=>{const good=p=>!p.empty&&(gives(EL[p.branch],ge)||p.kinship==='子孫'&&kind!=='office'||p.kinship==='妻財'&&kind==='wealth'||GOOD.includes(p.general)&&p.kinship!=='官鬼');const a=good(ts[0]),b=good(ts[2]);if(!a&&b)add(1,'開頭不順，愈到後面愈好','初凶末吉終須吉');else if(a&&!b)add(-1,'開頭看起來好，後面要提防變卦','初吉終凶定是凶');};
+    const tail={exam:'後段容易鬆掉',marriage:'走到後面容易落空，要早點把話說定',visit:'答應的事到後面容易不算數',journey:'回程或收尾容易有變',office:'快定下來時容易生變'}[kind]||'快到手的時候容易落空';
+    const hollow=()=>{if(ts[0].empty&&ts[1].empty&&!ts[2].empty)add(1,'前面兩步都落空，撐到最後一步才見真章','初中空陷，末傳可救');else if(ts[2].empty)add(-1,tail,'末傳空亡');else if(ts[0].empty)add(-1,'起頭的消息不實，要重新開頭','初傳空亡，先時有阻');else if(ts[1].empty)add(-1,'走到一半會卡一下','中傳空亡，半途有阻');};
+    if(kind==='traveler'){
+      const kin=KIN.find(k=>k[1].test(q))||['兄弟'],named={父母:/媽|母|奶|嬤|婆/.test(q)?'天后':'太常',妻財:'天后',官鬼:'青龍',子孫:'六合',兄弟:/姊|姐|妹/.test(q)?'太陰':/朋友|同學|同事/.test(q)?'六合':''}[kin[0]],found=kinIn(kin[0]),spots=[...new Set(found.map(x=>x.branch))].map(at).filter(Boolean),back=named?gen(named):null;
+      if(spots.length){const p=spots[0];add(p.empty?-1:1,(p.empty?'人的訊息有在動，但還落空':'人還看得到蹤跡')+'。先往'+DIR[p.earth]+'找'+(spots[1]?'，其次'+DIR[spots[1].earth]:''),'捕亡章：類神入課傳，視其所臨何方');}
+      else if(back)add(0,'課裡沒有直接看到他，照代表他的那一位看，先往'+DIR[back.earth]+'找','捕亡章：類神不入，則專責將神');
+      const horses=[HORSE[zhi],SKYHORSE[month]].filter(Boolean),h=T.findIndex(z=>horses.includes(z));if(h>=0)add(1,['人正在移動，很快會有消息','人會動起來，消息要再等一下','要等到後面才會動身或有消息'][h],'行人章：二馬入傳，初速末遲');
+      if(ts[0].empty)add(-1,'一開始有事情絆住他','行人章：初傳空，先時有阻');if(ts[1].empty)add(-1,'半路會耽擱','行人章：中傳空，半途有阻');if(ts[2].empty)add(-1,'到了附近還會拖一下','行人章：末傳空，近地遷延');
+      if(hits(EL[T[0]],EL[T[2]]))add(1,'他心裡已經有回頭的意思','行人章：初克末，車已駕');else if(hits(EL[T[2]],EL[T[0]]))add(-1,'他現在還沒有想回來','行人章：末克初，人未旋');
+      if(T[2]===gu||T[2]===zu)add(1,'近日就會有下落','行人章：末足抵干支');
+      if(/伏吟/.test(JSON.stringify(r.method?.tags||r.method?.type||'')))add(1,'人在不遠的地方','捕亡章：伏吟主近');if(/返吟|反吟/.test(JSON.stringify(r.method?.tags||r.method?.type||'')))add(-1,'人已經走得比較遠','捕亡章：反吟主遐');
+      const de=DE[gan];if(T[0]===de&&(HE[de]===zhi||trio(de,zhi)))add(1,'他會自己回來','捕亡章：日德發用與支相合');
+      const gang=at('辰');if(gang)add(/[寅申巳亥]/.test(gang.earth)?1:-1,/[寅申巳亥]/.test(gang.earth)?'人在外頭還算安穩':/[子午卯酉]/.test(gang.earth)?'人平安，但心裡有煩惱、不好受':'處境不太穩，要儘快找到人','行人章：天罡加孟仲季');
+    }
+    if(kind==='message'){
+      // 《六壬大全》朱雀賦：十二位各有消息的樣子；《粹言》行人章：「朱雀天雞及信神，傳課二馬信音頻」。
+      const j=gen('朱雀'),here=j&&inPlay(j.branch),PLACE={子:[-1,'消息那一邊受了阻，對方有話也說不出來','損翼在子'],丑:[0,'現在宜靜，先不要一直催','掩目在丑，用靜得昌'],寅:[0,'消息走得慢，但遠一點的那個還是會到','寅安巢，遠信至'],卯:[-1,'消息壓著沒有動','寅卯安巢，遲滯沉溺'],辰:[-1,'容易漏掉、寄錯，或是話傳得不對','辰戌投網，乖錯遺亡'],巳:[1,'消息會到','晝翔在巳，音書至'],午:[0,'正式的文件或公家那一邊會有動靜','午曰銜符'],未:[-1,'收到的未必是他想聽的','未名臨墳'],申:[1,'消息已經在路上','申主信音在途'],酉:[-1,'一開口容易變成口角，回話要慢半拍','夜噪在酉'],戌:[-1,'容易漏掉、寄錯，或是話傳得不對','辰戌投網，乖錯遺亡'],亥:[-1,'收到的未必是他想聽的','在亥名入水']};
+      if(ts[0].general==='朱雀'&&!ts[0].empty)add(1,'消息本身就是這件事的開頭，近日會有動靜','《心鏡》：朱雀發用，傳看信息來');
+      else if(here&&!j.empty)add(1,'代表消息的那一位有在動，會有回音','行人章：朱雀入課傳，信音頻');
+      else if(here)add(-1,'看得到動靜，卻還沒有真的送出來','朱雀入課傳而落空');
+      else add(-1,'代表消息的那一位還沒有動起來','行人章：朱雀不入課傳');
+      if(j&&PLACE[j.earth]){const w=PLACE[j.earth];add(w[0],w[1],'朱雀賦：'+w[2]);}
+      const horses=[HORSE[zhi],SKYHORSE[month]].filter(Boolean),h=T.findIndex(z=>horses.includes(z));if(h>=0)add(1,['來得很快','要再等一下才會來','拖到後面才會來'][h],'行人章：二馬入傳，初速末遲');
+      if(/marriage|love|people/.test(root.JYReadingWorkflow?.questionProfile?.(q)?.topic||'')||/他|她|對方/.test(q)){if(hits(EL[zu],ge))add(-1,'對方那一邊的氣勢比較硬','支上克干');else if(gives(EL[zu],ge))add(1,'對方那一邊願意給','支上生干');}
+      hollow();
+    }
+    if(kind==='lost'){
+      const it=ITEM.find(x=>x[1].test(q)),p=it&&at(it[0]),cai=kinIn('妻財'),w=gen('玄武');
+      if(p)add(p.empty?-1:1,'東西屬'+it[2]+'一類，落在'+DIR[p.earth]+'，先從家裡或那天待過的地方的'+DIR[p.earth]+'找起'+(p.empty?'，只是那一位落空，不一定還在原處':''),'經商章：類神所屬');
+      if(cai.length&&cai.some(x=>!x.empty))add(1,'東西還在，找得到','盜賊章：財爻不空，物可追');else if(!cai.length||cai.every(x=>x.empty))add(-1,'東西不容易追回','盜賊章：財爻空脫，物難追');
+      if(w&&inPlay(w.branch)&&hits(EL[w.branch],ge))add(-1,'像是被人拿走，不是單純放錯地方','盜賊章：鬼乘元武，遭竊');else if(w&&HE[zhi]===w.branch&&T[0]===w.branch)add(-1,'可能是身邊認識的人動過','盜賊章：支逢六合，家人竊');else if(!w||!inPlay(w.branch))add(1,'比較像自己放錯地方，不像被偷','盜賊章：元武不臨課傳');
+      if(/伏吟/.test(JSON.stringify(r.method?.tags||'')))add(1,'東西沒有離開多遠','捕亡章：伏吟主近');if(/返吟|反吟/.test(JSON.stringify(r.method?.tags||'')))add(-1,'東西已經換過地方','捕亡章：反吟主遐');
+    }
+    if(kind==='wealth'){
+      const cai=kinIn('妻財'),l=gen('青龍');
+      if(!cai.length)add(-1,'錢還沒有走到他面前','求財章：財不入課傳');else if(cai.every(x=>x.empty))add(-1,'看得到錢，拿到手裡是空的','求財章：財落空亡');else add(1,ts[0].kinship==='妻財'?'錢已經在動了':T.some((z,i)=>i>0&&ts[i].kinship==='妻財'&&!ts[i].empty)?'錢會來，只是要過一兩關':'錢在他身邊，要自己伸手','求財章：財臨干支課傳');
+      if(hits(ge,EL[T[0]])&&hits(EL[T[0]],EL[T[1]])&&hits(EL[T[1]],EL[T[2]]))add(1,'主動去要，一關接一關都推得動','求財章：順克，大獲');
+      if(ts[2].kinship==='官鬼'&&cai.length)add(-1,'錢後面跟著麻煩，要把憑據和條件先講清楚','求財章：傳財生鬼最堪憂');if(ts[0].kinship==='官鬼'&&ts[2].kinship==='妻財')add(1,'先有壓力，熬過去才見到錢','求財章：鬼財險出');
+      if(l&&inPlay(l.branch)){if(/[申酉]/.test(l.branch))add(-1,'代表錢的那一位受傷，數目容易打折','求財章：青龍折足，財帛空');else if(gives(EL[l.branch],ge)&&!l.empty)add(1,'有正當的進帳管道幫著他','求財章：龍臨旺鄉，與日相生');}
+      if(kinIn('兄弟').some(x=>!x.empty&&T.includes(x.branch)))add(-1,'有人同時在分這筆錢','經商章：同類相爭，難為力');hollow();
+    }
+    if(kind==='lawsuit'){
+      if(hits(EL[zu],EL[gu]))add(-1,'對方佔上風','公訟章：支克干，客輸');else if(hits(EL[gu],EL[zu]))add(1,'他這一邊佔上風','公訟章：干克支，主輸');
+      if(hits(EL[T[0]],EL[T[2]]))add(1,'先提的那一方比較有利','公訟章：初克末，主輸');else if(hits(EL[T[2]],EL[T[0]]))add(-1,'先提的那一方反而吃虧','公訟章：末克初，客輸');
+      if(ts.some(x=>x.kinship==='子孫'&&!x.empty))add(1,'有化解的力量進來','公訟章：子孫制鬼，患有救');
+      ['朱雀','勾陳'].forEach(g=>{const p=gen(g);if(p&&inPlay(p.branch)){if(hits(EL[p.branch],ge))add(-1,'文書或公門那一邊壓著他，不宜先發動','公訟章：朱勾克日，莫興詞');else if(gives(EL[p.branch],ge))add(1,'文書或公門那一邊幫得上他','公訟章：朱勾生日，昭雪');}});
+      const n=pl.find(x=>x.general==='貴人');if(n&&/[辰戌]/.test(n.earth))add(1,'主事的人願意大事化小','公訟章：貴人履獄，事可解釋');trend();
+    }
+    if(kind==='exam'){
+      const j=gen('朱雀'),sun=r.monthGeneral?.branch;
+      if(j&&inPlay(j.branch))add(gives(EL[j.branch],ge)&&!j.empty?1:hits(EL[j.branch],ge)||j.empty?-1:0,gives(EL[j.branch],ge)&&!j.empty?'答題合閱卷的胃口':hits(EL[j.branch],ge)||j.empty?'題意或作答容易偏掉':'考卷表現平穩','考試章：朱雀文章');
+      if([gu,zu].includes(sun))add(1,'名字有機會亮出來','考試章：太陽入課，功名顯');if(/[辰戌]/.test(gu))add(1,'臨場有一股拚勁','考試章：斗鬼臨干，名必得');if(gu===TOMB[ge])add(-1,'腦子容易打結，寫得不夠清楚','考試章：墓神覆日，文理差');
+      if(ts[0].general==='螣蛇'&&ts[2].general==='青龍')add(1,'先慌後穩，愈考愈好','考試章：初蛇末龍');if(ts[0].general==='青龍'&&ts[2].general==='螣蛇')add(-1,'開頭順，後面要防鬆掉','考試章：初龍末蛇');hollow();
+    }
+    if(kind==='office'){
+      const gui=kinIn('官鬼');if(gui.length&&gui.some(x=>!x.empty&&strong(x.branch)))add(1,'位子是真的，也有力','仕宦章：官臨旺相');else if(gui.length&&gui.every(x=>x.empty))add(-1,'位子看得到，眼前是空的','仕宦章：官落空亡');else if(!gui.length)add(-1,'這個位子還沒有落到他身上','仕宦章：官不入課傳');
+      if(ts.some(x=>x.kinship==='子孫'&&!x.empty))add(-1,'有一股力量把位子往外推','子孫制官');if(gives(EL[T[0]],EL[T[1]])&&gives(EL[T[1]],EL[T[2]])&&gives(EL[T[2]],ge))add(1,'有人一個接一個替他說話','仕宦章：課將遞生，聲譽遍');if(hits(EL[T[0]],EL[T[1]])&&hits(EL[T[1]],EL[T[2]])&&hits(EL[T[2]],ge))add(-1,'有人接連說他的不是，要留好證據','仕宦章：傳神互克，防彈章');
+      const l=gen('青龍');if(l&&inPlay(l.branch))add(gives(EL[l.branch],ge)&&!l.empty?1:hits(EL[l.branch],ge)||l.empty?-1:0,gives(EL[l.branch],ge)&&!l.empty?'上面有人肯用他':hits(EL[l.branch],ge)||l.empty?'上面的態度不夠實在':'上面的態度持平','仕宦章：文階看青龍');hollow();
+    }
+    if(kind==='marriage'||kind==='visit'){
+      const good=HE[gu]===zu||trio(gu,zu)||gives(EL[gu],EL[zu])||gives(EL[zu],EL[gu]),bad=clash(gu,zu)||HAI[gu]===zu;
+      add(bad?-1:good?1:0,bad?'兩個人碰在一起容易頂著來':good?'兩邊談得來':'兩邊不冷不熱',kind==='marriage'?'婚姻章：干支上神生合刑害':'趨謁章：干支上下相洽');
+      if(HE[gu]===zhi||HE[zu]===r.day.residence||trio(gu,zhi)&&trio(zu,r.day.residence))add(1,'心意會往對方那裡去','婚姻章：交車相合');
+      if(hits(EL[zu],ge))add(-1,'對方那一邊給他壓力','支上克干');else if(gives(EL[zu],ge))add(1,'對方那一邊願意給','支上生干');
+      const uniq=new Set(cs.map(x=>x.branch+x.lowerBranch)).size;if(kind==='marriage'&&uniq<4)add(-1,'心思不只放在一個人身上，要看清楚','婚姻章：四課不備');hollow();trend();
+    }
+    if(kind==='journey'){
+      const g5=gives(EL[gu],ge)||HE[gu]===r.day.residence,z5=gives(EL[zu],ge)||HE[zu]===zhi,gb=hits(EL[gu],ge)||cs[0].empty,zb=hits(EL[zu],ge)||cs[2].empty;
+      if(gb&&!zb)add(1,'出去比待著好','出行章：干凶支吉，他鄉也');else if(!gb&&zb)add(-1,'待在原地比出門好','出行章：干吉支凶，莫遠行');else if(g5&&z5)add(1,'在家出門都順','出行章：干支和合');
+      if(strong(T[0])&&!strong(T[2]))add(-1,'剛出發有興致，後面會累','出行章：初旺終休');else if(!strong(T[0])&&strong(T[2]))add(1,'頭幾天不順，後面漸入佳境','出行章：初休末旺');
+      if(/[辰戌]/.test(gu)||/[辰戌]/.test(zu))add(1,'走得成','出行章：斬關利行');['玄武','白虎'].forEach(g=>{const p=gen(g);if(p&&p.branch===gu&&hits(EL[p.branch],ge))add(-1,g==='玄武'?'路上看緊財物':'路上顧好身體，別趕行程','出行章：'+g+'臨干克日');});hollow();
+    }
+    // 應期：成期看末傳六合；行人看發用的墓絕；類神旬空就等出空。只列最多三個，附最近的日子。
+    const when=[],day=z=>{const n=(idx(z)-idx(zhi)+12)%12||12,d0=Date.parse((r.time?.civilDate||'')+'T00:00:00Z');return {branch:z,days:n,date:Number.isFinite(d0)?(d=>(d.getUTCMonth()+1)+'/'+d.getUTCDate())(new Date(d0+n*864e5)):''};},put=(z,why)=>{if(z&&!when.some(x=>x.branch===z)&&when.length<3)when.push({...day(z),why});};
+    const JUE={木:'申',火:'亥',土:'巳',金:'寅',水:'巳'};
+    if(kind==='traveler')put(r.day.yang?TOMB[EL[T[0]]]:JUE[EL[T[0]]],'發用'+T[0]+'的'+(r.day.yang?'墓':'絕')+'日，行人章：墓絕日歸來');
+    put(HE[T[2]],'末傳'+T[2]+'的六合，指南：末傳合處是成期');
+    const jq=kind==='message'&&gen('朱雀');if(jq&&inPlay(jq.branch))put(jq.branch,'朱雀所乘'+jq.branch+(jq.empty?'出空填實':'值日'));
+    const key={wealth:'妻財',office:'官鬼',exam:'父母',lost:'妻財'}[kind],kp=key&&kinIn(key).find(x=>x.empty)||key&&kinIn(key)[0];if(kp)put(kp.branch,kp.empty?key+kp.branch+'出空填實':key+kp.branch+'值日');
+    return {kind,rules:out,when,source:'六壬粹言（指南匯箋）'};
+  }
+  // 《六壬大全》課經「象曰」：每一課各自說到的事。g 是總象，其餘依所問取一句。
+  const VERSE={
+    元首:{g:'事用君子，憂喜俱真',wealth:'市賈出色，各利超群',office:'官職首擢，柱石元勳',exam:'官職首擢，柱石元勳',marriage:'婚諧鸞鳳',lawsuit:'論訟先陳',visit:'利見大人'},
+    重審:{g:'諸般謀望，先難後成',lawsuit:'事宜後起，禍從內生',marriage:'一下逆上，豈無憂驚'},
+    知一:{g:'禍從外起，事向朋謀',traveler:'尋人失物，近處堪求',lost:'尋人失物，近處堪求',marriage:'婚姻失諧和，事因同類起',lawsuit:'論訟和笑好'},
+    涉害:{g:'風波險惡，度涉艱難',wealth:'謀為利名，多費機關',office:'謀為利名，多費機關',exam:'謀為利名，多費機關',marriage:'婚姻有阻',traveler:'行人未還'},
+    見機:{g:'動作知機，不俟終日；疑事急改，猶豫有失',wealth:'名利難遂',office:'名利難遂',exam:'名利難遂'},
+    察微:{g:'笑中有刀，蜜中有砒；防範機密',marriage:'人情淺薄，世事難披',visit:'人情淺薄，世事難披'},
+    綴瑕:{g:'兩雄交爭，經延歲月',traveler:'行人失約',lawsuit:'人眾牽連，災耗不絕'},
+    蒿矢:{g:'始有凶勢，愈久愈休；憂喜未實'},彈射:{g:'己謀他事，禍從內施；事宜後為',traveler:'訪人不見，行人未歸',visit:'訪人不見'},
+    虎視:{g:'關梁閉塞，越度稽留；家居守靜，方免閒憂',traveler:'行人作禁'},冬蛇掩目:{g:'人情失意，進退無憑；作事難成',traveler:'行者淹滯，逃亡隱形',visit:'訪人不見'},
+    別責:{g:'謀為處正，財物不全；損而能益',marriage:'求婚別娶'},八專:{g:'二人同心，其利斷金',lost:'物失內尋'},
+    自任:{g:'任己剛暴，必成過愆；株守吉言',traveler:'行人近至，逃亡眼前',visit:'干謁不出'},自信:{g:'潛藏伏匿，身不自由；檢身謹恪，無不優悠',traveler:'逃亡近覓，行者淹留',lost:'盜賊內搜'},
+    杜傳:{g:'居者將移，合者將離；道由中止，事宜改為',lost:'占人求物，不出庭除',traveler:'傳陽人至，傳陰未歸'},
+    無依:{g:'高岸為谷，深谷為陵',wealth:'得物乃失，敗物反成',lost:'得物乃失，敗物反成'},無親:{g:'傍求事就，直求道窮',traveler:'行人阻遏'},
+    三光:{wealth:'市賈得利',lawsuit:'刑囚釋放'},三陽:{wealth:'財吉遂意',lawsuit:'訟獄得釋',traveler:'行人還鄉',office:'官爵翱翔'},時泰:{traveler:'逃亡必歸',lost:'盜賊自敗',office:'前程浩大'},
+    官爵:{office:'官爵印綬，得之榮華',traveler:'行者還家',visit:'訪人不在'},富貴:{wealth:'財喜雙美',lawsuit:'獄訟得理',marriage:'婚配嬋娟'},軒蓋:{wealth:'求財大獲',traveler:'行者必旋',visit:'干貴歡會'},
+    鑄印:{office:'官職高擢',exam:'官職高擢',visit:'干謁良緣'},斫輪:{g:'木欲成器，須假金斫',wealth:'財喜歡躍',office:'祿位加增'},引從:{office:'官職升遷',wealth:'出行取財',journey:'出行取財'},
+    亨通:{office:'官逢薦擢',exam:'士獲科名',marriage:'婚姻合和',wealth:'財利生成'},榮華:{marriage:'婚成連理',wealth:'經營俱亨'},合歡:{traveler:'行人榮省',marriage:'婚姻天緣',wealth:'財喜歡稱'},
+    和美:{wealth:'交易大通，財利不絕',marriage:'婚吉事成',visit:'干貴相宜'},斬關:{traveler:'最利逃亡',lost:'捉賊難獲',journey:'出行自強',lawsuit:'病訟凶禍'},閉口:{traveler:'尋人沒影',lost:'失物潛形',lawsuit:'論訟不平',visit:'告貴弗允'},
+    遊子:{journey:'出行吉利，坐守困窮',marriage:'婚事胡從',lawsuit:'官訟多凶',traveler:'奔走西東'},三交:{wealth:'謀事不明，求財無益',traveler:'或自逃匿'},贅婿:{g:'屈意從人，事多牽制',traveler:'行人淹滯',wealth:'財名可成',office:'財名可成'},
+    衝破:{g:'凡有謀望，成而復傾',marriage:'婚姻不遂'},蕪淫:{marriage:'陰陽不備，交克最嫌',traveler:'行人未至',wealth:'利名碌碌',office:'利名碌碌'},侵害:{wealth:'財利譖害',marriage:'求婚人破',visit:'干謁不祥'},刑傷:{marriage:'婚姻不良',g:'謀為乖戾'},
+    天網:{g:'先凶有救，後獲吉祥'},龍戰:{g:'合者將離，居者將徙',journey:'出路迍邅',marriage:'求婚莫娶',wealth:'財物弗聚'}
+  };
+  function verses(r,kind){
+    const type=r?.method?.type,main=VERSE[type]||VERSE[r?.method?.gate==='返吟'?'無依':r?.method?.gate==='伏吟'?'杜傳':''],out=[];
+    if(main)out.push({name:type,text:[main[kind],main.g].filter(Boolean).join('；'),main:true});
+    A(r?.classAnalysis?.checks).filter(x=>x.established===true&&x.name!==type&&VERSE[x.name]?.[kind]).slice(0,2).forEach(x=>out.push({name:x.name,text:VERSE[x.name][kind]}));
+    return out;
+  }
+  root.JYLiurenTopicRules=Object.freeze({version:VERSION,compute,chapter,chapterKind,verses,source:SOURCE});
 })(typeof window==='undefined'?globalThis:window);

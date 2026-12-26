@@ -1,5 +1,6 @@
 'use strict';
 const vm=require('node:vm');
+const MODEL=require('node:fs').readFileSync(require.resolve('../JS/question-model.js'),'utf8');
 function environment(){
   let doc;
   class Element {
@@ -22,6 +23,8 @@ function environment(){
   }
   doc={body:new Element('body'),head:new Element('head'),createElement:t=>new Element(t),getElementsByName(){return [];},getElementById(id){return this.body.querySelector('#'+id)||this.head.querySelector('#'+id);},querySelector(s){return this.body.querySelector(s)||this.head.querySelector(s);},querySelectorAll(s){return this.body.querySelectorAll(s);},addEventListener(){}};
   const events=new Element(),vv=new Element();vv.height=600;vv.width=360;vv.offsetTop=0;
-  const ctx={window:null,document:doc,console,Date,Math,Intl,TextEncoder,TextDecoder,Blob,URL,innerWidth:360,innerHeight:800,visualViewport:vv,addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),localStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{clipboard:{writeText:async()=>{}}},sessionStorage:{getItem(){return null;},setItem(){},removeItem(){}},location:{hostname:'localhost',href:'http://localhost/'},setTimeout(){return 1;},clearTimeout(){},setInterval(){return 1;},clearInterval(){},requestIdleCallback(){},requestAnimationFrame(){return 1;},cancelAnimationFrame(){},performance:{now:()=>0},alert(){},scrollTo(){}};ctx.window=ctx;vm.createContext(ctx);return {ctx,doc,Element,events,vv};
+  const ctx={window:null,document:doc,console,Date,Math,Intl,TextEncoder,TextDecoder,Blob,URL,innerWidth:360,innerHeight:800,visualViewport:vv,addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),localStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{clipboard:{writeText:async()=>{}}},sessionStorage:{getItem(){return null;},setItem(){},removeItem(){}},location:{hostname:'localhost',href:'http://localhost/'},setTimeout(){return 1;},clearTimeout(){},setInterval(){return 1;},clearInterval(){},requestIdleCallback(){},requestAnimationFrame(){return 1;},cancelAnimationFrame(){},performance:{now:()=>0},alert(){},scrollTo(){}};ctx.window=ctx;vm.createContext(ctx);
+  // 網站一定先載入題意模型；測試環境也要有，否則測到的是備援的關鍵字規則。
+  vm.runInContext(MODEL,ctx,{filename:'question-model'});return {ctx,doc,Element,events,vv};
 }
 module.exports={environment};

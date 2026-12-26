@@ -54,7 +54,7 @@ for (const [method, chart] of Object.entries(charts)) {
   assert(text.includes('金額：沒有可核對的實際數據'), method);
   assert(!text.includes('比較：沒有前後兩期'), method);
   assert.equal(packet.get(text).parts.length, 1, method);
-  if (method === 'liuren') assert.match(text, /求財主看妻財.*輔看青龍乘/);
+  if (method === 'liuren') assert.match(text, /求財章/);
 }
 const compound = '年終獎金能領多少？與上一年度相比是增加、持平還是減少？';
 assert.deepEqual(workflow.plan({method:'liuyao', question:compound}).tasks.map(t => t.goal), ['amount','compare']);

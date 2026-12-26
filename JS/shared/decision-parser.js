@@ -1,7 +1,10 @@
 // Canonical source, embedded in both independent readers by build-decision-parser.cjs.
 // This is a conservative language parser, not a claim that keywords understand every question.
 function classifyDecisionQuestion(question) {
-  var raw = String(question || '').trim();
+  // 「先準備論文？還是先出國？」中間的問號只是停頓，前後是同一個取捨。
+  var raw = String(question || '').trim().replace(/(?:嗎|呢)?[？?]\s*(?=還是|或是|或者)/g, '，');
+  // 不做這件事時，那條路用平常話講：先不離職、不再待在這家公司。
+  function notDoing(action) { return /^繼續/.test(action) ? '不再' + action.slice(2) : /^(?:留|待)/.test(action) ? '不' + action : '先不' + action; }
   function result(kind, left, right, reason, options) {
     return {kind:kind, left:left || null, right:right || null, source:raw, reason:reason || '', options:options || null};
   }
@@ -10,12 +13,21 @@ function classifyDecisionQuestion(question) {
     s = s.replace(/(?:[，,]\s*)?(?:哪一個|哪個|何者)(?:比較|較|更)?(?:適合(?:我|我們)?|好|有利|可行|值得).*$/, '');
     s = s.replace(/(?:比較|較|更)(?:適合(?:我|我們)?|好|有利|可行|值得)(?:嗎|呢)?$/, '').replace(/(?:好|划算|適合|有利|值得)$/, '').replace(/[嗎呢]$/, '').trim();
     if (first) {
-      s = s.replace(/^(?:請幫我|請問|請|幫我|我想知道|我想問|想問|我想|想)(?:比較)?\s*/, '').replace(/^比較\s*/, '');
+      s = s.replace(/^(?:二選一|二擇一|兩個選擇)(?:問|是|[:：])?\s*/, '').replace(/^(?:請幫我|想請問|請問|請|幫我|我想知道|想知道|我想問|想問|問|我想|想)(?:比較)?\s*/, '').replace(/^比較\s*/, '');
+      s = s.replace(/^(?:工作|感情|事業|生活|學業|未來|目前|現在|之後)(?:方面|上)?(?:是|來說)?\s*(?=回|留|去|先|繼續|搬|換|待|到)/, '');
+      s = s.replace(/^(?:是要|是該|是應該|是否要|是)\s*(?=先|回|留|去|繼續|搬|換|待|到|買|賣|租|考|讀|念|接受|拒絕|離)/, '');
       s = s.replace(/^(?:我|我們)(?:和|跟|與).{1,16}?(?:應該|該|要選|選擇|考慮)\s*/, '');
       s = s.replace(/^(?:我|我們)?(?:到底)?(?:應不應該|該不該|要不要|應該|該|可以|要選|要|選擇|選|考慮)\s*/, '');
       s = s.replace(/^(?:我|我們)(?=留|接受|拒絕|全職|兼職|辭|離|搬|轉|去|繼續|開始)/, '');
     }
     return s.replace(/^[，,\s]+|[，,\s]+$/g, '');
+  }
+  // 「我在公司待了六年，主管一直丟工作給我，我該跟他攤牌還是…」：選項只取最後那個在做決定的子句，前面是背景。
+  function optionClause(text) {
+    var parts = String(text || '').split(/[，,]/).map(function(x){return x.trim();}).filter(Boolean);
+    if (parts.length < 2) return text;
+    for (var i = parts.length - 1; i >= 0; i--) if (/(?:我|我們)?(?:到底|是不是|究竟)?(?:該|應該|要|可以|想|選|考慮|打算)|^(?:先|繼續|直接|留|換|買|賣|租|搬|回|去|待|接受|拒絕|放棄|離職|分手)/.test(parts[i])) return parts.slice(i).join('，');
+    return parts[parts.length - 1];
   }
   if (!raw) return result('none');
   // Labels and their time qualifiers are part of the user's options. Do not strip dates/durations.
@@ -26,11 +38,14 @@ function classifyDecisionQuestion(question) {
     var la = clean(labelled[1].replace(/(?:還是|或者|或是|或|與|和|跟|vs\.?)\s*$/i, ''), false), lb = clean(labelled[2], false);
     return la && lb ? result('binary', la, lb, '使用原文明確標示的 A、B 方案。') : result('incomplete');
   }
-  var q = raw.split(/[？?！!。；;\n]/)[0].trim();
+  // 前面幾句常是背景；真正的取捨在帶「還是」或「要不要」的那一句。
+  var sentences = raw.split(/[？?！!。；;\n]/).map(function(x){return x.trim();}).filter(Boolean);
+  var q = sentences.find(function(x){return /還是|或者|或是|二選一|二擇一/.test(x);}) || sentences.find(function(x){return /該不該|要不要|應不應該/.test(x);}) || sentences[0] || raw;
   var connector = /還是|或者|或是|或(?!許)|\bor\b|\bversus\b|\bvs\.?\b/ig;
   var matches = [], m;
   while ((m = connector.exec(q))) matches.push({at:m.index, value:m[0]});
-  var decisionCue = /(?:我|我們)(?:(?:和|跟|與).{1,16})?(?:到底)?(?:該|應該|可以|要|想選|選|考慮)|^(?:該|應該|要|選|考慮)|(?:方案|選項)(?:是|有|為)|二選一|二擇一|兩個選項|請比較|(?:哪一個|哪個|何者|哪裡|哪邊|哪一邊)(?:比較|較|更)?(?:適合|好|有利|可行|值得)?|(?:該|應該)選|比較.{0,50}(?:適合|有利|好|值得)/.test(q);
+  var cueText = matches.length === 1 ? optionClause(q.slice(0, matches[0].at)).replace(/^(?:請問|想請問|想問|想知道)/, '') + q.slice(matches[0].at) : q;
+  var decisionCue = /(?:我|我們)(?:(?:和|跟|與).{1,16})?(?:到底)?(?:該|應該|可以|要|想選|選|考慮)|(?:^|\s)(?:該|應該|要|選|考慮|先)|(?:方案|選項)(?:是|有|為)|二選一|二擇一|兩個選項|請比較|(?:哪一個|哪個|何者|哪裡|哪邊|哪一邊)(?:比較|較|更)?(?:適合|好|有利|可行|值得)?|(?:該|應該)選|比較.{0,50}(?:適合|有利|好|值得)/.test(cueText);
   if (matches.length > 1 && decisionCue) return result('multiple', null, null, '原文有三個以上選項，先整理共同條件，不能假造第三條路的牌位。');
   // 列舉三個以上人物／對象再問「選誰／選哪個」：是多方案決策，選項由列舉本身提供。
   var listPick = raw.match(/^(?:請問|我想知道|想問)?(?:我|我們)?(?:和|跟|與)?((?:[^，,。？?！!]{1,12}?(?:、|和|跟|與)){2,}[^，,。？?！!]{1,12}?)(?:[，,](?:這|那)?(?:三|四|五|六|\d)(?:個|位|家|間|種)?(?:人|選項|方案|公司|地方|對象)?)?[，,]?(?:我|我們)?(?:到底)?(?:該|應該|要)?(?:選|挑)(?:誰|哪個|哪一個|哪位|哪)/);
@@ -51,24 +66,37 @@ function classifyDecisionQuestion(question) {
     if (pair.length===2 && act.test(pair[0]) && act.test(pair[1]) && !/會|能否/.test(body))
       return Object.assign(result('binary',clean(pair[0]),clean(pair[1]),'同一時段比較兩項行動。'),{scope:timed[1]});
     if (ask && !matches.length && act.test(ask[1]) && !/會|能否|怎麼|如何|哪|有利|值得|較好|風險|結果|嗎|呢|治療|手術|醫療|就醫|停藥|換藥|貸款|借款|報酬|是否|成功率|幾成/.test(ask[1])) {
-      var proposed=ask[1], alternative=/^請.*假/.test(proposed)?'不請假，維持原安排':'暫不採取「'+proposed+'」，維持目前安排';
+      var proposed=ask[1], alternative=/^請.*假/.test(proposed)?'不請假':notDoing(proposed);
       return Object.assign(result('binary',proposed,alternative,'第二路僅是暫不行動，請在抽牌前核對。'),{scope:timed[1],implicit:true});
     }
   }
-  var takeOrWait = !matches.length && q.match(/^(?:請問|我想知道|想問)?(?:我|我們)?(?:到底)?(?:該不該|要不要|應不應該)\s*(.+?)(?:[，,]|$)/);
+  var takeOrWait = !matches.length && (q.match(/^(?:請問|我想知道|想問)?(?:我|我們)?(?:到底)?(?:該不該|要不要|應不應該)\s*(.+?)(?:[，,]|$)/) || q.match(/[，,](?:請問|想問|所以|那)?(?:我|我們)?(?:到底|現在)?(?:該不該|要不要|應不應該)\s*([^，,]+?)[嗎呢]?$/));
   if (takeOrWait) {
     var action = clean(takeOrWait[1], false);
-    return action ? result('binary', action, '暫不採取「' + action + '」，維持目前安排', '比較採取這個行動與暫不採取，沒有新增其他方案。') : result('incomplete');
+    return action ? result('binary', action, notDoing(action), '比較採取這個行動與暫不採取，沒有新增其他方案。') : result('incomplete');
   }
   // 受詞在前的口語：「這間房子該不該買」「這份工作要不要接」，與「該不該買這間房子」是同一種取捨。
   var topicFirst = !matches.length && q.match(/^((?:這|那)[^，,]{1,12}?)(?:我|我們)?(?:到底)?(?:該不該|要不要|應不應該)\s*([^，,？?嗎呢]{1,10})[嗎呢]?$/);
   if (topicFirst) {
     var topicAction = clean(topicFirst[2] + topicFirst[1], false);
-    if (topicAction) return result('binary', topicAction, '暫不採取「' + topicAction + '」，維持目前安排', '比較採取這個行動與暫不採取，沒有新增其他方案。');
+    if (topicAction) return result('binary', topicAction, notDoing(topicAction), '比較採取這個行動與暫不採取，沒有新增其他方案。');
+  }
+  // 「存了三年的錢要不要拿去買房」：前面那個受詞只是背景，拿主意的是本人。別人要不要做（他要不要娶我）是在問對方，不是兩條路。
+  var other = /他|她|對方|男友|女友|老公|老婆|先生|太太|公司|老闆|主管|前任|客戶|房東|銀行|爸|媽|兒子|女兒|弟|妹|哥|姊|姐|朋友|同事|人家/;
+  var objectFirst = !matches.length && q.match(/^([^，,？?]{2,16}?)(?:該不該|要不要|應不應該)\s*([^，,？?嗎呢]{2,14})[嗎呢]?$/);
+  if (objectFirst && !other.test(objectFirst[1])) {
+    var objectAction = clean(objectFirst[2], false);
+    if (objectAction) return result('binary', objectAction, notDoing(objectAction), '比較採取這個行動與暫不採取，沒有新增其他方案。');
+  }
+  // 「公司要把我調去外地，我該答應嗎」和「要不要答應」是同一個問法。只收看得出是一個動作的說法。
+  var shouldI = !matches.length && q.match(/(?:^|[，,])(?:請問|想問|那|所以)?(?:我|我們)?(?:到底|現在|是不是)?(?:應該|該)([^，,？?嗎呢]{1,12})嗎$/) || !matches.length && q.match(/(?:^|[，,])(?:請問|想問|那|所以)?(?:我|我們)?(?:是不是|是否)(?:應該|該)([^，,？?嗎呢]{1,12})[嗎呢]?$/);
+  if (shouldI && /^(?:要)?(?:主動|先|直接|答應|接受|接|借|買|賣|搬|離職|離開|離婚|辭|分手|放手|放棄|聯絡|找他|找她|告白|結婚|訂婚|復合|報名|報考|換|轉|投資|簽|提|繼續|等|原諒|生|考|去|留|回|加入|拒絕|做|開|租|貸|創業|退|存|還|跟|出國|請假|道歉|開口|動手術|檢舉|申請)/.test(shouldI[1]) && !/怎|什麼|如何|相信|擔心|害怕|注意|小心/.test(shouldI[1])) {
+    var shouldAction = clean(shouldI[1].replace(/^要/, ''), false);
+    if (shouldAction) return result('binary', shouldAction, notDoing(shouldAction), '比較採取這個行動與暫不採取，沒有新增其他方案。');
   }
   var left = '', right = '';
   if (matches.length === 1) {
-    left = clean(q.slice(0, matches[0].at), true); right = clean(q.slice(matches[0].at + matches[0].value.length), false);
+    left = clean(optionClause(q.slice(0, matches[0].at)), true); right = clean(q.slice(matches[0].at + matches[0].value.length).replace(/[，,](?=因為|但|可是|不過|目前|現在|畢竟|有點|好(?:煩|難|猶豫)|我(?:很|好|真|怕|現在|目前)|想問|請問|麻煩|謝謝).*$/, ''), false);
     if (!left || !right) return result('incomplete', left, right, '請把另一個方案補齊，才能分別安排兩路牌位。');
     if (decisionCue && /[、]/.test(left + right)) return result('multiple');
     if (decisionCue && /(?:選|考慮)[^，,]+[，,][^，,]+$/.test(q.slice(0, matches[0].at).replace(/[，,\s]+$/, ''))) return result('multiple');

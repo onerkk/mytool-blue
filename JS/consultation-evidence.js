@@ -41,8 +41,8 @@
       const position = typeof r.position === 'string' ? r.position : '第' + r.index + '位';
       const direction = r.direction || '方向未記錄';
       const reading = /希望|恐懼|期待/.test(position) ? '這個位置讓你對照期待與擔心。判斷走向時，要另外看這副牌真正的結果位置。' :
-        /結果|收束|最終/.test(position) ? '走到這個牌位，再看前面哪些條件會把事情帶到這裡。' :
-        /建議|行動/.test(position) ? '想一件你自己能採取的行動，再回頭看它能處理哪個阻力。' :
+        /outcome/.test(role(r)) || /結果|收束|最終/.test(position) ? '走到這個牌位，再看前面哪些條件會把事情帶到這裡。' :
+        /advice/.test(role(r)) || /建議|行動/.test(position) ? '想一件你自己能採取的行動，再回頭看它能處理哪個阻力。' :
         '先看這張在牌陣裡負責哪一件事，再跟相連的牌一起讀。';
       return make('第' + r.index + '位・' + position, r.name + '（' + direction + '）' + (r.meaning ? '。' + r.meaning : '。這次沒有登記可用的牌義。'), reading,
         { face: r.id, reversed: direction === '逆位', mark: r.name, edition: d.sourceProfile });

@@ -43,8 +43,8 @@
       const position = typeof r.position === 'string' ? r.position : '第' + r.index + '位';
       const direction = r.direction || '方向未記錄';
       const reading = /希望|恐懼|期待/.test(position) ? '這個位置讓你對照期待與擔心。判斷走向時，要另外看這副牌真正的結果位置。' :
-        /結果|收束|最終/.test(position) ? '走到這個牌位，再看前面哪些條件會把事情帶到這裡。' :
-        /建議|行動/.test(position) ? '想一件你自己能採取的行動，再回頭看它能處理哪個阻力。' :
+        /outcome/.test(role(r)) || /結果|收束|最終/.test(position) ? '走到這個牌位，再看前面哪些條件會把事情帶到這裡。' :
+        /advice/.test(role(r)) || /建議|行動/.test(position) ? '想一件你自己能採取的行動，再回頭看它能處理哪個阻力。' :
         '先看這張在牌陣裡負責哪一件事，再跟相連的牌一起讀。';
       return make('第' + r.index + '位・' + position, r.name + '（' + direction + '）' + (r.meaning ? '。' + r.meaning : '。這次沒有登記可用的牌義。'), reading,
         { face: r.id, reversed: direction === '逆位', mark: r.name, edition: d.sourceProfile });
@@ -444,7 +444,7 @@ function isFinancialAmountQuestion(question) {
   });
 }
 // END SHARED FINANCIAL QUESTION
-  const VERSION='20261223main149',LIMIT=12000,BYTES=28000;
+  const VERSION='20261226main150',LIMIT=12000,BYTES=28000;
   if(root.JYSinglePaste?.version===VERSION)return;
   const A=x=>Array.isArray(x)?x:[],P=(x,keys)=>Object.fromEntries(keys.filter(k=>x&&x[k]!==undefined).map(k=>[k,x[k]]));
   const keys=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu','Uranus','Neptune','Pluto','NorthNode','SouthNode'];
@@ -525,6 +525,7 @@ function isFinancialAmountQuestion(question) {
       (a.timing?'他問時間，資料有實算的時段就講出年月或先後，並教他看什麼跡象知道時候到了沒有，不預告那時會發生什麼；沒有就直說看不出，改講要先具備什麼條件。':'')+
       (a.statement&&!a.dilemma?'他沒有明確發問，是心裡悶著：先接住他寫出來的那件事，再告訴他現在卡住的真正原因，和眼前最值得先動的一步。':''));
     if(root.JYReadingWorkflow?.careContext?.(data.question,data.notes)?.level==='support-first')lines.push('先照顧人：他現在很難受，第一段先接住他，明白告訴他這不是命不好、也不是他沒用；盤面只拿來幫他把心裡卡住的地方說清楚，不加重、不催他振作。事情拆到今天就做得到的一小步，並請他找一個信得過的人說說。再溫和補一句：如果連著兩週睡不好、吃不下，去找身心科或心理師；如果冒出不想活的念頭，馬上找身邊的人陪，台灣可打 1925 安心專線，二十四小時免付費。');
+    if(f.missing&&!f.pet)lines.push('有人還沒找到：答完平安與否，馬上接一句最要緊的事——還沒報案就現在報警協尋（台灣打110，失蹤人口不必等滿二十四小時），把最後出現的地點、衣著、手機和交通工具告訴警方；盤上看到的方位和時間只當多一條線索，跟警方說，不要自己一個人冒險去找。');
     lines.push(verifyFor(visits));
     lines.push('為什麼：只講那一兩處關鍵，每一處說成有因有果的一句話，讓他聽完能自己轉述給別人聽。方向相反的那一處也要講，並說清楚它改變的是成敗、時間還是代價。');
     lines.push('解開想岔的地方：他在原題裡已經認定、害怕或責怪自己的那件事，拿盤面替他對一次。撐得住就說撐得住，撐不住就替他鬆開，說清楚是哪裡想岔了。原題沒有這種認定就不寫。');
@@ -566,34 +567,79 @@ function isFinancialAmountQuestion(question) {
     {n:'茶晶',el:'水',need:{steady:3,calm:2,release:2,wealth:1},sign:'沉靜的茶色，象徵卸下壓力、一步一步來'},
     {n:'黑曜石',el:'水',need:{guard:3,release:1,calm:1,clear:1,drive:1},sign:'火山冷凝成的黑，象徵把界線畫清楚、不收別人的情緒'}
   ];
-  const NEED_TEXT={talk:'把話說開、說清楚',self:'先把自己照顧好，不在感情裡委屈自己',bond:'把關係放軟，好好相處',guard:'站穩立場、守住界線',calm:'把心安下來，不被等待和焦慮拖著走',
-    clear:'把事情看清楚，再做決定',drive:'把力氣用出去，敢往前爭取',wealth:'把錢的進出顧好，守得住',release:'放下已經過去的，慢慢往前走',steady:'穩住腳步，長久撐得住'};
+  const NEED_TEXT={talk:'把話說開、說清楚',self:'先把自己照顧好，不再委屈自己',bond:'把關係放軟，好好相處',guard:'站穩立場、守住界線',calm:'把心安下來，不被等待和焦慮拖著走',
+    clear:'把事情看清楚，心裡有個準',drive:'把力氣用出去，敢往前爭取',wealth:'把錢的進出顧好，守得住',release:'放下已經過去的，慢慢往前走',steady:'穩住腳步，長久撐得住'};
   const SHENG={木:'水',火:'木',土:'火',金:'土',水:'金'},SIGN_LORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
   const LORD_EL={Sun:'火',Mars:'火',Moon:'水',Mercury:'水',Jupiter:'木',Venus:'金',Saturn:'土'},LORD_NAME={Sun:'太陽',Moon:'月亮',Mercury:'水星',Venus:'金星',Mars:'火星',Jupiter:'木星',Saturn:'土星'};
   const STAR_EL={紫微:'土',天府:'土',天梁:'土',天機:'木',貪狼:'木',太陽:'火',廉貞:'火',武曲:'金',七殺:'金',天同:'水',太陰:'水',巨門:'水',天相:'水',破軍:'水'};
   const BRANCH_EL={子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
-  // 這一題最要照顧的是什麼。先看事情的性質，再看主題。
+  // 這一題最要照顧的是什麼。2026-12-26 重寫：先前看到「老公」就說不要在感情裡委屈自己（其實在問欠款），
+  // 看到「攤牌」就說顧好錢。現在依題意模型的「哪一類事、想知道什麼」定底，再看題裡明講的處境微調。
   function needsOf(question,profile){
-    const q=String(question||''),f=profile?.facets||{},a=profile?.asks||{},d=profile?.domain||'general',out=[];
-    const put=(ok,...ids)=>{if(ok)ids.forEach(id=>{if(!out.includes(id))out.push(id);});};
-    put(/過世|往生|離世|去世|走不出|放不下|忘不|放下(?:他|她|過去)|前任|前男友|前女友|前夫|前妻|分手後|被劈腿|第二春/.test(q),'release','self');
-    put(f.legal||/小人|背叛|騙|霸凌|騷擾|搶功|黑鍋|針對|說我壞話|檢舉|第三者|小三|外遇|出軌|劈腿/.test(q),'guard','clear');
-    put(/溝通|開口|怎麼談|怎麼說|解釋|道歉|低頭|吵架|冷戰|和好|講不聽|誤會|告訴(?:他|她)|面試|簡報|口試|談判/.test(q),'talk','bond');
-    put(/犯太歲|很慘|出事|平安|運勢|水逆|沖煞/.test(q),'steady','calm');
-    put(f.inner||/失眠|睡|焦慮|緊張|害怕|擔心|壓力|惡夢|卡到/.test(q),'calm','release');
-    put(/吃力|負擔|撐|熬|長期做|做得久|累/.test(q),'steady','calm');
-    put(f.cooperation||f.invitation||f.permission||f.partnerDecision||f.personalDecision,'talk','calm');
-    put(a.dilemma||a.choice||f.choiceAction||a.decision,'clear');
-    put(f.romance&&/結婚|婚姻|老公|老婆|先生|太太|同居|相處|挽回|復合|離婚/.test(q),'bond','talk');
-    put(f.romance||d==='love','self','bond');
-    put(f.family,'bond','calm');
-    put(f.payment||f.chance||d==='wealth','wealth','steady');
-    put(f.trade||d==='business','wealth','drive');
-    put(f.study,'clear','drive');
-    put(f.hire||f.career||d==='career','drive','steady');
-    put(f.relocation||d==='move'||d==='health','steady','calm');
-    put(f.lost||f.shipping||f.message,'calm','clear');
-    put(true,'clear','steady');
+    const q=String(question||''),f=profile?.facets||{},a=profile?.asks||{},t=profile?.topic||({love:'love',career:'career',business:'business',wealth:'money',health:'health',move:'housing'}[profile?.domain]||'self'),k=profile?.ask||(a.dilemma||a.decision?'decision':a.choice?'choice':a.mind?'mind':a.why?'why':a.how?'how':a.statement?'statement':'outcome'),out=[];
+    const put=(...ids)=>ids.forEach(id=>{if(!out.includes(id))out.push(id);}),has=rx=>rx.test(q);
+    const pick=k==='decision'||k==='choice';
+    // 題裡明講的處境最優先
+    const waiting=has(/等(?:消息|通知|結果|放榜|回覆|他|她)|(?:沒|還沒|都沒)(?:有)?(?:消息|回覆|下文|通知)|已讀|不讀不回|沒回|(?:面試|考)完/);
+    const attacked=has(/針對我|搶.{0,3}功|黑鍋|背後說|說我壞話|造謠|霸凌|排擠|欺負|情緒勒索|利用我|把別人的工作|都丟給我|丟給我|推給我|推卸|騙我|被騙|背叛|劈腿|外遇|出軌|小三|第三者|第三人|插手|干涉|不敢拒絕|不會拒絕|怎麼拒絕|委屈/);
+    const quarrel=has(/吵架|冷戰|鬧翻|撕破臉|誤會|和好|道歉|不講話|不跟我講話|沒說話|溝通|開口|攤牌|談判|怎麼談|怎麼說|怎麼跟/);
+    const worn=has(/好累|很累|太累|累了|撐不|快撐|崩潰|吃力|熬|睡不|失眠|加班|輪班|大夜|照顧|看護|想哭|每天哭/);
+    const gone=has(/過世|往生|離世|去世|走了以後|走不出|放不下|忘不|放下(?:他|她|過去)|前任|前男友|前女友|前夫|前妻|分手|離婚|落榜|失敗|流產|娶了別人|嫁給別人|嫁人了|結婚了我|不要我了|離開我/)||/(?:爸|媽|爺爺|奶奶|阿公|阿嬤|外公|外婆|先生|老公|老婆|狗|貓|毛孩).{0,8}走了/.test(q);
+    switch(t){
+      case 'love':
+        if(a.twoPeople)put('bond','talk','self');
+        else if(gone&&k!=='decision')put('release','self','calm');
+        else if(attacked)put('guard','self','clear');
+        else if(quarrel)put('talk','bond','self');
+        else if(pick)put('clear','self','calm');
+        else if(k==='mind'||waiting)put('calm','self','clear');
+        else if(k==='how')put('talk','bond','self');
+        else if(has(/老公|老婆|先生|太太|婚姻|夫妻|同居|婚後/))put('bond','talk','self');
+        else put('self',k==='overview'?'bond':'calm','bond');
+        break;
+      case 'people':case 'family':
+        if(gone&&t==='family'&&has(/過世|往生|離世|去世/))put('release','calm','self');
+        else if(attacked)put('guard',quarrel?'talk':'calm','self');
+        else if(worn)put('steady','calm','self');
+        else if(quarrel||k==='how')put('talk','bond','calm');
+        else if(pick)put('clear','steady','bond');
+        else put('calm','bond','clear');
+        break;
+      case 'career':
+        if(attacked)put('guard','clear','steady');
+        else if(k==='vocation'||a.vocation)put('clear','drive',worn?'steady':'self');
+        else if(waiting)put('calm','drive','steady');
+        else if(pick)put('clear',worn?'steady':'drive','steady');
+        else if(has(/面試|簡報|提案|談加薪|口試/))put('talk','drive','calm');
+        else if(worn||has(/裁員|資遣|被裁|失業|待業/)||k==='statement')put('steady','calm','release');
+        else if(k==='overview')put('steady','drive','clear');
+        else put('drive','steady','clear');
+        break;
+      case 'study':
+        if(gone)put('release','drive','steady');else if(waiting)put('calm','clear','steady');else if(pick)put('clear','drive','steady');else put('clear',k==='outcome'?'drive':'steady','calm');break;
+      case 'business':
+        if(attacked||has(/捲款|跑掉|靠得住|可靠|拆夥|股東/))put('guard','clear','wealth');else if(pick)put('clear','wealth','drive');else if(quarrel)put('talk','wealth','clear');else put('wealth','drive','steady');break;
+      case 'money':
+        if(has(/欠|借|討|還我|還錢|要得回|拿得回|追得回|不肯退|會頭|詐/))put('guard','wealth','calm');else if(pick)put('clear','wealth','steady');else if(k==='statement'||has(/負債|卡債|繳不出|破產|入不敷出/))put('steady','wealth','calm');else put('wealth','steady','clear');break;
+      case 'housing':
+        if(has(/吵|鄰居|樓上|樓下|隔壁|房東/)&&!pick)put('calm','guard','steady');else if(pick)put('clear','steady','wealth');else put('steady','calm','clear');break;
+      case 'abroad':put(...(pick?['clear','drive','steady']:has(/平安|安全|順利|順不順/)?['steady','calm','clear']:['drive','calm','clear']));break;
+      case 'health':put(...(gone&&/走了|過世|往生|離世|去世/.test(q)?['release','calm','self']:['steady','calm','release']));break;
+      case 'legal':put('guard','clear','steady');break;
+      case 'lost':case 'missing':put('calm','clear','steady');break;
+      case 'pet':put(...(gone||has(/走了|安樂死/)?['release','calm','self']:pick?['clear','calm','steady']:['calm','steady','bond']));break;
+      case 'spirit':put('calm','steady','guard');break;
+      case 'name':put('self','clear','drive');break;
+      case 'thing':put(...(pick?['clear','steady','calm']:['calm','clear','drive']));break;
+      default:
+        if(gone)put('release','self','steady');
+        else if(k==='vocation'||a.existential)put('clear','drive','self');
+        else if(k==='statement'||worn||f.inner)put('release','steady','self');
+        else if(pick)put('clear','drive','steady');
+        else if(k==='how')put('drive','clear','self');
+        else put('steady','clear','calm');
+    }
+    put('clear','steady');
     return out.slice(0,3);
   }
   // 盤上取五行。取不到或資料未定就回 null，只用題目的需要來配，不硬湊。
@@ -650,7 +696,7 @@ function isFinancialAmountQuestion(question) {
   }
   function topicHouse(question){
     const f=root.JYReadingWorkflow?.questionProfile?.(question);if(!f)return 0;const x=f.facets,d=f.domain;
-    return d==='love'||x.romance?7:x.trade||x.career||d==='career'||d==='business'?10:d==='wealth'?2:d==='health'?6:x.study?9:x.relocation||d==='move'?4:0;
+    return d==='love'||x.romance?7:x.abroad||f.topic==='abroad'||/出國|國外|海外|移民|留學/.test(question)&&!/房/.test(question)?9:x.study&&f.topic==='study'?9:x.trade||x.career||d==='career'||d==='business'?10:d==='wealth'?2:d==='health'?6:x.study?9:x.relocation||d==='move'?4:0;
   }
   /* 2026-12-22 main144：命盤類的「主判線」。
      先前本題起斷只列十神落點或單一宮位：同一張盤問存錢和問副業給的重點一樣，問何時也沒有年份，
@@ -804,22 +850,32 @@ function isFinancialAmountQuestion(question) {
      傾向與應期由 JYLiuyaoCore.verdict 依《增刪卜易》通則推得，並拿書中附結果的卦例核對過；沒把握的盤就寫拉鋸。
      健康、官司、機率題不給成敗傾向，維持本站界線。 */
   function liuyaoMain(e,question,profile){
-    const c=e.chart,core=root.JYLiuyaoCore,f=profile?.facets||{};if(!core?.verdict||f.clinical||profile?.domain==='health'||f.legal||f.chance)return [];
-    const t=A(c.interpretation?.targets).find(x=>x.priority==='primary'&&(x.selector==='relative'||x.value==='世'));if(!t)return [];
-    const v=core.verdict(c,t.relative);if(!v)return [];
+    const c=e.chart,core=root.JYLiuyaoCore,f=profile?.facets||{};if(!core?.verdict||f.clinical||profile?.domain==='health'||f.chance)return [];
+    if(f.legal||profile?.topic==='legal'){const r=core.topicRules(c,question,'legal');return r.rules.length?['這類事專看的地方（《增刪卜易》專章，盤上成立的才列）｜'+r.rules.slice(0,5).map(x=>x.text+'（'+x.rule+'）').join('；')+'。只說站的位置和局勢，輸贏以證據和法律為準。']:[];}
+    const topical=()=>{const r=core.topicRules?core.topicRules(c,question):{rules:[]};const n=r.rules.reduce((a,x)=>a+x.tone,0),lean=!r.rules.length?'':n>=2?'偏有望':n===1?'略偏有望，還有一處要顧':n===0?'一半一半，還沒定':n===-1?'略偏難，還有轉圜':'偏難';return r.rules.length?['整體傾向｜'+lean+'（由下面幾條的輕重合起來看，不是數個數）。','這類事專看的地方（《增刪卜易》專章，盤上成立的才列）｜'+r.rules.slice(0,5).map(x=>x.text+'（'+x.rule+'）').join('；')+'。'+(r.kind==='legal'?'只說站的位置和局勢，輸贏以證據和法律為準。':'')]:[];};
+    // 同一卦換了問題（追問、改題）時，用神跟著現在這一題走；本人自己指定過用神的照他的。
+    const focus=c.focus?.mode==='manual'||!core.focusFor?c.focus:core.focusFor(question),targets=focus?.targets?.length?focus.targets:A(c.interpretation?.targets);
+    const t=A(targets).find(x=>x.priority==='primary'&&(x.selector==='relative'||x.value==='世'));if(!t)return topical();
+    const v=core.verdict(c,t.relative);if(!v)return topical();
     const rows=[],who=v.relative==='世'?'世爻':'用神'+v.relative+v.branch+(v.mode==='hidden'?'（伏藏）':v.mode==='changed'?'（由動爻化出）':'');
-    rows.push('成敗傾向｜'+(v.direction==='open'?'拉鋸，支持和牽制差不多，成敗還沒定。不要硬說成或不成，說清楚哪一件事會讓它倒向哪一邊。':v.relative==='世'?'代表他本人的世爻'+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力，他這一邊站得住，眼前的難處偏能過去。':'偏弱，他這一邊正吃力，先護住自己、不宜硬撐。'):who+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力、能落到本人身上，所問的事偏成。':'偏無力或落不到本人身上，所問的事偏不成。')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成條件夠不夠、現在做順不順，不替他作決定。':'原題若是在問壞事會不會發生，方向要反過來讀。')));
+    const special=core.topicRules?core.topicRules(c,question):{rules:[]},lean=special.rules.reduce((n,r)=>n+r.tone,0),bad=v.support.length===0&&v.against.length>0,fair=v.against.length===0&&v.support.length>0;
+    const clash=v.direction==='up'&&lean<=-2||v.direction==='down'&&lean>=2;
+    rows.push('整體傾向｜'+(clash?'整體力量'+(v.direction==='up'?'偏成':'偏不成')+'，但下面這類事專看的條件多半相反，所以當成還沒定：說清楚是哪一個條件卡著，解開了才算數。':v.direction==='open'?(bad?'偏難，但還沒到不成：看得到的力量都在拖，沒有一股在幫。直說現在不利，再說要等到什麼出現才有轉機。':fair?'偏有望，只是力道還不夠：沒有明顯在拖的力量，差一個推力。直說有望，再說推力從哪裡來。':'拉鋸，幫的和拖的都在，成敗還沒定。不要硬說成或不成，說清楚哪一件事會讓它倒向哪一邊。'):v.relative==='世'?'代表他本人的世爻'+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力，他這一邊站得住，眼前的難處偏能過去。':'偏弱，他這一邊正吃力，先護住自己、不宜硬撐。'):who+(v.level==='明顯'?'明顯':'略')+(v.direction==='up'?'偏有力、能落到本人身上，所問的事偏成。':'偏無力或落不到本人身上，所問的事偏不成。')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成條件夠不夠、現在做順不順，不替他作決定。':'原題若是在問壞事會不會發生，方向要反過來讀。')));
+    if(special.rules.length)rows.push('這類事專看的地方（《增刪卜易》專章，盤上成立的才列）｜'+special.rules.slice(0,5).map(r=>r.text+'（'+r.rule+'）').join('；')+'。');
     if(v.support.length)rows.push('撐住它的｜'+v.support.slice(0,3).join('；')+'。');
     if(v.against.length)rows.push('拖住它的｜'+v.against.slice(0,3).join('；')+'。');
     if(v.timing.length){
       const cast=Date.parse(c.calendar?.instant||''),date=n=>{const d=new Date(cast+288e5+n*864e5);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();},JIE={寅:'二月',卯:'三月',辰:'四月',巳:'五月',午:'六月',未:'七月',申:'八月',酉:'九月',戌:'十月',亥:'十一月',子:'十二月',丑:'一月'};
-      rows.push('應期候選（由前到後）｜'+v.timing.map(x=>x.branch+'（'+x.reasons.slice(0,2).join('、')+(Number.isFinite(cast)?'；近事看 '+date(x.daysAway)+' 的'+x.branch+'日':'')+'，稍遠看國曆'+JIE[x.branch]+'上旬交節起的'+x.branch+'月）').join('；')+'。日、月、年要照他這件事本來的步調選一種，不要三種都報；他沒問時間就一句帶過。');
+      // 他自己給了期限，就只列期限內的日子；期限內沒有就照實說。
+      const limit=c.interpretation?.timing?.window?.end?Date.parse(c.interpretation.timing.window.end+'T15:59:59Z'):NaN,within=Number.isFinite(limit)&&Number.isFinite(cast)?v.timing.filter(x=>cast+x.daysAway*864e5<=limit):v.timing;
+      if(within.length<v.timing.length&&!within.length)rows.push('應期｜他問的期限內，沒有一天是這一卦的應期。最近的一個是 '+date(v.timing[0].daysAway)+' 的'+v.timing[0].branch+'日（'+v.timing[0].reasons[0]+'），要照實說期限內看不到，會落在後面。');
+      else rows.push('應期候選（由前到後'+(within.length<v.timing.length?'，只列他問的期限內的':'')+'）｜'+within.map(x=>x.branch+'（'+x.reasons.slice(0,2).join('、')+(Number.isFinite(cast)?'；近事看 '+date(x.daysAway)+' 的'+x.branch+'日':'')+(within.length<v.timing.length?'':'，稍遠看國曆'+JIE[x.branch]+'上旬交節起的'+x.branch+'月')+'）').join('；')+(within.length<v.timing.length?'。挑條件最重的一天講，當成多留意的日子，不是保證。':'。日、月、年要照他這件事本來的步調選一種，不要三種都報；他沒問時間就一句帶過。'));
     }else if(v.direction==='down'&&profile?.asks?.timing)rows.push('應期｜用神無力，這一卦看不到成事的時點，照實說，不要硬給日期。');
-    rows.push('照這個傾向定方向，再用其他爻說明過程；若你認為該反過來，要指得出是哪一爻推翻它。');
+    rows.push('方向照這個傾向，原因從上面兩三行裡挑最重的講；若你認為該反過來，要指得出是哪一爻推翻它。');
     return rows;
   }
   function mainLines(e,question,profile,ctx){
-    const run={bazi:baziMain,ziwei:ziweiMain,vedic:vedicMain,astro:westernMain,liuyao:liuyaoMain}[e.method];
+    const run={bazi:baziMain,ziwei:ziweiMain,vedic:vedicMain,astro:westernMain,liuyao:liuyaoMain,liuren:liurenMain,meihua:meihuaMain}[e.method];
     return run?run(e,question,profile,ctx):[];
   }
   function pickStone(entries,data){
@@ -831,7 +887,7 @@ function isFinancialAmountQuestion(question) {
     const pool=(available.length>3?available:STONES),inEl=pool.filter(x=>els.includes(x.el)),use=inEl.length?inEl:pool;
     const ranked=use.map(x=>{
       const i=STONES.indexOf(x),fit=needs.reduce((t,n,k)=>t+(x.need[n]||0)*[1,.45,.2][k],0);
-      return {s:x,score:fit+((h>>>(i%24))&7)/20};
+      return {s:x,score:fit+(Math.imul(h^(i*40503),2654435761)>>>0)/4294967296*.7};
     }).sort((a,b)=>b.score-a.score);
     const main=ranked[0].s,near=needs.find(n=>main.need[n]>1)||needs.find(n=>main.need[n])||needs[0];
     // 備選給「正文落點和預設需要不同」時用：五行相同、照顧的事不同。
@@ -843,6 +899,8 @@ function isFinancialAmountQuestion(question) {
     const usable=visits.filter(v=>v.opening?.usable&&!(v.method==='ootk'&&v.points.some(p=>p.visual?.kind==='limit')));
     const noSpend=/(?:不(?:要|用|能|想)(?:再)?花錢|不花錢|零預算|手頭緊|沒有預算|無預算|預算吃緊|不能增加(?:支出|花費))/.test(context);
     const intent=wearingIntent(data.question),facets=root.JYReadingWorkflow?.questionProfile?.(context)?.facets||{};
+    // 家人失聯的時候不賣東西。
+    if(root.JYReadingWorkflow?.questionProfile?.(data.question)?.facets?.missing&&!facets.pet)return null;
     let guide='【頁尾・靜月選品】先把他的事解完，才另起一段寫這裡，語氣接著前面，像順手替他想到的。不得從商品反推盤義。',pick=null;
     if(data.sourceCoverage?.requestedRecords>1)guide+='只依選品對象自己的資料；給A的建議只能用A已覆核的取用。沒有指定對象就略過品項。';
     if(facets.clinical)guide+='醫療處置不選品，不以病情引導消費；這一段只留一句祝福和賣場入口。';
@@ -1438,47 +1496,44 @@ function isFinancialAmountQuestion(question) {
       }
     }
   }
-  function liuren(ctx){const{c,a,section:s,add}=ctx,core=s('天地盤、四課三傳與時令')||{};
-    addCandidateDays(ctx,a.timing,sixRenDay);
-    const clock=core.clock,method=core.method;
-    {const t=core.time||{},pp=t.pillars||{};add('日時與取課（引擎已寫成句）',['占時：'+(t.civilDate||'')+' '+(t.civilTime||'')+(t.timezoneOffset!=null?'（UTC'+(t.timezoneOffset>=0?'+':'')+t.timezoneOffset+'）':'')+'，四柱'+['year','month','day','hour'].map(k=>pp[k]?pp[k].gan+pp[k].zhi:'').join(' ')+(t.previousQi?'；節氣在'+t.previousQi.name+'後、'+(t.nextQi?.name||'')+'前':''),'日干'+(core.day?.gan||'')+'（'+(core.day?.element||'')+'，寄宮'+(core.day?.residence||'')+'）、日支'+(core.day?.zhi||'')+'；月將'+(core.monthGeneral?.branch||'')+(core.monthGeneral?.name?'（'+core.monthGeneral.name+'）':'')+'；時支'+(core.hourBranch||'')+'；'+(core.daytime?'晝占':'夜占')+'；貴人'+(core.noble?.branch||'')+(core.noble?.direction?'、'+core.noble.direction:'')+'；旬首'+(core.xun?.head||'')+'，旬空'+A(core.xun?.empty).join(''),'取課：'+(method?.gate||'')+'→'+(method?.type||'')+(A(method?.selectedCourses).length?'（取第'+method.selectedCourses.join('、')+'課）':'')+(A(method?.trace).length?'；程序：'+method.trace.map(x=>x.step).join('→'):''),clock?('時制：'+(clock.trueSolarTimeApplied?'已用真太陽時':'民用時辰')+(clock.astronomy?.status==='coordinates-unavailable'?'（未提供座標）':'')):'',A(core.participants).length?'人物：'+core.participants.map(x=>x.label+'＝'+(x.source||'未提供')).join('、'):''].filter(Boolean).join('\n'));}
-    /* 2026-11-12：六壬原本只給十六欄的代碼表，Gemini 讀錯（把與日支同支的標記當成伏吟課、把三合全局當成停滯、說末傳空亡），得出與盤相反的結論。
-       把定吉凶真正要用的幾件事先寫成句子：干支上神、四課、三傳、十二天將與五類六親的落點。細表仍附在後面供核對。 */
-    {const HE={子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'},CH={子:'午',午:'子',丑:'未',未:'丑',寅:'申',申:'寅',卯:'酉',酉:'卯',辰:'戌',戌:'辰',巳:'亥',亥:'巳'},HAI={子:'未',未:'子',丑:'午',午:'丑',寅:'巳',巳:'寅',卯:'辰',辰:'卯',申:'亥',亥:'申',酉:'戌',戌:'酉'};
-      const SAN=[['申','子','辰','水'],['亥','卯','未','木'],['寅','午','戌','火'],['巳','酉','丑','金']];
-      const br=p=>p?.sky||p?.upper||p?.branch||'',st=p=>{const x=p?.assessment||{};return br(p)+'（'+(p?.kinship||'')+'）乘'+(p?.general||'')+'，'+(x.season||'?')+'，'+(p?.empty?'旬空':'不空');};
-      const link=(a,b)=>!a||!b?'':HE[a]===b?'六合':CH[a]===b?'六沖':HAI[a]===b?'六害':a===b?'同支':'無合沖害';
-      const cs=A(core.courses),ts=A(core.transmissions),pl=A(core.plate),gu=br(cs[0]),zu=br(cs[2]);
-      const lines=[];
-      if(gu&&zu){const BE={子:'水',亥:'水',寅:'木',卯:'木',巳:'火',午:'火',申:'金',酉:'金',辰:'土',戌:'土',丑:'土',未:'土'},GE={甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'},SH={木:'火',火:'土',土:'金',金:'水',水:'木'},KE={木:'土',土:'水',水:'火',火:'金',金:'木'};
-        /* 2026-11-14 vary105：原本只寫「干上神對支上神是受克」，Gemini 讀成日干受克（實際支上神申金生日干壬水）。改成每一組都寫出誰生誰、誰克誰，連同五行。 */
-        const rel=(an,ae,bn,be)=>!ae||!be?'':ae===be?an+'與'+bn+'同屬'+ae:SH[ae]===be?an+'（'+ae+'）生'+bn+'（'+be+'）':SH[be]===ae?bn+'（'+be+'）生'+an+'（'+ae+'）':KE[ae]===be?an+'（'+ae+'）克'+bn+'（'+be+'）':bn+'（'+be+'）克'+an+'（'+ae+'）';
-        const dg=core.day?.gan||'',dz=core.day?.zhi||'',de=GE[dg]||core.day?.element||'';
-        lines.push('干支上神：日干'+dg+'上是'+gu+'，日支'+dz+'上是'+zu+'；兩個上神'+link(gu,zu)+'。生剋（寫明誰對誰）：'+[rel('干上神'+gu,BE[gu],'支上神'+zu,BE[zu]),rel('干上神'+gu,BE[gu],'日干'+dg,de),rel('支上神'+zu,BE[zu],'日干'+dg,de),rel('支上神'+zu,BE[zu],'日支'+dz,BE[dz]),rel('日干'+dg,de,'日支'+dz,BE[dz])].filter(Boolean).join('；')+'。');}
-      if(cs.length)lines.push('四課（上神臨下）：'+cs.map((p,i)=>'第'+(i+1)+'課 '+st(p)+'，臨'+(p.lower||p.earth||'')).join('；')+'。');
-      if(ts.length){const names=['初傳','中傳','末傳'],set=ts.map(br),sj=SAN.find(g=>g.slice(0,3).every(z=>set.includes(z))),mid=sj&&ts.find(p=>'子午卯酉'.includes(br(p)));
-        lines.push('三傳：'+ts.map((p,i)=>(names[i]||'')+' '+st(p)).join('；')+(sj?'；三傳合成'+sj[3]+'局'+(mid?.kinship?'（對日干是'+mid.kinship+'局）':''):'')+'。');}
-      if(pl.length){lines.push('十二天將落點（天盤支臨地盤支）：'+pl.map(p=>(p.general||'')+'乘'+br(p)+'臨'+(p.earth||'')+(p.empty?'（旬空）':'')).join('、')+'。');
-        const inT=z=>{const stages=ts.flatMap((p,i)=>br(p)===z?[['初傳','中傳','末傳'][i]]:[]);return stages.length?'，入'+stages.join('、'):'';};
-        lines.push('五類六親落點：'+['妻財','官鬼','父母','子孫','兄弟'].map(k=>{const v=pl.filter(p=>p.kinship===k);return k+'＝'+(v.length?v.map(p=>br(p)+'（乘'+(p.general||'')+'，'+((p.assessment||{}).season||'?')+'，'+(p.empty?'旬空':'不空')+inT(br(p))+'）').join('、'):'不見');}).join('；')+'。');
-        /* 2026-11-14 vary106：感情題兩家 AI 都沒去看天后、青龍。取法裡有寫類神，但資料沒有把「這一題該看誰」點出來；改由程式依原題挑出類神並寫明落點與狀態。 */
-        {const q=String(ctx.data?.question||''),TOP=[[/感情|戀|愛我|愛上|喜歡我|喜歡他|喜歡她|曖昧|桃花|交往|男友|女友|男朋友|女朋友|老公|老婆|丈夫|妻|婚|正緣|伴侶|對象|復合|分手|前任/,'感情婚姻',['天后','青龍','六合'],'妻財、官鬼'],[/財|錢|收入|薪|投資|生意|營收|業績|流量|訂單|買賣|股/,'求財',['青龍'],'妻財'],[/工作|事業|升遷|職|面試|創業|跳槽|請假|排班|換班|加班|留任|裁員|開除|解雇|解僱|資遣|晉升|錄取/,'工作官職',['青龍','太常'],'官鬼'],[/考試|應考|報考|考上|學測|統測|放榜|上榜|文書|論文|合約|契約|證照|申請|簽約|錄取通知/,'文書考試',['朱雀'],'父母'],[/子女|小孩|孩子|懷孕|生育|兒子|女兒/,'子女',['六合'],'子孫'],[/病|健康|手術|身體/,'疾病',['白虎'],'官鬼（子孫為醫藥）'],[/遺失|失物|不見了|被偷|找回|弄丟/,'失物',['玄武'],''],[/官司|訴訟|提告|糾紛|法院/,'訴訟',['勾陳','朱雀'],'官鬼']];
-          const where=z=>{const t=inT(z).slice(1),k=cs.flatMap((p,i)=>br(p)===z?[i+1]:[]);return [k.length?'在第'+k.join('、')+'課':'',t].filter(Boolean).join('，')||'不入課傳';};
-          const flags=root.JYReadingWorkflow?.questionProfile?.(q)?.facets;
-          const hit=TOP.filter(t=>t[1]==='感情婚姻'&&flags?
-            !flags.intimacyConsent&&!flags.occupationPreference&&flags.romance&&(!flags.partnerDecision||/結婚|復合|交往|婚姻|求婚/.test(q)):
-            t[0].test(q)||(t[1]==='求財'&&isFinancialQuestion(q))).slice(0,3);
-          if(hit.length)lines.push('本題類神（依原題用字挑出；落點與狀態已算好）：'+hit.map(t=>(t[1]==='求財'?'求財主看妻財（落點見上一行），輔看':t[1]+'看')+t[2].map(g=>{const x=pl.find(p=>p.general===g);return x?g+'乘'+br(x)+'臨'+(x.earth||'')+'（'+(x.kinship||'')+'，'+((x.assessment||{}).season||'?')+'，'+(x.empty?'旬空':'不空')+'，'+where(br(x))+'）':g;}).join('、')+(t[3]&&t[1]!=='求財'?'，並看'+t[3]+'（落點見上一行）':'')).join('；')+'。');}}
-      if(lines.length)add('四課三傳與類神（引擎已寫成句；旺相休囚死依月令，細表附後供核對）',lines.join('\n'));}
-    const pos=p=>{const x=p.assessment||{};return [p.index??p.role??'—',p.earth,p.sky||p.upper||p.branch,p.lower??'—',p.general,p.kinship,state(p.empty),p.hiddenStem??(p.empty?'—':null),x.season,state(x.monthlyBroken),x.dayRelation,x.generalRelation,x.groundRelation,state(x.innerBattle),state(x.outerBattle),Object.entries(x.dayLinks||{}).filter(([,v])=>v).map(([k])=>(k==='fuyin'||k==='same')?'與日支同支':k)];};
-    add('天地盤：序/地/天/下/將/六親/空/遁干/季/破/日/將/地生剋/內戰/外戰/日支關係（1是0否，—不適用，?未知）',A(core.plate).map(p=>row(pos(p))).join('\n'));add('四課（同欄序）',A(core.courses).map(p=>row(pos(p))).join('\n'));add('三傳（同欄序）',A(core.transmissions).map(p=>row(pos(p))).join('\n'));add('生剋方向與干支',{edges:A(core.edges).map(p=>[p.from,p.to,p.branches,p.relation,p.links]),ganUpper:core.ganZhi?.ganUpper?.branch,zhiUpper:core.ganZhi?.zhiUpper?.branch,ganToZhi:core.ganZhi?.ganToZhi,edgeLegend:'from→to；punishes是前者刑後者、punishedBy是被後者刑；五行比和不能消除刑沖。'});
-    const topics=s('分類問事與處境線索')||a.topicRules;
-    add('問事取用與可核線索',A(topics?.checks).map(p=>({...P(p,['id','topic','status','source','readingScope']),evidence:
-      p.id==='work-self-environment'?{selfCourse:1,environmentCourse:3,transmissions:'完整三傳及有向作用見上表'}:
-      p.id==='initial-void'?{transmission:1,empty:p.evidence?.empty}:p.evidence})));
-    const cl=s('六十四課三值判定');
-    add('成立或未決課體：課/狀態/版本條件/缺項（1真0假?未定；課名只是《課經》的分類標籤，吉凶仍以上面干支上神、三傳與類神的旺衰空亡為準，不照課名字面論斷）',A(cl?.checks).filter(p=>p.status!=='not-established'&&p.established!==false).map(p=>row([p.name,p.status,A(p.variants).map(v=>[v.name,state(v.value),A(v.conditions).map(x=>[x.condition,state(x.value)])]),p.missing])).join('\n'));
-    const tm=s('取用與候選日實算');add('取用與候選範圍',{selection:{mode:tm?.selection?.mode,status:tm?.selection?.status,targets:A(tm?.selection?.targets).map(p=>({kinship:p.kinship,role:p.role,placements:A(p.placements).map(v=>[v.role,v.branch||v.upper,v.earth]),transmissions:A(p.transmissions).map(v=>[v.role,v.branch])}))},window:tm?.window,status:tm?.status,candidates:tm?.candidateCount,inspected:tm?.inspectedDayCount,scales:compactObject(tm?.scales)});add('實際命中神煞',A(s('神煞實際命中與不足')?.active).map(p=>P(p,['name','location','hits'])),3);
+  /* 2026-12-26 重寫：原本同一課式寫了六遍（句子、天地盤十六欄、四課表、三傳表、生剋表、課體三值表），七千多字裡大半是重複，
+     問走失也沒有行人的取法。現在一件事只寫一次，再接上《六壬大全》課經與《六壬粹言》專章裡盤上成立的條文。 */
+  function liuren(ctx){const{c,a,section:s,add}=ctx,core=s('天地盤、四課三傳與時令')||{},q=String(ctx.data?.question||'');
+    // 六十天逐日條件表只在他指明一段日期、要逐日看時才給；一般問「什麼時候」用起斷裡挑好的應期。
+    if(/逐日|每一天|候選日|\d{1,2}[\/月]\d{1,2}.{0,6}(?:到|至|~|－|-)/.test(q))addCandidateDays(ctx,a.timing,sixRenDay);
+    const clock=core.clock,method=core.method,t=core.time||{},pp=t.pillars||{},cs=A(core.courses),ts=A(core.transmissions),pl=A(core.plate);
+    const br=p=>p?.sky||p?.upper||p?.branch||'',st=p=>{const x=p?.assessment||{};return br(p)+'（'+[p?.kinship,p?.general,x.season?'月令'+x.season:'',p?.empty?'旬空':'',x.monthlyBroken?'月破':''].filter(Boolean).join('、')+'）';};
+    const HE={子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'},CH={子:'午',午:'子',丑:'未',未:'丑',寅:'申',申:'寅',卯:'酉',酉:'卯',辰:'戌',戌:'辰',巳:'亥',亥:'巳'},HAI={子:'未',未:'子',丑:'午',午:'丑',寅:'巳',巳:'寅',卯:'辰',辰:'卯',申:'亥',亥:'申',酉:'戌',戌:'酉'},SAN=[['申','子','辰','水'],['亥','卯','未','木'],['寅','午','戌','火'],['巳','酉','丑','金']];
+    const BE={子:'水',亥:'水',寅:'木',卯:'木',巳:'火',午:'火',申:'金',酉:'金',辰:'土',戌:'土',丑:'土',未:'土'},GE={甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'},SH={木:'火',火:'土',土:'金',金:'水',水:'木'},KE={木:'土',土:'水',水:'火',火:'金',金:'木'};
+    const lines=['占時 '+(t.civilDate||'')+' '+(t.civilTime||'')+'，四柱'+['year','month','day','hour'].map(k=>pp[k]?pp[k].gan+pp[k].zhi:'').join(' ')+'；日干'+(core.day?.gan||'')+(core.day?.element||'')+'寄'+(core.day?.residence||'')+'、日支'+(core.day?.zhi||'')+'；月將'+(core.monthGeneral?.branch||'')+'，時支'+(core.hourBranch||'')+'，'+(core.daytime?'晝占':'夜占')+'；旬空'+A(core.xun?.empty).join('')+(clock?.trueSolarTimeApplied?'；已用真太陽時':'')+(A(core.participants).length?'；人物：'+core.participants.map(x=>x.label+'＝'+(x.source||'未提供')).join('、'):'')+'。'];
+    if(cs.length)lines.push('四課：'+cs.map((p,i)=>['一課（干上，看本人）','二課','三課（支上，看對方或事情）','四課'][i]+' '+st(p)+'臨'+(p.lower||p.earth||'')).join('；')+'。');
+    if(ts.length){const set=ts.map(br),sj=SAN.find(g=>g.slice(0,3).every(z=>set.includes(z))),mid=sj&&ts.find(p=>'子午卯酉'.includes(br(p)));
+      lines.push('三傳：'+ts.map((p,i)=>['初傳（起頭）','中傳（過程）','末傳（收尾）'][i]+' '+st(p)).join('；')+(sj?'；合成'+sj[3]+'局'+(mid?.kinship?'，對他是'+mid.kinship:''):'')+'。取'+(A(method?.selectedCourses).length?'第'+method.selectedCourses.join('、')+'課':'')+'發用，屬'+(method?.type||method?.gate||'')+'課。');}
+    const gu=br(cs[0]),zu=br(cs[2]);
+    /* 2026-11-14 vary105：每一組都寫出誰生誰、誰克誰，連同五行，避免把上神受克讀成日干受克。 */
+    if(gu&&zu){const rel=(an,ae,bn,be)=>!ae||!be?'':ae===be?an+'與'+bn+'同屬'+ae:SH[ae]===be?an+'（'+ae+'）生'+bn+'（'+be+'）':SH[be]===ae?bn+'（'+be+'）生'+an+'（'+ae+'）':KE[ae]===be?an+'（'+ae+'）克'+bn+'（'+be+'）':bn+'（'+be+'）克'+an+'（'+ae+'）',dg=core.day?.gan||'',de=GE[dg]||'';
+      const link=HE[gu]===zu?'六合':CH[gu]===zu?'六沖':HAI[gu]===zu?'六害':gu===zu?'相同':'';
+      lines.push('干支：'+[rel('干上神'+gu,BE[gu],'日干'+dg,de),rel('支上神'+zu,BE[zu],'日干'+dg,de),rel('干上神'+gu,BE[gu],'支上神'+zu,BE[zu])+(link?'，兩神'+link:'')].filter(Boolean).join('；')+'。');}
+    if(pl.length){
+      const inT=z=>[...cs.flatMap((p,i)=>br(p)===z?['第'+(i+1)+'課']:[]),...ts.flatMap((p,i)=>br(p)===z?[['初傳','中傳','末傳'][i]]:[])].join('、')||'不入課傳';
+      const flags=root.JYReadingWorkflow?.questionProfile?.(q)?.facets,TOP=[[/感情|戀|愛我|愛上|喜歡我|喜歡他|喜歡她|曖昧|桃花|交往|男友|女友|男朋友|女朋友|老公|老婆|丈夫|妻|婚|正緣|伴侶|對象|復合|分手|前任/,'感情婚姻',['天后','青龍','六合'],['妻財','官鬼']],[/財|錢|收入|薪|投資|生意|營收|業績|流量|訂單|買賣|股/,'求財',['青龍'],['妻財']],[/工作|事業|升遷|職|面試|創業|跳槽|請假|排班|換班|加班|留任|裁員|開除|解雇|解僱|資遣|晉升|錄取/,'工作官職',['青龍','太常'],['官鬼']],[/考試|應考|報考|考上|學測|統測|放榜|上榜|文書|論文|合約|契約|證照|申請|簽約|錄取通知/,'文書考試',['朱雀'],['父母']],[/子女|小孩|孩子|懷孕|生育|兒子|女兒/,'子女',['六合'],['子孫']],[/病|健康|手術|身體/,'疾病',['白虎'],['官鬼','子孫']],[/遺失|失物|不見了|被偷|找回|弄丟/,'失物',['玄武'],['妻財']],[/官司|訴訟|提告|糾紛|法院/,'訴訟',['勾陳','朱雀'],['官鬼']],[/離家|走失|失聯|回家|回來/,'行人',[],[]]];
+      const hit=TOP.filter(x=>x[1]==='感情婚姻'&&flags?!flags.intimacyConsent&&!flags.occupationPreference&&flags.romance&&(!flags.partnerDecision||/結婚|復合|交往|婚姻|求婚/.test(q)):x[0].test(q)||(x[1]==='求財'&&isFinancialQuestion(q))).slice(0,2);
+      const spot=p=>br(p)+'（'+[(p.assessment||{}).season?'月令'+p.assessment.season:'',p.empty?'旬空':'','臨'+(p.earth||''),inT(br(p))].filter(Boolean).join('、')+'）';
+      hit.forEach(x=>{const g=x[2].map(n=>{const p=pl.find(y=>y.general===n);return p?n+'乘'+spot(p):'';}).filter(Boolean),k=x[3].map(n=>{const v=pl.filter(p=>p.kinship===n);return v.length?n+'在'+v.map(spot).join('、'):'';}).filter(Boolean);if(g.length||k.length)lines.push('本題類神（'+x[1]+'）：'+[...k,...g].join('；')+'。');});}
+    add('課式（一課一傳寫完，不必另推天地盤）',lines.join('\n'));
+    const verse=root.JYLiurenTopicRules?.verses?.(core,root.JYLiurenTopicRules.chapterKind?.(q))||[];
+    if(verse.length)add('課經象曰（《六壬大全》，只取和這一題有關的句子）',verse.map(v=>v.name+'課：'+v.text).join('\n'));
+    const work=A((s('分類問事與處境線索')||a.topicRules)?.checks).filter(p=>p.topic==='work-obligations'&&p.status!=='not-matched');
+    if(work.length)add('工作安排題的取法',work.map(p=>p.readingScope).join('\n'));
+  }
+  // 六壬的主判線：專章條件加上三傳首尾，讓解讀的人知道先看哪裡、傾向哪邊。
+  function liurenMain(e,question,profile){
+    const R=root.JYLiurenTopicRules,r=R?.chapter?.(e.chart,question);if(!r?.rules?.length)return [];
+    const n=r.rules.reduce((x,y)=>x+y.tone,0),pos=r.rules.filter(x=>x.tone>0).length,neg=r.rules.filter(x=>x.tone<0).length;
+    const lean=r.kind==='lost'||r.kind==='traveler'?n>=2?'找得到、有下落的條件比較多':n<=-2?'不好找，或要多花時間':'有好有壞，還沒定':n>=2?'偏順，助力比阻力多':n<=-2?'偏不順，阻力比助力多':'有助有阻，還沒定';
+    return ['整體傾向｜'+lean+'（專章條件有利'+pos+'項、不利'+neg+'項，輕重不同，不能只數個數）。'+(r.kind==='lawsuit'?'只說站的位置和局勢，輸贏以證據和法律為準。':'')+(r.kind==='traveler'?profile?.facets?.pet?'他在找毛孩：先說往哪個方向、從哪種地方找起（低處、縫隙、常待的路線），再說大概多久。':profile?.facets?.missing?'他問的是人的平安，先說平安與否和往哪裡找。':'':''),
+      '這類事專看的地方（《六壬粹言》專章，課上成立的才列）｜'+r.rules.slice(0,6).map(x=>x.text+'（'+x.rule+'）').join('；')+'。',
+      r.when?.length&&(profile?.asks?.timing||/traveler|message/.test(r.kind))?'應期候選｜'+r.when.map(x=>x.branch+'日（'+x.why+(x.date?'；最近的是 '+x.date:'')+'）').join('；')+'。事情慢就換成同一地支的月份；只挑一個講，當成多留意的日子，不是保證。':''].filter(Boolean);
   }
   function sixRenDay(day){
     const lines=A(day.conditions).map(condition=>{
@@ -1500,8 +1555,9 @@ function isFinancialAmountQuestion(question) {
         const limits=[...A(t.conditions),t.futureStates?.monthBroken?'當段月破':'',t.futureStates?.void?'當段旬空':''].filter(Boolean);
         return (t.hidden?'伏':'')+t.relative+t.position+'爻：'+A(t.reasons).join('、')+(limits.length?'（'+limits.join('、')+'）':'');
       });
-      const when=stamp(segment.start)+'至'+stamp(segment.endExclusive)+'前';
-      return when+' '+lines.join('；');
+      // 一天只有一段時不用寫起迄；同一天跨節氣才分兩段。
+      const when=A(day.segments).length>1?stamp(segment.start)+'至'+stamp(segment.endExclusive)+'前 ':'';
+      return when+lines.join('；');
     }).join('／');
   }
 
@@ -1531,7 +1587,7 @@ function isFinancialAmountQuestion(question) {
     if(!rows)return;
     const scope=count===days.length?'全列'+count+'日':'共'+days.length+'日，依日序等距摘列'+count+'日';
     const wantsTime=/何時|什麼時候|哪(?:一|幾|些|個)?[天日月年]|應期|候選日|時間|時機|多久|期間|之間|以前|之前|月底|本月|下月|今年|明年|下週|這週|日期|\d日/.test(ctx.data.question);
-    ctx.add('應期候選日與實算條件（'+scope+'；依本課日界，分段起迄為世界時）',rows+'\n這些日期只表示列出的條件被觸發。請保留同日的牽制，實際進展仍須看原題中的人或事。',wantsTime?1:3);
+    ctx.add('期限內逐日的條件（'+scope+'）',rows+'\n這些日子只表示列出的條件被觸發，同一天也可能有牽制；實際進展仍看原題中的人和事。',wantsTime?1:3);
   }
   function hiddenLine(line,calendar){
     const hidden=line.hidden;
@@ -1550,7 +1606,8 @@ function isFinancialAmountQuestion(question) {
     return '；'+line.label+'伏神為'+hidden.relative+'，'+(hidden.stem||'')+hidden.branch+'屬'+hidden.element+'：'+notes.join('、');
   }
   function liuyao(ctx){const{section:s,add}=ctx,core=s('完整起卦與六爻')||{},v=s('完整作用網路與讀法')||{};
-    addCandidateDays(ctx,v.timing,sixYaoDay);
+    // 起斷段已經列出應期候選；只有他要逐日挑日子時，才把期限內每一天的條件攤開。
+    if(/逐日|每一天|候選日|哪(?:一|幾)?[天日]|幾號|\d{1,2}[\/月]\d{1,2}.{0,6}(?:到|至|~|－|-)/.test(ctx.data.question))addCandidateDays(ctx,v.timing,sixYaoDay);
     {const cal=core.calendar||{},og=core.original||{},cg=core.changed||{};add('起卦與六爻（引擎已寫成句）',[cal.wall?'起卦 '+cal.wall:'',[cal.year,cal.month,cal.day,cal.hour].filter(Boolean).length?'四柱／日辰 '+[cal.year,cal.month,cal.day,cal.hour].filter(Boolean).join(' '):'',cal.monthBranch?'月建'+cal.monthBranch:'',A(cal.voidBranches).length?'旬空'+cal.voidBranches.join(''):''].filter(Boolean).join('，')+'；六爻值（初→上）'+A(core.values).join(',')+'，動爻'+(A(core.movingPositions).length?core.movingPositions.join('、'):'無')+'；本卦'+(og.name||'')+(og.palace?'（'+og.palace.name+'宮'+(og.palace.element||'')+'、'+(og.palace.generation||'')+'，世'+og.palace.shi+'應'+og.palace.ying+'）':'')+(core.hasChange===false||(cg.name&&cg.name===og.name&&!A(core.movingPositions).length)?'，六爻皆靜':(cg.name?'→變卦'+cg.name:'')));}
     const st=core.structures,kind=(c6,h6)=>c6?'六沖':h6?'六合':'非沖非合';if(st)add('六沖六合卦（內外三對爻支全沖或全合）','本卦'+kind(st.sixClash,st.sixCombine)+(A(core.movingPositions).length?'，變卦'+kind(st.changedSixClash,st.changedSixCombine)+(st.sixCombine&&st.changedSixClash?'（合變沖：先聚後散）':st.sixClash&&st.changedSixCombine?'（沖變合：先散後聚）':''):'，無動爻')+'。沖主散、急、難久，合主聚、成、拖延；仍以用神旺衰與動變為主。');
     const hiddenPositions=new Set();
@@ -1561,36 +1618,30 @@ function isFinancialAmountQuestion(question) {
       return line.label+'明現的是'+line.relative+line.branch+line.element+'（飛神）；'+line.label+'伏藏的是'+line.hidden.relative+line.hidden.branch+line.hidden.element+'，才是「'+target.role+'」此次取的用神。'+hiddenLine(line,core.calendar||{}).slice(1);
     })).filter(Boolean);
     if(hiddenTargets.length)add('本題用神在伏爻（分清同一爻位的兩個角色）',[...new Set(hiddenTargets)].join('\n'));
-    {const stTxt=st=>{st=st||{};const b=[];if(st.void)b.push('旬空');if(st.monthBroken)b.push('月破');if(st.monthSame)b.push('月建同氣');if(st.monthCombine)b.push('月合');if(st.daySame)b.push('日辰同氣');if(st.dayClash)b.push('日沖');if(st.dayCombine)b.push('日合');return b.join('、')||'無空破合沖';};
-      add('六爻（每爻一句：位・干支・六親・世應・六神；月日狀態；動變；伏神）',A(core.lines).map(p=>p.label+(p.role?'（'+p.role+'）':'')+'：'+(p.stem||'')+p.branch+p.relative+'乘'+p.spirit+'，'+(p.valueName||'')+'；'+stTxt(p.states)+(p.changed&&p.moving?'；動化'+p.changed.relative+p.changed.branch+(p.transition?.returnLabel?'（'+p.transition.returnLabel+(p.transition.advance?'、進神':p.transition.retreat?'、退神':'')+'）':'')+'，變爻'+stTxt(p.changed.states):'；靜')+(!hiddenPositions.has(p.position)?hiddenLine(p,core.calendar||{}):'')).join('\n'));}
+    // 2026-12-26：原本六爻的干支、旺衰、空破、作用方向分四張表各寫一次，同一件事讀的人要對照四遍。改成一爻一行，寫全。
+    {const main=A(v.targets).find(t=>t.priority==='primary'),pos=main?.selection??main?.candidates?.[0]?.position,net=A(A(v.influences).find(x=>x.role===main?.role&&x.relative===main?.relative)?.candidates).find(x=>x.position===pos)||A(A(v.influences)[0]?.candidates)[0];
+      const stage={旺:'月令旺',相:'月令相',休:'月令休',囚:'月令囚',死:'月令死'},say=(p,a)=>{const st=p.states||{},out=[st.monthBroken?'月破':st.monthSame?'臨月建':st.monthCombine?'月合、'+(stage[a.season?.label]||''):stage[a.season?.label]||''];
+        out.push(st.daySame?'臨日辰':st.dayClash?({'hidden-movement':'日辰沖動（暗動）','day-break':'日破','clash-with-support':'日沖而有動爻來生'}[a.dayEffect]||'日沖'):st.dayCombine?'日合':{生:'日辰生它',克:'日辰克它',比和:'日辰幫扶',受生:'洩給日辰',受克:'克日辰'}[st.dayRelation]||'');
+        if(st.void)out.push(a.voidStatus==='填實'?'旬空已填實':'旬空');if(A(a.tombs).length&&a.strength==='unsupported')out.push('休囚入'+A(a.tombs).map(t=>({日墓:'日墓',化墓:'化墓',動墓:'動墓'})[t.kind]).join('、'));if(A(a.supportingMovingPositions).length)out.push('得'+A(a.supportingMovingPositions).join('、')+'爻動來生');
+        out.push({supported:'有撐','supported-with-pressure':'有撐也有壓',unsupported:'沒撐'}[a.strength]);return out.filter(Boolean).join('、');};
+      const changed=p=>{const q=p.changed||{},st=q.states||{},t=p.transition||{};return '發動，化'+q.relative+q.branch+[t.returnLabel,t.advance?'進神':'',t.retreat?'退神':'',st.void?'化空':'',st.monthBroken?'化破':''].filter(Boolean).map(x=>'、'+x).join('');};
+      add('六爻（位、干支六親六神、月日旺衰、動靜'+(main&&net?'；末欄是它對用神'+main.relative+'的作用':'')+'）',A(core.lines).map(p=>{const a=A(v.lines).find(x=>x.position===p.position)||{},n=A(net?.network).find(x=>x.position===p.position);
+        return p.label+(p.role?'（'+p.role+'）':'')+' '+(p.stem||'')+p.branch+p.relative+'・'+p.spirit+'：'+say(p,a)+'；'+(p.moving?changed(p):'靜')+(n&&main?.selector==='relative'?'；'+(n.position===pos&&n.function==='用神'?'用神':n.function):'')+(!hiddenPositions.has(p.position)&&p.hidden&&A(v.targets).some(t=>t.priority==='primary'&&t.relative===p.hidden.relative)?hiddenLine(p,core.calendar||{}):'');}).join('\n')+'\n元神生用神，忌神克用神，仇神生忌神；靜爻沒有外力牽動時只作背景。');}
     if(!A(v.targets).length)add('事情取用','這一題尚未確認用神。先依《增刪卜易》用神章核對原題指的是誰或哪件事。若關係仍不清楚，分開說明不同取法會怎樣影響判斷，不猜身分。');
-    add('事情取用（評估爻位指同位全部爻狀態，伏神另列）',A(v.targets).map(p=>({role:p.role,relative:p.relative,status:p.status,selection:p.selection,candidates:A(p.candidates).map(z=>({position:z.position,hidden:z.hidden,branch:z.branch,...(JSON.stringify(z.assessment)===JSON.stringify(A(v.lines).find(l=>l.position===z.position))?{assessmentLine:z.position}:{assessment:compactObject(z.assessment)})})),alternatives:compactObject(p.calendarAlternatives)})));
-    add('全部爻狀態：位/季/月/日/強度/日沖/可用/生扶動爻/障礙/空/墓/長生',A(v.lines).map(p=>row([p.position,p.season?.label,p.monthInfluence,p.dayInfluence,p.strength,p.dayEffect,p.availability,p.supportingMovingPositions,p.obstacles,p.voidStatus,p.tombStatus,p.lifeStages])).join('\n'));
-    add('全部作用方向：事情/目標位/作用爻位/六親/作用/動靜/可用/障礙',A(v.influences).flatMap(p=>A(p.candidates).flatMap(z=>A(z.network).map(n=>row([p.role,z.position,n.position,n.relative,n.function,n.movement,n.availability,n.obstacles])))).join('\n'));
-    add('動變與合沖',compactObject({combinations:v.combinations,transformations:v.transformations}),1);
-    add('應期範圍',P(v.timing,['status','window']));
+    else add('用神取法',A(v.targets).map(t=>(t.priority==='primary'?'主':'輔')+'：'+t.role+'取'+t.relative+'，'+(A(t.candidates).length?A(t.candidates).map(z=>'第'+z.position+'爻'+z.branch+(z.hidden?'（伏）':'')).join('、')+(A(t.candidates).length>1&&t.priority==='primary'?'；兩現時先看發動、持世、臨日月的那一爻':''):A(t.calendarAlternatives).length?'卦中不現，日月上有':'卦中不現')).join('\n'));
+    {const names=A(v.combinations).filter(x=>x.status==='complete'||x.name&&!A(x.missing).length).map(x=>x.name+'（'+A(x.positions).join('、')+'爻）');if(names.length)add('成局',names.join('、'));}
+    if(v.timing?.window?.start&&v.timing.window.status!=='unspecified')add('應期範圍',v.timing.window.start===v.timing.window.end?'他問的是 '+v.timing.window.start+' 這一天':'他問的是 '+v.timing.window.start+' 到 '+v.timing.window.end+' 之間');
   }
   function yijing(ctx) {
     const {section,add}=ctx,core=section('完整起卦與六爻')||{},v=section('完整作用網路與讀法')||{};
-    const moving=A(core.movingPositions), changed=moving.length>0;
-    const cal=core.calendar||{};
-    add('起卦記錄（引擎已寫成句）',[
-      cal.wall&&'起卦 '+cal.wall,
-      '六爻值（初→上）'+A(core.values).join(','),
-      '動爻'+(changed?moving.join('、'):'無'),
-      '本卦'+core.original?.name+(changed?'→變卦'+core.changed?.name:'，六爻皆靜')
-    ].filter(Boolean).join('，'));
-    add('本次擇辭主參（完整原文）',v.reading);
-    const study=/逐爻|全部爻辭|所有爻辭|完整(?:原文|經文|爻辭)|六爻(?:原文|皆解|都解)|文言傳/.test(ctx.data.question);
-    const chosen=A(v.reading?.selections),wings=v.expositions||{};
-    const passages={selected:wings.selectedCompanions};
-    for(const [side,key,title] of [['original','originalText','本卦'],['changed','changedText','之卦']]){
-      if(side==='changed'&&!changed)continue;
-      if(study&&v[key])add(title+'全文（研讀用，取占依所選主參）',P(v[key],['number','name','judgment','lines','use','image']));
-      if(study&&wings[side])passages[side]=P(wings[side],['tuan','greatImage','lineImages','wenyan','useImage']);
-      else if(wings[side]&&chosen.some(r=>r.side===side&&r.kind==='judgment'))passages[side]=P(wings[side],['greatImage']);
-    }
-    add('彖象與所選原文對讀',compactObject(passages));
+    const moving=A(core.movingPositions), changed=moving.length>0,study=/逐爻|全部爻辭|所有爻辭|完整(?:原文|經文|爻辭)|六爻(?:原文|皆解|都解)|文言傳/.test(ctx.data.question);
+    const cal=core.calendar||{},chosen=A(v.reading?.selections),wings=v.expositions||{},mates=A(wings.selectedCompanions);
+    add('起卦',[cal.wall&&'起卦 '+cal.wall,'六爻值（初→上）'+A(core.values).join(','),'動爻'+(changed?moving.join('、'):'無'),'本卦'+core.original?.name+(changed?'→之卦'+core.changed?.name:'，六爻皆靜')].filter(Boolean).join('，'));
+    // 2026-12-26：原本主辭和小象各印兩次，還帶著網址、版本號、類別代碼；讀爻辭時反而看不到這一卦在講什麼。
+    add('主讀與參讀（'+(v.reading?.policy||'朱子《易學啟蒙・考變占》')+'：'+(v.reading?.rule||'')+'）',chosen.map(r=>{const w=mates.find(x=>x.side===r.side&&x.kind===r.kind&&x.position===r.position);return (r.role||'主讀')+'｜'+(r.side==='changed'?'之卦':'本卦')+r.hexagram+(r.kind==='judgment'?'卦辭':r.label)+'：'+r.text+(w?.text?'\n　'+(r.kind==='judgment'?'彖傳':'小象')+'：'+w.text:'');}).join('\n'));
+    const sides=[...new Set(chosen.map(r=>r.side))].filter(x=>x!=='changed'||changed);
+    add('這一卦在講什麼（爻辭要放回這個處境裡讀）',sides.map(side=>{const t=v[side==='changed'?'changedText':'originalText']||{},w=wings[side]||{},judged=chosen.some(r=>r.side===side&&r.kind==='judgment');return (side==='changed'?'之卦':'本卦')+(t.name||'')+'：'+[judged?'':'卦辭「'+(t.judgment||'')+'」',w.greatImage?'大象「'+(typeof w.greatImage==='string'?w.greatImage:w.greatImage.text||'')+'」':'',judged||!w.tuan?'':'彖傳「'+(typeof w.tuan==='string'?w.tuan:w.tuan.text||'')+'」'].filter(Boolean).join('；');}).join('\n'));
+    if(study){const passages={selected:mates};for(const [side,key,title] of [['original','originalText','本卦'],['changed','changedText','之卦']]){if(side==='changed'&&!changed)continue;if(v[key])add(title+'全文（研讀用，取占依所選主參）',P(v[key],['number','name','judgment','lines','use','image']));if(wings[side])passages[side]=P(wings[side],['tuan','greatImage','lineImages','wenyan','useImage']);}add('彖象與所選原文對讀',compactObject(passages));}
     if(study||/互卦|錯卦|綜卦/.test(ctx.data.question)){
       add('互錯綜（只補充卦形）',Object.entries(v.complementaryViews||{}).filter(([side])=>side==='original'||changed).map(([side,h])=>
         (side==='original'?'本卦':'之卦')+'：互卦'+h.mutual?.hexagram?.name+'、綜卦'+h.overturned?.hexagram?.name+'、錯卦'+h.opposite?.hexagram?.name).join('；'));
@@ -1599,8 +1650,12 @@ function isFinancialAmountQuestion(question) {
 
   function selectedYiEvidence(e,question) {
     const a=e.analysis, chosen=A(a.reading?.selections),wings=A(a.expositions?.selectedCompanions);
-    const lines=[a.reading?.rule];
+    const lines=[];
     let verdict='';
+    // 原文自己的斷語，照《繫辭上》的定義翻成白話，免得把「吝」「厲」讀成凶、把「無咎」讀成大吉。
+    const MEAN={元吉:'大好',大吉:'大好',吉:'有所得',凶:'會有所失',無咎:'補得過來，不算大錯',悔亡:'原本會後悔的事化掉了',無悔:'不會後悔',有悔:'會有後悔，還改得過來',貞吝:'守著不改會愈走愈窄',吝:'有小毛病、不夠漂亮，還不到壞',貞厲:'守著也有風險',厲:'有風險，但還處理得來',無不利:'怎麼做都順',無攸利:'做什麼都沒有好處',利有攸往:'可以往前',不利有攸往:'不宜往前',利涉大川:'大事可以動手',不利涉大川:'大事先別動手',勿用:'先不要動',利貞:'守住正路才有利',有終:'最後會有結果',亨:'走得通'};
+    const words=text=>{const t=String(text||'').replace(/[无]/g,'無'),out=[];let rest=t;Object.keys(MEAN).sort((x,y)=>y.length-x.length).forEach(k=>{if(rest.includes(k)){out.push([t.indexOf(k),k]);rest=rest.split(k).join('□');}});return out.sort((x,y)=>x[0]-y[0]).map(x=>x[1]);};
+    chosen.forEach(s=>{const w=words(s.text);if(w.length)lines.push(s.role+'的斷語｜'+s.hexagram+(s.kind==='judgment'?'卦辭':s.label)+'說「'+w.join('」「')+'」，依《繫辭》：'+w.map(k=>k+'是'+MEAN[k]).join('；')+'。先看它說的是在什麼條件下。');});
     for(const s of chosen){
       const wing=wings.find(w=>w.side===s.side && w.kind===s.kind && w.position===s.position);
       const geom=(s.side==='changed'?a.changedGeometry:a.originalGeometry)?.[s.position-1];
@@ -1611,7 +1666,6 @@ function isFinancialAmountQuestion(question) {
         const response=mate?'與'+mate+(geom.corresponding?'陰陽相應':'同陰陽，無正應'):'';
         lines.push(s.hexagram+s.label+'的爻位｜'+[where,geom.proper?'當位':'未當位',response].filter(Boolean).join('、')+'。爻位輔讀該爻之辭，有應也不能代指特定人的心意。');
       }
-      if(wing?.text)lines.push(s.role+'所據'+(s.kind==='judgment'?'彖傳':'小象')+'｜'+wing.text);
     }
     // An existing relationship in the background does not turn a work or timing question into a proposal.
     const relationship=String(question||'').split(/[。！？!?；;，,\n]/).map(clause=>{
@@ -1644,23 +1698,53 @@ function isFinancialAmountQuestion(question) {
     return {lines:lines.filter(Boolean),verdict};
   }
 
-  function meihua(ctx){const{c,section:s,add}=ctx,m=s('本互變與起卦輸入')||c,tri=x=>x&&x.name?x.name+(x.nat||'')+'('+(x.el||'')+')':null,hx=x=>x?(x.n||'')+(x.j?'：'+x.j:''):null;add('起卦與本互變',{上卦:tri(c.up),下卦:tri(c.lo),動爻:c.dong,體卦:tri(c.tiG),用卦:tri(c.yoG),起卦時點:c.castContext?.timestamp,本卦:hx(c.ben),互卦:hx(c.hu),變卦:hx(c.bian),互卦取法:c.nuclear?.exception?c.nuclear.note:undefined});
-    if(c.nuclear?.lower?.name&&c.nuclear?.upper?.name){
-      const high=c.dong<=3;
-      add('互卦怎麼看','原體在'+(high?'上':'下')+'，先看'+(high?'上互'+c.nuclear.upper.name:'下互'+c.nuclear.lower.name)+'對自己的影響，再看'+(high?'下互'+c.nuclear.lower.name:'上互'+c.nuclear.upper.name)+'如何牽動事情。兩者都屬中間過程，分別對照原體。');
-    }
-    if(m.movingLine)add('本卦動爻爻辭（原典：成卦先看爻辭；以時間數字起的先天卦以體用為主、爻辭參照）',m.movingLine.hexagram+m.movingLine.label+'：'+m.movingLine.text);{const WS={旺:'當令最強',相:'有力',休:'退氣',囚:'受困',死:'無力'};add('原體四階段實際作用（引擎已寫成句）',A(s('原體四階段作用')).map(st=>st.label+'：'+A(st.evidence).map(ev=>'體'+ev.bodyElement+'對用'+ev.useElement+ev.relation+'；體在'+(ev.bodySeason?.monthZhi||'')+'月'+(WS[ev.bodySeason?.level]||ev.bodySeason?.level||'')+'、用'+(WS[ev.useSeason?.level]||ev.useSeason?.level||'')).join('；')).join('\n'));}
-    const an=c.analysis||{},nb=an.narrativeBlocks||{},yq=c.yingQi||an.yingQi||{},tm=c.timing||an.timingFull||{},rk=c.risk||{},st=c.strategy||{};
-    const WS={旺:'當令最強',相:'有力',休:'退氣',囚:'受困',死:'無力'};
-    const L=[];
-    if(an.tiYong)L.push('體用：'+an.tiYong.rel+'（'+(an.tiYong.judge||'')+'）—'+(an.tiYong.desc||'')+'；體卦'+(an.wangShuai?.ti?.level?WS[an.wangShuai.ti.level]||an.wangShuai.ti.level:'')+'、用卦'+(an.wangShuai?.yo?.level?WS[an.wangShuai.yo.level]||an.wangShuai.yo.level:'')+'（本節令'+(an.wangShuai?.ti?.monthZhi||'')+'月）');
-    if(nb.situation)L.push('處境：'+nb.situation);if(nb.coreTension)L.push('張力：'+nb.coreTension);if(nb.trend)L.push('走向：'+nb.trend);/* vary108：這一欄常是吉象的結論（如「變卦比和體：結局吉」），掛「風險」會誤導；已包含在走向裡就不重複，吉象改標「結局」。 */if(nb.risk&&nb.risk!==nb.trend&&!String(nb.trend||'').includes(String(nb.risk)))L.push((/凶|損|克體|剋體|耗|阻|難/.test(nb.risk)?'風險：':'結局：')+nb.risk);
-    if(an.eventNature)L.push('事情的性質（本卦五行取象）：'+(an.eventNature.label||'')+'—'+A(an.eventNature.events).join('、')+'；節奏'+(an.eventNature.speed||'')+(an.eventNature.timing?'；對應季節候選：'+an.eventNature.timing:''));
-    if(tm.label||tm.windowLabel)L.push('應期：'+(tm.label||tm.windowLabel||'')+(tm.label&&(tm.range||tm.windowLabel)?'（'+(tm.range||tm.windowLabel)+'）':'')+(tm.note?'；'+tm.note:''));
-    if(yq.jiTxt||yq.layerTxt)L.push('應期候選（卦氣）：'+[yq.layerTxt,yq.jiTxt,yq.baiTxt].filter(Boolean).join('；'));
-    if(A(st.advice).length)L.push('站內策略傾向：'+st.advice.join('、')+'（'+({wait:'先等',push:'可推',hold:'守住',retreat:'退一步'}[st.mode]||'')+'）');
-    if(A(rk.points).length)L.push('風險提醒：'+rk.points.join('；'));
-    add('進退與時間界線（引擎已寫成句）',L.join('\n'));}
+  /* 2026-12-26：梅花改照原書「體用生克篇之二」十八占各自的斷語。先前不管問什麼都用同一套「有牽制、要出力」的話，
+     問財、問失物、問官司讀起來一模一樣；還有六百多字的站內策略、性質、風險，同一件事換三種說法。 */
+  const MH_TOPIC={
+    求謀占:{生:'不謀而成',和:'求謀稱意',克:'謀可成，但成遲',洩:'多謀少遂',受:'求謀不成，勉強去做反而有害'},
+    求財占:{生:'財有進益之喜',和:'財利快意',克:'有財',洩:'財有損耗之憂',受:'無財'},
+    交易占:{生:'即成，成必有財',和:'易成',克:'有財',洩:'難成，或因交易有失',受:'不成'},
+    屋舍占:{生:'門戶興隆',和:'自然安穩',克:'居之吉',洩:'住了容易耗財',受:'居之不宜'},
+    婚姻占:{生:'婚易成，或因婚有得',和:'彼此相就，良配',克:'可成，但成之遲',洩:'難成，或因婚有失',受:'不可成，勉強成了也有害'},
+    出行占:{生:'有意外之得',和:'出行順快',克:'可行，所至多得意',洩:'出行有破耗',受:'不宜出門，路上不順'},
+    行人占:{生:'人快要回來',和:'歸期不遠',克:'會回來，但遲',洩:'人還沒有要回來',受:'一時不會回來'},
+    謁見占:{生:'見得到，見了還有收穫',和:'歡然相見',克:'見得到',洩:'難見，見了也沒有益處',受:'見不到'},
+    失物占:{生:'東西容易找到',和:'東西沒有真的丟',克:'找得到，但要花時間',洩:'東西不容易看到',受:'不容易找回'},
+    求名占:{生:'名易成，或因名有得',和:'功名稱意',克:'名可成，但成遲',洩:'名不可就，或因名有損',受:'名不可成'},
+    官訟占:{生:'不只得理，還可能因此有得',和:'有主和的意思，最好是談',克:'自己勝過對方',洩:'不是理虧，但會因此有損失',受:'對方勝過自己'}};
+  const MH_HELP={乾:'長輩、上司、公家或功名上的助力',坤:'土地、鄉里、女性長輩的助力',震:'動起來才有的機會、東方、木料一類',巽:'東南方、花木茶果、會走動的人',坎:'北方、水邊、酒水漁鹽、文書往來',離:'南方、文書、爐火料理',艮:'東北方、山林土地，事情有頭有尾',兌:'西方、朋友、說話、飲食帶來的喜悅'};
+  const MH_HURT={乾:'公事、長官、門戶或財物上的損失',坤:'小人、田土、女性長輩帶來的牽扯',震:'虛驚、不安、定不下來',巽:'東南方的人事、口頭答應卻飄忽',坎:'陷進去的風險、被騙被偷、酒後失意',離:'文書出錯、火氣、急躁',艮:'諸事多違、中途被擋下來',兌:'口舌紛爭、東西損壞、因飲食生出的麻煩'};
+  const MH_PLACE={乾:'西北方，高處、金石或圓的器物旁',坤:'西南方，倉庫、土地、瓦器方形容器裡',震:'東方，木頭旁、熱鬧或大路邊',巽:'東南方，木器裡、菜園花草邊',坎:'北方，水邊、溝渠、酒醋或魚鹽旁',離:'南方，廚房、爐火邊、明亮的窗邊或書本文件旁',艮:'東北方，近路邊、石頭旁、土堆或櫃子深處',兌:'西方，水澤邊、破牆或缺口處'};
+  const MH_QI={金:'庚辛申酉',木:'甲乙寅卯',土:'戊己辰戌丑未',火:'丙丁巳午',水:'壬癸亥子'};
+  function meihuaTopic(question,profile){
+    const f=profile?.facets||{},t=profile?.topic||'',q=String(question||'');
+    if(t==='lost'||f.lost&&t!=='pet')return '失物占';if(t==='missing'||t==='pet'&&f.lost)return '行人占';if(t==='legal'||f.legal)return '官訟占';
+    if(t==='love')return '婚姻占';if(t==='housing')return /賣/.test(q)?'交易占':'屋舍占';if(t==='abroad')return /簽證|申請/.test(q)?'求名占':'出行占';
+    if(t==='study'||t==='career')return '求名占';if(t==='business')return /合約|簽約|談成|這筆|賣得掉|賣出|買賣|成交|頂讓/.test(q)?'交易占':'求財占';if(t==='money')return '求財占';
+    if(f.invitation||/見面|約|談|開口/.test(q)&&t==='people')return '謁見占';return '求謀占';
+  }
+  function meihua(ctx){const{c,section:s,add}=ctx,m=s('本互變與起卦輸入')||c,tri=x=>x&&x.name?x.name+'（'+(x.el||'')+'）':'?',hx=x=>x?(x.n||''):'',stages=A(s('原體四階段作用')),an=c.analysis||{},WS={旺:'當令，很有力',相:'得令，有力',休:'退氣',囚:'受困',死:'無力'};
+    const lv=an.wangShuai||{},low=c.dong<=3;
+    add('卦',['本卦'+hx(c.ben)+'（上'+tri(c.up)+'、下'+tri(c.lo)+'），第'+c.dong+'爻動；互卦'+hx(c.hu)+'，變卦'+hx(c.bian),
+      '體（他自己）是不動的'+(low?'上':'下')+'卦'+tri(c.tiG)+'，在'+(lv.ti?.monthZhi||'')+'月'+(WS[lv.ti?.level]||'')+'；用（這件事）是動的'+(low?'下':'上')+'卦'+tri(c.yoG)+'，'+(WS[lv.yo?.level]||''),
+      c.nuclear?.exception?'互卦取法：'+c.nuclear.note:'',
+      m.movingLine?'動爻爻辭（以數起的先天卦以體用為主，爻辭只作參考）：'+m.movingLine.hexagram+m.movingLine.label+'　'+m.movingLine.text:''].filter(Boolean).join('\n'));
+    if(stages.length)add('四步（體不變，逐步對照）',stages.map(st=>{const ev=A(st.evidence)[0]||{};return st.label.replace('本卦用','眼前・本卦用').replace('互卦下','中途・下互').replace('互卦上','中途・上互').replace('變卦用','收尾・變卦用')+'：'+(ev.useElement||'')+'對體'+(ev.bodyElement||'')+'，'+({受克:'它克體',克:'體克它',比和:'比和',生:'體生它（耗）',受生:'它生體'}[ev.relation]||ev.relation||'')+'，'+(WS[ev.useSeason?.level]||'');}).join('\n')+'\n和體同一側的互卦（'+(low?'上互':'下互')+'）影響最緊，另一個次之。');}
+  function meihuaMain(e,question,profile,ctx){
+    const c=e.chart,ti=c?.tiG,stages=A(ctx.section('原體四階段作用'));if(!ti||stages.length<4||profile?.domain==='health'||profile?.facets?.clinical)return [];
+    const S={木:'火',火:'土',土:'金',金:'水',水:'木'},K={木:'土',土:'水',水:'火',火:'金',金:'木'},rel=el=>el===ti.el?'和':S[el]===ti.el?'生':S[ti.el]===el?'洩':K[ti.el]===el?'克':'受',low=c.dong<=3;
+    const step=stages.map(st=>{const el=A(st.evidence)[0]?.useElement;return {label:st.label,gua:String(st.label).split('·').pop().trim(),el,r:el?rel(el):null};}),use=step[0],end=step[3],near=step[low?2:1],far=step[low?1:2];if(!use.r||!end.r)return [];
+    const topic=meihuaTopic(question,profile),T=MH_TOPIC[topic],good=r=>/生|和|克/.test(r),tone={生:2,和:1.5,克:1,洩:-1,受:-2},body={旺:1,相:.6,休:-.2,囚:-.6,死:-.8}[c.analysis?.wangShuai?.ti?.level]||0;
+    const score=tone[use.r]+tone[end.r]*1.2+(tone[near.r]*.5+tone[far.r]*.25)+body,rows=[];
+    const path=good(use.r)&&good(end.r)?'從頭到尾都接得上':!good(use.r)&&good(end.r)?'先難後好（用凶變吉）':good(use.r)&&!good(end.r)?'開頭順，後面會變（用吉變凶）':'從頭到尾都吃力';
+    rows.push('整體傾向｜'+(score>=2.4?'偏成':score<=-2.4?'偏不成':'還沒定，要看中間那一步怎麼走')+'；'+path+'。'+(body<0&&!good(use.r)?'體在這個月又沒有力，硬撐最傷。':body>.5&&!good(use.r)?'好在體正當令，受得住，還有轉圜。':'')+(profile?.asks?.dilemma?'他問的是要不要做，把這個傾向當成現在做順不順。':''));
+    rows.push('原書斷語（《梅花易數》'+topic+'）｜眼前'+use.gua+'：'+T[use.r]+'；中途'+near.gua+'（最緊）：'+T[near.r]+'；收尾'+end.gua+'：'+T[end.r]+'。原書短句是方向，講成他這件事會怎麼走。');
+    const help=[...new Set(step.filter(x=>x.r==='生').map(x=>x.gua))],hurt=[...new Set(step.filter(x=>x.r==='受').map(x=>x.gua))];
+    if(help.length)rows.push('誰在幫他｜'+help.map(g=>g+'（'+(MH_HELP[g]||'')+'）').join('；')+'。');if(hurt.length)rows.push('誰在擋他｜'+hurt.map(g=>g+'（'+(MH_HURT[g]||'')+'）').join('；')+'。只挑和這件事搭得上的講。');
+    if(topic==='失物占'&&MH_PLACE[end.gua])rows.push('去哪裡找｜變卦'+end.gua+'：'+MH_PLACE[end.gua]+'。');
+    if(profile?.asks?.timing||/占$/.test(topic)&&/何時|什麼時候|多久/.test(question)){const h=step.find(x=>x.r==='生')||step.find(x=>x.r==='和'),b=step.find(x=>x.r==='受');rows.push('時候｜'+(h?'有轉機的是生體、同體的卦氣：'+MH_QI[h.el]+'日或月':'卦裡沒有生體的卦氣，看不出成的時點，照實說')+(b?'；容易卡的是克體的卦氣：'+MH_QI[b.el]+'日或月':'')+'。近事取日，慢事取月，只講一個。');}
+    return rows;
+  }
   function name(ctx){
     const {section:s,add}=ctx,core=s('原名與候選、拆分及比較條件')||{};
     add('比較條件',P(core,['surname','purpose','baseline','candidateNames','criteria']));
@@ -2408,15 +2492,13 @@ function isFinancialAmountQuestion(question) {
   // Only report calculated evidence. Partial or missing modules are not positive findings.
   function methodAudit(ctx){
     const {a,add}=ctx;
-    const b=a.classicalAdjudication,z=a.schoolCompletion,v=a.applicability,r=a.topicRules,l=a.classicalBalance,w=a.traditionProfile;
+    const b=a.classicalAdjudication,z=a.schoolCompletion,v=a.applicability,w=a.traditionProfile;
     if(b?.status==='calculated'){
       const quality=({'profile-clear':'所取格局的清濁條件偏清','profile-turbid':'所取格局有混雜條件'})[b.classicalQuality?.status]||'不可由局部推全局清濁';
       add('古法質性裁決・八格成敗救應',[b.seasonalCommander?.name,b.selectedPattern?.name,quality].filter(Boolean).join('，'));
     }
     if(z?.status==='calculated')add('流派配置稽核','本盤採用'+({default:'預設法',zhongzhou:'中州法'}[z.config?.algorithm]||'盤內所列算法')+'。四化依本次選表，不混用其他流派。');
     if(v?.status==='calculated'&&v.dashaSelection?.primary)add('多運法適用性與Yoga啟動','主運採 '+v.dashaSelection.primary+'。'+(A(v.dashaSelection.eligibleSupporting).join('、')||'無其他已確認運法')+' 僅作對照。格局成立仍須有運期引動。');
-    if(r?.status==='calculated')add('分類占法條件',A(r.checks).filter(x=>x.status==='matched').map(x=>x.id).join('、')||'沒有命中可確認的分類條件。');
-    if(l?.status==='calculated')add('增刪卜易作用平衡',A(l.targets).filter(x=>x.priority==='primary').map(x=>x.relative+'：'+(A(x.candidates).map(y=>(y.hidden?'伏':'明')+y.branch+'在第'+y.position+'爻').join('、')||'本卦未定')).join('；'));
     if(w)add('傳統卜卦定義分流',w.status==='not-horary'?'本次不是問事盤，不套用問事盤空亡規則。':({true:'各定義皆判月亮空亡。',false:'各定義皆判月亮未空亡。','definition-dependent':'空亡定義不同會改判，各自分述。'})[w.voidOfCourse?.consensus]||'月亮空亡條件未能確定。');
   }
   function compile(entries,data){
@@ -2426,22 +2508,20 @@ function isFinancialAmountQuestion(question) {
     const safe=care==='safety-first';
     const steps=root.JYConsultationEvidence.asksForPractical(data.question,data.priority);
     const natalWestern=data.method==='astro'&&entries.length===1&&entries[0].chart?.input?.chartPurpose==='natal';
-    const header=['【一次貼上・完整解讀提示詞】',json({schema:'jy.native-analysis/1',method:data.method,delivery:'single-message',build:VERSION}),'【原問題】\n'+JSON.stringify(data.question),hasData(data.notes)?'【本次補充】\n'+JSON.stringify(data.notes):'',data.knownFacts?'【原題補充：他自己寫的實際情況】\n'+JSON.stringify(data.knownFacts):'', data.priority?'【本人希望這次幫忙釐清的事】\n'+JSON.stringify(data.priority)+'\n這是他看重的標準，不能當成已經發生的事。':'', data.followUp?observationText(data.followUp):'', '【解讀與查證規則】\n'+(safe?['用台灣繁體中文溫和回應。','本次優先照顧眼前安全，暫停占斷。',rules[2]]:rules).join('\n'),
-      '【資料閱讀方式】\n以下是本次實算資料。表格依標題欄序還原，?是未定；不需要上傳附件。不得聲稱重新抽牌或起盤。'].filter(Boolean);
+    // 2026-12-26：開頭原有「一次貼上・完整解讀提示詞」和一行機器代碼，對解讀沒有用處，只是多耗使用者的額度，拿掉。
+    const header=['【原問題】\n'+JSON.stringify(data.question),hasData(data.notes)?'【本次補充】\n'+JSON.stringify(data.notes):'',data.knownFacts?'【原題補充：他自己寫的實際情況】\n'+JSON.stringify(data.knownFacts):'', data.priority?'【本人希望這次幫忙釐清的事】\n'+JSON.stringify(data.priority)+'\n這是他看重的標準，不能當成已經發生的事。':'', data.followUp?observationText(data.followUp):'', '【解讀與查證規則】\n'+(safe?['用台灣繁體中文溫和回應。','本次優先照顧眼前安全，暫停占斷。',rules[2]]:rules).join('\n'),
+      '【資料閱讀方式】\n以下是本次實算的資料，表格依標題欄序讀，?是未定。不得聲稱重新抽牌或起盤。'].filter(Boolean);
     const profile=root.JYReadingWorkflow?.questionProfile?.(data.question);
     const visits=[],openingBlocks=[];
     const blocks=[];const add=(label,v,priority=0)=>{zhMethod=data.method;if(hasData(v))blocks.push({label,value:typeof v==='string'?zhText(v):readable(v),priority,method:'shared'});};
     if(!safe){
-      const audit=entries.map(e=>{
-        const a=e.analysis,version=a.depthContract?.version;
-        const status=({verified:'核對通過',partial:'部分核對',invalid:'未通過'})[a.computationAudit?.status]||'核對範圍未定';
-        return [e.label||names[e.method],status,version].filter(Boolean).join('／');
-      });
-      add('本次計算查核',audit.join('、')+'。只核對計算與資料結構，不代表預測已驗證。');
+      // 核對通過就不必說；只有哪一項沒算準時，才提醒解讀的人那一部分要保留。
+      const doubt=entries.filter(e=>e.analysis.computationAudit?.status&&e.analysis.computationAudit.status!=='verified').map(e=>(e.label||names[e.method])+'有部分資料未通過核對，相關段落只能保留地說');
+      if(doubt.length)add('資料核對',doubt.join('；')+'。');
     }
     const tasks=data.requestCoverage?.[0]?.coverage?.requirements?.tasks;if(A(tasks).length>1||A(tasks).some(t=>A(t.measurement).length)){const GW={general:'這個子題本身',direction:'方向／會不會',compare:'比較',comparison:'比較',timing:'時間',amount:'數量金額',count:'數量',rate:'比率',state:'現況',yesno:'是否',reason:'原因',cause:'原因',person:'人物',enumeration:'列出有哪些',advice:'該怎麼做',choice:'選哪一個',location:'在哪裡',vocation:'適合做什麼'},OW0=root.JYTarotFoundation?.OBSERVABLES||{},OW=Object.assign({},OW0,{existence:'有沒有',independent_subjects:'每個人、每件事分開講',independent_options:'每個選項分開講',state:'現在的狀況',realization:'會不會成',trajectory:'接下來怎麼走',conditional_outcome:'照現況下去的結果',bounded_outcome:'到他說的期限時會怎樣',threshold_outcome:'過不過得了那個門檻',comparison_outcome:'兩邊用同一把尺比',enumeration:'逐項列出',attention_focus:'最該注意什麼',cause:'為什麼會這樣',antecedent:'之前的影響',obstacle:'卡住的地方',enabler:'幫得上忙的力量',advice:'可以怎麼做',dyad:'兩個人各自的狀態與互動',temporal_sequence:'先後順序',annual_overview:'整年各方面',domain_coverage:'各方面分開講',hidden:'檯面下的因素',external:'外在條件',location:'在哪裡的線索',structural_depth:'更深一層的原因',narrative:'來龍去脈',exhaustive:'完整走一遍',willingness:'對方的意願',event_action:'實際會不會行動',invitation_or_arrangement:'邀約與安排',participant_structure:'牽涉哪些人',reported_event:'他提到的那件事',causal_layers:'背景、原因與結果',evaluation_outcome:'這個人或這件事適不適合他',relationship_context:'關係現況',option_set:'有哪些選項',decision_criteria:'用什麼標準選',action_guidance:'下一步怎麼做',threshold_timing:'什麼時候達到',recurrence_context:'會不會再發生',count:'數量',amount:'金額',rate:'比率',timing:'時間',comparison:'比較',person:'對方',reason:'原因'}),zhOnly=v=>/[A-Za-z]/.test(String(v||''))?null:v;const lines=tasks.map((t,i)=>{
         const source=t.source||'';
-        const goal=['general','direction','yesno','state'].includes(t.goal)?'':GW[t.goal];
+        const goal=/哪(?:個|一個)?(?:方向|方位|裡|邊)|往哪/.test(source)?'在哪裡':['general','direction','yesno','state'].includes(t.goal)?'':GW[t.goal];
         const observables=[...new Set(A(t.requiredObservables).map(x=>OW[x]||zhOnly(x)).filter(Boolean))];
         const amounts=A(t.measurement).map(measurementText).filter(Boolean);
         return '子題'+(i+1)+'「'+source+'」'+(goal?'：'+goal:'')+(observables.length?'；要講到'+observables.join('、'):'')+(amounts.length?'；原題衡量條件：'+amounts.join('、'):'');
@@ -2463,8 +2543,8 @@ function isFinancialAmountQuestion(question) {
       (writers[e.method]||cards)(ctx);
       if(!safe&&!e.analysis.coverage?.provisional)methodAudit(ctx);
       const a=e.analysis;/* 2026-11-12：資料正常時這一段只有「暫定：否／已核」，沒有資訊；只有暫定、未核或輸入有缺時才送。 */{const prov=!!a.coverage?.provisional,st=a.computationAudit?.status,lim=a.coverage?.limitations;if(prov||hasData(lim)||(st&&!/^(verified|ok|pass|passed|已核)$/i.test(String(st))))ctx.add('資料完整度',{provisional:prov,computation:P(a.computationAudit,['status']),inputLimits:lim});}
-      {const informative=A(a.items).filter(p=>!primaryItems.has(p)).filter(p=>hasData(p.support)||hasData(p.caution)||(p.summary&&!/^依本次原生操作保留作用關係$/.test(String(p.summary).trim()))).filter(p=>!/引擎JSON|原始JSON/.test(JSON.stringify([p.support,p.caution])||'')&&!/^已算$|：已算／/.test(String(p.summary||'').trim()));/* 指向本提示詞沒有附上的資料、或只寫「已算」的項目不送：AI 看不到那些資料，留著只會引它編造 *//* 只有制式佔位句的項目不送（大牌陣曾送出36行同一句），避免稀釋真正的資料 *//* 吠陀：六力、宮力、八分法、五支曆、分盤等項目在前面各有專屬資料段，這裡只留十二宮逐宮作用，不重複送。 *//* 牌卡類（塔羅、雷諾曼、五輪）：這一段若沒有佐證或反證，內容只是把前面牌序表與牌義表的牌義再抄一次，不送。 */const shown=e.method==='vedic'?informative.filter(p=>/^\d{1,2}宮/.test(String(p.label||''))):(['tarot','lenormand','ootk','mathers','yijing','name','compat'].includes(e.method)&&!informative.some(p=>hasData(p.support)||hasData(p.caution)))?[]:informative;/* 2026-11-12：這幾種方法的逐項段在沒有佐證或反證時，只是把前面的牌義、爻辭或「見上表」再寫一次（已逐一看過內容），不送；五軸人格的逐項段是各軸的實際判定，保留。 */if(shown.length)ctx.add('逐項作用與相反依據',shown.map(p=>({item:p.label,finding:p.summary,support:p.support,caution:p.caution})),6);}
-      const sources=[...new Set(A(a.sources).map(x=>x.url).filter(Boolean))];ctx.add('規則來源（供核對流派與取法，未讀正文勿稱已查證）',sources.join('\n'),3);
+      {const informative=A(a.items).filter(p=>!primaryItems.has(p)).filter(p=>hasData(p.support)||hasData(p.caution)||(p.summary&&!/^依本次原生操作保留作用關係$/.test(String(p.summary).trim()))).filter(p=>!/引擎JSON|原始JSON/.test(JSON.stringify([p.support,p.caution])||'')&&!/^已算$|：已算／/.test(String(p.summary||'').trim()));/* 指向本提示詞沒有附上的資料、或只寫「已算」的項目不送：AI 看不到那些資料，留著只會引它編造 *//* 只有制式佔位句的項目不送（大牌陣曾送出36行同一句），避免稀釋真正的資料 *//* 吠陀：六力、宮力、八分法、五支曆、分盤等項目在前面各有專屬資料段，這裡只留十二宮逐宮作用，不重複送。 *//* 牌卡類（塔羅、雷諾曼、五輪）：這一段若沒有佐證或反證，內容只是把前面牌序表與牌義表的牌義再抄一次，不送。 */const shown=/^(?:liuyao|liuren|meihua)$/.test(e.method)?[]:e.method==='vedic'?informative.filter(p=>/^\d{1,2}宮/.test(String(p.label||''))):(['tarot','lenormand','ootk','mathers','yijing','name','compat'].includes(e.method)&&!informative.some(p=>hasData(p.support)||hasData(p.caution)))?[]:informative;/* 2026-11-12：這幾種方法的逐項段在沒有佐證或反證時，只是把前面的牌義、爻辭或「見上表」再寫一次（已逐一看過內容），不送；五軸人格的逐項段是各軸的實際判定，保留。 */if(shown.length)ctx.add('逐項作用與相反依據',shown.map(p=>({item:p.label,finding:p.summary,support:p.support,caution:p.caution})),6);}
+      
       /* 2026-11-15 vary111：印度占星的資料段有二十幾張表，Gemini 在事業題讀錯主星、把副運當成二十年、依據行直接貼資料。
          與原題無關的表（事業題裡的火星婚姻位置、當月細段、二十張分盤等）只會稀釋重點；改成依原題只送相關的。題目要求全部時不篩。 */
       const vocation=!safe&&vocationGuide(data.question,e.method);
@@ -2486,13 +2566,17 @@ function isFinancialAmountQuestion(question) {
         const yi=e.method==='yijing'&&usable?selectedYiEvidence(e,data.question):null;
         visit.opening={method:procedure.name,anchors,usable,restricted,lead:usable&&!restricted&&!yi?.verdict&&!(data.sourceCoverage?.requestedRecords>1)?native.plainLead(visit,picked,data.question):'',verdict:yi?.verdict||'',scope:usable?native.conclusionScope[e.method]:'程序未成立或資料未定，只能讀已確認的部分。'};
         const main=usable&&!restricted?mainLines(e,data.question,profile,ctx):[];
-        const cues=main.concat(anchors.map(p=>p.label+'｜'+p.detail));
+        // 六爻、六壬、梅花、易經的盤面已經在前面寫完，這裡不再重抄。
+        const plain=/^(?:liuyao|liuren|meihua)$/.test(e.method)&&main.length||e.method==='yijing';
+        const cues=plain?main.slice():main.concat(anchors.map(p=>p.label+'｜'+p.detail));
         if(!usable)cues.push('程序未成立或資料未定，只說清這次能讀到哪一步。');
         else {
           if(restricted)cues.push('先指出缺少哪一層，只依可定位的部分說明。');
-          cues.push(visit.opening.scope);
-          const focus=consultGuide(e,data.question,profile,visit);
-          if(focus)cues.push('本盤取捨｜'+focus);
+          if(!plain){
+            cues.push(visit.opening.scope);
+            const focus=consultGuide(e,data.question,profile,visit);
+            if(focus)cues.push('本盤取捨｜'+focus);
+          }
           if(yi){
             cues.push(...yi.lines);
             if(yi.verdict)cues.push('依所取原文可下的斷語｜'+yi.verdict);
@@ -2545,14 +2629,10 @@ function isFinancialAmountQuestion(question) {
     ].filter(Boolean).join('\n\n');
     const render=bs=>header.join('\n\n')+'\n\n'+bs.map(b=>'【'+b.label+'】\n'+b.value).join('\n\n')+'\n【資料結束】\n\n'+end;
     const fit=t=>chars(t)<=LIMIT&&bytes(t)<=BYTES;
-    const core=blocks.filter(b=>b.priority===0),selected=new Set(core),optionalCount=new Set(blocks.filter(b=>b.priority>0).map(b=>b.label)).size,essential=render(core).replace('\n【資料結束】',optionalCount?'\n【未展開細表】另有'+optionalCount+'項旁系細表未展開（完整清單在本工具）。\n【資料結束】':'\n【資料結束】');
+    const core=blocks.filter(b=>b.priority===0),selected=new Set(core),essential=render(core);
     if(!fit(essential)){const error=new Error('本次原題與必要資料共有'+chars(essential)+'字，超過單次貼上預算；內容未截斷，也不會分段複製。請縮小一次要求的年度或比較份數後重新產生。');error.code='SINGLE_PROMPT_CORE_OVER_BUDGET';error.characters=chars(essential);error.utf8Bytes=bytes(essential);error.blocks=core.map(b=>({label:b.label,characters:chars(b.value)}));error.limits={characters:LIMIT,utf8Bytes:BYTES};throw error;}
-    // Fill optional blocks in priority order while always counting the scope
-    // receipt of whatever is still not expanded. A second pass retries blocks
-    // skipped early (the receipt only shrinks as blocks are added), so removing
-    // or skipping a large block never strands smaller ones that would fit.
-    const receiptOf=pend=>pend.length?'【未展開細表】'+[...new Set(pend.map(b=>b.label))].join('、')+'；不據此精斷。':'';
-    const build=()=>{const kept=blocks.filter(b=>selected.has(b)),pend=blocks.filter(b=>!selected.has(b)),body=render(kept),put=r=>body.replace('\n【資料結束】',r?'\n'+r+'\n【資料結束】':'\n【資料結束】'),full=put(receiptOf(pend));return fit(full)||!pend.length?full:put('【未展開細表】另有'+new Set(pend.map(b=>b.label)).size+'項旁系細表未展開（完整清單在本工具）；不據此精斷。');};
+    // 旁系細表依重要性補到篇幅上限；沒放進去的不必向解讀的人報告。
+    const build=()=>render(blocks.filter(b=>selected.has(b)));
     const optional=blocks.filter(b=>b.priority>0).sort((a,b)=>a.priority-b.priority);
     for(let pass=0;pass<2;pass++)for(const b of optional){if(selected.has(b))continue;selected.add(b);if(!fit(build()))selected.delete(b);}
     const kept=blocks.filter(b=>selected.has(b)),pending=blocks.filter(b=>!selected.has(b));

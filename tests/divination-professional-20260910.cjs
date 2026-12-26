@@ -9,14 +9,14 @@ function runtime(files=[]){const e=environment();vm.runInContext(read('JS/readin
 function expose(ctx,file,body){vm.runInContext(read(file).replace(/\}\)\(\);\s*$/,body+'\n})();'),ctx,{filename:file});}
 function actualFunction(file,name){const src=read(file);let result;function walk(n){if(!n||typeof n!=='object')return;if(n.type==='FunctionDeclaration'&&n.id?.name===name)result=src.slice(n.start,n.end);for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v);}}walk(acorn.parse(src,{ecmaVersion:'latest'}));assert(result,name);return result;}
 const tarotCases=[
- ['他為什麼最近不主動找我了？我該先開口嗎？','multi_question'],
+ ['他為什麼最近不主動找我了？我該先開口嗎？','relationship'],
  ['我跟她會走在一起嗎？為什麼？','relationship'],
  ['公司女工程師對我有意思嗎？','relationship'],
  ['她喜歡我還是只是禮貌？','relationship'],
  ['我想全面了解感情，不用五十四張牌','celtic_cross'],
- ['請不要用凱爾特十字，我該怎麼改善收入？','action_three'],
- ['我的訂單還有54張沒出貨，該怎麼辦？','action_three'],
- ['我今年21歲，想知道下一步該怎麼做？','action_three'],
+ ['請不要用凱爾特十字，我該怎麼改善收入？','five_card'],
+ ['我的訂單還有54張沒出貨，該怎麼辦？','five_card'],
+ ['我今年21歲，想知道下一步該怎麼做？','five_card'],
  ['他何時會主動聯絡？我該做什麼？','celtic_cross'],
  ['我想知道他何時回覆？','timeline'],
  ['我應該選A公司、B公司還是創業？','multi_option'],
@@ -24,7 +24,7 @@ const tarotCases=[
  ['要不要主動聯絡他？','either_or'],
  ['我要選 A 還是 B？','either_or'],
  ['我想找回錢包，該從哪裡找起？','minor_arcana'],
- ['今年財運如何？','five_card'],
+ ['今年財運如何？','timeline'],
  ['今年工作收入為什麼不穩定？','five_card'],
  ['今年感情、工作、財運如何？','zodiac'],
  ['今年整體運勢如何？','zodiac'],
@@ -47,7 +47,7 @@ test('Tarot: 28 natural-language cases select the intended method without alteri
 test('Tarot: comparison branches, multiple choices and missing capabilities remain honest',()=>{
  const r=F.routeQuestion('我應該接受A公司的offer還是留在B公司？');
  assert.equal(r.methodPlan.slots[1].binding.entity,'接受A公司的offer');assert.equal(r.methodPlan.slots[2].binding.entity,'留在B公司');
- const binary=F.routeQuestion('要不要主動聯絡他？');assert.equal(binary.methodPlan.slots[1].binding.entity,'主動聯絡他');assert(binary.methodPlan.slots[2].binding.entity.includes('暫不採取'));
+ const binary=F.routeQuestion('要不要主動聯絡他？');assert.equal(binary.methodPlan.slots[1].binding.entity,'主動聯絡他');assert(binary.methodPlan.slots[2].binding.entity.includes('先不'));
  const many=F.routeQuestion('我應該選A公司、B公司還是創業？');assert.equal(many.methodPlan.branches.length,3);assert.equal(many.methodPlan.count,9);assert(!many.readingNotes.join('').includes('沒有為每一選項抽獨立結果牌'));assert(!many.compiledQuestion.relations.some(x=>x.type==='alternative_comparison'));
  const limited=F.routeQuestion('他何時會主動聯絡？我該做什麼？');assert(!limited.coverage.complete);assert(limited.methodPlan.routingNotes.join('').includes('不新增牌位'));
  assert(!F.compileQuestion('她喜歡我還是只是禮貌？').relations.some(x=>x.type==='alternative_comparison'));

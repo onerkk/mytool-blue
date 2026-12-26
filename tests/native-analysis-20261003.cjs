@@ -119,7 +119,7 @@ test('Combined prompt with native modules keeps all four systems/people in a pra
  // 網站實際載入 prompt-packet；以實際路徑檢查合盤提示詞可一次貼上（舊版逐段備援不在網站使用）。
  ['tarot-foundation','prompt-brief','prompt-packet'].forEach(load);
  const zz=c.computeZiwei(1994,6,20,23,'female',{minute:26,referenceDate:instant}),question='未來三年，雙方的相處與承諾條件',pair=c.JYRelationshipCore.createZiweiPair(z,zz,{question}),p=c.JYRelationshipCore.buildPrompt(comp,pair,question);
- assert(p.length<=c.JYPromptPacket.limits.characters,p.length);assert(p.startsWith('【一次貼上・完整解讀提示詞】'));assert(p.includes('八字雙向'));assert(p.includes('紫微雙向'));assert(p.includes('2028'));
+ assert(p.length<=c.JYPromptPacket.limits.characters,p.length);assert(p.startsWith('【原問題】'));assert(p.includes('八字雙向'));assert(p.includes('紫微雙向'));assert(p.includes('2028'));
 });
 test('Oracle lines retain exact poem, source and literal condition positions',()=>{const a=c.JYNativeCards.oracle(oracle);assert.equal(a.lines.length,4);assert.equal(a.poem,oracle.p);assert.equal(a.source,oracle.sourceUrl);assert.throws(()=>c.JYNativeCards.oracle({...oracle,sourceUrl:null}));});
 test('Prompt integration includes calculated native structures; source chart stays unchanged',()=>{
