@@ -31,7 +31,7 @@ assert.equal(visit('bazi',q,x.b,{unknown:true}).line,'');
 assert.equal(visit('astro',q,c.JYWestern.compute({...x.input,unknownTime:true})).line,'');
 assert.match(visit('personality','我在壓力下容易放棄嗎？').body,/有壓力的時候：兩種都有可能/);
 const actual=require('./fixtures/compat-real-ui-20261021.json').list[1].chart;
-assert.match(visit('compat',q,actual).line,/甲方引動乙方的夫妻宮，廉貞化忌.*反向同宮的武曲化權/);
+{const {body}=visit('compat',q,actual);assert.match(body,/甲方對乙方：[^\n]*破軍化祿落在乙方這個人/);assert.match(body,/乙方對甲方：[^\n]*武曲化權落在甲方的感情/);assert.match(body,/兩個人各是什麼樣的人｜\n甲方：命宮天府/);}
 const zpair=question=>c.JYRelationshipCore.createZiweiPair(x.z,null,{scenarioId:'friendship',question});
 const social=zpair('她會答應跟我一起參加朋友聚餐嗎？');
 assert.ok(social.focusPalaces.includes('交友')&&!social.focusPalaces.includes('夫妻'));
