@@ -2255,8 +2255,8 @@ function isFinancialAmountQuestion(question) {
       ootk:/第[1-5]輪|(?:權杖|寶劍|金幣|聖杯)(?:國王|皇后|騎士|侍者|[一二三四五六七八九十])/g,
       oracle:/第\d+籤|[\u4e00-\u9fff]{4,7}(?=[，。\n]|$)/g,
       name:/人格|地格|天格|總格|外格|讀音|筆畫|[a-zāáǎàēéěèīíǐìōóǒòūúǔù]{2,}/gi,
-      compat:/[木火土金水][生剋克][木火土金水]|六合|相破|相沖|三合|相刑|日主/g,
-      personality:/獨行|協作|內省|外放|自主|秩序|導向|驅動|訊號/g
+      compat:/[木火土金水][生剋克][木火土金水]|[五六三半]合|相破|[相六]沖|相刑|六害|日主|比肩|劫財|食神|傷官|偏財|正財|七殺|正官|偏印|正印|[木火土金水]多/g,
+      personality:/獨行|協作|內省|外放|自主|秩序|導向|驅動|訊號|屬[木火土金水]|[木火土金水]最[重少]/g
     };
     if(source && !/資料不足|未能起|無法排|不能判|無法判|缺少.{0,6}資料/.test(body)){
       const cards=facts.flatMap(f=>f.cards||[]).map(c=>c.name).filter(Boolean);
@@ -2273,7 +2273,9 @@ function isFinancialAmountQuestion(question) {
           /(?:[本變]卦用|互卦[上下]|[上下]互|不動的[上下]卦|以)\s*(?:·\s*)?([乾兌離震巽坎艮坤])/g;
         for(const [,symbol] of chartText.matchAll(pattern))terms.push(symbol+phases[symbol]);
       }
-      if(terms.length&&!terms.some(t=>body.includes(t)))
+      // 起斷段寫的是白話，回覆照著講而沒有提術語也算有依據。
+      const said=chartText.split(/[，。；、｜：（）「」／\n]/).filter(x=>x.length>=5&&x.length<=18&&!/整體傾向|合起來|傳統|保證|照實說|不硬挑|不替他|不能說|他問/.test(x));
+      if(terms.length&&!terms.some(t=>body.includes(t))&&!said.some(t=>body.includes(t)))
         add('CHECK_EVIDENCE','正文尚未辨識到本題的盤面依據。請核對「'+source.value.split('\n')[0].slice(0,76)+'」，用白話說它如何影響答案。若另有更切題的落點，請指出。');
     }
     // This is a style reminder, separate from chart mismatches. Never

@@ -11,7 +11,9 @@ const ref={Sun:[127,54],Moon:[326,11],Mars:[103,50],Mercury:[154,22],Jupiter:[21
 for(const [key,[deg,min]] of Object.entries(ref))assert.ok(Math.abs(v.planets[key].longitude-deg-min/60)<1/60,key);
 assert.ok(Math.abs(v.lagna.longitude-252-16/60)<1/60);
 assert.equal(v.planets.Moon.nakshatra.pada,2);
-for(const word of ['上升射手','月亮水瓶第3宮','太陽獅子第9宮','326.19801°','365.2425','2028-03-17','次副運'])assert.ok(t.includes(word),word);
+for(const word of ['上升射手','月亮 水瓶 第3宮','太陽 獅子 第9宮','月宿室宿','2011-03 到 2028-03','現在的副運'])assert.ok(t.includes(word),word);
+// 指名要看完整資料時，精確度數和次副運都要在
+const whole=c.JYPromptPacket.build('vedic',v,'請用完整資料分析命盤');for(const word of ['326.19801°','365.2425','2028-03-17','次副運'])assert.ok(whole.includes(word),word);
 assert.doesNotMatch(t,/各數一遍|每一句都用肯定句/);
 assert.match(c.JYPromptPacket.build('vedic',v,'請看 D7 分盤'),/\nD7\//);
 const d=E.dasha(v.planets.Moon.longitude,input.utc,input.reference,365.25);

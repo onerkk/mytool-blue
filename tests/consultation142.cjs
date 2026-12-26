@@ -15,14 +15,14 @@ let count=0;
 for(const m of methods)for(const [q,tags] of checks){
   const body=P.build(m,chart(m,q,0),q),packet=P.get(body),criteria=packet.projection.criteria;
   const id=m+' '+q;
-  assert.ok(/本盤取捨｜|整體傾向｜|成敗傾向｜|主讀的斷語｜/.test(body)&&body.includes('一段最多一個'),id);
+  assert.ok(/本盤取捨｜|整體傾向｜|成敗傾向｜|主讀的斷語｜|他的性情（/.test(body)&&body.includes('一段最多一個'),id);
   assert.ok(P.chars(body)<=12000&&P.utf8(body)<=28000,id);
   assert.equal(body.split(link).length,2,id);
   const reread=P.rereadByMethod(body);
   for(const tag of tags)for(const t of [criteria,body,reread])assert.ok(t.includes('〔'+tag+'〕'),id+' '+tag);
   for(const tag of ['親密意願','核准','伴侶意願','邀約','合作'])if(!tags.includes(tag))assert.ok(!criteria.includes('〔'+tag+'〕'),id+' '+tag);
   if(!tags.includes('核准'))assert.doesNotMatch(body,/正式核准/,id);
-  assert.ok(/本盤取捨｜|整體傾向｜|成敗傾向｜|主讀的斷語｜/.test(reread)&&!reread.includes(link),id);
+  assert.ok(/本盤取捨｜|整體傾向｜|成敗傾向｜|主讀的斷語｜|他的性情（/.test(reread)&&!reread.includes(link),id);
   if(tags[0]==='親密意願'){
     const visit=packet.projection.consultation[0],point=visit.points[0];
     const revised=P.followUp(body,{source:visit.source||visit.title,location:point.label,evidence:point.detail,note:'對方剛才明說不願意。'});

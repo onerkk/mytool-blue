@@ -1449,9 +1449,9 @@
 <script src="JS/recorded-audio.js?v=20261024h5618ccb860" defer></script>
 <!-- 題意模型：看得懂「真正在問的那一句」屬於哪類事、想知道什麼。要在下面各解讀模組之前載入。 -->
 <script src="JS/question-model.js?v=20261226h3b293cb293" defer></script>
-<script src="JS/reading-workflow.js?v=20261226hd8d51f76d8" defer></script>
-<script src="JS/prompt-brief.js?v=20261226h8528d4b9fe" defer></script>
-<script src="JS/prompt-packet.js?v=20261226hd9db3ea101" defer></script>
+<script src="JS/reading-workflow.js?v=20261226hc1bd7ba22a" defer></script>
+<script src="JS/prompt-brief.js?v=20261226h3426dd5429" defer></script>
+<script src="JS/prompt-packet.js?v=20261226hda9b3c2719" defer></script>
 <!-- v29(2026/10/21)：共用提示詞交接導引——攔 JYPromptPacket.copy 單一出口，複製成功後給「打開AI→貼上送出→追問」三步底部卡；十五種工具一次到位，不逐一改各房間。 -->
 <script src="JS/reading-handoff.js?v=20261212h7996c3b67d" defer></script>
 <!-- walk30：全螢幕房間開啟時，背景首頁設為 inert，避免鍵盤／讀屏操作到看不見的首頁。 -->
@@ -1509,20 +1509,20 @@
 <script src="JS/frontend-classifier.js?v=20261024hf92b45cd55" defer></script>
 <!-- v80.16：紫微斗數專屬命盤起盤過場 + 紫微入口移除姓名欄 + talkZiweiFor 補五行局/命主身主/身宮/格局（深度資料層）。只動 ui.js 與 ai-analysis.js，其餘檔案維持 v80_15 不重複下載 -->
 <script src="JS/astro-bridge.js?v=20261024h193e538f55" defer></script>
-<script src="JS/ai-analysis.js?v=20261226ha7a8a43a0e" defer></script>
+<script src="JS/ai-analysis.js?v=20261226h12ead972c7" defer></script>
 <!-- ★ v70.5：七維度氣色面相/手相功能下架，移除 photo-upload.js 載入（塔羅/開鑰不需照片） -->
 <!-- 舊版付費 API 擴充模組不屬於本機排盤與提示詞流程。 -->
-<script src="JS/oracle.js?v=20261226h66fac1358d" defer></script>
-<script src="JS/lenormand.js?v=20261226hcf2be96494" defer></script>
+<script src="JS/oracle.js?v=20261226hbb90ea560e" defer></script>
+<script src="JS/lenormand.js?v=20261226hefbc9136a0" defer></script>
 <!-- display3：手機靜態背景；出生選單先備妥內容再開啟，避免初始化錯誤與重複繪圖。 -->
 <script src="JS/ink-flow.js?v=20261024h2fea3fbc5f" defer></script>
 <!-- v80.22：紫微廟旺「全表校正」——引擎內建表是簡化版(168格錯129格)，改以開源 iztro(與文墨/全書一致)權威亮度表整張覆蓋；本人盤14主星廟旺已14/14對齊文墨。另含自化修正＋十二長生(v80.21) -->
-<script src="JS/meihua-standalone.js?v=20261226ha0f9a0071f" defer></script>
+<script src="JS/meihua-standalone.js?v=20261226h8d065cbbb2" defer></script>
 <!-- 共用提示詞根必須先於 standalone 載入，否則八字會直接失敗、紫微會退回舊提示詞。 -->
 <script src="JS/picker-core.js?v=20261024hd03c897dbd" defer></script>
 <script src="JS/ziwei-prompt-root.js?v=20261222hfbfd8bc51a" defer></script>
 <script src="JS/bazi-prompt-root.js?v=20261222h9230f311ff" defer></script>
-<script src="JS/ziwei-standalone.js?v=20261226h527c9155c0" defer></script>
+<script src="JS/ziwei-standalone.js?v=20261226ha8f064639d" defer></script>
 <script src="JS/bazi-standalone.js?v=20261121h3a483f0e00" defer></script>
 <script src="JS/vedic-picker.js?v=20261024h95b894763a" defer></script>
 <script src="JS/vedic-ritual.js?v=20261223h2a3789a9d0" defer></script>
@@ -1533,14 +1533,14 @@
 <!-- v87_1(2026/6/26)：恢復原版八字 UI 為預設入口；保留原自訂日期、時間、出生地點選擇器。完整合盤／人格／工具改由原版頁面的次要按鈕開啟，不再以原生 date/time 輸入覆蓋主入口。 -->
 <script src="JS/method-catalog.js?v=20261024hed7387a9d5" defer></script>
 <script src="JS/share-card.js?v=20261223h1605c35c77" defer></script>
-<script src="JS/bazi-suite-core.js?v=20261226h952c826059" defer></script>
-<script src="JS/relationship-core.js?v=20261226h388864ec94" defer></script>
+<script src="JS/bazi-suite-core.js?v=20261226h486f304760" defer></script>
+<script src="JS/relationship-core.js?v=20261226hed7f51b143" defer></script>
 <script src="JS/bazi-suite.js?v=20261217hd41f1e8711" defer></script>
-<script src="JS/ui.js?v=20261226h9b463d1072" defer></script>
+<script src="JS/ui.js?v=20261226h890dbffa87" defer></script>
 <script src="JS/reading-recommender.js?v=20261212hb18288748c" defer></script>
 <script src="JS/name-standalone.js?v=20261226h6fa52bff39" defer></script>
 <script src="JS/atelier-ui.js?v=20261212hb586444cbc" defer></script>
-<script src="JS/liuren-room.js?v=20261226h6ab779ddb3" defer></script>
+<script src="JS/liuren-room.js?v=20261226h720db7c97e" defer></script>
 <script src="JS/immersive-experience.js?v=20261024h6c0d991355" defer></script>
 <script src="JS/cinematic-ui.js?v=20261212h7565a3867e" defer></script>
 <script src="JS/spread-picker.js?v=20261024he0a1869971" defer></script>
@@ -1614,7 +1614,7 @@
 <!-- v100_0(2026/7/18)：Golden Dawn 解牌方法根治——提示詞先注入各牌陣原生牌位、閱讀順序、合法相鄰線與綜合結構；開鑰改按五次操作原生流程；查詢圖降為漏答核對；選品改自然承接原問句。只動 prompt-export.js / index.html -->
 <!-- v101_0(2026/7/18)：Golden Dawn 原生方法協議根治——所有已登錄牌陣分別註冊單張模式、原生閱讀階段、合法結構、結果／時間權限與衝突優先序；Mathers 21／54改為序列成員而非假性獨立牌位，首尾配對與元素相鄰徹底分離；開鑰之法維持獨立五操作程序；AI資料與提示詞只讀方法計畫。動 tarot-foundation.js / tarot-semantic-engine.js / tarot_upgrade.js / ai-analysis.js / prompt-export.js / tests / package.json / index.html -->
 <!-- v102_0(2026/7/18)：塔羅提示詞根治為方法資料包——AI自行分析；移除ROOT-SPEC查詢圖、能力閘門、命題帳本等對外推理控制；非線性牌陣改輸出具名互動關係而非假性直線；語義引擎降為可選診斷，不再阻斷抽牌與匯出。動 tarot-foundation.js / ai-analysis.js / prompt-export.js / tests / package.json / index.html -->
-<script src="JS/prompt-export.js?v=20261226hbe9003b245" defer></script>
+<script src="JS/prompt-export.js?v=20261226h09109b0601" defer></script>
 <!-- ★ v80.14：精準農曆轉換庫；紫微與梅花時間起卦未載入時會停止，不用粗估。 -->
 <script src="JS/vendor/lunar.js?v=20261024hf83873549e" defer></script>
 <script src="JS/bazi-calendar-core.js?v=20261217h129d54d33d" defer></script>
@@ -1623,7 +1623,7 @@
 <script src="JS/yarrow-core.js?v=20261024h3338aa24c3" defer></script>
 <script src="JS/yijing-wings.js?v=20261226ha39e1c68c5" defer></script>
 <script src="JS/yijing-core.js?v=20261024h7ecffc8db1" defer></script>
-<script src="JS/gua-prompt.js?v=20261226h1aa880f57d" defer></script>
+<script src="JS/gua-prompt.js?v=20261226h0762c8e2d8" defer></script>
 <script src="JS/gua-audio.js?v=20261024hec8e73d699" defer></script>
 <script src="JS/gua-room.js?v=20261223h24d2bcc20d" defer></script>
 <script>
@@ -1740,7 +1740,7 @@
     <div class="jy-footer-colophon">
       <p>© 2025–2026 靜月之光</p>
       <p>命理分析僅供參考，不構成醫療、法律或財務建議。</p>
-      <p id="jy-build" data-build="jy-main-54d4548cd0" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build 54d4548cd0</p>
+      <p id="jy-build" data-build="jy-main-1380d5f347" style="opacity:.55;font-size:.75rem;letter-spacing:.5px">build 1380d5f347</p>
     </div>
   </div>
 </footer>
