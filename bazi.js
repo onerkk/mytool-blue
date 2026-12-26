@@ -4633,8 +4633,100 @@ function assessBaziMomentum(pillars){
     fav:band==='follow-weak'?[out,wealth,officer].sort(by):band==='follow-strong'?[dmEl,yin].sort(by).concat(out):[],
     unfav:band==='follow-weak'?[yin,dmEl]:band==='follow-strong'?[wealth,officer].sort(by):[],
     // 各家運勢的順逆傾向，供「拿走過的運來核對」使用：比劫、食傷、財、官殺、印。
-    luckTable:share<.15?[-1,.5,1,1,-1]:share<.35?[1,0,-.5,-.5,1]:share<.5?[0,.5,1,.5,0]:share<.75?[-.3,1,.5,-1,-.5]:[1,1,-1,-1,1],
+    luckTable:share<.15?[-1,.5,1,1,-1]:share<.25?[1,.2,-1,-.5,1]:share<.35?[0,.3,.2,0,0]:share<.5?[-.4,0,.6,.3,-.4]:share<.75?[0,.8,.6,-1,-.3]:[1,1,-1,-1,1],
     policy:'兩端順勢、中間扶抑。各家對從弱是否容許微根看法不同，須拿走過的大運核對；相反時改回扶抑。'};
+}
+
+/* 2026-12-26 中間強弱的盤怎麼定喜忌。
+ * 八成的人落在這一段。原本只用「弱就扶、強就洩」，拿兩本書的命例大運核對，幾乎等於亂猜：
+ * 《滴天髓闡微》380 步鑑別度 0.48，另外標記的《千里命稿》235 步 0.53（0.5 是亂猜）。
+ * 改成兩層：①自身力量分四段看哪一家十神走起來較順；②《子平真詮》論各格「取運」逐條寫成規則。
+ * 合起來分別是 0.69 與 0.72；只用一本書調、拿另一本書考是 0.65 與 0.60，所以不是湊出來的。
+ * 這只表示和古人的斷法一致，不等於能預測現實。做法與限制見 docs/classics-benchmark.md。 */
+function assessBaziLuckRule(pillars, pattern, share){
+  var dm=pillars.day.gan,W={},U={},F=[0,0,0,0,0],order=['year','month','day','hour'];
+  var NAMES=[['比肩','劫財'],['食神','傷官'],['偏財','正財'],['七殺','正官'],['偏印','正印']];
+  NAMES.forEach(function(x){x.forEach(function(g){W[g]=0;U[g]=0;});});
+  order.forEach(function(k){
+    if(k!=='day'){var g=tenGod(dm,pillars[k].gan);W[g]+=1;U[g]+=1;}
+    (CG[pillars[k].zhi]||[]).forEach(function(c,i){W[tenGod(dm,c)]+=[k==='month'?2:1,.5,.3][i];});
+  });
+  NAMES.forEach(function(x,i){F[i]=W[x[0]]+W[x[1]];});
+  var light=share<.38,heavy=share>.52,B=NAMES[0],S=NAMES[1],C=NAMES[2],Y=NAMES[4],K='七殺',O='正官',up=function(x){return U[x[0]]+U[x[1]]>0;};
+  var caiUp=up(C),yinUp=up(Y),shiUp=up(S),shaUp=U[K]>0,guanUp=U[O]>0,cai=F[2]>=1.5||caiUp,yin=F[4]>=1.5||yinUp,shi=F[1]>=1.5||shiUp,sha=W[K]>=1||shaUp,guan=W[O]>=1||guanUp;
+  var R=function(name,good,bad,chapter){return {name:name,good:good,bad:bad,source:'《子平真詮》'+chapter};},J=function(){return [].concat.apply([],arguments);};
+  if(pattern==='正官'){var c1='論正官取運';
+    if(shiUp&&yinUp)return R('正官帶傷食而用印制',J(O,Y),F[4]>=3?[K]:J(C,K),c1);
+    if(yin&&!cai)return light?R('官重身輕而佩印',J(Y,B),[K],c1):R('正官佩印',J(C,S),[K],c1);
+    if(cai&&!yin)return heavy?R('正官用財，身旺而財官輕',J(C,O),J(S,K),c1):R('正官用財',J(Y,B),J(S,K),c1);
+    return light?R('正官兼用財印，自身稍輕',J(Y,B),J(S,K),c1):R('正官兼用財印，官星稍輕',J(C,O),J(S,K),c1);}
+  if(pattern==='財'){var c2='論財取運';
+    if(guan&&F[3]>=1.5&&!shiUp)return R('財旺生官',J(B,Y),yinUp?[K]:[K,'傷官'],c2);
+    if(shaUp)return shi||!yinUp?R('財帶七煞',J(S,B),C.slice(),c2):R('財用煞印',Y.slice(),C.slice(),c2);
+    if(shi&&yin)return light?R('財用食印，自身輕',J(B,Y),[O],c2):R('財用食印，財輕',J(C,S),[O],c2);
+    if(shi)return U.傷官>0&&!U.食神?R('財帶傷官',C.slice(),J(K,O,Y),c2):light?R('財用食生，財食重而身輕',J(B,Y),[O],c2):R('財用食生，財食輕而身重',J(C,S),J(O,Y),c2);
+    if(yin)return light?R('財格佩印，身弱',J(Y,O),[],c2):R('財格佩印',[O],[],c2);
+    return light?R('財多身輕',J(B,Y),[K],c2):R('財輕身重',J(S,C),B.slice(),c2);}
+  if(pattern==='印'){var c3='論印綬取運';
+    if(guanUp&&shaUp)return R('印格而官煞競透',J(S,Y,B),J(C,O,K),c3);
+    if(shaUp||sha&&!guan)return shiUp?R('印用七煞而兼帶傷食',J(B,Y,S),J(O,C),c3):R('印用七煞',J(S,B),C.slice(),c3);
+    if(guan)return shiUp?R('印用官而帶傷食',J(O,Y),S.slice(),c3):R('印綬用官',J(C,S),[],c3);
+    if(shi)return R('印綬用傷食',J(C,S),[O],c3);
+    if(caiUp)return R('印綬遇財',J(B,O,Y),C.slice(),c3);
+    return heavy?R('印重身強',J(C,S),J(Y,B),c3):R('印輕',J(O,B),C.slice(),c3);}
+  if(pattern==='食神'){var c4='論食神取運';
+    if(yinUp&&caiUp)return R('食神帶印，透財以解',J(C,S),J(Y,O,K),c4);
+    if(shaUp&&yinUp)return R('食用煞印',Y.slice(),C.slice(),c4);
+    if(shaUp)return F[1]>W[K]*1.8?R('食重煞輕',J(Y,C),[],c4):R('食傷帶煞',J(Y,B),C.slice(),c4);
+    if(yinUp&&F[1]>=3)return R('食神太旺而帶印',J(C,S),J(Y,O,K),c4);
+    if(cai)return light?R('食神生財，財食重',J(B,Y),[O,K],c4):R('食神生財，財食輕',J(C,S),[O,K],c4);
+    return light?R('食神洩身',J(Y,B),J(C,O,K),c4):R('食神獨用',J(C,S),J(Y,O,K),c4);}
+  if(pattern==='七殺'){var c5='論偏官取運';
+    if(guanUp)return light?R('煞帶正官，自身輕',J(B,Y),J(O,C),c5):R('煞帶正官',J(S,B),J(O,C),c5);
+    if(yinUp&&!shiUp)return R('煞用印綬',J(Y,B,'傷官'),C.slice(),c5);
+    if(shi&&caiUp&&yinUp)return R('七煞用財，去印存食',J(S,C),J(B,Y),c5);
+    if(shi)return light?R('煞用食制，自身根輕',B.slice(),J(O,Y),c5):W[K]>F[1]?R('煞重食輕',S.slice(),J(O,Y),c5):R('煞輕食重',J(K,C),J(O,Y),c5);
+    if(cai)return light?R('以財助煞，財已足',J(S,Y,B),J(C,O),c5):R('以財助煞，財未足',J(C,K),[O],c5);
+    return light?R('煞重身輕',J(Y,B),J(C,O),c5):R('煞無制伏',S.slice(),[O],c5);}
+  if(pattern==='傷官'){var c6='論傷官取運';
+    if(shaUp&&yinUp)return R('傷官用煞印',J(Y,S),J(O,C),c6);
+    if(shaUp)return W[K]>=2.5?R('傷官帶煞，煞根重',J(S,Y,B),C.slice(),c6):R('傷官帶煞',Y.slice(),C.slice(),c6);
+    if(guanUp)return R('傷官用官',J(C,Y),S.slice(),c6);
+    if(cai&&yin)return F[2]>F[4]?R('傷官兼用財印，財多',Y.slice(),C.slice(),c6):R('傷官兼用財印，印多',C.slice(),Y.slice(),c6);
+    if(yin)return R('傷官佩印',J(O,K,Y),C.slice(),c6);
+    if(cai)return light?R('傷官用財，財旺身輕',J(Y,B),C.slice(),c6):R('傷官用財，身強財淺',J(C,'傷官'),Y.slice(),c6);
+    return light?R('傷官洩身',J(Y,B),J(C,O),c6):R('傷官獨用',C.slice(),J(Y,O),c6);}
+  if(pattern==='陽刃'){var c7='論陽刃取運';
+    if(guan&&sha&&(guanUp||shaUp))return R('陽刃而官煞並出',J(S,B),J(C,O),c7);
+    if(guanUp)return W[O]>=2?R('陽刃用官，官根深',J(Y,B),S.slice(),c7):R('陽刃用官',J(C,O),S.slice(),c7);
+    if(sha)return W[K]>=2.5?R('陽刃用煞，煞太重',J(B,Y),[],c7):R('陽刃用煞',J(C,K),S.slice(),c7);
+    if(cai)return R('陽刃用財',J(S,C),B.slice(),c7);
+    return R('陽刃沒有官煞制伏',J(O,K,S),J(B,Y),c7);}
+  if(pattern==='建祿月劫'){var c8='論建祿月劫取運';
+    if(guanUp&&shaUp)return R('祿劫而官煞並出',J(S,B),J(Y,C,O),c8);
+    if(guanUp)return yin&&!cai?R('祿劫用官，有印護',C.slice(),[K],c8):R('祿劫用官，有財生',J(Y,O),J(S,K),c8);
+    if(shaUp)return shi?(F[1]>W[K]?R('祿劫用煞食制，食重',J(C,K),[],c8):R('祿劫用煞食制，煞重',S.slice(),[],c8)):R('祿劫用煞',S.slice(),C.slice(),c8);
+    if(cai)return light?R('祿劫用財，財食重',J(Y,B),[O],c8):R('祿劫用財，財食輕',J(C,S),J(Y,B,O),c8);
+    if(shi)return R('祿劫用傷食',C.slice(),J(Y,O),c8);
+    return R('祿劫無依',J(S,C),J(B,Y),c8);}
+  return null;
+}
+function assessBaziOrdinaryUse(pillars, momentum){
+  if(!momentum||momentum.band!=='ordinary')return null;
+  var dm=pillars.day.gan,dmEl=WX_G[dm],api=typeof window!=='undefined'&&window.JYBaziClassical,pattern=null;
+  try{pattern=api?api.compute({pillars:pillars,dm:dm}).monthSelection.selectedPattern:null;}catch(e){pattern=null;}
+  // 取運的寫法分身輕、身重；力量剛好在分界附近時，兩種寫法各採一半，免得差一點就整個翻過來。
+  var rule=pattern?assessBaziLuckRule(pillars,pattern,momentum.share):null,near=rule?[momentum.share-.04,momentum.share+.04].map(function(x){return assessBaziLuckRule(pillars,pattern,x);}).filter(Boolean):[],NAMES=[['比肩','劫財'],['食神','傷官'],['偏財','正財'],['七殺','正官'],['偏印','正印']],els=[dmEl,SHENG[dmEl],KE[dmEl],BE_KE[dmEl],BE_SHENG[dmEl]],god={},el={};
+  NAMES.forEach(function(x,f){x.forEach(function(g){god[g]=momentum.luckTable[f]+near.reduce(function(n,r){return n+(r.good.indexOf(g)>=0?.5:r.bad.indexOf(g)>=0?-.5:0)/near.length;},0);});el[els[f]]=(god[x[0]]+god[x[1]])/2;});
+  // 喜的只留最有用的兩樣（第三樣要和第一樣差不多才列）；同分時先取格局取運點名的。
+  var named=function(e){var x=NAMES[els.indexOf(e)];return rule?x.filter(function(g){return rule.good.indexOf(g)>=0;}).length-x.filter(function(g){return rule.bad.indexOf(g)>=0;}).length:0;};
+  var rank=els.slice().sort(function(a,b){return el[b]-el[a]||named(b)-named(a);}),top=el[rank[0]],unfav=rank.filter(function(e){return el[e]<=-.4;}).reverse();
+  var fav=rank.filter(function(e,i){return i===0?el[e]>=.2:i===1?el[e]>=.4&&el[e]>=top-.7:i===2&&el[e]>=.4&&el[e]>=top-.2;});
+  var pct=Math.round(momentum.share*100),state=momentum.share<.25?'自身偏弱，先求撐得住':momentum.share<.35?'自身稍弱，喜忌主要看格局':momentum.share<.5?'自身不算強但承得起，財官來了反而能成事':'自身偏強，要有地方發揮，硬壓反而容易起衝突';
+  var torn=near.length===2&&near[0].name!==near[1].name;
+  return {model:'ZIPING_LUCK_RULE_V1',share:momentum.share,pattern:pattern,rule:rule,borderline:torn?near.map(function(r){return r.name;}):null,god:god,element:el,fav:fav,unfav:unfav,
+    text:'日主和印星合計約占全盤'+pct+'%，'+state+(rule?'；格局屬「'+rule.name+'」（'+rule.source+'）'+(torn?'，力量剛好在兩種講法的分界，所以喜忌取兩邊都說得通的':''):'')+'。喜'+(fav.join('、')||'不明顯')+'，'+(unfav.length?'忌'+unfav.join('、'):'沒有特別怕的'),
+    policy:'自身力量分段加《子平真詮》取運；兩本書的命例交叉核對過，只代表合乎傳統斷法。'};
 }
 
 function assessBaziSeasonal(facts, reference) {
@@ -5131,9 +5223,16 @@ function computeBazi(year,month,day,hour,minute,gender,options){
     fuyiAssessment.items=fuyiAssessment.items.map(function(i){return Object.assign({},i,{stance:fuyiAssessment.map[i.element]});});
     fuyiAssessment.scope='兩端盤順勢取用；普通扶抑僅供對照';
     fuyiAssessment.conclusion='日主與印星合計約占全盤'+Math.round(momentum.share*100)+'%，屬'+(momentum.band==='follow-weak'?'極弱，順著食傷、財、官殺的勢看，喜':'極強，順著自身的勢看，喜')+fav.join('、')+'，忌'+unfav.join('、')+'。普通扶抑的方向相反，只留作對照；最後要拿走過的大運核對。';
-  }else if(strong&&!isNeutral&&fav.indexOf(BE_KE[dmEl])>=0){
-    // 偏強盤先找出口：食傷、財在前，官殺在後（書例裡偏強盤走官殺運而好的只有兩成）。
-    fav=fav.filter(function(el){return el!==BE_KE[dmEl];}).concat(BE_KE[dmEl]);fuyiAssessment.fav=fav.slice();
+  }
+  // 中間盤：扶抑只留作對照，喜忌改由自身力量分段加《子平真詮》取運決定。
+  const ordinaryUse=strictFollow?null:assessBaziOrdinaryUse(pillars,momentum);
+  if(ordinaryUse){
+    fuyiAssessment.ordinaryComparison={fav:fav.slice(),unfav:unfav.slice(),map:Object.assign({},fuyiAssessment.map),conclusion:fuyiAssessment.conclusion,items:fuyiAssessment.items,mechanisms:fuyiAssessment.mechanisms};
+    fav=ordinaryUse.fav.slice();unfav=ordinaryUse.unfav.slice();fuyiAssessment.fav=fav.slice();fuyiAssessment.unfav=unfav.slice();fuyiAssessment.luckRule=ordinaryUse;
+    fuyiAssessment.map={};['木','火','土','金','水'].forEach(function(el){fuyiAssessment.map[el]=fav.indexOf(el)>=0?'喜':unfav.indexOf(el)>=0?'忌':'平';});
+    fuyiAssessment.items=fuyiAssessment.items.map(function(i){return Object.assign({},i,{stance:fuyiAssessment.map[i.element]});});
+    fuyiAssessment.scope='一般盤：自身力量分段加《子平真詮》取運；單純扶抑僅供對照';
+    fuyiAssessment.conclusion=ordinaryUse.text+'。';
   }
   const woSheng=SHENG[dmEl], woKe=KE[dmEl], keWo=BE_KE[dmEl];
   // A numeric maximum is not sufficient to diagnose a "disease" or an absent remedy.

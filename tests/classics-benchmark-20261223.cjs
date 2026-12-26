@@ -22,6 +22,16 @@ for(const [,text,lucks] of B){
 }
 let n=0;for(const a of up)for(const b of down)n+=a>b?1:a===b?.5:0;const auc=n/up.length/down.length;
 assert(auc>=.7,'大運順逆鑑別度至少 0.70，目前 '+auc.toFixed(3));assert(pct(edge[1],edge[0])>=70,'兩端盤至少七成合書例');
+// 2026-12-26 中間盤：自身力量分段加《子平真詮》取運，拿兩本書分別考；單純扶抑在這裡只有 0.48 與 0.53。
+{
+  const use=vm.runInContext('assessBaziOrdinaryUse',c),ten=vm.runInContext('tenGod',c),mom=vm.runInContext('assessBaziMomentum',c),WX={甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
+  const score=(rows,pick)=>{const up=[],down=[];for(const [,text,lucks] of rows){const [year,month,day,hour]=text.split(' ').map(x=>({gan:x[0],zhi:x[1]})),p={year,month,day,hour},u=use(p,mom(p));if(!u)continue;
+    for(const l of lucks){const one=l.length===3&&/[gz]/.test(l[1])?l[1]:l[2]==='支'?'z':'',ss=one==='g'?[l[0]]:one==='z'?[HIDE[l.length===3?l[0]:l[1]]]:[l[0],HIDE[l[1]]];(/[吉+]$/.test(l)?up:down).push(ss.reduce((n,x)=>n+pick(u,x,day.gan),0)*(ss.length===1?1.5:1));}}
+    let n=0;for(const a of up)for(const b of down)n+=a>b?1:a===b?.5:0;return n/up.length/down.length;};
+  const god=(u,x,dm)=>u.god[ten(dm,x)],element=(u,x)=>u.fav.includes(WX[x])?1:u.unfav.includes(WX[x])?-1:0,Q=require('./fixtures/classics-qianli-20261226.json').rows,r=[score(B,god),score(Q,god),score(B,element),score(Q,element)];
+  assert(r[0]>=.67&&r[1]>=.68,'中間盤十神喜忌兩本書都要 0.67 以上 '+r);assert(r[2]>=.63&&r[3]>=.63,'中間盤五行喜忌兩本書都要 0.63 以上 '+r);
+  console.log('中間盤喜忌（滴天髓／千里命稿）十神 '+r.slice(0,2).map(x=>x.toFixed(3)).join('／')+'，五行 '+r.slice(2).map(x=>x.toFixed(3)).join('／'));
+}
 // 引擎實際輸出要跟著順勢走，並保留普通扶抑作對照
 const o={timezoneOffset:8,trueSolarTime:false,dayBoundaryMode:'MIDNIGHT_00',referenceDate:'2026-12-23T04:00:00Z'},seen={};
 for(let i=0;i<600&&Object.keys(seen).length<3;i++){const b=c.computeBazi(1965+i%35,1+i%12,1+i*7%28,i*5%24,30,i%2?'female':'male',o);if(seen[b.momentum.band])continue;seen[b.momentum.band]=1;
